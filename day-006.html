@@ -209,8 +209,9 @@
       .card-preview { height: 148px; }
       .card-desc { font-size: 12.5px; line-height: 1.4; }
     }
-    html, body { width: 100%; height: 100%; background: var(--bg); }
-    .screen { position: fixed; inset: 0; width: 100%; height: 100%; }
+    html, body { width: 100%; height: 100vh; height: 100lvh; min-height: 100%; background: var(--bg); }
+    html.dark-stage, html.dark-stage body { background: #020617; }
+    .screen { position: fixed; inset: 0; width: 100%; height: 100vh; height: 100lvh; }
     .wrap {
       padding-left: max(16px, env(safe-area-inset-left));
       padding-right: max(16px, env(safe-area-inset-right));
@@ -239,10 +240,13 @@
     }
     body.rot-land {
       position: fixed; top: 0; left: 0;
+      width: 100vh; width: 100lvh;
+      height: 100vw; height: 100lvw;
       transform: rotate(90deg) translateY(-100%);
       transform-origin: 0 0;
       overflow: hidden;
     }
+    body.rot-land .screen { width: 100%; height: 100%; }
     body.rot-land .hud-bar { height: 52px; padding-top: 0; }
     body.rot-land .vr-corner, body.rot-land .immersive-restore { top: 10px; right: 12px; }
     .ptr-indicator {
@@ -1682,7 +1686,7 @@
 
       init(isSingleDayMode, dayObj) {
         this.isSingleDayMode = isSingleDayMode;
-        try { this.tabletRotLand = localStorage.getItem('vt_tablet_land') === '1'; } catch (_) { this.tabletRotLand = false; }
+        try { this.tabletRotLand = localStorage.getItem('vt_tablet_land') !== '0'; } catch (_) { this.tabletRotLand = true; }
         this.tCanvas = document.getElementById('tablet-canvas');
         this.tCtx = this.tCanvas.getContext('2d');
         this.vCanvas = document.getElementById('vr-canvas');
@@ -1978,10 +1982,11 @@
       syncOrientationLock() {
         const isPortrait = window.innerHeight > window.innerWidth;
         const wantLand = isPortrait && (this.activeScreen === 'vr' || (this.activeScreen === 'tablet' && this.tabletRotLand));
+        document.documentElement.classList.toggle('dark-stage', this.activeScreen === 'vr' || this.activeScreen === 'tablet');
         if (wantLand) {
           document.body.classList.add('rot-land');
-          document.body.style.width = window.innerHeight + 'px';
-          document.body.style.height = window.innerWidth + 'px';
+          document.body.style.width = '';
+          document.body.style.height = '';
         } else {
           document.body.classList.remove('rot-land');
           document.body.style.width = '';
