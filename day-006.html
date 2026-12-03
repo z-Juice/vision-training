@@ -306,6 +306,7 @@
         <button id="tablet-demo-btn" class="hud-btn" type="button">? 示范</button>
         <button id="tablet-sound-btn" class="hud-btn" type="button">🔊</button>
         <button id="tablet-pause-btn" class="hud-btn" type="button">⏸</button>
+        <button id="tablet-land-btn" class="hud-btn" type="button">横屏</button>
         <button id="tablet-immersive-btn" class="hud-btn hide-xs" type="button">沉浸</button>
         <button class="hud-btn hide-xs js-fs" type="button" aria-label="全屏"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg></button>
       </div>
@@ -2016,7 +2017,7 @@
         document.getElementById('tablet-demo-btn').addEventListener('click', () => { this.tPause = true; document.getElementById('tablet-demo-modal').classList.add('open'); this.startDemoLoop(); });
         document.getElementById('tablet-sound-btn').addEventListener('click', (e) => { SoundFX.enabled = !SoundFX.enabled; e.currentTarget.textContent = SoundFX.enabled ? '🔊' : '🔇'; });
         document.getElementById('tablet-pause-btn').addEventListener('click', () => this.tPause ? this.resumeTablet() : this.pauseTablet());
-        document.getElementById('tablet-land-btn').addEventListener('click', () => { this.tabletRotLand = !this.tabletRotLand; try { localStorage.setItem('vt_tablet_land', this.tabletRotLand ? '1' : '0'); } catch (_) {} this.syncOrientationLock(); setTimeout(() => this.resizeTablet(), 50); });
+        document.getElementById('tablet-land-btn')?.addEventListener('click', () => { this.tabletRotLand = !this.tabletRotLand; try { localStorage.setItem('vt_tablet_land', this.tabletRotLand ? '1' : '0'); } catch (_) {} this.syncOrientationLock(); setTimeout(() => this.resizeTablet(), 50); });
         document.getElementById('tablet-immersive-btn').addEventListener('click', () => {
           document.getElementById('tablet-screen').classList.add('immersive');
           setTimeout(() => this.resizeTablet(), 50);
