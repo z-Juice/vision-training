@@ -218,6 +218,16 @@
       top: max(10px, env(safe-area-inset-top));
       right: max(12px, env(safe-area-inset-right));
     }
+    .ptr-indicator {
+      position: fixed; top: max(8px, env(safe-area-inset-top)); left: 50%;
+      transform: translate(-50%, -64px); z-index: 60;
+      padding: 6px 14px; border-radius: 999px;
+      background: rgba(15,23,42,0.88); color: #fff;
+      font-size: 12.5px; font-weight: 700; box-shadow: 0 8px 20px rgba(0,0,0,0.22);
+      transition: transform 0.16s ease, opacity 0.16s ease; opacity: 0; pointer-events: none;
+    }
+    .ptr-indicator.visible { opacity: 1; }
+    .ptr-indicator.ready { background: #0ea5a0; }
 </style>
 </head>
 <body>
@@ -268,5 +278,53 @@
     })();
   </script>
   <script>if ('serviceWorker' in navigator) { window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {})); }</script>
+
+  <script>
+    (function () {
+      const ind = document.createElement('div');
+      ind.className = 'ptr-indicator';
+      ind.textContent = '↓ 下拉刷新';
+      document.body.appendChild(ind);
+      let startY = 0, pulling = false, ready = false;
+      function activeScroller() {
+        if (document.querySelector('.modal-backdrop.open')) return null;
+        const sc = document.querySelector('.scroll-screen.active') || document.querySelector('.scroll-screen');
+        return sc && sc.offsetParent !== null ? sc : null;
+      }
+      window.addEventListener('touchstart', (e) => {
+        const sc = activeScroller();
+        if (!sc || sc.scrollTop > 2 || e.touches.length !== 1) return;
+        startY = e.touches[0].clientY; pulling = true; ready = false;
+      }, { passive: true });
+      window.addEventListener('touchmove', (e) => {
+        if (!pulling) return;
+        const sc = activeScroller();
+        if (!sc || sc.scrollTop > 2) { pulling = false; ind.className = 'ptr-indicator'; ind.style.transform = ''; return; }
+        const dy = e.touches[0].clientY - startY;
+        if (dy > 14) {
+          const pull = Math.min(90, dy * 0.52);
+          ready = pull >= 56;
+          ind.textContent = ready ? '↻ 松手立即刷新' : '↓ 下拉刷新';
+          ind.className = 'ptr-indicator visible' + (ready ? ' ready' : '');
+          ind.style.transform = `translate(-50%, ${Math.round(pull - 48)}px)`;
+        }
+      }, { passive: true });
+      function endPull() {
+        if (!pulling) return;
+        pulling = false;
+        if (ready) {
+          ind.textContent = '刷新中…';
+          ind.style.transform = 'translate(-50%, 8px)';
+          setTimeout(() => { location.replace(location.pathname + '?v=' + Date.now()); }, 120);
+        } else {
+          ind.className = 'ptr-indicator';
+          ind.style.transform = '';
+        }
+      }
+      window.addEventListener('touchend', endPull, { passive: true });
+      window.addEventListener('touchcancel', endPull, { passive: true });
+    })();
+  </script>
+
 </body>
 </html>
