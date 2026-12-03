@@ -237,6 +237,14 @@
       .stat-box .num { font-size: 17px; }
       .secondary-btn, .modal-actions .primary-btn { padding: 9px 12px; font-size: 13.5px; border-radius: 11px; }
     }
+    body.rot-land {
+      position: fixed; top: 0; left: 0;
+      transform: rotate(90deg) translateY(-100%);
+      transform-origin: 0 0;
+      overflow: hidden;
+    }
+    body.rot-land .hud-bar { height: 52px; padding-top: 0; }
+    body.rot-land .vr-corner, body.rot-land .immersive-restore { top: 10px; right: 12px; }
 </style>
 </head>
 <body>
@@ -1663,6 +1671,7 @@
 
       init(isSingleDayMode, dayObj) {
         this.isSingleDayMode = isSingleDayMode;
+        try { this.tabletRotLand = localStorage.getItem('vt_tablet_land') === '1'; } catch (_) { this.tabletRotLand = false; }
         this.tCanvas = document.getElementById('tablet-canvas');
         this.tCtx = this.tCanvas.getContext('2d');
         this.vCanvas = document.getElementById('vr-canvas');
@@ -1726,6 +1735,7 @@
 
       showScreen(name) {
         this.activeScreen = name;
+        this.syncOrientationLock();
         ['hub', 'day', 'tablet', 'vr'].forEach(k => {
           const el = document.getElementById(`${k}-screen`);
           if (el) el.classList.toggle('active', k === name);
@@ -1889,8 +1899,9 @@
       },
       resizeTablet() {
         const rect = this.tCanvas.parentElement.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
-        this.tCanvas.width = Math.max(2, Math.round(rect.width * dpr));
-        this.tCanvas.height = Math.max(2, Math.round(rect.height * dpr));
+        const rot = this.isRotLand();
+        this.tCanvas.width = Math.max(2, Math.round((rot ? rect.height : rect.width) * dpr));
+        this.tCanvas.height = Math.max(2, Math.round((rot ? rect.width : rect.height) * dpr));
       },
       updateTabletTimer() {
         const s = Math.ceil(this.tRem);
@@ -1947,13 +1958,33 @@
       },
       resizeVR() {
         const rect = this.vCanvas.parentElement.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
-        this.vCanvas.width = Math.max(2, Math.round(rect.width * dpr));
-        this.vCanvas.height = Math.max(2, Math.round(rect.height * dpr));
+        const rot = this.isRotLand();
+        this.vCanvas.width = Math.max(2, Math.round((rot ? rect.height : rect.width) * dpr));
+        this.vCanvas.height = Math.max(2, Math.round((rot ? rect.width : rect.height) * dpr));
       },
 
+      isRotLand() { return document.body.classList.contains('rot-land'); },
+      syncOrientationLock() {
+        const isPortrait = window.innerHeight > window.innerWidth;
+        const wantLand = isPortrait && (this.activeScreen === 'vr' || (this.activeScreen === 'tablet' && this.tabletRotLand));
+        if (wantLand) {
+          document.body.classList.add('rot-land');
+          document.body.style.width = window.innerHeight + 'px';
+          document.body.style.height = window.innerWidth + 'px';
+        } else {
+          document.body.classList.remove('rot-land');
+          document.body.style.width = '';
+          document.body.style.height = '';
+        }
+        const btn = document.getElementById('tablet-land-btn');
+        if (btn) btn.classList.toggle('accent', !!this.tabletRotLand);
+      },
       bindCanvasEvents() {
         const pos = (e) => {
           const r = this.tCanvas.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
+          if (this.isRotLand()) {
+            return { x: (e.clientY - r.top) * dpr, y: (r.right - e.clientX) * dpr };
+          }
           return { x: (e.clientX - r.left) * dpr, y: (e.clientY - r.top) * dpr };
         };
         this.tCanvas.addEventListener('pointerdown', (e) => {
@@ -1985,6 +2016,7 @@
         document.getElementById('tablet-demo-btn').addEventListener('click', () => { this.tPause = true; document.getElementById('tablet-demo-modal').classList.add('open'); this.startDemoLoop(); });
         document.getElementById('tablet-sound-btn').addEventListener('click', (e) => { SoundFX.enabled = !SoundFX.enabled; e.currentTarget.textContent = SoundFX.enabled ? '🔊' : '🔇'; });
         document.getElementById('tablet-pause-btn').addEventListener('click', () => this.tPause ? this.resumeTablet() : this.pauseTablet());
+        document.getElementById('tablet-land-btn').addEventListener('click', () => { this.tabletRotLand = !this.tabletRotLand; try { localStorage.setItem('vt_tablet_land', this.tabletRotLand ? '1' : '0'); } catch (_) {} this.syncOrientationLock(); setTimeout(() => this.resizeTablet(), 50); });
         document.getElementById('tablet-immersive-btn').addEventListener('click', () => {
           document.getElementById('tablet-screen').classList.add('immersive');
           setTimeout(() => this.resizeTablet(), 50);
@@ -2004,7 +2036,7 @@
         document.getElementById('vr-help-btn').addEventListener('click', () => { this.vPause = true; document.getElementById('vr-intro-modal').classList.add('open'); });
         document.getElementById('vr-exit-btn').addEventListener('click', () => this.showScreen('day'));
         document.getElementById('vr-finish-home-btn').addEventListener('click', () => this.showScreen('day'));
-        const onViewportChange = () => { if (this.activeScreen === 'tablet') this.resizeTablet(); if (this.activeScreen === 'vr') { this.resizeVR(); if (this.vRun) renderVRFrame(this.vCtx, this.vCanvas.width, this.vCanvas.height, this.vElapsed, 600, this.currentDay.vrTheme); } };
+        const onViewportChange = () => { this.syncOrientationLock(); if (this.activeScreen === 'tablet') this.resizeTablet(); if (this.activeScreen === 'vr') { this.resizeVR(); if (this.vRun) renderVRFrame(this.vCtx, this.vCanvas.width, this.vCanvas.height, this.vElapsed, 600, this.currentDay.vrTheme); } };
         document.addEventListener('fullscreenchange', () => setTimeout(onViewportChange, 80));
         window.visualViewport?.addEventListener('resize', onViewportChange);
         window.addEventListener('resize', () => {
