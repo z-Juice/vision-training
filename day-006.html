@@ -1116,9 +1116,10 @@
       drawThemeEye(ctx, lcx, cy, box, t, effTheme, -1);
       drawThemeEye(ctx, rcx, cy, box, t, effTheme, 1);
 
-      // Center divider line
-      ctx.fillStyle = '#b91c1c';
-      ctx.fillRect(halfW - 1.5, 0, 3, h);
+      // Center divider line (thickened for clear VR septum alignment)
+      const divW = Math.max(8, Math.round(w * 0.008));
+      ctx.fillStyle = '#dc2626';
+      ctx.fillRect(halfW - divW / 2, 0, divW, h);
 
       // Top sleek progress bar + 5 Golden Star Badges in both eyes
       const bw = Math.min(halfW * 0.56, 250), bh = 6, by = Math.max(14, h * 0.035);
