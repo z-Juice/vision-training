@@ -1,0 +1,1531 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0ea5a0" />
+
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <title>DAY 006 · 红蓝斗兽棋 + 交替小屋</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --ink: #162235;
+      --muted: #5a6a82;
+      --teal: #0ea5a0;
+      --indigo: #4f46e5;
+      --amber: #f59e0b;
+      --border: #dde6f0;
+      --radius: 20px;
+      --shadow: 0 12px 32px rgba(22, 34, 53, 0.08);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+      background: var(--bg); color: var(--ink);
+      font-family: "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+    }
+    .screen { position: fixed; inset: 0; display: none; flex-direction: column; width: 100%; height: 100%; overflow: hidden; }
+    .screen.active { display: flex; }
+
+    /* HOME & HUB */
+    .scroll-screen {
+      background: radial-gradient(circle at 12% 12%, #dff8f5 0%, transparent 42%),
+                  radial-gradient(circle at 88% 15%, #e4e8ff 0%, transparent 45%),
+                  var(--bg);
+      overflow-y: auto;
+    }
+    .wrap { width: 100%; max-width: 1040px; margin: 0 auto; padding: 18px 18px 32px; display: flex; flex-direction: column; gap: 18px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .badge {
+      background: linear-gradient(135deg, #0ea5a0, #0284c7); color: #fff;
+      font-weight: 800; font-size: 13px; letter-spacing: 0.04em;
+      padding: 6px 13px; border-radius: 999px; box-shadow: 0 6px 16px rgba(14,165,160,0.24);
+    }
+    .title { font-size: clamp(20px, 3vw, 25px); font-weight: 800; margin: 0; letter-spacing: -0.01em; }
+    .topbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pill-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      border: 1px solid var(--border); background: var(--surface); color: var(--ink);
+      font-size: 13px; font-weight: 700; padding: 8px 13px; border-radius: 999px;
+      cursor: pointer; text-decoration: none; transition: background 0.15s, transform 0.12s;
+    }
+    .pill-btn:hover { background: #eef4fa; }
+    .pill-btn:active { transform: scale(0.97); }
+
+    /* WEEK STRIP */
+    .week-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+    .day-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+      padding: 15px; box-shadow: 0 6px 20px rgba(22,34,53,0.06);
+      display: flex; flex-direction: column; gap: 10px; cursor: pointer;
+      text-decoration: none; color: inherit; transition: transform 0.18s, box-shadow 0.18s, border-color 0.18s;
+    }
+    .day-card:hover { transform: translateY(-2px); box-shadow: 0 14px 28px rgba(22,34,53,0.11); border-color: #93c5fd; }
+    .day-card-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .day-num { font-size: 12px; font-weight: 800; color: #0284c7; background: #e0f2fe; padding: 3px 9px; border-radius: 999px; }
+    .day-status { font-size: 11px; font-weight: 700; color: #64748b; background: #f1f5f9; padding: 3px 8px; border-radius: 999px; }
+    .day-status.done { color: #047857; background: #d1fae5; }
+    .day-card h3 { margin: 0; font-size: 16px; font-weight: 800; }
+    .day-sub { font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+
+    /* TWO-CARD DAY LAUNCHER */
+    .cards-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    @media (max-width: 720px) { .cards-grid { grid-template-columns: 1fr; } }
+    .mode-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      box-shadow: var(--shadow); padding: 16px; display: flex; flex-direction: column; gap: 12px;
+    }
+    .card-preview {
+      position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 14px;
+      overflow: hidden; background: #0f172a; border: 1px solid rgba(22,34,53,0.08);
+    }
+    .card-preview canvas { width: 100%; height: 100%; display: block; }
+    .card-tag {
+      position: absolute; top: 10px; left: 10px; background: rgba(15,23,42,0.78); color: #fff;
+      font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+    }
+    .card-duration {
+      position: absolute; top: 10px; right: 10px; background: rgba(255,255,255,0.92); color: var(--ink);
+      font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+    }
+    .card-title { margin: 0; font-size: 18px; font-weight: 800; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .done-pill { font-size: 12px; font-weight: 700; color: #047857; background: #d1fae5; padding: 3px 9px; border-radius: 999px; display: none; }
+    .done-pill.show { display: inline-block; }
+    .card-desc { margin: 0; font-size: 13.5px; line-height: 1.55; color: var(--muted); flex: 1; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip { font-size: 12px; font-weight: 600; color: #334155; background: #eef3f9; padding: 4px 9px; border-radius: 8px; }
+    .primary-btn {
+      width: 100%; border: none; border-radius: 14px; padding: 13px 16px;
+      font-size: 15.5px; font-weight: 800; color: #fff; cursor: pointer;
+      transition: transform 0.14s, filter 0.14s;
+    }
+    .primary-btn:hover { filter: brightness(1.06); }
+    .primary-btn:active { transform: scale(0.985); }
+    .btn-tablet { background: linear-gradient(135deg, #0ea5a0, #0284c7); box-shadow: 0 8px 18px rgba(2,132,199,0.24); }
+    .btn-vr { background: linear-gradient(135deg, #4f46e5, #7c3aed); box-shadow: 0 8px 18px rgba(79,70,229,0.24); }
+    .note { text-align: center; font-size: 13px; color: var(--muted); margin: 2px 0 0; }
+
+    /* TABLET STAGE */
+    #tablet-screen { background: #111827; }
+    .hud-bar {
+      position: relative; z-index: 20; height: 56px; padding: 0 10px;
+      background: rgba(15,23,42,0.9); backdrop-filter: blur(8px);
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      color: #fff; border-bottom: 1px solid rgba(255,255,255,0.12); flex-shrink: 0;
+      transition: height 0.2s, opacity 0.2s;
+    }
+    #tablet-screen.immersive .hud-bar { display: none; }
+    .immersive-restore {
+      position: fixed; top: 10px; right: 10px; z-index: 35; display: none;
+      border: 1px solid rgba(255,255,255,0.3); background: rgba(15,23,42,0.75); color: #fff;
+      padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    #tablet-screen.immersive .immersive-restore { display: inline-flex; align-items: center; gap: 5px; }
+    .hud-group { display: flex; align-items: center; gap: 6px; min-width: 0; }
+    .hud-btn {
+      border: none; background: rgba(255,255,255,0.14); color: #fff;
+      height: 36px; padding: 0 11px; border-radius: 10px; font-size: 12.5px; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 4px; white-space: nowrap;
+    }
+    .hud-btn:hover { background: rgba(255,255,255,0.24); }
+    .hud-btn.accent { background: #f59e0b; color: #111827; }
+    .hud-stat {
+      display: inline-flex; align-items: center; gap: 4px; background: rgba(255,255,255,0.12);
+      padding: 6px 10px; border-radius: 10px; font-size: 12.5px; font-weight: 700; white-space: nowrap;
+    }
+    .hud-timer {
+      font-size: 19px; font-weight: 800; font-variant-numeric: tabular-nums;
+      padding: 4px 12px; border-radius: 10px;
+      background: rgba(14,165,160,0.28); border: 1px solid rgba(94,234,212,0.35); color: #ccfbf1;
+    }
+    .stage { position: relative; flex: 1; width: 100%; min-height: 0; overflow: hidden; }
+    #tablet-canvas { width: 100%; height: 100%; display: block; touch-action: none; }
+    .level-banner {
+      position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%) scale(0.9);
+      z-index: 25; background: rgba(15,23,42,0.92); color: #fff; padding: 18px 30px;
+      border-radius: 20px; border: 2px solid #fbbf24; text-align: center; pointer-events: none;
+      opacity: 0; transition: opacity 0.25s, transform 0.25s; box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+    }
+    .level-banner.show { opacity: 1; transform: translate(-50%,-50%) scale(1); }
+    .level-banner .big { font-size: 26px; font-weight: 900; color: #fde047; margin-bottom: 4px; }
+    .level-banner .sub { font-size: 15px; font-weight: 700; color: #f8fafc; }
+
+    /* VR STAGE */
+    #vr-screen { background: #000; }
+    #vr-canvas { width: 100%; height: 100%; display: block; }
+    .vr-corner { position: fixed; top: 12px; right: 12px; z-index: 30; display: flex; gap: 8px; }
+    .vr-pill {
+      border: 1px solid rgba(255,255,255,0.28); background: rgba(15,23,42,0.72); color: #fff;
+      height: 36px; padding: 0 13px; border-radius: 999px; font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .vr-pill.close { background: rgba(14,165,160,0.9); }
+
+    /* MODALS */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 40; background: rgba(15,23,42,0.74);
+      backdrop-filter: blur(5px); display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%; max-width: 470px; background: #fff; color: var(--ink);
+      border-radius: 22px; padding: 20px; box-shadow: 0 24px 60px rgba(0,0,0,0.35);
+      display: flex; flex-direction: column; gap: 13px; text-align: center;
+    }
+    .modal-title { margin: 0; font-size: 20px; font-weight: 800; }
+    .modal-text { margin: 0; font-size: 13.5px; line-height: 1.6; color: var(--muted); }
+    .demo-box { width: 100%; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; border: 2px solid #e2e8f0; background: #0f172a; }
+    .demo-box canvas { width: 100%; height: 100%; display: block; }
+    .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .stat-box { background: #f1f5f9; border-radius: 12px; padding: 10px 6px; }
+    .stat-box .num { font-size: 21px; font-weight: 900; }
+    .stat-box .lbl { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .modal-actions { display: flex; gap: 10px; margin-top: 2px; }
+    .secondary-btn {
+      flex: 1; border: 1px solid var(--border); background: #f8fafc; color: var(--ink);
+      border-radius: 14px; padding: 12px 14px; font-size: 14.5px; font-weight: 700; cursor: pointer;
+    }
+    .modal-actions .primary-btn { flex: 1.25; }
+    @media (max-width: 640px) {
+      .hud-btn { padding: 0 8px; font-size: 12px; height: 33px; }
+      .hud-stat { padding: 5px 7px; font-size: 12px; }
+      .hud-timer { font-size: 15.5px; padding: 4px 8px; }
+      .hide-xs { display: none; }
+    }
+</style>
+</head>
+<body>
+  
+  <section id="day-screen" class="screen scroll-screen">
+    <div class="wrap">
+      <header class="topbar">
+        <div class="brand">
+          <span id="day-badge-label" class="badge">DAY 001</span>
+          <h1 id="day-heading" class="title">视力训练</h1>
+        </div>
+        <div class="topbar-actions">
+          <a class="pill-btn" href="./index.html">← 返回主站</a>
+          <button class="pill-btn js-fs" type="button"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg> 全屏</button>
+        </div>
+      </header>
+
+      <div class="cards-grid">
+        <article class="mode-card">
+          <div class="card-preview">
+            <canvas id="preview-t-canvas"></canvas>
+            <span class="card-tag">平板 / 手机互动</span>
+            <span class="card-duration">10 分钟</span>
+          </div>
+          <h2 class="card-title"><span id="t-card-title"></span><span id="t-done-badge" class="done-pill">已完成</span></h2>
+          <p id="t-card-desc" class="card-desc"></p>
+          <div id="t-card-chips" class="chips"></div>
+          <button id="enter-tablet-btn" class="primary-btn btn-tablet" type="button">进入平板训练</button>
+        </article>
+
+        <article class="mode-card">
+          <div class="card-preview">
+            <canvas id="preview-v-canvas"></canvas>
+            <span class="card-tag">VR 简易头盔</span>
+            <span class="card-duration">10 分钟</span>
+          </div>
+          <h2 class="card-title"><span id="v-card-title"></span><span id="v-done-badge" class="done-pill">已完成</span></h2>
+          <p id="v-card-desc" class="card-desc"></p>
+          <div id="v-card-chips" class="chips"></div>
+          <button id="enter-vr-btn" class="primary-btn btn-vr" type="button">进入 VR 观看</button>
+        </article>
+      </div>
+      <p class="note">提示：请按日常医嘱佩戴眼镜并保持舒适视距；平板与 VR 的先后顺序及中间休息时间由家长自行安排。</p>
+    </div>
+  </section>
+
+  <section id="tablet-screen" class="screen">
+    <div class="hud-bar">
+      <div class="hud-group">
+        <button id="tablet-exit-btn" class="hud-btn" type="button">← 退出</button>
+        <span class="hud-stat">⭐ <span id="hud-stars">0</span></span>
+        <span class="hud-stat">第 <span id="hud-level">1</span> 关 <span id="hud-shape" class="hide-xs"></span></span>
+      </div>
+      <div id="tablet-timer" class="hud-timer">10:00</div>
+      <div class="hud-group">
+        <button id="tablet-hint-btn" class="hud-btn accent" type="button">💡 提示</button>
+        <button id="tablet-demo-btn" class="hud-btn" type="button">? 示范</button>
+        <button id="tablet-sound-btn" class="hud-btn" type="button">🔊</button>
+        <button id="tablet-pause-btn" class="hud-btn" type="button">⏸</button>
+        <button id="tablet-immersive-btn" class="hud-btn hide-xs" type="button">沉浸</button>
+        <button class="hud-btn hide-xs js-fs" type="button" aria-label="全屏"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg></button>
+      </div>
+    </div>
+    <button id="immersive-restore-btn" class="immersive-restore" type="button">显示工具栏</button>
+    <div class="stage">
+      <canvas id="tablet-canvas"></canvas>
+      <div id="level-banner" class="level-banner">
+        <div id="banner-big" class="big">恭喜过关</div>
+        <div id="banner-sub" class="sub">LV UP</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="vr-screen" class="screen">
+    <canvas id="vr-canvas"></canvas>
+    <div class="vr-corner">
+      <button id="vr-help-btn" class="vr-pill" type="button">?</button>
+      <button class="vr-pill js-fs" type="button" aria-label="全屏"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg></button>
+      <button id="vr-exit-btn" class="vr-pill close" type="button">关闭</button>
+    </div>
+  </section>
+
+  <div id="tablet-demo-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <h3 id="demo-title" class="modal-title">动作示范</h3>
+      <div class="demo-box"><canvas id="demo-anim-canvas"></canvas></div>
+      <p id="demo-desc" class="modal-text"></p>
+      <div class="modal-actions">
+        <button id="demo-back-btn" class="secondary-btn" type="button">返回</button>
+        <button id="demo-start-btn" class="primary-btn btn-tablet" type="button">开始训练</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="tablet-pause-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <h3 class="modal-title">训练已暂停</h3>
+      <div class="stats-row">
+        <div class="stat-box"><div id="pause-indep" class="num">0</div><div class="lbl">独立完成</div></div>
+        <div class="stat-box"><div id="pause-hinted" class="num">0</div><div class="lbl">提示后完成</div></div>
+        <div class="stat-box"><div id="pause-timeout" class="num">0</div><div class="lbl">超时完成</div></div>
+      </div>
+      <div class="modal-actions">
+        <button id="pause-exit-btn" class="secondary-btn" type="button">退出返回</button>
+        <button id="pause-resume-btn" class="primary-btn btn-tablet" type="button">继续训练</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="tablet-finish-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <h3 class="modal-title">🎉 平板训练已完成</h3>
+      <p class="modal-text">共获得 <strong id="finish-stars">0</strong> 颗星星，闯到第 <strong id="finish-level">1</strong> 关。</p>
+      <div class="stats-row">
+        <div class="stat-box"><div id="finish-indep" class="num">0</div><div class="lbl">独立正确</div></div>
+        <div class="stat-box"><div id="finish-hinted" class="num">0</div><div class="lbl">提示后正确</div></div>
+        <div class="stat-box"><div id="finish-timeout" class="num">0</div><div class="lbl">超时</div></div>
+      </div>
+      <div class="modal-actions">
+        <button id="finish-home-btn" class="secondary-btn" type="button">返回当日主页</button>
+        <button id="finish-replay-btn" class="primary-btn btn-tablet" type="button">再练一轮</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="vr-intro-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <h3 class="modal-title">VR 简易头盔 · 自动观看</h3>
+      <p class="modal-text">请将手机横屏固定于 VR 头盔中，孩子平视前方、<strong>仅移动眼球</strong>观看图像变化即可。<br/>点击开始后自动播放 10 分钟，无需触屏、转头或作答。</p>
+      <div class="modal-actions">
+        <button id="vr-intro-back-btn" class="secondary-btn" type="button">返回</button>
+        <button id="vr-intro-start-btn" class="primary-btn btn-vr" type="button">开始观看</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="vr-finish-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <h3 class="modal-title">✨ 今日 VR 观看已完成</h3>
+      <p class="modal-text">已完成 10 分钟左右分屏自动视觉观看，现在可以取下头盔放松眼睛。</p>
+      <div class="modal-actions">
+        <button id="vr-finish-home-btn" class="primary-btn btn-vr" type="button">返回当日主页</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+      const DAY_OBJ = {"day": 6, "code": "day-006", "label": "DAY 006", "tabletTitle": "红蓝斗兽棋对战", "tabletShort": "红蓝斗兽棋", "tabletType": "cards", "tabletTags": ["红蓝分视", "精细辨认", "趣味策略"], "tabletDesc": "在红蓝叠色手牌中辨认象狮虎豹狼狗猫鼠，点击出牌进入中央 VS 区与对手比大小赢取星星。", "tabletHint": "按左侧大小顺序（象最大、鼠最小，鼠可克象），点击下方红蓝手牌出战赢过对手卡牌。", "vrTitle": "昼夜交替暖光小屋", "vrShort": "交替小屋", "vrTheme": 6, "vrTags": ["中心凹脱抑制", "平滑交替", "低疲劳"], "vrDesc": "同一幅童话小屋插画在左右眼间每 5 秒平滑交叉切换鲜艳暖光版与低对比蓝调轮廓版。"};
+      
+    /* ================= AUDIO SYNTHESIS ================= */
+    const SoundFX = {
+      ctx: null, enabled: true,
+      ensure() {
+        if (!this.enabled) return null;
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+        return this.ctx;
+      },
+      tone(freq, dur, type = 'sine', vol = 0.13, delay = 0) {
+        const ctx = this.ensure();
+        if (!ctx) return;
+        const now = ctx.currentTime + delay;
+        const osc = ctx.createOscillator(), gain = ctx.createGain();
+        osc.type = type; osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(vol, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(now); osc.stop(now + dur + 0.02);
+      },
+      ok() { this.tone(587.33, 0.11, 'triangle', 0.15, 0); this.tone(880, 0.14, 'sine', 0.13, 0.055); },
+      wrong() { this.tone(240, 0.13, 'sawtooth', 0.07, 0); this.tone(190, 0.15, 'sawtooth', 0.06, 0.07); },
+      levelUp() { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => this.tone(f, 0.2, 'triangle', 0.15, i * 0.08)); },
+      complete() { [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => this.tone(f, 0.25, 'sine', 0.15, i * 0.085)); }
+    };
+
+    /* ================= STORAGE ================= */
+    const STORE_KEY = 'vision_training_progress_v1';
+    function loadProgress() {
+      try { return JSON.parse(localStorage.getItem(STORE_KEY) || '{}'); } catch (e) { return {}; }
+    }
+    function markDone(dayNum, kind) {
+      const p = loadProgress();
+      if (!p[dayNum]) p[dayNum] = {};
+      p[dayNum][kind] = true;
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(p)); } catch (e) {}
+    }
+
+    /* ================= FULLSCREEN ================= */
+    function toggleFullscreen() {
+      try {
+        if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+        else document.exitFullscreen?.().catch(() => {});
+      } catch (e) {}
+    }
+    function enterFullscreenSafe() {
+      try { if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {}); } catch (e) {}
+    }
+
+    /* ================= SHARED GRATING & DRAWING HELPERS ================= */
+    function drawGrating(ctx, w, h, t, modeIdx, freqScale = 1) {
+      const mode = modeIdx % 5;
+      const step = Math.max(18, Math.round(Math.min(w, h) / (13 * freqScale)));
+      const shift = (t * 28) % (step * 2);
+      if (mode === 0) {
+        for (let x = -step * 2; x < w + step * 2; x += step) {
+          ctx.fillStyle = Math.floor((x + shift) / step) % 2 === 0 ? '#e53935' : '#22c55e';
+          ctx.fillRect(x, 0, step + 1, h);
+        }
+      } else if (mode === 1) {
+        const cell = Math.max(20, Math.round(step * 1.15));
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = '#0f172a';
+        const sx = (t * 18) % cell, sy = (t * 10) % cell;
+        for (let y = -cell * 2; y < h + cell * 2; y += cell)
+          for (let x = -cell * 2; x < w + cell * 2; x += cell)
+            if ((Math.floor(x / cell) + Math.floor(y / cell)) % 2 === 0) ctx.fillRect(x + sx, y + sy, cell, cell);
+      } else if (mode === 2) {
+        for (let x = -step * 2; x < w + step * 2; x += step) {
+          ctx.fillStyle = Math.floor((x + shift) / step) % 2 === 0 ? '#0f172a' : '#f8fafc';
+          ctx.fillRect(x, 0, step + 1, h);
+        }
+      } else if (mode === 3) {
+        ctx.save();
+        ctx.fillStyle = '#16a34a'; ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = '#4338ca';
+        const diag = Math.hypot(w, h);
+        ctx.translate(w / 2, h / 2); ctx.rotate(-Math.PI / 6);
+        for (let x = -diag; x < diag; x += step * 2) ctx.fillRect(x + shift, -diag, step, diag * 2);
+        ctx.restore();
+      } else {
+        const cell = Math.max(22, Math.round(step * 1.2));
+        ctx.fillStyle = '#facc15'; ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = '#1d4ed8';
+        const sx = (t * 16) % cell;
+        for (let y = -cell; y < h + cell; y += cell)
+          for (let x = -cell; x < w + cell; x += cell)
+            if ((Math.floor(x / cell) + Math.floor(y / cell)) % 2 === 0) ctx.fillRect(x + sx, y, cell, cell);
+      }
+    }
+
+    function drawGlowLine(ctx, x1, y1, x2, y2, color, width) {
+      ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.strokeStyle = 'rgba(255,255,255,0.92)'; ctx.lineWidth = width + 5;
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+      ctx.strokeStyle = color; ctx.lineWidth = width;
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawBlueDot(ctx, x, y, r, hi) {
+      ctx.save();
+      if (hi) { ctx.beginPath(); ctx.arc(x, y, r * 1.65, 0, Math.PI * 2); ctx.fillStyle = 'rgba(251,191,36,0.45)'; ctx.fill(); }
+      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fillStyle = hi ? '#f59e0b' : '#0284c7'; ctx.fill();
+      ctx.lineWidth = Math.max(2.5, r * 0.28); ctx.strokeStyle = '#fff'; ctx.stroke();
+      ctx.beginPath(); ctx.arc(x - r * 0.3, y - r * 0.3, r * 0.24, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255,255,255,0.75)'; ctx.fill();
+      ctx.restore();
+    }
+
+    /* ================= VR VISUAL MODULES ================= */
+    function drawVRConcentric(ctx, cx, cy, size, t) {
+      const s = size * (0.72 + 0.28 * Math.sin(t * 0.75));
+      const x0 = cx - s / 2, y0 = cy - s / 2;
+      ctx.save(); ctx.beginPath(); ctx.rect(x0, y0, s, s); ctx.clip();
+      ctx.fillStyle = '#000'; ctx.fillRect(x0, y0, s, s);
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = Math.max(1.5, s * 0.012);
+      for (let i = 0; i <= 14; i++) {
+        const f = i / 14;
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(x0 + f * s, y0);
+        ctx.moveTo(cx, cy); ctx.lineTo(x0 + f * s, y0 + s);
+        ctx.moveTo(cx, cy); ctx.lineTo(x0, y0 + f * s);
+        ctx.moveTo(cx, cy); ctx.lineTo(x0 + s, y0 + f * s); ctx.stroke();
+      }
+      const rings = 11, off = (t * 0.6) % 1;
+      for (let i = 0; i < rings; i++) {
+        const rw = s * ((i + off) / rings);
+        if (rw < 4) continue;
+        ctx.strokeStyle = i % 2 === 0 ? '#fff' : '#000';
+        ctx.lineWidth = Math.max(2, (s / rings) * 0.45);
+        ctx.strokeRect(cx - rw / 2, cy - rw / 2, rw, rw);
+      }
+      ctx.restore();
+    }
+
+    function drawVROpticalRing(ctx, cx, cy, maxR, t, bright = 1) {
+      const outerR = maxR * (0.72 + 0.28 * Math.cos(t * 0.65)), innerR = outerR * 0.48;
+      ctx.save(); ctx.translate(cx, cy); ctx.rotate(t * 0.14); ctx.globalAlpha = Math.max(0.35, Math.min(1, bright));
+      for (let r = 0; r < 7; r++) {
+        const r1 = innerR + ((outerR - innerR) * r) / 7, r2 = innerR + ((outerR - innerR) * (r + 1)) / 7;
+        const ph = r % 2 === 0 ? 0 : 0.5;
+        for (let s = 0; s < 44; s++) {
+          const a1 = ((s + ph) / 44) * Math.PI * 2, a2 = ((s + ph + 0.96) / 44) * Math.PI * 2;
+          ctx.beginPath(); ctx.arc(0, 0, r2, a1, a2); ctx.arc(0, 0, r1, a2, a1, true); ctx.closePath();
+          ctx.fillStyle = (s + r) % 2 === 0 ? '#1d4ed8' : '#facc15'; ctx.fill();
+        }
+      }
+      ctx.restore();
+      const cr = Math.max(8, maxR * 0.09);
+      ctx.save(); ctx.strokeStyle = '#ef4444'; ctx.lineWidth = Math.max(3, cr * 0.28);
+      ctx.beginPath(); ctx.moveTo(cx - cr, cy); ctx.lineTo(cx + cr, cy); ctx.moveTo(cx, cy - cr); ctx.lineTo(cx, cy + cr); ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawVRNoiseGabor(ctx, cx, cy, size, t) {
+      const s = size * (0.55 + 0.42 * (0.5 + 0.5 * Math.cos(t * 0.45)));
+      const x0 = cx - s / 2, y0 = cy - s / 2;
+      ctx.save(); ctx.beginPath(); ctx.rect(x0, y0, s, s); ctx.clip();
+      ctx.fillStyle = '#94a3b8'; ctx.fillRect(x0, y0, s, s);
+      ctx.translate(cx, cy); ctx.rotate(Math.PI / 4 + Math.sin(t * 0.2) * 0.3);
+      const bands = 14, bw = (s * 1.5) / bands;
+      const shift = (t * 24) % (bw * 2);
+      for (let i = -bands; i <= bands; i++) {
+        const v = Math.floor(128 + 70 * Math.sin(i * 1.4 + t * 2));
+        ctx.fillStyle = `rgb(${v},${v},${v})`;
+        ctx.fillRect(i * bw + shift - s, -s, bw * 0.72, s * 2);
+      }
+      // Subtle grain dots
+      for (let i = 0; i < 65; i++) {
+        const gx = Math.sin(i * 91.7 + Math.floor(t * 8)) * s * 0.5;
+        const gy = Math.cos(i * 47.3 + Math.floor(t * 8)) * s * 0.5;
+        ctx.fillStyle = i % 2 === 0 ? 'rgba(0,0,0,0.22)' : 'rgba(255,255,255,0.22)';
+        ctx.fillRect(gx, gy, 3, 3);
+      }
+      ctx.restore();
+    }
+
+    function drawVRFixationCube(ctx, cx, cy, size, t) {
+      const s = Math.max(18, size * (0.12 + 0.05 * Math.sin(t * 1.1)));
+      const colors = ['#ef4444', '#facc15', '#22c55e', '#3b82f6'];
+      ctx.save(); ctx.translate(cx, cy); ctx.rotate(Math.sin(t * 0.8) * 0.25);
+      const cell = s / 3;
+      for (let r = 0; r < 3; r++) {
+        for (let c = 0; c < 3; c++) {
+          if (r === 1 && c === 1) continue;
+          ctx.fillStyle = colors[(r * 3 + c) % colors.length];
+          ctx.fillRect(-s / 2 + c * cell, -s / 2 + r * cell, cell - 1, cell - 1);
+        }
+      }
+      ctx.restore();
+    }
+
+    function drawVRTeapot(ctx, cx, cy, size, morph) {
+      const x = cx - size / 2, y = cy - size / 2;
+      ctx.save(); ctx.beginPath(); ctx.rect(x, y, size, size); ctx.clip();
+      ctx.fillStyle = '#f48fb1'; ctx.fillRect(x, y, size, size);
+      ctx.fillStyle = '#3f51b5';
+      for (let i = 0; i < 8; i++) ctx.fillRect(x, y + i * (size / 8.5), size * 0.55, size * 0.055);
+      ctx.fillStyle = '#1b5e20'; ctx.fillRect(x + size * 0.55, y, size * 0.45, size * 0.62);
+      ctx.fillStyle = '#fff59d'; ctx.fillRect(x + size * 0.68, y + size * 0.08, size * 0.22, size * 0.36);
+      ctx.fillStyle = '#ef5350'; ctx.beginPath(); ctx.arc(x + size * 0.46, y + size * 0.34, size * 0.16, Math.PI, 0); ctx.fill();
+      ctx.fillStyle = '#0f172a'; ctx.fillRect(x + size * 0.52, y + size * 0.48, size * 0.48, size * 0.36);
+      ctx.fillStyle = '#fbbf24'; ctx.fillRect(x + size * 0.04, y + size * 0.64, size * 0.86, size * 0.07);
+      ctx.fillStyle = '#ea580c'; ctx.fillRect(x + size * 0.14, y + size * 0.71, size * 0.06, size * 0.24);
+      ctx.fillRect(x + size * 0.74, y + size * 0.71, size * 0.06, size * 0.24);
+      ctx.save(); ctx.globalAlpha = 1 - morph;
+      ctx.fillStyle = '#06b6d4'; ctx.beginPath(); ctx.arc(x + size * 0.42, y + size * 0.54, size * 0.13, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#facc15'; ctx.lineWidth = Math.max(3, size * 0.025);
+      ctx.beginPath(); ctx.arc(x + size * 0.55, y + size * 0.54, size * 0.07, -Math.PI / 2, Math.PI / 2); ctx.stroke();
+      ctx.restore();
+      ctx.save(); ctx.globalAlpha = morph;
+      ctx.fillStyle = '#d97706'; ctx.beginPath(); ctx.arc(x + size * 0.52, y + size * 0.52, size * 0.17, 0, Math.PI); ctx.fill();
+      ctx.restore();
+      if (morph > 0.01) { ctx.fillStyle = `rgba(180,180,185,${morph * 0.36})`; ctx.fillRect(x, y, size, size); }
+      ctx.restore();
+    }
+
+    function drawVRHouse(ctx, cx, cy, size, morph) {
+      const x = cx - size / 2, y = cy - size / 2;
+      ctx.save(); ctx.beginPath(); ctx.rect(x, y, size, size); ctx.clip();
+      ctx.fillStyle = morph < 0.5 ? '#38bdf8' : '#1e293b'; ctx.fillRect(x, y, size, size);
+      ctx.fillStyle = morph < 0.5 ? '#fde047' : '#e2e8f0';
+      ctx.beginPath(); ctx.arc(x + size * 0.78, y + size * 0.2, size * 0.1, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#22c55e'; ctx.fillRect(x, y + size * 0.72, size, size * 0.28);
+      ctx.fillStyle = '#fb923c'; ctx.fillRect(x + size * 0.24, y + size * 0.44, size * 0.52, size * 0.32);
+      ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.moveTo(x + size * 0.18, y + size * 0.44); ctx.lineTo(cx, y + size * 0.2); ctx.lineTo(x + size * 0.82, y + size * 0.44); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#fef08a'; ctx.fillRect(x + size * 0.43, y + size * 0.54, size * 0.14, size * 0.22);
+      if (morph > 0.01) { ctx.fillStyle = `rgba(150,163,184,${morph * 0.42})`; ctx.fillRect(x, y, size, size); }
+      ctx.restore();
+    }
+
+    function drawVRVortex(ctx, cx, cy, size, t) {
+      const x = cx - size / 2, y = cy - size / 2;
+      ctx.save(); ctx.beginPath(); ctx.rect(x, y, size, size); ctx.clip();
+      ctx.fillStyle = '#0f172a'; ctx.fillRect(x, y, size, size);
+      ctx.translate(cx, cy);
+      for (let l = 9; l >= 1; l--) {
+        const r = (l / 9) * size * 0.78, rot = t * 0.7 + l * 0.25;
+        for (let a = 0; a < 16; a++) {
+          ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, r, rot + (a / 16) * Math.PI * 2, rot + ((a + 1) / 16) * Math.PI * 2); ctx.closePath();
+          ctx.fillStyle = (a + l) % 2 === 0 ? '#f8fafc' : '#0f766e'; ctx.fill();
+        }
+      }
+      ctx.restore();
+    }
+
+    function drawVRStereo3D(ctx, cx, cy, size, t, eyeSign) {
+      const x = cx - size / 2, y = cy - size / 2;
+      ctx.save(); ctx.beginPath(); ctx.rect(x, y, size, size); ctx.clip();
+      ctx.fillStyle = '#050810'; ctx.fillRect(x, y, size, size);
+      const colors = ['#22c55e', '#f97316', '#38bdf8', '#a855f7', '#eab308', '#ef4444'];
+      [[0.2, 0.18], [0.5, 0.14], [0.8, 0.18], [0.2, 0.84], [0.5, 0.88], [0.8, 0.84]].forEach(([sx, sy], i) => {
+        ctx.fillStyle = colors[i];
+        ctx.beginPath(); ctx.ellipse(x + sx * size, y + sy * size, size * 0.075, size * 0.11, 0, 0, Math.PI * 2); ctx.fill();
+      });
+      const zoom = 0.22 + 0.3 * (0.5 + 0.5 * Math.sin(t * 0.9));
+      const r = size * zoom, disp = eyeSign * zoom * size * 0.04;
+      const ry = t * 0.8, rx = t * 0.45;
+      const verts = [[0,1,0],[0,-1,0],[1,0,0],[-1,0,0],[0,0,1],[0,0,-1]].map(([vx, vy, vz]) => {
+        const x1 = vx * Math.cos(ry) - vz * Math.sin(ry), z1 = vx * Math.sin(ry) + vz * Math.cos(ry);
+        return [cx + disp + x1 * r, cy + (vy * Math.cos(rx) - z1 * Math.sin(rx)) * r];
+      });
+      ctx.strokeStyle = '#67e8f9'; ctx.lineWidth = Math.max(2, size * 0.012);
+      [[0,2],[0,3],[0,4],[0,5],[1,2],[1,3],[1,4],[1,5],[2,4],[4,3],[3,5],[5,2]].forEach(([a, b]) => {
+        ctx.beginPath(); ctx.moveTo(verts[a][0], verts[a][1]); ctx.lineTo(verts[b][0], verts[b][1]); ctx.stroke();
+      });
+      // Periodic gentle defocus veil
+      const defocus = Math.max(0, Math.sin(t * 0.5) - 0.35) * 0.5;
+      if (defocus > 0) { ctx.fillStyle = `rgba(15,23,42,${defocus})`; ctx.fillRect(x, y, size, size); }
+      ctx.restore();
+    }
+
+    function drawVRKaleidoscope(ctx, cx, cy, size, t) {
+      ctx.save(); ctx.translate(cx, cy); ctx.rotate(t * 0.25);
+      const petals = 12, maxR = size * 0.44;
+      for (let i = 0; i < petals; i++) {
+        ctx.rotate((Math.PI * 2) / petals);
+        ctx.fillStyle = i % 2 === 0 ? '#38bdf8' : '#facc15';
+        ctx.beginPath(); ctx.ellipse(maxR * 0.5, 0, maxR * 0.35, maxR * 0.14, 0, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+      const cr = Math.max(8, size * 0.045);
+      ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(cx - cr, cy); ctx.lineTo(cx + cr, cy); ctx.moveTo(cx, cy - cr); ctx.lineTo(cx, cy + cr); ctx.stroke();
+    }
+
+    function drawVRRipples(ctx, cx, cy, size, t) {
+      const maxR = size * 0.45, rings = 10, off = (t * 0.8) % 1;
+      for (let i = rings; i >= 1; i--) {
+        const r = ((i - off) / rings) * maxR;
+        if (r <= 2) continue;
+        ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.fillStyle = i % 2 === 0 ? '#ffffff' : '#0f172a'; ctx.fill();
+      }
+    }
+
+    function renderVRFrame(ctx, w, h, t, totalSec, themeId) {
+      const halfW = w / 2, lcx = halfW / 2, rcx = halfW + halfW / 2, cy = h * 0.52;
+      const box = Math.min(halfW * 0.76, h * 0.74);
+      const prog = Math.min(1, t / totalSec);
+      let isDark = true;
+
+      const drawBars = (dark) => {
+        ctx.fillStyle = dark ? '#b91c1c' : '#334155';
+        ctx.fillRect(halfW - 1.5, 0, 3, h);
+        const bw = Math.min(halfW * 0.52, 240), bh = 6, by = Math.max(16, h * 0.04);
+        [0, halfW].forEach(ex => {
+          const bx = ex + (halfW - bw) / 2;
+          ctx.fillStyle = dark ? 'rgba(255,255,255,0.2)' : 'rgba(15,23,42,0.16)';
+          ctx.fillRect(bx, by, bw, bh);
+          ctx.fillStyle = '#22c55e';
+          ctx.fillRect(bx, by, bw * prog, bh);
+        });
+      };
+
+      const effTheme = themeId === 7 ? [1, 3, 4, 6][Math.floor(t / 30) % 4] : themeId;
+      if (effTheme === 1) {
+        const sub = Math.floor(t / 35) % 2;
+        if (sub === 0) {
+          ctx.fillStyle = '#000'; ctx.fillRect(0, 0, w, h);
+          const swap = Math.floor(t / 18) % 2 === 1;
+          const br = 0.62 + 0.38 * Math.sin(t * 0.7);
+          if (!swap) { drawVRConcentric(ctx, lcx, cy, box * 0.84, t); drawVROpticalRing(ctx, rcx, cy, box * 0.48, t, br); }
+          else { drawVROpticalRing(ctx, lcx, cy, box * 0.48, t, br); drawVRConcentric(ctx, rcx, cy, box * 0.84, t); }
+        } else {
+          isDark = false; ctx.fillStyle = '#e5e7eb'; ctx.fillRect(0, 0, w, h);
+          const wv = 0.5 + 0.5 * Math.sin((t / 5) * Math.PI);
+          drawVRTeapot(ctx, lcx, cy, box, wv); drawVRTeapot(ctx, rcx, cy, box, 1 - wv);
+        }
+      } else if (effTheme === 2) {
+        isDark = false; ctx.fillStyle = '#e2e8f0'; ctx.fillRect(0, 0, w, h);
+        const swap = Math.floor(t / 20) % 2 === 1;
+        if (!swap) { drawVRNoiseGabor(ctx, lcx, cy, box, t); drawVRFixationCube(ctx, rcx, cy, box, t); }
+        else { drawVRFixationCube(ctx, lcx, cy, box, t); drawVRNoiseGabor(ctx, rcx, cy, box, t); }
+      } else if (effTheme === 3) {
+        isDark = false; ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, 0, w, h);
+        const swap = Math.floor(t / 5) % 2 === 1;
+        if (!swap) { drawVRVortex(ctx, lcx, cy, box, t); drawVRHouse(ctx, rcx, cy, box, 0.35); }
+        else { drawVRHouse(ctx, lcx, cy, box, 0.35); drawVRVortex(ctx, rcx, cy, box, t); }
+      } else if (effTheme === 4) {
+        isDark = false; ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h);
+        drawVRStereo3D(ctx, lcx, cy, box, t, -1);
+        drawVRStereo3D(ctx, rcx, cy, box, t, 1);
+      } else if (effTheme === 5) {
+        ctx.fillStyle = '#000'; ctx.fillRect(0, 0, w, h);
+        const swap = Math.floor(t / 15) % 2 === 1;
+        if (!swap) { drawVRRipples(ctx, lcx, cy, box, t); drawVRKaleidoscope(ctx, rcx, cy, box, t); }
+        else { drawVRKaleidoscope(ctx, lcx, cy, box, t); drawVRRipples(ctx, rcx, cy, box, t); }
+      } else {
+        isDark = false; ctx.fillStyle = '#e5e7eb'; ctx.fillRect(0, 0, w, h);
+        const wv = 0.5 + 0.5 * Math.sin((t / 5) * Math.PI);
+        drawVRHouse(ctx, lcx, cy, box, wv); drawVRHouse(ctx, rcx, cy, box, 1 - wv);
+      }
+      drawBars(isDark);
+    }
+
+    /* ================= 7 PLAYABLE TABLET GAME CONTROLLERS ================= */
+    const DOT_LEVELS = [
+      { name: '三角形', pts: [[0.5,0.16],[0.16,0.82],[0.84,0.82]], edges: [[0,1],[1,2],[2,0]], timeout: 35 },
+      { name: '正方形', pts: [[0.2,0.2],[0.8,0.2],[0.8,0.8],[0.2,0.8]], edges: [[0,1],[1,2],[2,3],[3,0]], timeout: 40 },
+      { name: '字母 A', pts: [[0.5,0.14],[0.34,0.52],[0.66,0.52],[0.18,0.86],[0.82,0.86]], edges: [[0,1],[1,3],[0,2],[2,4],[1,2]], timeout: 45 },
+      { name: '小房子', pts: [[0.5,0.14],[0.2,0.44],[0.8,0.44],[0.2,0.84],[0.8,0.84]], edges: [[0,1],[0,2],[1,2],[1,3],[2,4],[3,4]], timeout: 48 },
+      { name: '基础小鱼', pts: [[0.14,0.5],[0.42,0.2],[0.42,0.8],[0.66,0.5],[0.88,0.24],[0.88,0.76]], edges: [[0,1],[0,2],[1,3],[2,3],[3,4],[3,5],[4,5]], timeout: 52 },
+      { name: '小木船', pts: [[0.5,0.15],[0.16,0.56],[0.5,0.56],[0.84,0.56],[0.3,0.84],[0.7,0.84]], edges: [[0,1],[0,2],[1,2],[2,3],[1,4],[4,5],[5,3]], timeout: 55 },
+      { name: '皇冠', pts: [[0.16,0.34],[0.34,0.56],[0.5,0.24],[0.66,0.56],[0.84,0.34],[0.2,0.8],[0.8,0.8]], edges: [[0,1],[1,2],[2,3],[3,4],[0,5],[4,6],[5,6]], timeout: 60 },
+      { name: '小火箭', pts: [[0.5,0.12],[0.34,0.34],[0.66,0.34],[0.34,0.74],[0.66,0.74],[0.18,0.86],[0.82,0.86]], edges: [[0,1],[0,2],[1,2],[1,3],[2,4],[3,4],[3,5],[4,6]], timeout: 62 }
+    ];
+
+    function edgeKey(a, b) { return a < b ? `${a}-${b}` : `${b}-${a}`; }
+
+    function createGameController(type, host) {
+      if (type === 'dots') return {
+        cfg: null, done: new Set(), hintEdge: null, dragging: false, startIdx: -1, selIdx: -1, px: 0, py: 0,
+        loadLevel(lv) {
+          this.cfg = DOT_LEVELS[(lv - 1) % DOT_LEVELS.length];
+          this.done = new Set(); this.hintEdge = null; this.dragging = false; this.startIdx = -1; this.selIdx = -1;
+          host.setLevelMeta(this.cfg.name, this.cfg.timeout);
+        },
+        layout(w, h) {
+          const pad = Math.min(w, h) * 0.08;
+          if (h > w * 1.15) {
+            const hh = h / 2, box = Math.min(w - pad * 2, hh - pad * 1.5);
+            return { left: { x: (w - box) / 2, y: (hh - box) / 2, s: box }, right: { x: (w - box) / 2, y: hh + (hh - box) / 2, s: box } };
+          }
+          const hw = w / 2, box = Math.min(hw - pad * 1.4, h - pad * 2);
+          return { left: { x: (hw - box) / 2, y: (h - box) / 2, s: box }, right: { x: hw + (hw - box) / 2, y: (h - box) / 2, s: box } };
+        },
+        rCoords(w, h) { const { right } = this.layout(w, h); return this.cfg.pts.map(([x, y]) => ({ x: right.x + x * right.s, y: right.y + y * right.s })); },
+        hit(x, y, w, h) {
+          const cs = this.rCoords(w, h), r = Math.max(30, Math.min(w, h) * 0.068);
+          for (let i = 0; i < cs.length; i++) if (Math.hypot(x - cs[i].x, y - cs[i].y) <= r) return i;
+          return -1;
+        },
+        tryConnect(a, b) {
+          const k = edgeKey(a, b);
+          if (this.done.has(k)) return false;
+          if (this.cfg.edges.some(([u, v]) => edgeKey(u, v) === k)) {
+            this.done.add(k); if (this.hintEdge && edgeKey(this.hintEdge[0], this.hintEdge[1]) === k) this.hintEdge = null;
+            host.addStars(2); SoundFX.ok();
+            if (this.done.size === this.cfg.edges.length) host.clearLevel();
+            return true;
+          }
+          SoundFX.wrong(); return false;
+        },
+        onHint() {
+          for (const [a, b] of this.cfg.edges) if (!this.done.has(edgeKey(a, b))) { this.hintEdge = [a, b]; SoundFX.tone(660, 0.12); return; }
+        },
+        onDown(x, y, w, h) {
+          this.px = x; this.py = y;
+          const idx = this.hit(x, y, w, h);
+          if (idx !== -1) {
+            if (this.selIdx !== -1 && this.selIdx !== idx) { this.tryConnect(this.selIdx, idx); this.selIdx = -1; this.dragging = false; }
+            else { this.dragging = true; this.startIdx = idx; this.selIdx = idx; }
+          } else { this.selIdx = -1; this.dragging = false; }
+        },
+        onMove(x, y, w, h) {
+          if (!this.dragging) return;
+          this.px = x; this.py = y;
+          const idx = this.hit(x, y, w, h);
+          if (idx !== -1 && idx !== this.startIdx && this.tryConnect(this.startIdx, idx)) { this.startIdx = idx; this.selIdx = idx; }
+        },
+        onUp() { this.dragging = false; this.startIdx = -1; },
+        update() {},
+        render(ctx, w, h, t) {
+          drawGrating(ctx, w, h, t, Math.floor(t / 6), Math.min(1.5, 1 + host.level * 0.04));
+          const { left } = this.layout(w, h), lw = Math.max(5, Math.min(w, h) * 0.011), dr = Math.max(10, Math.min(w, h) * 0.02);
+          const lc = this.cfg.pts.map(([x, y]) => ({ x: left.x + x * left.s, y: left.y + y * left.s }));
+          this.cfg.edges.forEach(([a, b]) => drawGlowLine(ctx, lc[a].x, lc[a].y, lc[b].x, lc[b].y, '#0ea5e9', lw));
+          lc.forEach(p => drawBlueDot(ctx, p.x, p.y, dr * 0.88, false));
+          const rc = this.rCoords(w, h);
+          if (this.hintEdge) {
+            ctx.save(); ctx.setLineDash([12, 10]); ctx.strokeStyle = `rgba(251,191,36,${0.55 + 0.45 * Math.sin(t * 8)})`;
+            ctx.lineWidth = lw + 3; ctx.beginPath(); ctx.moveTo(rc[this.hintEdge[0]].x, rc[this.hintEdge[0]].y); ctx.lineTo(rc[this.hintEdge[1]].x, rc[this.hintEdge[1]].y); ctx.stroke(); ctx.restore();
+          }
+          this.done.forEach(k => { const [a, b] = k.split('-').map(Number); drawGlowLine(ctx, rc[a].x, rc[a].y, rc[b].x, rc[b].y, '#0ea5e9', lw); });
+          if (this.dragging && this.startIdx !== -1) drawGlowLine(ctx, rc[this.startIdx].x, rc[this.startIdx].y, this.px, this.py, '#f59e0b', lw);
+          rc.forEach((p, i) => drawBlueDot(ctx, p.x, p.y, dr, i === this.selIdx || (this.hintEdge && (i === this.hintEdge[0] || i === this.hintEdge[1]))));
+        }
+      };
+
+      if (type === 'catch') return {
+        px: 0.5, dir: 0, balls: [], caught: 0, goal: 5, hintOn: false, spawnT: 0,
+        loadLevel(lv) { this.balls = []; this.caught = 0; this.goal = 4 + Math.min(4, lv); this.hintOn = false; this.spawnT = 0.2; host.setLevelMeta(`接球 ${this.goal} 个`, 45); },
+        onHint() { this.hintOn = true; SoundFX.tone(660, 0.12); },
+        onDown(x, y, w) { this.dir = x < w * 0.35 ? -1 : x > w * 0.65 ? 1 : 0; if (this.dir === 0) this.px = Math.max(0.08, Math.min(0.92, x / w)); },
+        onMove(x, y, w) { if (this.dir === 0) this.px = Math.max(0.08, Math.min(0.92, x / w)); },
+        onUp() { this.dir = 0; },
+        update(dt) {
+          this.px = Math.max(0.08, Math.min(0.92, this.px + this.dir * dt * 0.68));
+          this.spawnT -= dt;
+          if (this.spawnT <= 0 && this.balls.length < 3) {
+            const bad = host.level >= 2 && Math.random() < 0.25;
+            this.balls.push({ x: 0.12 + Math.random() * 0.76, y: 0.08, vx: (Math.random() - 0.5) * 0.22, vy: 0.24 + host.level * 0.025, bad, color: bad ? '#ef4444' : (Math.random() < 0.5 ? '#22c55e' : '#0284c7') });
+            this.spawnT = Math.max(1.1, 2.0 - host.level * 0.08);
+          }
+          for (let i = this.balls.length - 1; i >= 0; i--) {
+            const b = this.balls[i];
+            b.x += b.vx * dt; b.y += b.vy * dt;
+            if (b.x < 0.07 || b.x > 0.93) b.vx *= -1;
+            if (b.y > 0.8 && b.y < 0.92 && Math.abs(b.x - this.px) < 0.095) {
+              this.balls.splice(i, 1);
+              if (b.bad) { SoundFX.wrong(); }
+              else { this.caught++; host.addStars(3); SoundFX.ok(); if (this.caught >= this.goal) host.clearLevel(); }
+            } else if (b.y > 1.05) { this.balls.splice(i, 1); }
+          }
+        },
+        render(ctx, w, h, t) {
+          drawGrating(ctx, w, h, t, Math.floor(t / 5), Math.min(1.5, 1 + host.level * 0.05));
+          // Grass floor
+          ctx.fillStyle = '#16a34a'; ctx.fillRect(0, h * 0.88, w, h * 0.12);
+          ctx.fillStyle = '#4ade80'; ctx.fillRect(0, h * 0.88, w, h * 0.02);
+          // Balls
+          this.balls.forEach(b => {
+            const bx = b.x * w, by = b.y * h, r = Math.min(w, h) * 0.055;
+            if (this.hintOn && !b.bad) {
+              ctx.save(); ctx.strokeStyle = '#fde047'; ctx.lineWidth = 4; ctx.setLineDash([8, 6]);
+              ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx, h * 0.86); ctx.stroke(); ctx.restore();
+            }
+            ctx.beginPath(); ctx.arc(bx, by, r, 0, Math.PI * 2); ctx.fillStyle = b.color; ctx.fill();
+            ctx.lineWidth = 3; ctx.strokeStyle = '#fff'; ctx.stroke();
+            // Perforated holes like 9374.mp4
+            ctx.fillStyle = 'rgba(255,255,255,0.65)';
+            [[-0.35,-0.2],[0.35,-0.2],[0,0.28]].forEach(([ox, oy]) => { ctx.beginPath(); ctx.arc(bx + ox * r, by + oy * r, r * 0.18, 0, Math.PI * 2); ctx.fill(); });
+          });
+          // Character
+          const cx = this.px * w, cy = h * 0.82, cr = Math.min(w, h) * 0.052;
+          ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(cx, cy - cr * 0.5, cr * 0.65, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 3; ctx.stroke();
+          ctx.fillStyle = '#0ea5e9'; ctx.fillRect(cx - cr * 0.55, cy + cr * 0.1, cr * 1.1, cr * 0.9);
+          // Left/Right on-screen arrows
+          [[w * 0.1, '◀'], [w * 0.9, '▶']].forEach(([ax, sym]) => {
+            ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.beginPath(); ctx.arc(ax, h * 0.55, Math.min(w, h) * 0.06, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#0f172a'; ctx.font = `900 ${Math.round(Math.min(w, h) * 0.055)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(sym, ax, h * 0.55);
+          });
+        }
+      };
+
+      if (type === 'penalty') return {
+        mode: 'shoot', score: 0, goal: 3, aimX: 0.5, aimY: 0.42, aimT: 0, saveX: 0.65, saveY: 0.4, feedback: '', fbT: 0, slowHint: false,
+        loadLevel(lv) {
+          this.score = 0; this.goal = 3; this.mode = 'shoot'; this.slowHint = false; this.fbT = 0;
+          const rounds = ['1/32决赛', '1/16决赛', '1/8决赛', '1/4决赛', '半决赛', '总决赛'];
+          host.setLevelMeta(rounds[(lv - 1) % rounds.length], 45);
+        },
+        onHint() { this.slowHint = true; SoundFX.tone(660, 0.12); },
+        onDown(x, y, w, h) {
+          if (this.fbT > 0) return;
+          if (this.mode === 'shoot') {
+            const inGoal = this.aimX > 0.25 && this.aimX < 0.75;
+            if (inGoal) { this.score++; host.addStars(4); SoundFX.ok(); this.feedback = '⚽ 射门得分！'; }
+            else { SoundFX.wrong(); this.feedback = '差一点点，再来！'; }
+            this.fbT = 0.85;
+            if (this.score >= this.goal) { host.clearLevel(); return; }
+            this.mode = 'save'; this.saveX = 0.28 + Math.random() * 0.44; this.saveY = 0.32 + Math.random() * 0.22;
+          } else {
+            const dist = Math.hypot(x - this.saveX * w, y - this.saveY * h);
+            const okR = Math.min(w, h) * (this.slowHint ? 0.16 : 0.12);
+            if (dist <= okR) { this.score++; host.addStars(4); SoundFX.ok(); this.feedback = '🧤 精彩扑救！'; }
+            else { SoundFX.wrong(); this.feedback = '没扑到，下球加油！'; }
+            this.fbT = 0.85;
+            if (this.score >= this.goal) { host.clearLevel(); return; }
+            this.mode = 'shoot';
+          }
+        },
+        onMove() {}, onUp() {},
+        update(dt) {
+          if (this.fbT > 0) this.fbT = Math.max(0, this.fbT - dt);
+          const spd = (this.slowHint ? 0.75 : 1.35 + host.level * 0.12);
+          this.aimT += dt * spd;
+          this.aimX = 0.5 + Math.sin(this.aimT) * 0.26;
+          this.aimY = 0.42 + Math.cos(this.aimT * 1.4) * 0.11;
+        },
+        render(ctx, w, h, t) {
+          // Stadium + pitch
+          ctx.fillStyle = '#1e3a8a'; ctx.fillRect(0, 0, w, h * 0.52);
+          for (let i = 0; i < 6; i++) { ctx.fillStyle = i % 2 === 0 ? '#16a34a' : '#15803d'; ctx.fillRect(0, h * (0.52 + i * 0.08), w, h * 0.085); }
+          // Goal frame
+          const gx = w * 0.2, gy = h * 0.22, gw = w * 0.6, gh = h * 0.36;
+          ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 6; ctx.strokeRect(gx, gy, gw, gh);
+          ctx.strokeStyle = 'rgba(255,255,255,0.22)'; ctx.lineWidth = 1.5;
+          for (let x = gx; x <= gx + gw; x += 22) { ctx.beginPath(); ctx.moveTo(x, gy); ctx.lineTo(x, gy + gh); ctx.stroke(); }
+          for (let y = gy; y <= gy + gh; y += 22) { ctx.beginPath(); ctx.moveTo(gx, y); ctx.lineTo(gx + gw, y); ctx.stroke(); }
+          // Red-Blue anaglyph zone
+          ctx.fillStyle = 'rgba(239,68,68,0.34)'; ctx.fillRect(gx + gw * 0.08, gy + gh * 0.1, gw * 0.38, gh * 0.8);
+          ctx.fillStyle = 'rgba(59,130,246,0.28)'; ctx.fillRect(gx + gw * 0.54, gy + gh * 0.1, gw * 0.38, gh * 0.8);
+          // Keeper silhouette
+          ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.arc(w * 0.5, gy + gh * 0.45, Math.min(w, h) * 0.035, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#0f172a'; ctx.fillRect(w * 0.47, gy + gh * 0.52, w * 0.06, gh * 0.4);
+          // Mode prompt
+          ctx.fillStyle = '#fff'; ctx.font = `800 ${Math.round(Math.min(w, h) * 0.05)}px sans-serif`; ctx.textAlign = 'center';
+          ctx.fillText(this.fbT > 0 ? this.feedback : (this.mode === 'shoot' ? '开始射门 · 点击屏幕起脚' : '开始守门 · 点击黄圈扑救'), w * 0.5, h * 0.14);
+          if (this.mode === 'shoot') {
+            ctx.strokeStyle = '#fde047'; ctx.lineWidth = 5;
+            ctx.beginPath(); ctx.arc(this.aimX * w, this.aimY * h, Math.min(w, h) * 0.055, 0, Math.PI * 2); ctx.stroke();
+            // Football
+            ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(w * 0.5, h * 0.84, Math.min(w, h) * 0.05, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3; ctx.stroke();
+          } else {
+            ctx.save(); ctx.setLineDash([10, 8]); ctx.strokeStyle = '#fde047'; ctx.lineWidth = 5;
+            ctx.beginPath(); ctx.arc(this.saveX * w, this.saveY * h, Math.min(w, h) * (this.slowHint ? 0.11 : 0.085), 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+          }
+        }
+      };
+
+      if (type === 'pipes') return {
+        grid: [], emptyIdx: 0, solMove: -1, previewT: 2.0, rolling: false, rollT: 0, path: [],
+        loadLevel(lv) {
+          // 4x4 sliding pipe puzzles guaranteed 1-3 moves from solved!
+          // Tile types: 'S' start(top-left), 'E' end(bottom-right), 'H' horiz, 'V' vert, 'L' corner, 'B' blocker, '' empty
+          this.previewT = 2.0; this.rolling = false; this.rollT = 0; this.solMove = -1;
+          // Simple clean L-path: (0,0)->(1,0)->(2,0)->(3,0)->(3,1)->(3,2)->(3,3)
+          this.path = [[0,0],[1,0],[2,0],[3,0],[3,1],[3,2],[3,3]];
+          this.grid = Array(16).fill('B');
+          this.grid[0] = 'S'; this.grid[4] = 'V'; this.grid[8] = 'V'; this.grid[12] = 'L';
+          this.grid[13] = 'H'; this.grid[14] = 'H'; this.grid[15] = 'E';
+          // Create 1 to 3 deterministic scrambles
+          const swaps = lv === 1 ? [[13, 9]] : lv === 2 ? [[13, 9], [8, 9]] : [[14, 10], [13, 9], [8, 9]];
+          this.grid[9] = ''; this.emptyIdx = 9;
+          if (lv >= 3) { this.grid[10] = ''; this.grid[9] = 'B'; this.emptyIdx = 10; }
+          swaps.forEach(([from, to]) => {
+            if (this.grid[to] === '') { this.grid[to] = this.grid[from]; this.grid[from] = ''; this.emptyIdx = from; }
+          });
+          host.setLevelMeta(`管道拼图`, 55);
+        },
+        isSolved() {
+          return this.grid[0] === 'S' && this.grid[4] === 'V' && this.grid[8] === 'V' && this.grid[12] === 'L' && this.grid[13] === 'H' && this.grid[14] === 'H' && this.grid[15] === 'E';
+        },
+        onHint() {
+          // Highlight a tile adjacent to empty that belongs in empty
+          const r = Math.floor(this.emptyIdx / 4), c = this.emptyIdx % 4;
+          const adj = [[-1,0],[1,0],[0,-1],[0,1]].map(([dr, dc]) => (r + dr >= 0 && r + dr < 4 && c + dc >= 0 && c + dc < 4) ? (r + dr) * 4 + (c + dc) : -1).filter(i => i >= 0);
+          for (const a of adj) {
+            if (['V', 'H', 'L'].includes(this.grid[a])) { this.solMove = a; SoundFX.tone(660, 0.12); return; }
+          }
+        },
+        box(w, h) { const s = Math.min(w, h) * 0.78; return { x: (w - s) / 2, y: (h - s) / 2, s, cell: s / 4 }; },
+        onDown(x, y, w, h) {
+          if (this.rolling) return;
+          const b = this.box(w, h);
+          const c = Math.floor((x - b.x) / b.cell), r = Math.floor((y - b.y) / b.cell);
+          if (c < 0 || c > 3 || r < 0 || r > 3) return;
+          const idx = r * 4 + c;
+          if (this.grid[idx] === 'S' || this.grid[idx] === 'E' || this.grid[idx] === '') return;
+          const er = Math.floor(this.emptyIdx / 4), ec = this.emptyIdx % 4;
+          if (Math.abs(r - er) + Math.abs(c - ec) === 1) {
+            this.grid[this.emptyIdx] = this.grid[idx]; this.grid[idx] = ''; this.emptyIdx = idx; this.solMove = -1;
+            SoundFX.ok();
+            if (this.isSolved()) { this.rolling = true; this.rollT = 0; }
+          } else { SoundFX.wrong(); }
+        },
+        onMove() {}, onUp() {},
+        update(dt) {
+          if (this.previewT > 0) this.previewT = Math.max(0, this.previewT - dt);
+          if (this.rolling) {
+            this.rollT += dt * 2.2;
+            if (this.rollT >= this.path.length - 1) { this.rolling = false; host.addStars(8); host.clearLevel(); }
+          }
+        },
+        render(ctx, w, h, t) {
+          ctx.fillStyle = '#4d7c0f'; ctx.fillRect(0, 0, w, h);
+          const b = this.box(w, h);
+          ctx.fillStyle = '#451a03'; ctx.fillRect(b.x - 10, b.y - 10, b.s + 20, b.s + 20);
+          for (let i = 0; i < 16; i++) {
+            const r = Math.floor(i / 4), c = i % 4, tx = b.x + c * b.cell, ty = b.y + r * b.cell, tp = this.grid[i];
+            if (tp === '') { ctx.fillStyle = '#291509'; ctx.fillRect(tx + 3, ty + 3, b.cell - 6, b.cell - 6); continue; }
+            ctx.fillStyle = tp === 'B' ? '#78350f' : '#a855f7';
+            ctx.fillRect(tx + 3, ty + 3, b.cell - 6, b.cell - 6);
+            if (i === this.solMove) { ctx.strokeStyle = '#fde047'; ctx.lineWidth = 5; ctx.strokeRect(tx + 5, ty + 5, b.cell - 10, b.cell - 10); }
+            // Draw track groove
+            ctx.strokeStyle = '#1f2937'; ctx.lineWidth = b.cell * 0.28; ctx.lineCap = 'round';
+            const cx = tx + b.cell / 2, cy = ty + b.cell / 2;
+            if (tp === 'S') { ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx, ty + b.cell); ctx.stroke(); ctx.fillStyle = '#e879f9'; ctx.beginPath(); ctx.arc(cx, cy, b.cell * 0.18, 0, Math.PI * 2); ctx.fill(); }
+            if (tp === 'E') { ctx.beginPath(); ctx.moveTo(tx, cy); ctx.lineTo(cx, cy); ctx.stroke(); ctx.fillStyle = '#fde047'; ctx.font = `900 ${Math.round(b.cell * 0.38)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('🏁', cx, cy); }
+            if (tp === 'V') { ctx.beginPath(); ctx.moveTo(cx, ty); ctx.lineTo(cx, ty + b.cell); ctx.stroke(); }
+            if (tp === 'H') { ctx.beginPath(); ctx.moveTo(tx, cy); ctx.lineTo(tx + b.cell, cy); ctx.stroke(); }
+            if (tp === 'L') { ctx.beginPath(); ctx.moveTo(cx, ty); ctx.lineTo(cx, cy); ctx.lineTo(tx + b.cell, cy); ctx.stroke(); }
+          }
+          // Golden start preview
+          if (this.previewT > 0) {
+            ctx.save(); ctx.strokeStyle = `rgba(253,224,71,${Math.min(0.85, this.previewT)})`; ctx.lineWidth = b.cell * 0.2; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+            ctx.beginPath();
+            this.path.forEach(([r, c], idx) => { const x = b.x + (c + 0.5) * b.cell, y = b.y + (r + 0.5) * b.cell; idx ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
+            ctx.stroke(); ctx.restore();
+          }
+          // Rolling ball
+          if (this.rolling) {
+            const seg = Math.min(this.path.length - 2, Math.floor(this.rollT)), frac = this.rollT - seg;
+            const [r1, c1] = this.path[seg], [r2, c2] = this.path[seg + 1];
+            const bx = b.x + (c1 + (c2 - c1) * frac + 0.5) * b.cell, by = b.y + (r1 + (r2 - r1) * frac + 0.5) * b.cell;
+            ctx.fillStyle = '#f43f5e'; ctx.beginPath(); ctx.arc(bx, by, b.cell * 0.2, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+      };
+
+      if (type === 'bricks') return {
+        padX: 0.5, padW: 0.22, bx: 0.5, by: 0.72, vx: 0.32, vy: -0.45, bricks: [], hintOn: false,
+        loadLevel(lv) {
+          this.padX = 0.5; this.padW = 0.22; this.bx = 0.5; this.by = 0.72;
+          this.vx = (0.28 + lv * 0.03) * (Math.random() < 0.5 ? 1 : -1); this.vy = -(0.42 + lv * 0.03);
+          this.hintOn = false; this.bricks = [];
+          const rows = 2 + Math.min(3, lv), cols = 5;
+          for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) this.bricks.push({ x: 0.1 + c * 0.165, y: 0.12 + r * 0.08, w: 0.145, h: 0.055, alive: true, color: r % 2 === 0 ? '#ef4444' : '#0284c7' });
+          host.setLevelMeta(`砖块阵列`, 65);
+        },
+        onHint() { this.hintOn = true; this.padW = 0.34; SoundFX.tone(660, 0.12); },
+        onDown(x, y, w) { this.padX = Math.max(this.padW / 2, Math.min(1 - this.padW / 2, x / w)); },
+        onMove(x, y, w) { this.padX = Math.max(this.padW / 2, Math.min(1 - this.padW / 2, x / w)); },
+        onUp() {},
+        update(dt) {
+          this.bx += this.vx * dt; this.by += this.vy * dt;
+          if (this.bx < 0.04 || this.bx > 0.96) { this.vx *= -1; this.bx = Math.max(0.04, Math.min(0.96, this.bx)); }
+          if (this.by < 0.04) { this.vy = Math.abs(this.vy); }
+          if (this.by > 0.84 && this.by < 0.9 && Math.abs(this.bx - this.padX) < this.padW * 0.58) {
+            this.vy = -Math.abs(this.vy); this.vx += (this.bx - this.padX) * 1.4; SoundFX.tone(440, 0.08);
+          }
+          if (this.by > 1.02) { this.bx = this.padX; this.by = 0.72; this.vy = -Math.abs(this.vy); SoundFX.wrong(); }
+          let left = 0;
+          this.bricks.forEach(bk => {
+            if (!bk.alive) return;
+            if (this.bx > bk.x && this.bx < bk.x + bk.w && this.by > bk.y && this.by < bk.y + bk.h) {
+              bk.alive = false; this.vy *= -1; host.addStars(2); SoundFX.ok();
+            }
+            if (bk.alive) left++;
+          });
+          if (left === 0) host.clearLevel();
+        },
+        render(ctx, w, h, t) {
+          drawGrating(ctx, w, h, t, Math.floor(t / 7), 0.9);
+          ctx.fillStyle = 'rgba(15,23,42,0.58)'; ctx.fillRect(0, 0, w, h);
+          this.bricks.forEach(bk => {
+            if (!bk.alive) return;
+            ctx.fillStyle = bk.color; ctx.fillRect(bk.x * w, bk.y * h, bk.w * w, bk.h * h);
+            ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.strokeRect(bk.x * w, bk.y * h, bk.w * w, bk.h * h);
+          });
+          ctx.fillStyle = '#fde047'; ctx.fillRect((this.padX - this.padW / 2) * w, h * 0.86, this.padW * w, h * 0.032);
+          ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(this.bx * w, this.by * h, Math.min(w, h) * 0.025, 0, Math.PI * 2); ctx.fill();
+        }
+      };
+
+      if (type === 'cards') return {
+        animals: [{n:'鼠',r:1,e:'🐭'},{n:'猫',r:2,e:'🐱'},{n:'狗',r:3,e:'🐶'},{n:'狼',r:4,e:'🐺'},{n:'豹',r:5,e:'🐆'},{n:'虎',r:6,e:'🐯'},{n:'狮',r:7,e:'🦁'},{n:'象',r:8,e:'🐘'}],
+        hand: [], opp: null, wins: 0, goal: 4, hintIdx: -1, msg: '点击下方一张红蓝卡牌出战', msgT: 0,
+        beats(a, b) { if (a.r === 1 && b.r === 8) return 1; if (a.r === 8 && b.r === 1) return -1; return a.r > b.r ? 1 : a.r < b.r ? -1 : 0; },
+        deal() {
+          this.opp = this.animals[Math.floor(Math.random() * 8)];
+          this.hand = [0, 1, 2].map(() => this.animals[Math.floor(Math.random() * 8)]);
+          // Guarantee at least one winning card
+          if (!this.hand.some(c => this.beats(c, this.opp) > 0)) {
+            const win = this.animals.find(c => this.beats(c, this.opp) > 0);
+            this.hand[Math.floor(Math.random() * 3)] = win;
+          }
+          this.hintIdx = -1;
+        },
+        loadLevel(lv) { this.wins = 0; this.goal = 4; this.msg = '选一张能赢对手的卡牌！'; this.deal(); host.setLevelMeta(`斗兽棋对决`, 50); },
+        onHint() { this.hintIdx = this.hand.findIndex(c => this.beats(c, this.opp) > 0); SoundFX.tone(660, 0.12); },
+        cardRects(w, h) {
+          const cw = Math.min(w * 0.22, 140), ch = Math.min(h * 0.28, 165), gap = cw * 0.18;
+          const startX = (w - (cw * 3 + gap * 2)) / 2, y = h * 0.64;
+          return [0, 1, 2].map(i => ({ x: startX + i * (cw + gap), y, w: cw, h: ch }));
+        },
+        onDown(x, y, w, h) {
+          const rects = this.cardRects(w, h);
+          rects.forEach((rc, i) => {
+            if (x >= rc.x && x <= rc.x + rc.w && y >= rc.y && y <= rc.y + rc.h) {
+              const res = this.beats(this.hand[i], this.opp);
+              if (res > 0) {
+                this.wins++; host.addStars(4); SoundFX.ok(); this.msg = `🎉 ${this.hand[i].n} 战胜了 ${this.opp.n}！`;
+                if (this.wins >= this.goal) host.clearLevel(); else this.deal();
+              } else if (res === 0) {
+                host.addStars(1); SoundFX.tone(520, 0.12); this.msg = `平局！再选一张试试`; this.deal();
+              } else {
+                SoundFX.wrong(); this.msg = `${this.opp.n} 比 ${this.hand[i].n} 大，换一张！`;
+              }
+            }
+          });
+        },
+        onMove() {}, onUp() {}, update() {},
+        render(ctx, w, h) {
+          ctx.fillStyle = '#14532d'; ctx.fillRect(0, 0, w, h);
+          // Hierarchy hint on left
+          ctx.fillStyle = 'rgba(255,255,255,0.75)'; ctx.font = `700 ${Math.round(Math.min(w, h) * 0.028)}px sans-serif`; ctx.textAlign = 'left';
+          ctx.fillText('象>狮>虎>豹>狼>狗>猫>鼠>象', 16, 30);
+          // Message
+          ctx.fillStyle = '#fde047'; ctx.font = `800 ${Math.round(Math.min(w, h) * 0.044)}px sans-serif`; ctx.textAlign = 'center';
+          ctx.fillText(this.msg, w * 0.5, h * 0.13);
+          // Opponent card
+          const ow = Math.min(w * 0.22, 140), oh = Math.min(h * 0.28, 165);
+          const ox = w / 2 - ow / 2, oy = h * 0.2;
+          ctx.fillStyle = '#f59e0b'; ctx.fillRect(ox, oy, ow, oh);
+          ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.strokeRect(ox, oy, ow, oh);
+          ctx.fillStyle = '#1e293b'; ctx.font = `900 ${Math.round(oh * 0.38)}px sans-serif`; ctx.fillText(this.opp.e, w / 2, oy + oh * 0.48);
+          ctx.font = `800 ${Math.round(oh * 0.18)}px sans-serif`; ctx.fillText(`对手：${this.opp.n}`, w / 2, oy + oh * 0.8);
+          // Player anaglyph red-blue cards
+          this.cardRects(w, h).forEach((rc, i) => {
+            const c = this.hand[i];
+            ctx.fillStyle = '#2563eb'; ctx.fillRect(rc.x, rc.y, rc.w, rc.h);
+            ctx.fillStyle = 'rgba(239,68,68,0.52)'; ctx.fillRect(rc.x + rc.w * 0.12, rc.y + rc.h * 0.08, rc.w * 0.76, rc.h * 0.84);
+            ctx.strokeStyle = i === this.hintIdx ? '#fde047' : '#ffffff'; ctx.lineWidth = i === this.hintIdx ? 6 : 3;
+            ctx.strokeRect(rc.x, rc.y, rc.w, rc.h);
+            ctx.fillStyle = '#fff'; ctx.font = `900 ${Math.round(rc.h * 0.36)}px sans-serif`; ctx.fillText(c.e, rc.x + rc.w / 2, rc.y + rc.h * 0.46);
+            ctx.font = `800 ${Math.round(rc.h * 0.2)}px sans-serif`; ctx.fillText(c.n, rc.x + rc.w / 2, rc.y + rc.h * 0.8);
+          });
+        }
+      };
+
+      // Day 7: 'maze' — 步步为营光栅迷宫
+      return {
+        path: [], posIdx: 0, hintOn: false,
+        loadLevel(lv) {
+          this.posIdx = 0; this.hintOn = false;
+          // Generate clean non-overlapping winding path on 6x5 grid
+          const presets = [
+            [[0,0],[1,0],[2,0],[2,1],[2,2],[3,2],[4,2],[4,3],[5,3]],
+            [[0,4],[0,3],[0,2],[1,2],[2,2],[2,1],[3,1],[4,1],[4,2],[4,3],[5,3]],
+            [[0,0],[0,1],[1,1],[2,1],[2,0],[3,0],[4,0],[4,1],[4,2],[3,2],[3,3],[4,3],[5,3]]
+          ];
+          this.path = presets[(lv - 1) % presets.length];
+          host.setLevelMeta(`步步为营`, 45);
+        },
+        onHint() { this.hintOn = true; SoundFX.tone(660, 0.12); },
+        gridBox(w, h) { const cell = Math.min((w * 0.84) / 6, (h * 0.76) / 5); return { x: (w - cell * 6) / 2, y: (h - cell * 5) / 2, cell }; },
+        onDown(x, y, w, h) {
+          const g = this.gridBox(w, h), c = Math.floor((x - g.x) / g.cell), r = Math.floor((y - g.y) / g.cell);
+          const next = this.path[this.posIdx + 1];
+          if (next && next[0] === c && next[1] === r) {
+            this.posIdx++; host.addStars(2); SoundFX.ok();
+            if (this.posIdx === this.path.length - 1) host.clearLevel();
+          } else { SoundFX.wrong(); }
+        },
+        onMove(x, y, w, h) {
+          const g = this.gridBox(w, h), c = Math.floor((x - g.x) / g.cell), r = Math.floor((y - g.y) / g.cell);
+          const next = this.path[this.posIdx + 1];
+          if (next && next[0] === c && next[1] === r) {
+            this.posIdx++; host.addStars(2); SoundFX.ok();
+            if (this.posIdx === this.path.length - 1) host.clearLevel();
+          }
+        },
+        onUp() {}, update() {},
+        render(ctx, w, h, t) {
+          drawGrating(ctx, w, h, t, Math.floor(t / 6), 1.0);
+          const g = this.gridBox(w, h);
+          this.path.forEach(([c, r], idx) => {
+            const tx = g.x + c * g.cell, ty = g.y + r * g.cell;
+            ctx.fillStyle = idx <= this.posIdx ? '#0ea5a0' : (this.hintOn && idx <= this.posIdx + 2 ? '#f59e0b' : '#334155');
+            ctx.fillRect(tx + 3, ty + 3, g.cell - 6, g.cell - 6);
+            ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.strokeRect(tx + 3, ty + 3, g.cell - 6, g.cell - 6);
+            if (idx === this.path.length - 1) {
+              ctx.font = `900 ${Math.round(g.cell * 0.5)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+              ctx.fillText('🏆', tx + g.cell / 2, ty + g.cell / 2);
+            } else if (idx > this.posIdx) {
+              ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(tx + g.cell / 2, ty + g.cell / 2, g.cell * 0.14, 0, Math.PI * 2); ctx.fill();
+            }
+          });
+          const [pc, pr] = this.path[this.posIdx];
+          ctx.font = `900 ${Math.round(g.cell * 0.56)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText('🥕', g.x + (pc + 0.5) * g.cell, g.y + (pr + 0.5) * g.cell);
+        }
+      };
+    }
+
+    /* ================= RUNTIME HOST FOR ANY DAY ================= */
+    const AppRuntime = {
+      currentDay: null,
+      activeScreen: 'hub',
+      previewRaf: null,
+      demoRaf: null,
+
+      // Tablet state
+      tCanvas: null, tCtx: null, tRaf: null, tRun: false, tPause: false, tStarted: false,
+      tRem: 600, tLast: 0, tAnim: 0, level: 1, stars: 0, lvElapsed: 0, lvTimeout: 45,
+      usedHint: false, timedOut: false, stats: { independent: 0, hinted: 0, timeout: 0 },
+      ctrl: null, lock: false,
+
+      // VR state
+      vCanvas: null, vCtx: null, vRaf: null, vRun: false, vPause: false, vElapsed: 0, vLast: 0,
+
+      init(isSingleDayMode, dayObj) {
+        this.isSingleDayMode = isSingleDayMode;
+        this.tCanvas = document.getElementById('tablet-canvas');
+        this.tCtx = this.tCanvas.getContext('2d');
+        this.vCanvas = document.getElementById('vr-canvas');
+        this.vCtx = this.vCanvas.getContext('2d');
+        this.bindCanvasEvents();
+        this.bindUI();
+        if (isSingleDayMode) {
+          this.selectDay(dayObj, true);
+        } else {
+          this.renderHubCards();
+          this.showScreen('hub');
+        }
+      },
+
+      selectDay(dayObj, stayOnDayHome = true) {
+        this.currentDay = dayObj;
+        document.getElementById('day-badge-label').textContent = dayObj.label;
+        document.getElementById('day-heading').textContent = `视力训练 · 第 ${dayObj.day} 天`;
+        document.getElementById('t-card-title').textContent = dayObj.tabletTitle;
+        document.getElementById('t-card-desc').textContent = dayObj.tabletDesc;
+        document.getElementById('t-card-chips').innerHTML = dayObj.tabletTags.map(x => `<span class="chip">${x}</span>`).join('');
+        document.getElementById('v-card-title').textContent = dayObj.vrTitle;
+        document.getElementById('v-card-desc').textContent = dayObj.vrDesc;
+        document.getElementById('v-card-chips').innerHTML = dayObj.vrTags.map(x => `<span class="chip">${x}</span>`).join('');
+        this.refreshDoneBadges();
+        if (stayOnDayHome) this.showScreen('day');
+      },
+
+      refreshDoneBadges() {
+        const p = loadProgress();
+        if (this.currentDay) {
+          const d = p[this.currentDay.day] || {};
+          document.getElementById('t-done-badge').classList.toggle('show', !!d.tablet);
+          document.getElementById('v-done-badge').classList.toggle('show', !!d.vr);
+        }
+        if (!this.isSingleDayMode) this.renderHubCards();
+      },
+
+      renderHubCards() {
+        const grid = document.getElementById('hub-week-grid');
+        if (!grid) return;
+        const p = loadProgress();
+        grid.innerHTML = '';
+        DAYS_DATA.forEach(d => {
+          const st = p[d.day] || {};
+          const doneCount = (st.tablet ? 1 : 0) + (st.vr ? 1 : 0);
+          const el = document.createElement('div');
+          el.className = 'day-card';
+          el.innerHTML = `
+            <div class="day-card-top">
+              <span class="day-num">${d.label}</span>
+              <span class="day-status ${doneCount === 2 ? 'done' : ''}">${doneCount === 2 ? '已完成' : doneCount === 1 ? '完成 1/2' : '待开始'}</span>
+            </div>
+            <h3>${d.tabletShort} + ${d.vrShort}</h3>
+            <div class="day-sub">平板：${d.tabletTitle}<br/>VR：${d.vrTitle}</div>
+          `;
+          el.addEventListener('click', () => this.selectDay(d, true));
+          grid.appendChild(el);
+        });
+      },
+
+      showScreen(name) {
+        this.activeScreen = name;
+        ['hub', 'day', 'tablet', 'vr'].forEach(k => {
+          const el = document.getElementById(`${k}-screen`);
+          if (el) el.classList.toggle('active', k === name);
+        });
+        if (name === 'day') {
+          this.stopTablet(); this.stopVR(); this.startDayPreviews();
+        } else if (name === 'hub') {
+          this.stopTablet(); this.stopVR(); this.stopDayPreviews(); this.renderHubCards();
+        } else {
+          this.stopDayPreviews();
+        }
+      },
+
+      startDayPreviews() {
+        this.stopDayPreviews();
+        const tc = document.getElementById('preview-t-canvas'), vc = document.getElementById('preview-v-canvas');
+        const loop = (ts) => {
+          if (this.activeScreen !== 'day' || !this.currentDay) return;
+          const t = ts / 1000;
+          [tc, vc].forEach((c, idx) => {
+            const rect = c.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const w = Math.max(2, Math.round(rect.width * dpr)), h = Math.max(2, Math.round(rect.height * dpr));
+            if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+            const ctx = c.getContext('2d');
+            if (idx === 0) {
+              drawGrating(ctx, w, h, t, (this.currentDay.day + Math.floor(t / 4)) % 5, 0.9);
+              ctx.fillStyle = 'rgba(15,23,42,0.45)'; ctx.fillRect(0, 0, w, h);
+              ctx.fillStyle = '#fff'; ctx.font = `900 ${Math.round(h * 0.17)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+              ctx.fillText(this.currentDay.tabletShort, w / 2, h / 2);
+            } else {
+              renderVRFrame(ctx, w, h, t, 600, this.currentDay.vrTheme);
+            }
+          });
+          this.previewRaf = requestAnimationFrame(loop);
+        };
+        this.previewRaf = requestAnimationFrame(loop);
+      },
+      stopDayPreviews() { if (this.previewRaf) cancelAnimationFrame(this.previewRaf); this.previewRaf = null; },
+
+      /* ---- TABLET FLOW ---- */
+      openTabletDemo() {
+        this.tRem = 600; this.level = 1; this.stars = 0; this.stats = { independent: 0, hinted: 0, timeout: 0 };
+        this.tStarted = false; this.tPause = true; this.tRun = true; this.lock = false;
+        this.ctrl = createGameController(this.currentDay.tabletType, this);
+        this.loadTabletLevel(1);
+        document.getElementById('tablet-screen').classList.remove('immersive');
+        this.showScreen('tablet');
+        this.resizeTablet();
+        this.ctrl.render(this.tCtx, this.tCanvas.width, this.tCanvas.height, 0);
+        document.getElementById('demo-title').textContent = `${this.currentDay.tabletShort} · 动作示范`;
+        document.getElementById('demo-desc').textContent = this.currentDay.tabletHint;
+        document.getElementById('tablet-demo-modal').classList.add('open');
+        this.startDemoLoop();
+      },
+
+      startDemoLoop() {
+        if (this.demoRaf) cancelAnimationFrame(this.demoRaf);
+        const c = document.getElementById('demo-anim-canvas');
+        const loop = (ts) => {
+          if (!document.getElementById('tablet-demo-modal').classList.contains('open')) return;
+          const t = ts / 1000, rect = c.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
+          const w = Math.max(2, Math.round(rect.width * dpr)), h = Math.max(2, Math.round(rect.height * dpr));
+          if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+          const ctx = c.getContext('2d');
+          drawGrating(ctx, w, h, t, Math.floor(t / 3) % 3, 0.85);
+          ctx.fillStyle = 'rgba(15,23,42,0.52)'; ctx.fillRect(0, 0, w, h);
+          ctx.fillStyle = '#fde047'; ctx.font = `900 ${Math.round(h * 0.16)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(this.currentDay.tabletTitle, w / 2, h * 0.42);
+          ctx.fillStyle = '#fff'; ctx.font = `700 ${Math.round(h * 0.1)}px sans-serif`;
+          ctx.fillText('保持 40–60 cm 观看距离 · 佩戴日常矫正眼镜', w / 2, h * 0.66);
+          this.demoRaf = requestAnimationFrame(loop);
+        };
+        this.demoRaf = requestAnimationFrame(loop);
+      },
+
+      startTabletPlay() {
+        SoundFX.ensure();
+        if (this.demoRaf) cancelAnimationFrame(this.demoRaf);
+        document.getElementById('tablet-demo-modal').classList.remove('open');
+        document.getElementById('tablet-pause-modal').classList.remove('open');
+        document.getElementById('tablet-finish-modal').classList.remove('open');
+        this.tStarted = true; this.tPause = false; this.tRun = true; this.tLast = performance.now();
+        this.resizeTablet();
+        if (this.tRaf) cancelAnimationFrame(this.tRaf);
+        const loop = (now) => {
+          if (!this.tRun) return;
+          const dt = Math.min(0.1, (now - this.tLast) / 1000); this.tLast = now;
+          if (!this.tPause) {
+            this.tAnim += dt;
+            this.tRem = Math.max(0, this.tRem - dt);
+            if (!this.lock) {
+              this.lvElapsed += dt;
+              if (!this.timedOut && this.lvElapsed >= this.lvTimeout) { this.timedOut = true; this.ctrl.onHint(); }
+              this.ctrl.update(dt);
+            }
+            this.updateTabletTimer();
+            if (this.tRem <= 0) { this.finishTablet(); return; }
+          }
+          this.ctrl.render(this.tCtx, this.tCanvas.width, this.tCanvas.height, this.tAnim);
+          this.tRaf = requestAnimationFrame(loop);
+        };
+        this.tRaf = requestAnimationFrame(loop);
+      },
+
+      stopTablet() {
+        this.tRun = false; this.tPause = true;
+        if (this.tRaf) cancelAnimationFrame(this.tRaf);
+        if (this.demoRaf) cancelAnimationFrame(this.demoRaf);
+        this.tRaf = null;
+        ['tablet-demo-modal', 'tablet-pause-modal', 'tablet-finish-modal'].forEach(id => document.getElementById(id).classList.remove('open'));
+        document.getElementById('level-banner').classList.remove('show');
+      },
+
+      setLevelMeta(name, timeout) {
+        this.lvTimeout = timeout;
+        document.getElementById('hud-stars').textContent = this.stars;
+        document.getElementById('hud-level').textContent = this.level;
+        document.getElementById('hud-shape').textContent = `· ${name}`;
+      },
+      addStars(n) { this.stars += n; document.getElementById('hud-stars').textContent = this.stars; },
+      loadTabletLevel(lv) {
+        this.level = lv; this.usedHint = false; this.timedOut = false; this.lvElapsed = 0;
+        this.ctrl.loadLevel(lv); this.updateTabletTimer();
+      },
+      clearLevel() {
+        if (this.lock) return;
+        this.lock = true;
+        if (this.timedOut) this.stats.timeout++; else if (this.usedHint) this.stats.hinted++; else this.stats.independent++;
+        this.addStars(5); SoundFX.levelUp();
+        const nextLv = this.level + 1;
+        document.getElementById('banner-big').textContent = '恭喜过关！';
+        document.getElementById('banner-sub').textContent = `LV UP · 第 ${nextLv} 关`;
+        const b = document.getElementById('level-banner'); b.classList.add('show');
+        setTimeout(() => {
+          if (!this.tRun) return;
+          b.classList.remove('show'); this.loadTabletLevel(nextLv); this.lock = false;
+        }, 1200);
+      },
+      pauseTablet() {
+        this.tPause = true;
+        document.getElementById('pause-indep').textContent = this.stats.independent;
+        document.getElementById('pause-hinted').textContent = this.stats.hinted;
+        document.getElementById('pause-timeout').textContent = this.stats.timeout;
+        document.getElementById('tablet-pause-modal').classList.add('open');
+      },
+      resumeTablet() {
+        document.getElementById('tablet-pause-modal').classList.remove('open');
+        document.getElementById('tablet-demo-modal').classList.remove('open');
+        if (this.demoRaf) cancelAnimationFrame(this.demoRaf);
+        this.tPause = false; this.tLast = performance.now();
+      },
+      finishTablet() {
+        this.tRun = false; this.tPause = true;
+        markDone(this.currentDay.day, 'tablet'); this.refreshDoneBadges(); SoundFX.complete();
+        document.getElementById('finish-stars').textContent = this.stars;
+        document.getElementById('finish-level').textContent = this.level;
+        document.getElementById('finish-indep').textContent = this.stats.independent;
+        document.getElementById('finish-hinted').textContent = this.stats.hinted;
+        document.getElementById('finish-timeout').textContent = this.stats.timeout;
+        document.getElementById('tablet-finish-modal').classList.add('open');
+      },
+      resizeTablet() {
+        const rect = this.tCanvas.parentElement.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
+        this.tCanvas.width = Math.max(2, Math.round(rect.width * dpr));
+        this.tCanvas.height = Math.max(2, Math.round(rect.height * dpr));
+      },
+      updateTabletTimer() {
+        const s = Math.ceil(this.tRem);
+        document.getElementById('tablet-timer').textContent = `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+      },
+
+      /* ---- VR FLOW ---- */
+      openVRIntro() {
+        this.vElapsed = 0; this.vRun = false; this.vPause = true;
+        this.showScreen('vr'); this.resizeVR();
+        this.vCtx.fillStyle = '#000'; this.vCtx.fillRect(0, 0, this.vCanvas.width, this.vCanvas.height);
+        document.getElementById('vr-intro-modal').classList.add('open');
+      },
+      startVRPlay() {
+        SoundFX.ensure(); enterFullscreenSafe();
+        document.getElementById('vr-intro-modal').classList.remove('open');
+        document.getElementById('vr-finish-modal').classList.remove('open');
+        this.vRun = true; this.vPause = false; this.vLast = performance.now(); this.resizeVR();
+        if (this.vRaf) cancelAnimationFrame(this.vRaf);
+        const loop = (now) => {
+          if (!this.vRun) return;
+          const dt = Math.min(0.1, (now - this.vLast) / 1000); this.vLast = now;
+          if (!this.vPause) {
+            this.vElapsed = Math.min(600, this.vElapsed + dt);
+            renderVRFrame(this.vCtx, this.vCanvas.width, this.vCanvas.height, this.vElapsed, 600, this.currentDay.vrTheme);
+            if (this.vElapsed >= 600) {
+              this.vRun = false; markDone(this.currentDay.day, 'vr'); this.refreshDoneBadges(); SoundFX.complete();
+              document.getElementById('vr-finish-modal').classList.add('open'); return;
+            }
+          }
+          this.vRaf = requestAnimationFrame(loop);
+        };
+        this.vRaf = requestAnimationFrame(loop);
+      },
+      stopVR() {
+        this.vRun = false; this.vPause = true;
+        if (this.vRaf) cancelAnimationFrame(this.vRaf);
+        this.vRaf = null;
+        document.getElementById('vr-intro-modal').classList.remove('open');
+        document.getElementById('vr-finish-modal').classList.remove('open');
+      },
+      resizeVR() {
+        const rect = this.vCanvas.parentElement.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
+        this.vCanvas.width = Math.max(2, Math.round(rect.width * dpr));
+        this.vCanvas.height = Math.max(2, Math.round(rect.height * dpr));
+      },
+
+      bindCanvasEvents() {
+        const pos = (e) => {
+          const r = this.tCanvas.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
+          return { x: (e.clientX - r.left) * dpr, y: (e.clientY - r.top) * dpr };
+        };
+        this.tCanvas.addEventListener('pointerdown', (e) => {
+          if (!this.tRun || this.tPause || this.lock || !this.ctrl) return;
+          SoundFX.ensure(); this.tCanvas.setPointerCapture?.(e.pointerId);
+          const p = pos(e); this.ctrl.onDown(p.x, p.y, this.tCanvas.width, this.tCanvas.height);
+        });
+        this.tCanvas.addEventListener('pointermove', (e) => {
+          if (!this.tRun || this.tPause || this.lock || !this.ctrl) return;
+          const p = pos(e); this.ctrl.onMove(p.x, p.y, this.tCanvas.width, this.tCanvas.height);
+        });
+        const up = () => { if (this.ctrl) this.ctrl.onUp(); };
+        this.tCanvas.addEventListener('pointerup', up);
+        this.tCanvas.addEventListener('pointercancel', up);
+      },
+
+      bindUI() {
+        document.querySelectorAll('.js-fs').forEach(b => b.addEventListener('click', toggleFullscreen));
+        const backHub = document.getElementById('back-hub-btn');
+        if (backHub && !this.isSingleDayMode) backHub.addEventListener('click', () => this.showScreen('hub'));
+        document.getElementById('enter-tablet-btn').addEventListener('click', () => this.openTabletDemo());
+        document.getElementById('enter-vr-btn').addEventListener('click', () => this.openVRIntro());
+        document.getElementById('demo-back-btn').addEventListener('click', () => this.tStarted ? this.resumeTablet() : this.showScreen('day'));
+        document.getElementById('demo-start-btn').addEventListener('click', () => this.tStarted ? this.resumeTablet() : this.startTabletPlay());
+        document.getElementById('tablet-exit-btn').addEventListener('click', () => this.pauseTablet());
+        document.getElementById('tablet-hint-btn').addEventListener('click', () => { if (!this.tPause && this.ctrl) { this.usedHint = true; this.ctrl.onHint(); } });
+        document.getElementById('tablet-demo-btn').addEventListener('click', () => { this.tPause = true; document.getElementById('tablet-demo-modal').classList.add('open'); this.startDemoLoop(); });
+        document.getElementById('tablet-sound-btn').addEventListener('click', (e) => { SoundFX.enabled = !SoundFX.enabled; e.currentTarget.textContent = SoundFX.enabled ? '🔊' : '🔇'; });
+        document.getElementById('tablet-pause-btn').addEventListener('click', () => this.tPause ? this.resumeTablet() : this.pauseTablet());
+        document.getElementById('tablet-immersive-btn').addEventListener('click', () => {
+          document.getElementById('tablet-screen').classList.add('immersive');
+          setTimeout(() => this.resizeTablet(), 50);
+        });
+        document.getElementById('immersive-restore-btn').addEventListener('click', () => {
+          document.getElementById('tablet-screen').classList.remove('immersive');
+          setTimeout(() => this.resizeTablet(), 50);
+        });
+        document.getElementById('pause-exit-btn').addEventListener('click', () => this.showScreen('day'));
+        document.getElementById('pause-resume-btn').addEventListener('click', () => this.resumeTablet());
+        document.getElementById('finish-home-btn').addEventListener('click', () => this.showScreen('day'));
+        document.getElementById('finish-replay-btn').addEventListener('click', () => this.openTabletDemo());
+        document.getElementById('vr-intro-back-btn').addEventListener('click', () => this.showScreen('day'));
+        document.getElementById('vr-intro-start-btn').addEventListener('click', () => this.startVRPlay());
+        document.getElementById('vr-help-btn').addEventListener('click', () => { this.vPause = true; document.getElementById('vr-intro-modal').classList.add('open'); });
+        document.getElementById('vr-exit-btn').addEventListener('click', () => this.showScreen('day'));
+        document.getElementById('vr-finish-home-btn').addEventListener('click', () => this.showScreen('day'));
+        window.addEventListener('resize', () => {
+          if (this.activeScreen === 'tablet') this.resizeTablet();
+          if (this.activeScreen === 'vr') { this.resizeVR(); if (this.vRun) renderVRFrame(this.vCtx, this.vCanvas.width, this.vCanvas.height, this.vElapsed, 600, this.currentDay.vrTheme); }
+        });
+      }
+    };
+
+      window.onload = function () { AppRuntime.init(true, DAY_OBJ); };
+    })();
+  </script>
+</body>
+</html>

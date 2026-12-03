@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0ea5a0" />
+
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <title>视力训练主站 · Day 1–Day 7</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --ink: #162235;
+      --muted: #5a6a82;
+      --teal: #0ea5a0;
+      --indigo: #4f46e5;
+      --amber: #f59e0b;
+      --border: #dde6f0;
+      --radius: 20px;
+      --shadow: 0 12px 32px rgba(22, 34, 53, 0.08);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+      background: var(--bg); color: var(--ink);
+      font-family: "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+    }
+    .screen { position: fixed; inset: 0; display: none; flex-direction: column; width: 100%; height: 100%; overflow: hidden; }
+    .screen.active { display: flex; }
+
+    /* HOME & HUB */
+    .scroll-screen {
+      background: radial-gradient(circle at 12% 12%, #dff8f5 0%, transparent 42%),
+                  radial-gradient(circle at 88% 15%, #e4e8ff 0%, transparent 45%),
+                  var(--bg);
+      overflow-y: auto;
+    }
+    .wrap { width: 100%; max-width: 1040px; margin: 0 auto; padding: 18px 18px 32px; display: flex; flex-direction: column; gap: 18px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .badge {
+      background: linear-gradient(135deg, #0ea5a0, #0284c7); color: #fff;
+      font-weight: 800; font-size: 13px; letter-spacing: 0.04em;
+      padding: 6px 13px; border-radius: 999px; box-shadow: 0 6px 16px rgba(14,165,160,0.24);
+    }
+    .title { font-size: clamp(20px, 3vw, 25px); font-weight: 800; margin: 0; letter-spacing: -0.01em; }
+    .topbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pill-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      border: 1px solid var(--border); background: var(--surface); color: var(--ink);
+      font-size: 13px; font-weight: 700; padding: 8px 13px; border-radius: 999px;
+      cursor: pointer; text-decoration: none; transition: background 0.15s, transform 0.12s;
+    }
+    .pill-btn:hover { background: #eef4fa; }
+    .pill-btn:active { transform: scale(0.97); }
+
+    /* WEEK STRIP */
+    .week-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+    .day-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+      padding: 15px; box-shadow: 0 6px 20px rgba(22,34,53,0.06);
+      display: flex; flex-direction: column; gap: 10px; cursor: pointer;
+      text-decoration: none; color: inherit; transition: transform 0.18s, box-shadow 0.18s, border-color 0.18s;
+    }
+    .day-card:hover { transform: translateY(-2px); box-shadow: 0 14px 28px rgba(22,34,53,0.11); border-color: #93c5fd; }
+    .day-card-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .day-num { font-size: 12px; font-weight: 800; color: #0284c7; background: #e0f2fe; padding: 3px 9px; border-radius: 999px; }
+    .day-status { font-size: 11px; font-weight: 700; color: #64748b; background: #f1f5f9; padding: 3px 8px; border-radius: 999px; }
+    .day-status.done { color: #047857; background: #d1fae5; }
+    .day-card h3 { margin: 0; font-size: 16px; font-weight: 800; }
+    .day-sub { font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+
+    /* TWO-CARD DAY LAUNCHER */
+    .cards-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    @media (max-width: 720px) { .cards-grid { grid-template-columns: 1fr; } }
+    .mode-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      box-shadow: var(--shadow); padding: 16px; display: flex; flex-direction: column; gap: 12px;
+    }
+    .card-preview {
+      position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 14px;
+      overflow: hidden; background: #0f172a; border: 1px solid rgba(22,34,53,0.08);
+    }
+    .card-preview canvas { width: 100%; height: 100%; display: block; }
+    .card-tag {
+      position: absolute; top: 10px; left: 10px; background: rgba(15,23,42,0.78); color: #fff;
+      font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+    }
+    .card-duration {
+      position: absolute; top: 10px; right: 10px; background: rgba(255,255,255,0.92); color: var(--ink);
+      font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+    }
+    .card-title { margin: 0; font-size: 18px; font-weight: 800; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .done-pill { font-size: 12px; font-weight: 700; color: #047857; background: #d1fae5; padding: 3px 9px; border-radius: 999px; display: none; }
+    .done-pill.show { display: inline-block; }
+    .card-desc { margin: 0; font-size: 13.5px; line-height: 1.55; color: var(--muted); flex: 1; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip { font-size: 12px; font-weight: 600; color: #334155; background: #eef3f9; padding: 4px 9px; border-radius: 8px; }
+    .primary-btn {
+      width: 100%; border: none; border-radius: 14px; padding: 13px 16px;
+      font-size: 15.5px; font-weight: 800; color: #fff; cursor: pointer;
+      transition: transform 0.14s, filter 0.14s;
+    }
+    .primary-btn:hover { filter: brightness(1.06); }
+    .primary-btn:active { transform: scale(0.985); }
+    .btn-tablet { background: linear-gradient(135deg, #0ea5a0, #0284c7); box-shadow: 0 8px 18px rgba(2,132,199,0.24); }
+    .btn-vr { background: linear-gradient(135deg, #4f46e5, #7c3aed); box-shadow: 0 8px 18px rgba(79,70,229,0.24); }
+    .note { text-align: center; font-size: 13px; color: var(--muted); margin: 2px 0 0; }
+
+    /* TABLET STAGE */
+    #tablet-screen { background: #111827; }
+    .hud-bar {
+      position: relative; z-index: 20; height: 56px; padding: 0 10px;
+      background: rgba(15,23,42,0.9); backdrop-filter: blur(8px);
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      color: #fff; border-bottom: 1px solid rgba(255,255,255,0.12); flex-shrink: 0;
+      transition: height 0.2s, opacity 0.2s;
+    }
+    #tablet-screen.immersive .hud-bar { display: none; }
+    .immersive-restore {
+      position: fixed; top: 10px; right: 10px; z-index: 35; display: none;
+      border: 1px solid rgba(255,255,255,0.3); background: rgba(15,23,42,0.75); color: #fff;
+      padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    #tablet-screen.immersive .immersive-restore { display: inline-flex; align-items: center; gap: 5px; }
+    .hud-group { display: flex; align-items: center; gap: 6px; min-width: 0; }
+    .hud-btn {
+      border: none; background: rgba(255,255,255,0.14); color: #fff;
+      height: 36px; padding: 0 11px; border-radius: 10px; font-size: 12.5px; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 4px; white-space: nowrap;
+    }
+    .hud-btn:hover { background: rgba(255,255,255,0.24); }
+    .hud-btn.accent { background: #f59e0b; color: #111827; }
+    .hud-stat {
+      display: inline-flex; align-items: center; gap: 4px; background: rgba(255,255,255,0.12);
+      padding: 6px 10px; border-radius: 10px; font-size: 12.5px; font-weight: 700; white-space: nowrap;
+    }
+    .hud-timer {
+      font-size: 19px; font-weight: 800; font-variant-numeric: tabular-nums;
+      padding: 4px 12px; border-radius: 10px;
+      background: rgba(14,165,160,0.28); border: 1px solid rgba(94,234,212,0.35); color: #ccfbf1;
+    }
+    .stage { position: relative; flex: 1; width: 100%; min-height: 0; overflow: hidden; }
+    #tablet-canvas { width: 100%; height: 100%; display: block; touch-action: none; }
+    .level-banner {
+      position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%) scale(0.9);
+      z-index: 25; background: rgba(15,23,42,0.92); color: #fff; padding: 18px 30px;
+      border-radius: 20px; border: 2px solid #fbbf24; text-align: center; pointer-events: none;
+      opacity: 0; transition: opacity 0.25s, transform 0.25s; box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+    }
+    .level-banner.show { opacity: 1; transform: translate(-50%,-50%) scale(1); }
+    .level-banner .big { font-size: 26px; font-weight: 900; color: #fde047; margin-bottom: 4px; }
+    .level-banner .sub { font-size: 15px; font-weight: 700; color: #f8fafc; }
+
+    /* VR STAGE */
+    #vr-screen { background: #000; }
+    #vr-canvas { width: 100%; height: 100%; display: block; }
+    .vr-corner { position: fixed; top: 12px; right: 12px; z-index: 30; display: flex; gap: 8px; }
+    .vr-pill {
+      border: 1px solid rgba(255,255,255,0.28); background: rgba(15,23,42,0.72); color: #fff;
+      height: 36px; padding: 0 13px; border-radius: 999px; font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .vr-pill.close { background: rgba(14,165,160,0.9); }
+
+    /* MODALS */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 40; background: rgba(15,23,42,0.74);
+      backdrop-filter: blur(5px); display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%; max-width: 470px; background: #fff; color: var(--ink);
+      border-radius: 22px; padding: 20px; box-shadow: 0 24px 60px rgba(0,0,0,0.35);
+      display: flex; flex-direction: column; gap: 13px; text-align: center;
+    }
+    .modal-title { margin: 0; font-size: 20px; font-weight: 800; }
+    .modal-text { margin: 0; font-size: 13.5px; line-height: 1.6; color: var(--muted); }
+    .demo-box { width: 100%; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; border: 2px solid #e2e8f0; background: #0f172a; }
+    .demo-box canvas { width: 100%; height: 100%; display: block; }
+    .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .stat-box { background: #f1f5f9; border-radius: 12px; padding: 10px 6px; }
+    .stat-box .num { font-size: 21px; font-weight: 900; }
+    .stat-box .lbl { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .modal-actions { display: flex; gap: 10px; margin-top: 2px; }
+    .secondary-btn {
+      flex: 1; border: 1px solid var(--border); background: #f8fafc; color: var(--ink);
+      border-radius: 14px; padding: 12px 14px; font-size: 14.5px; font-weight: 700; cursor: pointer;
+    }
+    .modal-actions .primary-btn { flex: 1.25; }
+    @media (max-width: 640px) {
+      .hud-btn { padding: 0 8px; font-size: 12px; height: 33px; }
+      .hud-stat { padding: 5px 7px; font-size: 12px; }
+      .hud-timer { font-size: 15.5px; padding: 4px 8px; }
+      .hide-xs { display: none; }
+    }
+</style>
+</head>
+<body>
+  <section class="screen scroll-screen active">
+    <div class="wrap">
+      <header class="topbar">
+        <div class="brand">
+          <span class="badge">WEEK 1 · DAY 1–7</span>
+          <h1 class="title">视力训练主站</h1>
+        </div>
+        <div class="topbar-actions">
+          <button id="fs-btn" class="pill-btn" type="button"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg> 全屏显示</button>
+        </div>
+      </header>
+      <div id="pages-week-grid" class="week-grid"></div>
+      <p class="note">提示：在 iPad / 手机浏览器中点「添加到主屏幕」后打开，可彻底隐藏地址栏全屏训练。</p>
+    </div>
+  </section>
+  <script>
+    (function () {
+      'use strict';
+      const DAYS = [{"day": 1, "code": "day-001", "label": "DAY 001", "tabletTitle": "光栅铅笔画 · 点阵连线", "tabletShort": "光栅铅笔画", "tabletType": "dots", "tabletTags": ["精细刺激", "手眼协调", "自动升难度"], "tabletDesc": "在动态切换的高对比度光栅与棋盘格背景下，对照左侧图形连接右侧蓝点，完成一关自动升级。", "tabletHint": "按住右侧蓝点拖向相邻蓝点（或依次点击两点），连出与左侧相同的图形。", "vrTitle": "魔幻纵深与交替茶杯", "vrShort": "魔幻纵深方块", "vrTheme": 1, "vrTags": ["纵深光栅", "交替脱抑制", "双眼均衡"], "vrDesc": "左右分屏自动轮播黑白同心纵深方块、蓝黄旋转圆环红十字与柔和交替茶杯插画。"}, {"day": 2, "code": "day-002", "label": "DAY 002", "tabletTitle": "光栅接躲大球", "tabletShort": "光栅接躲大球", "tabletType": "catch", "tabletTags": ["精细刺激", "动态追视", "快速反应"], "tabletDesc": "在高速切换的多彩光栅背景下，用左右按键控制小人接住弹跳彩球、避开红球，满星自动升级。", "tabletHint": "点击屏幕左右方向键（或直接左右拖动）移动底部小人，接住绿色/蓝色弹跳大球，避开红色闪电球。", "vrTitle": "噪声光栅与旋涡星辰", "vrShort": "噪声光栅", "vrTheme": 2, "vrTags": ["噪声Gabor", "中心注视", "均衡互换"], "vrDesc": "左右眼均衡交替呈现动态缩放斜向噪声纹理、彩色中心注视方块与柔和旋转星辰。"}, {"day": 3, "code": "day-003", "label": "DAY 003", "tabletTitle": "点球世界杯", "tabletShort": "点球世界杯", "tabletType": "penalty", "tabletTags": ["红蓝分视", "动态瞄准", "手眼配合"], "tabletDesc": "在红蓝分视球门中交替完成射门与守门挑战：瞄准游走光圈起脚射门，预判虚线落点飞身扑救。", "tabletHint": "射门时等黄色瞄准圈进入理想位置点击屏幕起脚；守门时点击球门内的黄色虚线圈完成扑救。", "vrTitle": "交替记忆旋涡", "vrShort": "交替记忆", "vrTheme": 3, "vrTags": ["脱抑制交替", "黑白旋涡", "平稳观看"], "vrDesc": "左右眼周期性互换高对比度几何旋涡隧道与柔和童话建筑画面，促进双眼交替融合。"}, {"day": 4, "code": "day-004", "label": "DAY 004", "tabletTitle": "滚球管道拼图", "tabletShort": "滚球管道", "tabletType": "pipes", "tabletTags": ["视觉追踪", "空间推理", "路径预演"], "tabletDesc": "开局先以黄光示范路线，点击滑动方格拼通紫色星光管道，让小球顺利滚向终点旗帜。", "tabletHint": "观察开局黄光路线提示，点击空位旁边的管道方块将其滑入空位，连通路段后小球自动出发。", "vrTitle": "立体视差奇境", "vrShort": "立体视差", "vrTheme": 4, "vrTags": ["3D视差", "清晰柔焦", "深度感知"], "vrDesc": "左右分屏呈现 3D 线框球纵深穿梭与黑白棋盘台镜面球，伴随周期性清晰与柔焦呼吸变化。"}, {"day": 5, "code": "day-005", "label": "DAY 005", "tabletTitle": "缤纷光栅打砖块", "tabletShort": "缤纷砖块", "tabletType": "bricks", "tabletTags": ["精细刺激", "轨迹预判", "手眼协调"], "tabletDesc": "在动态条纹背景下滑动底部挡板接住弹跳小球，击碎上方缤纷砖块阵列，清空全部砖块升级。", "tabletHint": "用手指左右滑动屏幕底部（或点击左右按钮）移动挡板，接住小球反弹消除上方所有砖块。", "vrTitle": "同心波纹与几何万花筒", "vrShort": "同心波纹", "vrTheme": 5, "vrTags": ["空间频率", "中心固视", "均衡刺激"], "vrDesc": "左右眼每 15 秒均衡互换黑白同心扩散波纹与彩色对称万花筒星环，中央红色十字稳固注视。"}, {"day": 6, "code": "day-006", "label": "DAY 006", "tabletTitle": "红蓝斗兽棋对战", "tabletShort": "红蓝斗兽棋", "tabletType": "cards", "tabletTags": ["红蓝分视", "精细辨认", "趣味策略"], "tabletDesc": "在红蓝叠色手牌中辨认象狮虎豹狼狗猫鼠，点击出牌进入中央 VS 区与对手比大小赢取星星。", "tabletHint": "按左侧大小顺序（象最大、鼠最小，鼠可克象），点击下方红蓝手牌出战赢过对手卡牌。", "vrTitle": "昼夜交替暖光小屋", "vrShort": "交替小屋", "vrTheme": 6, "vrTags": ["中心凹脱抑制", "平滑交替", "低疲劳"], "vrDesc": "同一幅童话小屋插画在左右眼间每 5 秒平滑交叉切换鲜艳暖光版与低对比蓝调轮廓版。"}, {"day": 7, "code": "day-007", "label": "DAY 007", "tabletTitle": "步步为营光栅迷宫", "tabletShort": "步步为营", "tabletType": "maze", "tabletTags": ["精细追踪", "边界控制", "周度综合"], "tabletDesc": "在动态光栅背景下引导小角色沿高亮安全通道前进收集星星、抵达奖杯，不能走出通道边界。", "tabletHint": "点击通道上下一步的格子（或按住角色沿通道拖动）稳步前进，收集全部星星到达奖杯。", "vrTitle": "第一周全视觉联播", "vrShort": "周度全联播", "vrTheme": 7, "vrTags": ["纵深光栅", "交替插画", "3D视差"], "vrDesc": "精选第一周四大 VR 视觉范式（纵深方块、交替茶杯、几何旋涡、3D 视差球）全自动均衡轮播。"}];
+      let prog = {};
+      try { prog = JSON.parse(localStorage.getItem('vision_training_progress_v1') || '{}'); } catch (e) {}
+      const grid = document.getElementById('pages-week-grid');
+      DAYS.forEach(d => {
+        const st = prog[d.day] || {};
+        const cnt = (st.tablet ? 1 : 0) + (st.vr ? 1 : 0);
+        const a = document.createElement('a');
+        a.className = 'day-card';
+        a.href = './' + d.code + '.html';
+        a.innerHTML = `
+          <div class="day-card-top">
+            <span class="day-num">${d.label}</span>
+            <span class="day-status ${cnt === 2 ? 'done' : ''}">${cnt === 2 ? '已完成' : cnt === 1 ? '完成 1/2' : '待开始'}</span>
+          </div>
+          <h3>${d.tabletShort} + ${d.vrShort}</h3>
+          <div class="day-sub">平板：${d.tabletTitle}<br/>VR：${d.vrTitle}</div>
+        `;
+        grid.appendChild(a);
+      });
+      document.getElementById('fs-btn').addEventListener('click', () => {
+        try {
+          if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+          else document.exitFullscreen?.().catch(() => {});
+        } catch (e) {}
+      });
+    })();
+  </script>
+</body>
+</html>
