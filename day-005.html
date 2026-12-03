@@ -11,7 +11,7 @@
 
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" href="./icon.svg" type="image/svg+xml" />
-  <title>DAY 005 · 缤纷砖块 + 同心波纹</title>
+  <title>DAY 005 · 缤纷砖块 + 云端飞行员</title>
   <style>
     :root {
       --bg: #f4f7fb;
@@ -275,6 +275,8 @@
   <section id="vr-screen" class="screen">
     <canvas id="vr-canvas"></canvas>
     <div class="vr-corner">
+      <button id="vr-sound-btn" class="vr-pill" type="button" aria-label="音效与旁白">🔊</button>
+      <button id="vr-next-btn" class="vr-pill" type="button" title="跳到下一幕预览">⏭</button>
       <button id="vr-help-btn" class="vr-pill" type="button">?</button>
       <button class="vr-pill js-fs" type="button" aria-label="全屏"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg></button>
       <button id="vr-exit-btn" class="vr-pill close" type="button">关闭</button>
@@ -326,11 +328,11 @@
 
   <div id="vr-intro-modal" class="modal-backdrop">
     <div class="modal-card">
-      <h3 class="modal-title">VR 简易头盔 · 自动观看</h3>
-      <p class="modal-text">请将手机横屏固定于 VR 头盔中，孩子平视前方、<strong>仅移动眼球</strong>观看图像变化即可。<br/>点击开始后自动播放 10 分钟，无需触屏、转头或作答。</p>
+      <h3 id="vr-intro-title" class="modal-title">VR 沉浸故事剧场 · 自动播放</h3>
+      <p id="vr-intro-desc" class="modal-text">请将手机横屏放入 VR 简易头盔，孩子平视前方观看动画即可，全程无需触屏或转头。<br/>共 <strong>5 个章节</strong>（每 2 分钟点亮 1 颗大星星），途中会出现<strong>金色小彩蛋</strong>可以大声喊给爸爸妈妈听，集齐 5 颗星最后有 <strong>3D 烟花大派对</strong>！</p>
       <div class="modal-actions">
         <button id="vr-intro-back-btn" class="secondary-btn" type="button">返回</button>
-        <button id="vr-intro-start-btn" class="primary-btn btn-vr" type="button">开始观看</button>
+        <button id="vr-intro-start-btn" class="primary-btn btn-vr" type="button">开始冒险</button>
       </div>
     </div>
   </div>
@@ -348,7 +350,7 @@
   <script>
     (function () {
       'use strict';
-      const DAY_OBJ = {"day": 5, "code": "day-005", "label": "DAY 005", "tabletTitle": "缤纷光栅打砖块", "tabletShort": "缤纷砖块", "tabletType": "bricks", "tabletTags": ["精细刺激", "轨迹预判", "手眼协调"], "tabletDesc": "在动态条纹背景下滑动底部挡板接住弹跳小球，击碎上方缤纷砖块阵列，清空全部砖块升级。", "tabletHint": "用手指左右滑动屏幕底部（或点击左右按钮）移动挡板，接住小球反弹消除上方所有砖块。", "vrTitle": "同心波纹与几何万花筒", "vrShort": "同心波纹", "vrTheme": 5, "vrTags": ["空间频率", "中心固视", "均衡刺激"], "vrDesc": "左右眼每 15 秒均衡互换黑白同心扩散波纹与彩色对称万花筒星环，中央红色十字稳固注视。"};
+      const DAY_OBJ = {"day": 5, "code": "day-005", "label": "DAY 005", "tabletTitle": "缤纷光栅打砖块", "tabletShort": "缤纷砖块", "tabletType": "bricks", "tabletTags": ["精细刺激", "轨迹预判", "手眼协调"], "tabletDesc": "在动态条纹背景下滑动底部挡板接住弹跳小球，击碎上方缤纷砖块阵列，清空全部砖块升级。", "tabletHint": "用手指左右滑动屏幕底部（或点击左右按钮）移动挡板，接住小球反弹消除上方所有砖块。", "vrTitle": "彩虹云端飞行员", "vrShort": "云端飞行员", "vrTheme": 5, "vrTags": ["同心波纹", "万花筒云海", "均衡刺激"], "vrDesc": "驾驶小飞机穿过扩散云环与彩虹万花筒光圈，偶遇热气球与飞鸟，寻找金色皇冠云彩蛋，集齐 5 星放烟花。"};
       
     /* ================= AUDIO SYNTHESIS ================= */
     const SoundFX = {
@@ -465,124 +467,185 @@
       ctx.restore();
     }
 
-    /* ================= VR VISUAL MODULES ================= */
+    /* ================= VR STORY THEATER & AUDIO ENGINE ================= */
+    const VR_THEME_META = {
+      1: {
+        name: '太空虫洞大冒险', egg: '金色小火箭',
+        chapters: ['起飞进入星际虫洞', '穿越旋转彩虹星环', '遇见发光土星与飞碟', '流星雨极速冲刺', '太空烟花大派对'],
+        notes: [261.6, 329.6, 392.0, 523.3, 440.0, 392.0, 329.6, 293.7]
+      },
+      2: {
+        name: '深海潜艇寻宝记', egg: '发光小金鱼',
+        chapters: ['潜入神秘光栅海沟', '发光水母霓虹舞会', '微笑蓝鲸伴游时刻', '沉船宝箱珍珠喷泉', '海底气泡烟花派对'],
+        notes: [293.7, 349.2, 440.0, 523.3, 440.0, 392.0, 349.2, 329.6]
+      },
+      3: {
+        name: '恐龙谷小火车', egg: '彩虹恐龙蛋',
+        chapters: ['鸣笛钻进旋转隧道', '长颈龙点头打招呼', '快乐小火山喷彩泡', '热气球飞跃恐龙谷', '恐龙谷烟花大庆典'],
+        notes: [261.6, 293.7, 329.6, 392.0, 440.0, 392.0, 329.6, 261.6]
+      },
+      4: {
+        name: '魔幻立体水晶城', egg: '金色魔法钥匙',
+        chapters: ['推开立体水晶大门', '折纸飞机穿梭城堡', '发光蝴蝶魔法起舞', '水晶球呼吸奇观', '魔法城堡烟花派对'],
+        notes: [329.6, 392.0, 493.9, 587.3, 493.9, 440.0, 392.0, 329.6]
+      },
+      5: {
+        name: '彩虹云端飞行员', egg: '金色皇冠云',
+        chapters: ['螺旋桨起飞冲上云霄', '穿越同心云环隧道', '彩虹万花筒太阳圈', '热气球云海大巡游', '高空彩虹烟花派对'],
+        notes: [261.6, 329.6, 392.0, 440.0, 523.3, 440.0, 392.0, 329.6]
+      },
+      6: {
+        name: '童话森林昼夜奇遇', egg: '发光萤火虫罐',
+        chapters: ['清晨暖光童话小屋', '小狐狸探头打招呼', '森林猫头鹰眨眨眼', '极光星空萤火虫舞', '森林灯笼烟花派对'],
+        notes: [293.7, 329.6, 392.0, 440.0, 493.9, 440.0, 392.0, 329.6]
+      },
+      7: {
+        name: '超级奇观周度巡游', egg: '金色超级奖杯',
+        chapters: ['第一站：太空虫洞', '第二站：深海潜艇', '第三站：恐龙山谷', '第四站：立体水晶城', '终点站：超级烟花总派对'],
+        notes: [261.6, 329.6, 392.0, 523.3, 587.3, 523.3, 392.0, 440.0]
+      }
+    };
+
+    const VRAudio = {
+      enabled: true,
+      bgmTimer: null,
+      step: 0,
+      lastChapter: -1,
+      lastEggIdx: -1,
+      finaleSpoken: false,
+      start(themeId) {
+        this.stop();
+        this.step = 0;
+        this.lastChapter = -1;
+        this.lastEggIdx = -1;
+        this.finaleSpoken = false;
+        const meta = VR_THEME_META[themeId] || VR_THEME_META[1];
+        this.bgmTimer = setInterval(() => {
+          if (!this.enabled || !SoundFX.enabled) return;
+          const f = meta.notes[this.step % meta.notes.length];
+          this.step++;
+          this.playSoftNote(f, 0.28, 0.032);
+        }, 680);
+      },
+      stop() {
+        if (this.bgmTimer) { clearInterval(this.bgmTimer); this.bgmTimer = null; }
+        try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (_) {}
+      },
+      playSoftNote(freq, dur, vol) {
+        try {
+          SoundFX.ensure();
+          if (!SoundFX.ctx) return;
+          const now = SoundFX.ctx.currentTime;
+          const o = SoundFX.ctx.createOscillator(), g = SoundFX.ctx.createGain();
+          o.type = 'sine'; o.frequency.setValueAtTime(freq, now);
+          g.gain.setValueAtTime(0.0001, now);
+          g.gain.linearRampToValueAtTime(vol, now + 0.03);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+          o.connect(g); g.connect(SoundFX.ctx.destination);
+          o.start(now); o.stop(now + dur + 0.02);
+        } catch (_) {}
+      },
+      chimeEgg() {
+        if (!this.enabled || !SoundFX.enabled) return;
+        [659.3, 784.0, 1046.5].forEach((f, i) => setTimeout(() => this.playSoftNote(f, 0.22, 0.065), i * 80));
+      },
+      chimeStar() {
+        if (!this.enabled || !SoundFX.enabled) return;
+        [523.3, 659.3, 784.0, 1046.5].forEach((f, i) => setTimeout(() => this.playSoftNote(f, 0.3, 0.075), i * 95));
+      },
+      speak(text) {
+        if (!this.enabled || !SoundFX.enabled) return;
+        try {
+          if (!window.speechSynthesis) return;
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = 'zh-CN'; u.rate = 1.02; u.pitch = 1.15; u.volume = 0.85;
+          window.speechSynthesis.speak(u);
+        } catch (_) {}
+      },
+      tick(t, themeId) {
+        const meta = VR_THEME_META[themeId] || VR_THEME_META[1];
+        const ch = Math.min(4, Math.floor(t / 120));
+        if (ch !== this.lastChapter) {
+          this.lastChapter = ch;
+          if (ch === 0) {
+            this.speak(`欢迎来到${meta.name}！仔细看前面，途中会出现${meta.egg}哦！`);
+          } else {
+            this.chimeStar();
+            this.speak(`太棒了，点亮第${ch}颗大星星！接下来是：${meta.chapters[ch]}！`);
+          }
+        }
+        const eggCycle = Math.floor((t - 18) / 42);
+        const eggLocal = (t - 18) - eggCycle * 42;
+        if (t >= 18 && t < 570 && eggLocal >= 0 && eggLocal < 1.0 && eggCycle !== this.lastEggIdx) {
+          this.lastEggIdx = eggCycle;
+          this.chimeEgg();
+          if (eggCycle % 2 === 0) {
+            this.speak(`哇，${meta.egg}出现啦！快告诉爸爸妈妈你看到第${eggCycle + 1}个啦！`);
+          }
+        }
+        if (t >= 575 && !this.finaleSpoken) {
+          this.finaleSpoken = true;
+          this.chimeStar();
+          this.speak('集齐五颗大星星啦！立体烟花大派对开始！');
+        }
+      }
+    };
+
+    /* ---- Reusable Clinical Grating & Optic Primitives ---- */
     function drawVRConcentric(ctx, cx, cy, size, t) {
-      const s = size * (0.72 + 0.28 * Math.sin(t * 0.75));
+      const s = size * (0.76 + 0.22 * Math.sin(t * 0.72));
       const x0 = cx - s / 2, y0 = cy - s / 2;
       ctx.save(); ctx.beginPath(); ctx.rect(x0, y0, s, s); ctx.clip();
-      ctx.fillStyle = '#000'; ctx.fillRect(x0, y0, s, s);
-      ctx.strokeStyle = '#fff'; ctx.lineWidth = Math.max(1.5, s * 0.012);
-      for (let i = 0; i <= 14; i++) {
-        const f = i / 14;
-        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(x0 + f * s, y0);
+      ctx.fillStyle = '#030712'; ctx.fillRect(x0, y0, s, s);
+      ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = Math.max(1.4, s * 0.011);
+      for (let i = 0; i <= 12; i++) {
+        const f = i / 12;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy); ctx.lineTo(x0 + f * s, y0);
         ctx.moveTo(cx, cy); ctx.lineTo(x0 + f * s, y0 + s);
         ctx.moveTo(cx, cy); ctx.lineTo(x0, y0 + f * s);
-        ctx.moveTo(cx, cy); ctx.lineTo(x0 + s, y0 + f * s); ctx.stroke();
+        ctx.moveTo(cx, cy); ctx.lineTo(x0 + s, y0 + f * s);
+        ctx.stroke();
       }
-      const rings = 11, off = (t * 0.6) % 1;
+      const rings = 11, off = (t * 0.65) % 1;
       for (let i = 0; i < rings; i++) {
         const rw = s * ((i + off) / rings);
         if (rw < 4) continue;
-        ctx.strokeStyle = i % 2 === 0 ? '#fff' : '#000';
-        ctx.lineWidth = Math.max(2, (s / rings) * 0.45);
+        ctx.strokeStyle = i % 2 === 0 ? '#ffffff' : '#0f172a';
+        ctx.lineWidth = Math.max(2, (s / rings) * 0.42);
         ctx.strokeRect(cx - rw / 2, cy - rw / 2, rw, rw);
       }
       ctx.restore();
     }
 
     function drawVROpticalRing(ctx, cx, cy, maxR, t, bright = 1) {
-      const outerR = maxR * (0.72 + 0.28 * Math.cos(t * 0.65)), innerR = outerR * 0.48;
-      ctx.save(); ctx.translate(cx, cy); ctx.rotate(t * 0.14); ctx.globalAlpha = Math.max(0.35, Math.min(1, bright));
-      for (let r = 0; r < 7; r++) {
-        const r1 = innerR + ((outerR - innerR) * r) / 7, r2 = innerR + ((outerR - innerR) * (r + 1)) / 7;
+      const outerR = maxR * (0.74 + 0.24 * Math.cos(t * 0.65)), innerR = outerR * 0.46;
+      ctx.save(); ctx.translate(cx, cy); ctx.rotate(t * 0.16); ctx.globalAlpha = Math.max(0.45, Math.min(1, bright));
+      for (let r = 0; r < 6; r++) {
+        const r1 = innerR + ((outerR - innerR) * r) / 6, r2 = innerR + ((outerR - innerR) * (r + 1)) / 6;
         const ph = r % 2 === 0 ? 0 : 0.5;
-        for (let s = 0; s < 44; s++) {
-          const a1 = ((s + ph) / 44) * Math.PI * 2, a2 = ((s + ph + 0.96) / 44) * Math.PI * 2;
+        for (let s = 0; s < 40; s++) {
+          const a1 = ((s + ph) / 40) * Math.PI * 2, a2 = ((s + ph + 0.96) / 40) * Math.PI * 2;
           ctx.beginPath(); ctx.arc(0, 0, r2, a1, a2); ctx.arc(0, 0, r1, a2, a1, true); ctx.closePath();
-          ctx.fillStyle = (s + r) % 2 === 0 ? '#1d4ed8' : '#facc15'; ctx.fill();
+          ctx.fillStyle = (s + r) % 2 === 0 ? '#2563eb' : '#facc15'; ctx.fill();
         }
       }
-      ctx.restore();
-      const cr = Math.max(8, maxR * 0.09);
-      ctx.save(); ctx.strokeStyle = '#ef4444'; ctx.lineWidth = Math.max(3, cr * 0.28);
-      ctx.beginPath(); ctx.moveTo(cx - cr, cy); ctx.lineTo(cx + cr, cy); ctx.moveTo(cx, cy - cr); ctx.lineTo(cx, cy + cr); ctx.stroke();
       ctx.restore();
     }
 
     function drawVRNoiseGabor(ctx, cx, cy, size, t) {
-      const s = size * (0.55 + 0.42 * (0.5 + 0.5 * Math.cos(t * 0.45)));
+      const s = size * (0.78 + 0.18 * (0.5 + 0.5 * Math.cos(t * 0.45)));
       const x0 = cx - s / 2, y0 = cy - s / 2;
       ctx.save(); ctx.beginPath(); ctx.rect(x0, y0, s, s); ctx.clip();
-      ctx.fillStyle = '#94a3b8'; ctx.fillRect(x0, y0, s, s);
-      ctx.translate(cx, cy); ctx.rotate(Math.PI / 4 + Math.sin(t * 0.2) * 0.3);
-      const bands = 14, bw = (s * 1.5) / bands;
-      const shift = (t * 24) % (bw * 2);
+      ctx.fillStyle = '#0c4a6e'; ctx.fillRect(x0, y0, s, s);
+      ctx.translate(cx, cy); ctx.rotate(Math.PI / 5 + Math.sin(t * 0.25) * 0.25);
+      const bands = 14, bw = (s * 1.5) / bands, shift = (t * 26) % (bw * 2);
       for (let i = -bands; i <= bands; i++) {
-        const v = Math.floor(128 + 70 * Math.sin(i * 1.4 + t * 2));
-        ctx.fillStyle = `rgb(${v},${v},${v})`;
-        ctx.fillRect(i * bw + shift - s, -s, bw * 0.72, s * 2);
+        const lum = Math.floor(110 + 95 * Math.sin(i * 1.3 + t * 2.2));
+        ctx.fillStyle = `rgb(${Math.floor(lum * 0.35)},${Math.floor(lum * 0.82)},${Math.min(255, lum + 35)})`;
+        ctx.fillRect(i * bw + shift - s, -s, bw * 0.68, s * 2);
       }
-      // Subtle grain dots
-      for (let i = 0; i < 65; i++) {
-        const gx = Math.sin(i * 91.7 + Math.floor(t * 8)) * s * 0.5;
-        const gy = Math.cos(i * 47.3 + Math.floor(t * 8)) * s * 0.5;
-        ctx.fillStyle = i % 2 === 0 ? 'rgba(0,0,0,0.22)' : 'rgba(255,255,255,0.22)';
-        ctx.fillRect(gx, gy, 3, 3);
-      }
-      ctx.restore();
-    }
-
-    function drawVRFixationCube(ctx, cx, cy, size, t) {
-      const s = Math.max(18, size * (0.12 + 0.05 * Math.sin(t * 1.1)));
-      const colors = ['#ef4444', '#facc15', '#22c55e', '#3b82f6'];
-      ctx.save(); ctx.translate(cx, cy); ctx.rotate(Math.sin(t * 0.8) * 0.25);
-      const cell = s / 3;
-      for (let r = 0; r < 3; r++) {
-        for (let c = 0; c < 3; c++) {
-          if (r === 1 && c === 1) continue;
-          ctx.fillStyle = colors[(r * 3 + c) % colors.length];
-          ctx.fillRect(-s / 2 + c * cell, -s / 2 + r * cell, cell - 1, cell - 1);
-        }
-      }
-      ctx.restore();
-    }
-
-    function drawVRTeapot(ctx, cx, cy, size, morph) {
-      const x = cx - size / 2, y = cy - size / 2;
-      ctx.save(); ctx.beginPath(); ctx.rect(x, y, size, size); ctx.clip();
-      ctx.fillStyle = '#f48fb1'; ctx.fillRect(x, y, size, size);
-      ctx.fillStyle = '#3f51b5';
-      for (let i = 0; i < 8; i++) ctx.fillRect(x, y + i * (size / 8.5), size * 0.55, size * 0.055);
-      ctx.fillStyle = '#1b5e20'; ctx.fillRect(x + size * 0.55, y, size * 0.45, size * 0.62);
-      ctx.fillStyle = '#fff59d'; ctx.fillRect(x + size * 0.68, y + size * 0.08, size * 0.22, size * 0.36);
-      ctx.fillStyle = '#ef5350'; ctx.beginPath(); ctx.arc(x + size * 0.46, y + size * 0.34, size * 0.16, Math.PI, 0); ctx.fill();
-      ctx.fillStyle = '#0f172a'; ctx.fillRect(x + size * 0.52, y + size * 0.48, size * 0.48, size * 0.36);
-      ctx.fillStyle = '#fbbf24'; ctx.fillRect(x + size * 0.04, y + size * 0.64, size * 0.86, size * 0.07);
-      ctx.fillStyle = '#ea580c'; ctx.fillRect(x + size * 0.14, y + size * 0.71, size * 0.06, size * 0.24);
-      ctx.fillRect(x + size * 0.74, y + size * 0.71, size * 0.06, size * 0.24);
-      ctx.save(); ctx.globalAlpha = 1 - morph;
-      ctx.fillStyle = '#06b6d4'; ctx.beginPath(); ctx.arc(x + size * 0.42, y + size * 0.54, size * 0.13, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = '#facc15'; ctx.lineWidth = Math.max(3, size * 0.025);
-      ctx.beginPath(); ctx.arc(x + size * 0.55, y + size * 0.54, size * 0.07, -Math.PI / 2, Math.PI / 2); ctx.stroke();
-      ctx.restore();
-      ctx.save(); ctx.globalAlpha = morph;
-      ctx.fillStyle = '#d97706'; ctx.beginPath(); ctx.arc(x + size * 0.52, y + size * 0.52, size * 0.17, 0, Math.PI); ctx.fill();
-      ctx.restore();
-      if (morph > 0.01) { ctx.fillStyle = `rgba(180,180,185,${morph * 0.36})`; ctx.fillRect(x, y, size, size); }
-      ctx.restore();
-    }
-
-    function drawVRHouse(ctx, cx, cy, size, morph) {
-      const x = cx - size / 2, y = cy - size / 2;
-      ctx.save(); ctx.beginPath(); ctx.rect(x, y, size, size); ctx.clip();
-      ctx.fillStyle = morph < 0.5 ? '#38bdf8' : '#1e293b'; ctx.fillRect(x, y, size, size);
-      ctx.fillStyle = morph < 0.5 ? '#fde047' : '#e2e8f0';
-      ctx.beginPath(); ctx.arc(x + size * 0.78, y + size * 0.2, size * 0.1, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#22c55e'; ctx.fillRect(x, y + size * 0.72, size, size * 0.28);
-      ctx.fillStyle = '#fb923c'; ctx.fillRect(x + size * 0.24, y + size * 0.44, size * 0.52, size * 0.32);
-      ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.moveTo(x + size * 0.18, y + size * 0.44); ctx.lineTo(cx, y + size * 0.2); ctx.lineTo(x + size * 0.82, y + size * 0.44); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = '#fef08a'; ctx.fillRect(x + size * 0.43, y + size * 0.54, size * 0.14, size * 0.22);
-      if (morph > 0.01) { ctx.fillStyle = `rgba(150,163,184,${morph * 0.42})`; ctx.fillRect(x, y, size, size); }
       ctx.restore();
     }
 
@@ -592,123 +655,486 @@
       ctx.fillStyle = '#0f172a'; ctx.fillRect(x, y, size, size);
       ctx.translate(cx, cy);
       for (let l = 9; l >= 1; l--) {
-        const r = (l / 9) * size * 0.78, rot = t * 0.7 + l * 0.25;
+        const r = (l / 9) * size * 0.78, rot = t * 0.65 + l * 0.26;
         for (let a = 0; a < 16; a++) {
           ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, r, rot + (a / 16) * Math.PI * 2, rot + ((a + 1) / 16) * Math.PI * 2); ctx.closePath();
-          ctx.fillStyle = (a + l) % 2 === 0 ? '#f8fafc' : '#0f766e'; ctx.fill();
+          ctx.fillStyle = (a + l) % 2 === 0 ? '#fef3c7' : '#0d9488'; ctx.fill();
         }
       }
       ctx.restore();
     }
 
-    function drawVRStereo3D(ctx, cx, cy, size, t, eyeSign) {
-      const x = cx - size / 2, y = cy - size / 2;
-      ctx.save(); ctx.beginPath(); ctx.rect(x, y, size, size); ctx.clip();
-      ctx.fillStyle = '#050810'; ctx.fillRect(x, y, size, size);
-      const colors = ['#22c55e', '#f97316', '#38bdf8', '#a855f7', '#eab308', '#ef4444'];
-      [[0.2, 0.18], [0.5, 0.14], [0.8, 0.18], [0.2, 0.84], [0.5, 0.88], [0.8, 0.84]].forEach(([sx, sy], i) => {
-        ctx.fillStyle = colors[i];
-        ctx.beginPath(); ctx.ellipse(x + sx * size, y + sy * size, size * 0.075, size * 0.11, 0, 0, Math.PI * 2); ctx.fill();
-      });
-      const zoom = 0.22 + 0.3 * (0.5 + 0.5 * Math.sin(t * 0.9));
-      const r = size * zoom, disp = eyeSign * zoom * size * 0.04;
-      const ry = t * 0.8, rx = t * 0.45;
-      const verts = [[0,1,0],[0,-1,0],[1,0,0],[-1,0,0],[0,0,1],[0,0,-1]].map(([vx, vy, vz]) => {
-        const x1 = vx * Math.cos(ry) - vz * Math.sin(ry), z1 = vx * Math.sin(ry) + vz * Math.cos(ry);
-        return [cx + disp + x1 * r, cy + (vy * Math.cos(rx) - z1 * Math.sin(rx)) * r];
-      });
-      ctx.strokeStyle = '#67e8f9'; ctx.lineWidth = Math.max(2, size * 0.012);
-      [[0,2],[0,3],[0,4],[0,5],[1,2],[1,3],[1,4],[1,5],[2,4],[4,3],[3,5],[5,2]].forEach(([a, b]) => {
-        ctx.beginPath(); ctx.moveTo(verts[a][0], verts[a][1]); ctx.lineTo(verts[b][0], verts[b][1]); ctx.stroke();
-      });
-      // Periodic gentle defocus veil
-      const defocus = Math.max(0, Math.sin(t * 0.5) - 0.35) * 0.5;
-      if (defocus > 0) { ctx.fillStyle = `rgba(15,23,42,${defocus})`; ctx.fillRect(x, y, size, size); }
-      ctx.restore();
-    }
-
-    function drawVRKaleidoscope(ctx, cx, cy, size, t) {
-      ctx.save(); ctx.translate(cx, cy); ctx.rotate(t * 0.25);
-      const petals = 12, maxR = size * 0.44;
-      for (let i = 0; i < petals; i++) {
-        ctx.rotate((Math.PI * 2) / petals);
-        ctx.fillStyle = i % 2 === 0 ? '#38bdf8' : '#facc15';
-        ctx.beginPath(); ctx.ellipse(maxR * 0.5, 0, maxR * 0.35, maxR * 0.14, 0, 0, Math.PI * 2); ctx.fill();
-      }
-      ctx.restore();
-      const cr = Math.max(8, size * 0.045);
-      ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.moveTo(cx - cr, cy); ctx.lineTo(cx + cr, cy); ctx.moveTo(cx, cy - cr); ctx.lineTo(cx, cy + cr); ctx.stroke();
-    }
-
     function drawVRRipples(ctx, cx, cy, size, t) {
-      const maxR = size * 0.45, rings = 10, off = (t * 0.8) % 1;
+      const maxR = size * 0.5, rings = 10, off = (t * 0.78) % 1;
       for (let i = rings; i >= 1; i--) {
         const r = ((i - off) / rings) * maxR;
         if (r <= 2) continue;
         ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
-        ctx.fillStyle = i % 2 === 0 ? '#ffffff' : '#0f172a'; ctx.fill();
+        ctx.fillStyle = i % 2 === 0 ? '#f8fafc' : '#1e3a8a'; ctx.fill();
       }
     }
 
-    function renderVRFrame(ctx, w, h, t, totalSec, themeId) {
-      const halfW = w / 2, lcx = halfW / 2, rcx = halfW + halfW / 2, cy = h * 0.52;
-      const box = Math.min(halfW * 0.76, h * 0.74);
-      const prog = Math.min(1, t / totalSec);
-      let isDark = true;
-
-      const drawBars = (dark) => {
-        ctx.fillStyle = dark ? '#b91c1c' : '#334155';
-        ctx.fillRect(halfW - 1.5, 0, 3, h);
-        const bw = Math.min(halfW * 0.52, 240), bh = 6, by = Math.max(16, h * 0.04);
-        [0, halfW].forEach(ex => {
-          const bx = ex + (halfW - bw) / 2;
-          ctx.fillStyle = dark ? 'rgba(255,255,255,0.2)' : 'rgba(15,23,42,0.16)';
-          ctx.fillRect(bx, by, bw, bh);
-          ctx.fillStyle = '#22c55e';
-          ctx.fillRect(bx, by, bw * prog, bh);
-        });
-      };
-
-      const effTheme = themeId === 7 ? [1, 3, 4, 6][Math.floor(t / 30) % 4] : themeId;
-      if (effTheme === 1) {
-        const sub = Math.floor(t / 35) % 2;
-        if (sub === 0) {
-          ctx.fillStyle = '#000'; ctx.fillRect(0, 0, w, h);
-          const swap = Math.floor(t / 18) % 2 === 1;
-          const br = 0.62 + 0.38 * Math.sin(t * 0.7);
-          if (!swap) { drawVRConcentric(ctx, lcx, cy, box * 0.84, t); drawVROpticalRing(ctx, rcx, cy, box * 0.48, t, br); }
-          else { drawVROpticalRing(ctx, lcx, cy, box * 0.48, t, br); drawVRConcentric(ctx, rcx, cy, box * 0.84, t); }
-        } else {
-          isDark = false; ctx.fillStyle = '#e5e7eb'; ctx.fillRect(0, 0, w, h);
-          const wv = 0.5 + 0.5 * Math.sin((t / 5) * Math.PI);
-          drawVRTeapot(ctx, lcx, cy, box, wv); drawVRTeapot(ctx, rcx, cy, box, 1 - wv);
-        }
-      } else if (effTheme === 2) {
-        isDark = false; ctx.fillStyle = '#e2e8f0'; ctx.fillRect(0, 0, w, h);
-        const swap = Math.floor(t / 20) % 2 === 1;
-        if (!swap) { drawVRNoiseGabor(ctx, lcx, cy, box, t); drawVRFixationCube(ctx, rcx, cy, box, t); }
-        else { drawVRFixationCube(ctx, lcx, cy, box, t); drawVRNoiseGabor(ctx, rcx, cy, box, t); }
-      } else if (effTheme === 3) {
-        isDark = false; ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, 0, w, h);
-        const swap = Math.floor(t / 5) % 2 === 1;
-        if (!swap) { drawVRVortex(ctx, lcx, cy, box, t); drawVRHouse(ctx, rcx, cy, box, 0.35); }
-        else { drawVRHouse(ctx, lcx, cy, box, 0.35); drawVRVortex(ctx, rcx, cy, box, t); }
-      } else if (effTheme === 4) {
-        isDark = false; ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h);
-        drawVRStereo3D(ctx, lcx, cy, box, t, -1);
-        drawVRStereo3D(ctx, rcx, cy, box, t, 1);
-      } else if (effTheme === 5) {
-        ctx.fillStyle = '#000'; ctx.fillRect(0, 0, w, h);
-        const swap = Math.floor(t / 15) % 2 === 1;
-        if (!swap) { drawVRRipples(ctx, lcx, cy, box, t); drawVRKaleidoscope(ctx, rcx, cy, box, t); }
-        else { drawVRKaleidoscope(ctx, lcx, cy, box, t); drawVRRipples(ctx, rcx, cy, box, t); }
-      } else {
-        isDark = false; ctx.fillStyle = '#e5e7eb'; ctx.fillRect(0, 0, w, h);
-        const wv = 0.5 + 0.5 * Math.sin((t / 5) * Math.PI);
-        drawVRHouse(ctx, lcx, cy, box, wv); drawVRHouse(ctx, rcx, cy, box, 1 - wv);
+    function drawVRKaleidoscope(ctx, cx, cy, size, t) {
+      ctx.save(); ctx.translate(cx, cy); ctx.rotate(t * 0.25);
+      const petals = 12, maxR = size * 0.46;
+      const cols = ['#38bdf8', '#facc15', '#fb7185', '#4ade80'];
+      for (let i = 0; i < petals; i++) {
+        ctx.rotate((Math.PI * 2) / petals);
+        ctx.fillStyle = cols[i % cols.length];
+        ctx.beginPath(); ctx.ellipse(maxR * 0.52, 0, maxR * 0.34, maxR * 0.14, 0, 0, Math.PI * 2); ctx.fill();
       }
-      drawBars(isDark);
+      ctx.restore();
+    }
+
+    /* ---- Playful Story Characters & Easter Eggs ---- */
+    function drawStarShape(ctx, x, y, r, color) {
+      ctx.save(); ctx.translate(x, y); ctx.fillStyle = color; ctx.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const rr = i % 2 === 0 ? r : r * 0.46;
+        const a = (i * Math.PI) / 5 - Math.PI / 2;
+        if (i === 0) ctx.moveTo(Math.cos(a) * rr, Math.sin(a) * rr);
+        else ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
+      }
+      ctx.closePath(); ctx.fill(); ctx.restore();
+    }
+
+    function drawCuteRocket(ctx, x, y, sc, t, golden = false) {
+      ctx.save(); ctx.translate(x, y); ctx.rotate(Math.sin(t * 2.4) * 0.08);
+      const boost = (t % 22) > 18 ? 1.55 : 1.0;
+      // Flame
+      ctx.fillStyle = golden ? '#fef08a' : '#f97316';
+      ctx.beginPath(); ctx.moveTo(-sc * 0.16, sc * 0.34); ctx.lineTo(0, sc * (0.62 + 0.16 * Math.sin(t * 28)) * boost); ctx.lineTo(sc * 0.16, sc * 0.34); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#fde047';
+      ctx.beginPath(); ctx.moveTo(-sc * 0.09, sc * 0.34); ctx.lineTo(0, sc * (0.48 + 0.1 * Math.cos(t * 32)) * boost); ctx.lineTo(sc * 0.09, sc * 0.34); ctx.closePath(); ctx.fill();
+      // Fins
+      ctx.fillStyle = golden ? '#f59e0b' : '#ef4444';
+      ctx.beginPath(); ctx.moveTo(-sc * 0.24, sc * 0.08); ctx.lineTo(-sc * 0.44, sc * 0.36); ctx.lineTo(-sc * 0.22, sc * 0.32); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(sc * 0.24, sc * 0.08); ctx.lineTo(sc * 0.44, sc * 0.36); ctx.lineTo(sc * 0.22, sc * 0.32); ctx.closePath(); ctx.fill();
+      // Body
+      ctx.fillStyle = golden ? '#facc15' : '#f8fafc';
+      ctx.beginPath(); ctx.ellipse(0, 0, sc * 0.25, sc * 0.42, 0, 0, Math.PI * 2); ctx.fill();
+      // Nose
+      ctx.fillStyle = golden ? '#ea580c' : '#ef4444';
+      ctx.beginPath(); ctx.arc(0, -sc * 0.2, sc * 0.22, Math.PI, 0); ctx.fill();
+      // Window
+      ctx.fillStyle = '#38bdf8'; ctx.strokeStyle = golden ? '#fff' : '#0284c7'; ctx.lineWidth = Math.max(2, sc * 0.05);
+      ctx.beginPath(); ctx.arc(0, -sc * 0.02, sc * 0.12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawCuteUFO(ctx, x, y, sc, t) {
+      ctx.save(); ctx.translate(x, y); ctx.rotate(Math.sin(t * 2) * 0.1);
+      // Light beam
+      ctx.fillStyle = 'rgba(103,232,249,0.22)';
+      ctx.beginPath(); ctx.moveTo(-sc * 0.25, sc * 0.1); ctx.lineTo(-sc * 0.55, sc * 0.72); ctx.lineTo(sc * 0.55, sc * 0.72); ctx.lineTo(sc * 0.25, sc * 0.1); ctx.closePath(); ctx.fill();
+      // Dome
+      ctx.fillStyle = '#67e8f9'; ctx.beginPath(); ctx.arc(0, -sc * 0.05, sc * 0.28, Math.PI, 0); ctx.fill();
+      // Cute alien eyes
+      ctx.fillStyle = '#22c55e'; ctx.beginPath(); ctx.arc(0, -sc * 0.12, sc * 0.12, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(-sc * 0.04, -sc * 0.13, sc * 0.025, 0, Math.PI * 2); ctx.arc(sc * 0.04, -sc * 0.13, sc * 0.025, 0, Math.PI * 2); ctx.fill();
+      // Saucer
+      ctx.fillStyle = '#a855f7'; ctx.beginPath(); ctx.ellipse(0, sc * 0.05, sc * 0.52, sc * 0.16, 0, 0, Math.PI * 2); ctx.fill();
+      for (let i = -2; i <= 2; i++) {
+        ctx.fillStyle = ((Math.floor(t * 6) + i + 4) % 2 === 0) ? '#facc15' : '#f472b6';
+        ctx.beginPath(); ctx.arc(i * sc * 0.18, sc * 0.05, sc * 0.045, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function drawJellyfish(ctx, x, y, sc, t, col) {
+      ctx.save(); ctx.translate(x, y + Math.sin(t * 2.4 + x) * sc * 0.14);
+      ctx.strokeStyle = col; ctx.lineWidth = Math.max(2, sc * 0.06); ctx.lineCap = 'round';
+      for (let i = -2; i <= 2; i++) {
+        ctx.beginPath(); ctx.moveTo(i * sc * 0.13, sc * 0.05);
+        ctx.quadraticCurveTo(i * sc * 0.13 + Math.sin(t * 4 + i) * sc * 0.14, sc * 0.34, i * sc * 0.15, sc * 0.62);
+        ctx.stroke();
+      }
+      ctx.fillStyle = col; ctx.beginPath(); ctx.arc(0, sc * 0.05, sc * 0.36, Math.PI, 0); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(-sc * 0.12, -sc * 0.08, sc * 0.06, 0, Math.PI * 2); ctx.arc(sc * 0.12, -sc * 0.08, sc * 0.06, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(-sc * 0.12, -sc * 0.08, sc * 0.03, 0, Math.PI * 2); ctx.arc(sc * 0.12, -sc * 0.08, sc * 0.03, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
+    function drawWhale(ctx, x, y, sc, t) {
+      ctx.save(); ctx.translate(x, y + Math.sin(t * 1.6) * sc * 0.08);
+      // Tail
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath(); ctx.moveTo(sc * 0.55, 0); ctx.lineTo(sc * 0.88, -sc * 0.28 + Math.sin(t * 4) * sc * 0.08); ctx.lineTo(sc * 0.82, sc * 0.22); ctx.closePath(); ctx.fill();
+      // Body
+      ctx.fillStyle = '#0284c7'; ctx.beginPath(); ctx.ellipse(0, 0, sc * 0.65, sc * 0.38, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#bae6fd'; ctx.beginPath(); ctx.ellipse(-sc * 0.1, sc * 0.16, sc * 0.45, sc * 0.18, 0, 0, Math.PI); ctx.fill();
+      // Eye & smile
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(-sc * 0.34, -sc * 0.06, sc * 0.07, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(-sc * 0.35, -sc * 0.06, sc * 0.035, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#0f172a'; ctx.lineWidth = Math.max(2, sc * 0.04);
+      ctx.beginPath(); ctx.arc(-sc * 0.36, sc * 0.08, sc * 0.14, 0.15, 1.35); ctx.stroke();
+      // Water spout
+      ctx.strokeStyle = '#e0f2fe'; ctx.lineWidth = Math.max(2, sc * 0.04);
+      ctx.beginPath(); ctx.moveTo(-sc * 0.15, -sc * 0.36); ctx.quadraticCurveTo(-sc * 0.25, -sc * 0.65, -sc * 0.42, -sc * 0.54);
+      ctx.moveTo(-sc * 0.15, -sc * 0.36); ctx.quadraticCurveTo(-sc * 0.04, -sc * 0.65, sc * 0.12, -sc * 0.54); ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawCuteDino(ctx, x, y, sc, t) {
+      ctx.save(); ctx.translate(x, y);
+      const nod = Math.sin(t * 2.2) * sc * 0.06;
+      ctx.fillStyle = '#22c55e';
+      // Body & tail
+      ctx.beginPath(); ctx.ellipse(0, sc * 0.18, sc * 0.38, sc * 0.26, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(sc * 0.28, sc * 0.18); ctx.quadraticCurveTo(sc * 0.65, sc * 0.28, sc * 0.72, sc * 0.02); ctx.lineTo(sc * 0.34, sc * 0.32); ctx.closePath(); ctx.fill();
+      // Neck & head
+      ctx.lineWidth = sc * 0.18; ctx.strokeStyle = '#22c55e'; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(-sc * 0.22, sc * 0.08); ctx.quadraticCurveTo(-sc * 0.32, -sc * 0.26, -sc * 0.26, -sc * 0.42 + nod); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(-sc * 0.32, -sc * 0.44 + nod, sc * 0.18, sc * 0.13, 0, 0, Math.PI * 2); ctx.fill();
+      // Spots
+      ctx.fillStyle = '#facc15';
+      ctx.beginPath(); ctx.arc(0, sc * 0.1, sc * 0.07, 0, Math.PI * 2); ctx.arc(sc * 0.16, sc * 0.2, sc * 0.055, 0, Math.PI * 2); ctx.fill();
+      // Blinking eye
+      const blink = (t % 4.5) > 4.3;
+      if (blink) {
+        ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(-sc * 0.42, -sc * 0.46 + nod); ctx.lineTo(-sc * 0.32, -sc * 0.46 + nod); ctx.stroke();
+      } else {
+        ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(-sc * 0.37, -sc * 0.46 + nod, sc * 0.055, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(-sc * 0.38, -sc * 0.46 + nod, sc * 0.028, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function drawBiplane(ctx, x, y, sc, t) {
+      ctx.save(); ctx.translate(x, y + Math.sin(t * 2.5) * sc * 0.08); ctx.rotate(Math.sin(t * 1.8) * 0.06);
+      ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.ellipse(0, 0, sc * 0.46, sc * 0.16, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#facc15'; ctx.fillRect(-sc * 0.22, -sc * 0.3, sc * 0.44, sc * 0.09); ctx.fillRect(-sc * 0.18, sc * 0.12, sc * 0.36, sc * 0.08);
+      ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(-sc * 0.05, -sc * 0.1, sc * 0.11, Math.PI, 0); ctx.fill();
+      // Spinning propeller
+      ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = Math.max(2.5, sc * 0.06);
+      const pr = sc * (0.14 + 0.16 * Math.abs(Math.sin(t * 24)));
+      ctx.beginPath(); ctx.moveTo(sc * 0.48, -pr); ctx.lineTo(sc * 0.48, pr); ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawButterfly(ctx, x, y, sc, t, col) {
+      ctx.save(); ctx.translate(x, y);
+      const flap = 0.35 + 0.65 * Math.abs(Math.sin(t * 9 + x));
+      ctx.fillStyle = col;
+      ctx.beginPath(); ctx.ellipse(-sc * 0.28 * flap, -sc * 0.1, sc * 0.3 * flap, sc * 0.22, -0.3, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(sc * 0.28 * flap, -sc * 0.1, sc * 0.3 * flap, sc * 0.22, 0.3, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fef08a';
+      ctx.beginPath(); ctx.ellipse(-sc * 0.22 * flap, sc * 0.16, sc * 0.2 * flap, sc * 0.15, 0.2, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(sc * 0.22 * flap, sc * 0.16, sc * 0.2 * flap, sc * 0.15, -0.2, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#1e293b'; ctx.fillRect(-sc * 0.04, -sc * 0.24, sc * 0.08, sc * 0.5);
+      ctx.restore();
+    }
+
+    function drawEasterEgg(ctx, cx, cy, box, t, themeId, eyeSign) {
+      if (t < 18 || t >= 570) return;
+      const cycle = Math.floor((t - 18) / 42);
+      const local = (t - 18) - cycle * 42;
+      if (local < 0 || local > 8.5) return;
+      // 1:1 balanced binocular alternation: even cycles slightly brighter in left eye, odd in right eye
+      const favorLeft = (cycle % 2 === 0);
+      const isFavored = (eyeSign < 0) ? favorLeft : !favorLeft;
+      const fade = local < 1 ? local : (local > 7.5 ? (8.5 - local) : 1);
+      const alpha = fade * (isFavored ? 1.0 : 0.62);
+      const ex = cx + Math.sin(local * 1.1) * box * 0.18 + eyeSign * box * 0.018;
+      const ey = cy - box * 0.04 + Math.cos(local * 1.5) * box * 0.1;
+      const sc = box * 0.14;
+      ctx.save(); ctx.globalAlpha = Math.max(0, alpha);
+      // Glowing halo
+      const gr = ctx.createRadialGradient(ex, ey, sc * 0.1, ex, ey, sc * 1.15);
+      gr.addColorStop(0, 'rgba(250,204,21,0.75)'); gr.addColorStop(1, 'rgba(250,204,21,0)');
+      ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(ex, ey, sc * 1.15, 0, Math.PI * 2); ctx.fill();
+      if (themeId === 1) {
+        drawCuteRocket(ctx, ex, ey, sc * 0.9, t, true);
+      } else if (themeId === 2) {
+        // Glowing golden fish
+        ctx.fillStyle = '#facc15';
+        ctx.beginPath(); ctx.ellipse(ex, ey, sc * 0.55, sc * 0.34, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(ex + sc * 0.45, ey); ctx.lineTo(ex + sc * 0.82, ey - sc * 0.3); ctx.lineTo(ex + sc * 0.82, ey + sc * 0.3); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(ex - sc * 0.24, ey - sc * 0.06, sc * 0.07, 0, Math.PI * 2); ctx.fill();
+      } else if (themeId === 3) {
+        // Rainbow dino egg
+        ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.ellipse(ex, ey, sc * 0.38, sc * 0.5, 0, 0, Math.PI * 2); ctx.fill();
+        ['#ef4444', '#38bdf8', '#22c55e', '#a855f7'].forEach((c, i) => {
+          ctx.fillStyle = c; ctx.beginPath(); ctx.arc(ex + (i - 1.5) * sc * 0.16, ey + ((i % 2) ? -sc * 0.12 : sc * 0.12), sc * 0.09, 0, Math.PI * 2); ctx.fill();
+        });
+      } else if (themeId === 4) {
+        // Golden magic key
+        ctx.strokeStyle = '#facc15'; ctx.lineWidth = Math.max(3, sc * 0.14); ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.arc(ex - sc * 0.25, ey, sc * 0.22, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(ex - sc * 0.03, ey); ctx.lineTo(ex + sc * 0.55, ey); ctx.moveTo(ex + sc * 0.32, ey); ctx.lineTo(ex + sc * 0.32, ey + sc * 0.2); ctx.moveTo(ex + sc * 0.5, ey); ctx.lineTo(ex + sc * 0.5, ey + sc * 0.2); ctx.stroke();
+      } else if (themeId === 5) {
+        // Golden crown cloud
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.arc(ex - sc * 0.22, ey + sc * 0.1, sc * 0.22, 0, Math.PI * 2); ctx.arc(ex + sc * 0.22, ey + sc * 0.1, sc * 0.22, 0, Math.PI * 2); ctx.arc(ex, ey, sc * 0.28, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#facc15';
+        ctx.beginPath(); ctx.moveTo(ex - sc * 0.26, ey - sc * 0.16); ctx.lineTo(ex - sc * 0.2, ey - sc * 0.45); ctx.lineTo(ex, ey - sc * 0.26); ctx.lineTo(ex + sc * 0.2, ey - sc * 0.45); ctx.lineTo(ex + sc * 0.26, ey - sc * 0.16); ctx.closePath(); ctx.fill();
+      } else if (themeId === 6) {
+        // Glowing firefly jar
+        ctx.fillStyle = 'rgba(254,240,138,0.85)'; ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.roundRect(ex - sc * 0.28, ey - sc * 0.32, sc * 0.56, sc * 0.68, sc * 0.14); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#ea580c'; ctx.fillRect(ex - sc * 0.22, ey - sc * 0.44, sc * 0.44, sc * 0.14);
+        drawStarShape(ctx, ex, ey, sc * 0.16, '#ffffff');
+      } else {
+        drawStarShape(ctx, ex, ey, sc * 0.52, '#facc15');
+        drawStarShape(ctx, ex, ey, sc * 0.26, '#ffffff');
+      }
+      ctx.restore();
+    }
+
+    function draw3DFireworks(ctx, cx, cy, box, t, eyeSign) {
+      const colors = ['#facc15', '#fb7185', '#38bdf8', '#4ade80', '#c084fc', '#fb923c'];
+      for (let f = 0; f < 5; f++) {
+        const period = 2.1 + f * 0.33;
+        const phase = ((t + f * 0.7) % period) / period;
+        const fx = cx + Math.sin(f * 2.1 + Math.floor((t + f * 0.7) / period)) * box * 0.34 + eyeSign * (f % 2 === 0 ? 10 : -8);
+        const fy = cy + Math.cos(f * 1.7) * box * 0.24 - box * 0.05;
+        const maxR = box * (0.22 + (f % 3) * 0.07);
+        const r = phase * maxR;
+        const alpha = Math.max(0, 1 - phase * 1.05);
+        ctx.save(); ctx.globalAlpha = alpha;
+        for (let p = 0; p < 14; p++) {
+          const a = (p / 14) * Math.PI * 2 + f;
+          const px = fx + Math.cos(a) * r, py = fy + Math.sin(a) * r + phase * phase * box * 0.06;
+          ctx.fillStyle = colors[(f + p) % colors.length];
+          ctx.beginPath(); ctx.arc(px, py, Math.max(2.5, box * 0.016 * (1 - phase * 0.4)), 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
+      }
+    }
+
+    /* ---- Theme Eye Renderers (Balanced Dual-Eye Stimulation + Story) ---- */
+    function drawThemeEye(ctx, cx, cy, box, t, themeId, eyeSign) {
+      const x0 = cx - box / 2, y0 = cy - box / 2;
+      const isLeft = eyeSign < 0;
+      ctx.save(); ctx.beginPath(); ctx.rect(x0, y0, box, box); ctx.clip();
+
+      if (themeId === 1) {
+        // DAY 1: Space Wormhole Adventure
+        const swap = Math.floor(t / 16) % 2 === 1;
+        const showTunnel = isLeft ? !swap : swap;
+        if (showTunnel) {
+          drawVRConcentric(ctx, cx, cy, box, t);
+        } else {
+          ctx.fillStyle = '#070b1a'; ctx.fillRect(x0, y0, box, box);
+          drawVROpticalRing(ctx, cx, cy, box * 0.48, t, 0.78 + 0.22 * Math.sin(t * 0.9));
+        }
+        // Flying stars
+        for (let i = 0; i < 24; i++) {
+          const ang = i * 2.399, dist = ((t * 0.35 + i * 0.19) % 1) * box * 0.62;
+          ctx.fillStyle = i % 3 === 0 ? '#fde047' : '#ffffff';
+          ctx.beginPath(); ctx.arc(cx + Math.cos(ang) * dist + eyeSign * dist * 0.04, cy + Math.sin(ang) * dist, 1.8 + (dist / box) * 3.5, 0, Math.PI * 2); ctx.fill();
+        }
+        // Saturn & UFO with gentle 3D parallax
+        const sx = cx - box * 0.26 + Math.sin(t * 0.6) * box * 0.08 + eyeSign * box * 0.02;
+        const sy = cy - box * 0.24 + Math.cos(t * 0.7) * box * 0.05;
+        ctx.fillStyle = '#fb923c'; ctx.beginPath(); ctx.arc(sx, sy, box * 0.085, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#fde047'; ctx.lineWidth = Math.max(2.5, box * 0.016);
+        ctx.beginPath(); ctx.ellipse(sx, sy, box * 0.16, box * 0.042, -0.3, 0, Math.PI * 2); ctx.stroke();
+        drawCuteUFO(ctx, cx + box * 0.26 + Math.cos(t * 0.8) * box * 0.06 - eyeSign * box * 0.018, cy - box * 0.18 + Math.sin(t * 1.1) * box * 0.06, box * 0.16, t);
+        // Center hero rocket (anchors foveal fixation!)
+        drawCuteRocket(ctx, cx + Math.sin(t * 1.1) * box * 0.05 + eyeSign * box * 0.012, cy + Math.cos(t * 1.3) * box * 0.04, box * 0.22, t, false);
+
+      } else if (themeId === 2) {
+        // DAY 2: Deep Sea Submarine
+        const swap = Math.floor(t / 18) % 2 === 1;
+        const showGabor = isLeft ? !swap : swap;
+        if (showGabor) {
+          drawVRNoiseGabor(ctx, cx, cy, box, t);
+        } else {
+          const gr = ctx.createLinearGradient(x0, y0, x0, y0 + box);
+          gr.addColorStop(0, '#0284c7'); gr.addColorStop(1, '#082f49');
+          ctx.fillStyle = gr; ctx.fillRect(x0, y0, box, box);
+          // Colorful mosaic coral wheel
+          drawVROpticalRing(ctx, cx, cy, box * 0.42, -t * 0.8, 0.65);
+        }
+        // Rising bubbles
+        for (let i = 0; i < 16; i++) {
+          const bx = x0 + ((i * 73) % 100) / 100 * box;
+          const by = y0 + box - (((t * 45 + i * 37) % (box + 30)));
+          ctx.strokeStyle = 'rgba(224,242,254,0.65)'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(bx + Math.sin(t * 2 + i) * 6, by, 4 + (i % 4) * 2.5, 0, Math.PI * 2); ctx.stroke();
+        }
+        // Glowing jellyfish
+        drawJellyfish(ctx, cx - box * 0.28 + eyeSign * box * 0.015, cy - box * 0.16, box * 0.14, t, '#f472b6');
+        drawJellyfish(ctx, cx + box * 0.28 - eyeSign * box * 0.015, cy - box * 0.2, box * 0.12, t + 1.4, '#38bdf8');
+        // Friendly blue whale swimming across center
+        drawWhale(ctx, cx + Math.sin(t * 0.45) * box * 0.16 + eyeSign * box * 0.02, cy + Math.cos(t * 0.7) * box * 0.06, box * 0.24, t);
+        // Treasure chest popping pearls every 24s
+        const pop = (t % 24) > 19;
+        const tx = cx, ty = y0 + box * 0.82;
+        ctx.fillStyle = '#92400e'; ctx.fillRect(tx - box * 0.12, ty - box * 0.06, box * 0.24, box * 0.12);
+        ctx.fillStyle = '#facc15'; ctx.fillRect(tx - box * 0.12, ty - box * 0.02, box * 0.24, box * 0.025);
+        if (pop) {
+          for (let p = 0; p < 6; p++) {
+            drawStarShape(ctx, tx + Math.sin(t * 5 + p) * box * 0.14, ty - box * 0.1 - ((t * 60 + p * 18) % (box * 0.24)), box * 0.03, '#fef08a');
+          }
+        }
+
+      } else if (themeId === 3) {
+        // DAY 3: Dinosaur Valley Train
+        const swap = Math.floor(t / 7) % 2 === 1;
+        const showVortex = isLeft ? !swap : swap;
+        if (showVortex) {
+          drawVRVortex(ctx, cx, cy, box, t);
+        } else {
+          ctx.fillStyle = '#38bdf8'; ctx.fillRect(x0, y0, box, box * 0.65);
+          ctx.fillStyle = '#4ade80'; ctx.fillRect(x0, y0 + box * 0.62, box, box * 0.38);
+          // Playful volcano
+          ctx.fillStyle = '#78716c';
+          ctx.beginPath(); ctx.moveTo(x0 + box * 0.56, y0 + box * 0.64); ctx.lineTo(x0 + box * 0.72, y0 + box * 0.28); ctx.lineTo(x0 + box * 0.88, y0 + box * 0.64); ctx.closePath(); ctx.fill();
+          // Colorful bubbles puffing from volcano
+          for (let b = 0; b < 5; b++) {
+            const p = ((t * 0.7 + b * 0.2) % 1);
+            ctx.fillStyle = ['#f472b6', '#facc15', '#38bdf8', '#a855f7', '#fb923c'][b];
+            ctx.beginPath(); ctx.arc(x0 + box * 0.72 + Math.sin(p * 6 + b) * box * 0.06, y0 + box * 0.26 - p * box * 0.22, box * (0.02 + p * 0.03), 0, Math.PI * 2); ctx.fill();
+          }
+        }
+        // Hot air balloon
+        const bx = cx - box * 0.25 + Math.sin(t * 0.7) * box * 0.06 + eyeSign * box * 0.016, by = cy - box * 0.24 + Math.cos(t * 0.9) * box * 0.04;
+        ctx.fillStyle = '#fb7185'; ctx.beginPath(); ctx.arc(bx, by, box * 0.09, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.ellipse(bx, by, box * 0.04, box * 0.09, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#92400e'; ctx.fillRect(bx - box * 0.03, by + box * 0.11, box * 0.06, box * 0.045);
+        // Cute dino centered
+        drawCuteDino(ctx, cx + eyeSign * box * 0.015, cy + box * 0.08, box * 0.34, t);
+
+      } else if (themeId === 4) {
+        // DAY 4: 3D Stereo Crystal Castle
+        ctx.fillStyle = '#0b1024'; ctx.fillRect(x0, y0, box, box);
+        // Magic checkerboard floor
+        const fy = y0 + box * 0.72;
+        for (let r = 0; r < 4; r++) {
+          for (let c = 0; c < 8; c++) {
+            ctx.fillStyle = (r + c) % 2 === 0 ? 'rgba(255,255,255,0.22)' : 'rgba(56,189,248,0.18)';
+            ctx.fillRect(x0 + (c / 8) * box, fy + (r / 4) * box * 0.28, box / 8, (box * 0.28) / 4);
+          }
+        }
+        // Floating color orbs with stereo depth
+        const colors = ['#22c55e', '#f97316', '#38bdf8', '#a855f7', '#eab308', '#f43f5e'];
+        [[0.2, 0.2], [0.5, 0.14], [0.8, 0.2], [0.2, 0.82], [0.5, 0.88], [0.8, 0.82]].forEach(([sx, sy], i) => {
+          ctx.fillStyle = colors[i];
+          ctx.beginPath(); ctx.arc(x0 + sx * box + eyeSign * box * 0.015, y0 + sy * box + Math.sin(t * 2 + i) * 5, box * 0.055, 0, Math.PI * 2); ctx.fill();
+        });
+        // True 3D binocular disparity rotating wireframe crystal
+        const zoom = 0.22 + 0.24 * (0.5 + 0.5 * Math.sin(t * 0.85));
+        const r = box * zoom, disp = eyeSign * zoom * box * 0.042;
+        const ry = t * 0.75, rx = t * 0.45;
+        const verts = [[0,1,0],[0,-1,0],[1,0,0],[-1,0,0],[0,0,1],[0,0,-1]].map(([vx, vy, vz]) => {
+          const x1 = vx * Math.cos(ry) - vz * Math.sin(ry), z1 = vx * Math.sin(ry) + vz * Math.cos(ry);
+          return [cx + disp + x1 * r, cy + (vy * Math.cos(rx) - z1 * Math.sin(rx)) * r];
+        });
+        ctx.strokeStyle = '#67e8f9'; ctx.lineWidth = Math.max(2.2, box * 0.012);
+        [[0,2],[0,3],[0,4],[0,5],[1,2],[1,3],[1,4],[1,5],[2,4],[4,3],[3,5],[5,2]].forEach(([a, b]) => {
+          ctx.beginPath(); ctx.moveTo(verts[a][0], verts[a][1]); ctx.lineTo(verts[b][0], verts[b][1]); ctx.stroke();
+        });
+        // Orbiting glowing butterflies
+        drawButterfly(ctx, cx + Math.cos(t * 1.3) * box * 0.28 + eyeSign * box * 0.02, cy + Math.sin(t * 1.9) * box * 0.2, box * 0.14, t, '#f472b6');
+        drawButterfly(ctx, cx - Math.cos(t * 1.1) * box * 0.26 - eyeSign * box * 0.02, cy - Math.sin(t * 1.5) * box * 0.18, box * 0.13, t + 1, '#38bdf8');
+        // Gentle periodic soft-focus breathing veil
+        const defocus = Math.max(0, Math.sin(t * 0.45) - 0.45) * 0.4;
+        if (defocus > 0) { ctx.fillStyle = `rgba(15,23,42,${defocus})`; ctx.fillRect(x0, y0, box, box); }
+
+      } else if (themeId === 5) {
+        // DAY 5: Rainbow Sky Pilot
+        const swap = Math.floor(t / 15) % 2 === 1;
+        const showRipples = isLeft ? !swap : swap;
+        if (showRipples) {
+          ctx.fillStyle = '#0f172a'; ctx.fillRect(x0, y0, box, box);
+          drawVRRipples(ctx, cx, cy, box, t);
+        } else {
+          ctx.fillStyle = '#0284c7'; ctx.fillRect(x0, y0, box, box);
+          drawVRKaleidoscope(ctx, cx, cy, box, t);
+        }
+        // Puffy drifting clouds
+        for (let c = 0; c < 3; c++) {
+          const clx = x0 + (((t * 32 + c * box * 0.4) % (box + 80)) - 40);
+          const cly = y0 + box * (0.2 + c * 0.28);
+          ctx.fillStyle = 'rgba(255,255,255,0.88)';
+          ctx.beginPath(); ctx.arc(clx, cly, box * 0.06, 0, Math.PI * 2); ctx.arc(clx + box * 0.06, cly - box * 0.02, box * 0.075, 0, Math.PI * 2); ctx.arc(clx + box * 0.12, cly, box * 0.055, 0, Math.PI * 2); ctx.fill();
+        }
+        // Center hero biplane
+        drawBiplane(ctx, cx + Math.sin(t * 0.9) * box * 0.08 + eyeSign * box * 0.016, cy + Math.cos(t * 1.2) * box * 0.06, box * 0.28, t);
+
+      } else {
+        // DAY 6: Fairy Forest Day & Night (Smooth 5s cross-fade binocular alternation)
+        const wv = 0.5 + 0.5 * Math.sin((t / 5) * Math.PI);
+        const morph = isLeft ? wv : (1 - wv);
+        const isNight = morph > 0.5;
+        ctx.fillStyle = isNight ? '#0f172a' : '#38bdf8'; ctx.fillRect(x0, y0, box, box);
+        // Aurora ribbon at night / sunbeams at day
+        if (isNight) {
+          ctx.strokeStyle = 'rgba(52,211,153,0.45)'; ctx.lineWidth = box * 0.08;
+          ctx.beginPath(); ctx.moveTo(x0, y0 + box * 0.25); ctx.quadraticCurveTo(cx, y0 + box * (0.12 + 0.08 * Math.sin(t)), x0 + box, y0 + box * 0.22); ctx.stroke();
+        }
+        // Sun or Moon
+        ctx.fillStyle = isNight ? '#fef08a' : '#fde047';
+        ctx.beginPath(); ctx.arc(x0 + box * 0.78, y0 + box * 0.2, box * 0.095, 0, Math.PI * 2); ctx.fill();
+        // Meadow & Cottage
+        ctx.fillStyle = isNight ? '#14532d' : '#22c55e'; ctx.fillRect(x0, y0 + box * 0.68, box, box * 0.32);
+        ctx.fillStyle = '#fb923c'; ctx.fillRect(x0 + box * 0.26, y0 + box * 0.44, box * 0.48, box * 0.3);
+        ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.moveTo(x0 + box * 0.2, y0 + box * 0.44); ctx.lineTo(cx, y0 + box * 0.2); ctx.lineTo(x0 + box * 0.8, y0 + box * 0.44); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#fef08a'; ctx.fillRect(x0 + box * 0.43, y0 + box * 0.54, box * 0.14, box * 0.2);
+        // Cute peeking woodland fox
+        const fx = x0 + box * 0.22, fy = y0 + box * 0.76 + Math.sin(t * 2.2) * box * 0.02;
+        ctx.fillStyle = '#f97316'; ctx.beginPath(); ctx.arc(fx, fy, box * 0.075, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(fx - box * 0.07, fy - box * 0.04); ctx.lineTo(fx - box * 0.09, fy - box * 0.13); ctx.lineTo(fx - box * 0.01, fy - box * 0.07); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(fx + box * 0.07, fy - box * 0.04); ctx.lineTo(fx + box * 0.09, fy - box * 0.13); ctx.lineTo(fx + box * 0.01, fy - box * 0.07); ctx.fill();
+        ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(fx - box * 0.025, fy - box * 0.01, box * 0.015, 0, Math.PI * 2); ctx.arc(fx + box * 0.025, fy - box * 0.01, box * 0.015, 0, Math.PI * 2); ctx.fill();
+        // Drifting fireflies
+        for (let i = 0; i < 12; i++) {
+          const gx = cx + Math.sin(t * 0.9 + i * 1.7) * box * 0.36;
+          const gy = cy + Math.cos(t * 1.1 + i * 2.1) * box * 0.28;
+          ctx.fillStyle = `rgba(254,240,138,${0.4 + 0.6 * Math.abs(Math.sin(t * 3 + i))})`;
+          ctx.beginPath(); ctx.arc(gx, gy, box * 0.015, 0, Math.PI * 2); ctx.fill();
+        }
+        if (morph > 0.05) { ctx.fillStyle = `rgba(148,163,184,${morph * 0.28})`; ctx.fillRect(x0, y0, box, box); }
+      }
+
+      // Easter Egg & Grand 3D Fireworks Finale
+      drawEasterEgg(ctx, cx, cy, box, t, themeId, eyeSign);
+      if (t >= 575) draw3DFireworks(ctx, cx, cy, box, t, eyeSign);
+      // Subtle center fixation star sparkle on chapter switch
+      const chLocal = t % 120;
+      if (t > 5 && chLocal < 3.5) {
+        ctx.save(); ctx.globalAlpha = 1 - chLocal / 3.5;
+        draw3DFireworks(ctx, cx, cy, box * 0.85, t * 1.4, eyeSign);
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+
+    function renderVRFrame(ctx, w, h, t, totalSec, themeId) {
+      const halfW = w / 2, lcx = halfW / 2, rcx = halfW + halfW / 2, cy = h * 0.54;
+      const box = Math.min(halfW * 0.82, h * 0.78);
+      const prog = Math.min(1, t / totalSec);
+      const starsEarned = Math.min(5, Math.floor(t / 120) + (t >= 595 ? 1 : 0));
+      const effTheme = themeId === 7 ? [1, 2, 3, 4, 5][Math.min(4, Math.floor(t / 120))] : themeId;
+
+      ctx.fillStyle = '#020617';
+      ctx.fillRect(0, 0, w, h);
+
+      drawThemeEye(ctx, lcx, cy, box, t, effTheme, -1);
+      drawThemeEye(ctx, rcx, cy, box, t, effTheme, 1);
+
+      // Center divider line
+      ctx.fillStyle = '#b91c1c';
+      ctx.fillRect(halfW - 1.5, 0, 3, h);
+
+      // Top sleek progress bar + 5 Golden Star Badges in both eyes
+      const bw = Math.min(halfW * 0.56, 250), bh = 6, by = Math.max(14, h * 0.035);
+      const starY = by + bh + Math.max(14, h * 0.032);
+      const starR = Math.max(6, Math.min(10, box * 0.024));
+      [0, halfW].forEach(ex => {
+        const bx = ex + (halfW - bw) / 2;
+        ctx.fillStyle = 'rgba(255,255,255,0.22)';
+        ctx.fillRect(bx, by, bw, bh);
+        ctx.fillStyle = '#22c55e';
+        ctx.fillRect(bx, by, bw * prog, bh);
+        for (let s = 0; s < 5; s++) {
+          const sx = bx + (bw / 6) * (s + 1);
+          drawStarShape(ctx, sx, starY, starR, s < starsEarned ? '#facc15' : 'rgba(255,255,255,0.24)');
+        }
+      });
     }
 
     /* ================= 7 PLAYABLE TABLET GAME CONTROLLERS ================= */
@@ -1431,7 +1857,10 @@
       openVRIntro() {
         this.vElapsed = 0; this.vRun = false; this.vPause = true;
         this.showScreen('vr'); this.resizeVR();
-        this.vCtx.fillStyle = '#000'; this.vCtx.fillRect(0, 0, this.vCanvas.width, this.vCanvas.height);
+        const meta = VR_THEME_META[this.currentDay.vrTheme] || VR_THEME_META[1];
+        const tEl = document.getElementById('vr-intro-title');
+        if (tEl) tEl.textContent = `VR 故事剧场 · ${meta.name}`;
+        this.vCtx.fillStyle = '#020617'; this.vCtx.fillRect(0, 0, this.vCanvas.width, this.vCanvas.height);
         document.getElementById('vr-intro-modal').classList.add('open');
       },
       startVRPlay() {
@@ -1439,15 +1868,17 @@
         document.getElementById('vr-intro-modal').classList.remove('open');
         document.getElementById('vr-finish-modal').classList.remove('open');
         this.vRun = true; this.vPause = false; this.vLast = performance.now(); this.resizeVR();
+        VRAudio.start(this.currentDay.vrTheme);
         if (this.vRaf) cancelAnimationFrame(this.vRaf);
         const loop = (now) => {
           if (!this.vRun) return;
           const dt = Math.min(0.1, (now - this.vLast) / 1000); this.vLast = now;
           if (!this.vPause) {
             this.vElapsed = Math.min(600, this.vElapsed + dt);
+            VRAudio.tick(this.vElapsed, this.currentDay.vrTheme);
             renderVRFrame(this.vCtx, this.vCanvas.width, this.vCanvas.height, this.vElapsed, 600, this.currentDay.vrTheme);
             if (this.vElapsed >= 600) {
-              this.vRun = false; markDone(this.currentDay.day, 'vr'); this.refreshDoneBadges(); SoundFX.complete();
+              this.vRun = false; VRAudio.stop(); markDone(this.currentDay.day, 'vr'); this.refreshDoneBadges(); SoundFX.complete();
               document.getElementById('vr-finish-modal').classList.add('open'); return;
             }
           }
@@ -1455,8 +1886,16 @@
         };
         this.vRaf = requestAnimationFrame(loop);
       },
+      nextVRChapter() {
+        if (!this.vRun) return;
+        const nextCh = Math.floor(this.vElapsed / 120) + 1;
+        this.vElapsed = nextCh < 5 ? nextCh * 120 : 576;
+        VRAudio.tick(this.vElapsed, this.currentDay.vrTheme);
+        renderVRFrame(this.vCtx, this.vCanvas.width, this.vCanvas.height, this.vElapsed, 600, this.currentDay.vrTheme);
+      },
       stopVR() {
         this.vRun = false; this.vPause = true;
+        VRAudio.stop();
         if (this.vRaf) cancelAnimationFrame(this.vRaf);
         this.vRaf = null;
         document.getElementById('vr-intro-modal').classList.remove('open');
@@ -1514,6 +1953,8 @@
         document.getElementById('finish-replay-btn').addEventListener('click', () => this.openTabletDemo());
         document.getElementById('vr-intro-back-btn').addEventListener('click', () => this.showScreen('day'));
         document.getElementById('vr-intro-start-btn').addEventListener('click', () => this.startVRPlay());
+        document.getElementById('vr-sound-btn').addEventListener('click', (e) => { VRAudio.enabled = !VRAudio.enabled; e.currentTarget.textContent = VRAudio.enabled ? '🔊' : '🔇'; if (!VRAudio.enabled) { try { window.speechSynthesis?.cancel(); } catch (_) {} } });
+        document.getElementById('vr-next-btn').addEventListener('click', () => this.nextVRChapter());
         document.getElementById('vr-help-btn').addEventListener('click', () => { this.vPause = true; document.getElementById('vr-intro-modal').classList.add('open'); });
         document.getElementById('vr-exit-btn').addEventListener('click', () => this.showScreen('day'));
         document.getElementById('vr-finish-home-btn').addEventListener('click', () => this.showScreen('day'));
