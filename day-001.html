@@ -1930,8 +1930,8 @@
         document.querySelectorAll('.js-fs').forEach(b => b.addEventListener('click', toggleFullscreen));
         const backHub = document.getElementById('back-hub-btn');
         if (backHub && !this.isSingleDayMode) backHub.addEventListener('click', () => this.showScreen('hub'));
-        document.getElementById('enter-tablet-btn').addEventListener('click', () => this.openTabletDemo());
-        document.getElementById('enter-vr-btn').addEventListener('click', () => this.openVRIntro());
+        document.getElementById('enter-tablet-btn').addEventListener('click', () => { enterFullscreenSafe(); this.openTabletDemo(); });
+        document.getElementById('enter-vr-btn').addEventListener('click', () => { enterFullscreenSafe(); this.openVRIntro(); });
         document.getElementById('demo-back-btn').addEventListener('click', () => this.tStarted ? this.resumeTablet() : this.showScreen('day'));
         document.getElementById('demo-start-btn').addEventListener('click', () => this.tStarted ? this.resumeTablet() : this.startTabletPlay());
         document.getElementById('tablet-exit-btn').addEventListener('click', () => this.pauseTablet());

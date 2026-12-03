@@ -4,7 +4,7 @@
   "short_name": "视力训练",
   "start_url": "/vision-training/index.html",
   "scope": "/vision-training/",
-  "display": "standalone",
+  "display": "fullscreen",
   "background_color": "#0f172a",
   "theme_color": "#0ea5a0",
   "icons": [
@@ -25,5 +25,9 @@
       "sizes": "any",
       "type": "image/svg+xml"
     }
+  ],
+  "display_override": [
+    "fullscreen",
+    "standalone"
   ]
 }
