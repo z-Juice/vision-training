@@ -11,6 +11,7 @@
 
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
   <title>视力训练主站 · Day 1–Day 7</title>
   <style>
     :root {
@@ -248,5 +249,6 @@
       });
     })();
   </script>
+  <script>if ('serviceWorker' in navigator) { window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {})); }</script>
 </body>
 </html>
