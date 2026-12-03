@@ -244,7 +244,6 @@
     }
     #app-root .screen { position: absolute; inset: 0; width: 100%; height: 100%; }
     #app-root .modal-backdrop { position: absolute; inset: 0; width: 100%; height: 100%; }
-    html, body { position: fixed; inset: 0; overflow: hidden; }
     #app-root.rot-land {
       inset: auto;
       transform-origin: 0 0;
@@ -1998,7 +1997,7 @@
         if (root) {
           if (wantLand) {
             const W = Math.min(window.innerWidth, document.documentElement.clientWidth || window.innerWidth);
-            const H = Math.max(window.innerHeight, document.documentElement.clientHeight || window.innerHeight);
+            const H = Math.max(window.innerHeight, document.documentElement.clientHeight || 0, document.body.clientHeight || 0);
             root.classList.add('rot-land');
             root.style.top = '0px';
             root.style.left = W + 'px';
