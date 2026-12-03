@@ -2076,7 +2076,7 @@
       function activeScroller() {
         if (document.querySelector('.modal-backdrop.open')) return null;
         const sc = document.querySelector('.scroll-screen.active') || document.querySelector('.scroll-screen');
-        return sc && sc.offsetParent !== null ? sc : null;
+        return sc && getComputedStyle(sc).display !== 'none' ? sc : null;
       }
       window.addEventListener('touchstart', (e) => {
         const sc = activeScroller();
