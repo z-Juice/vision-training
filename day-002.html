@@ -199,6 +199,16 @@
       .hud-timer { font-size: 15.5px; padding: 4px 8px; }
       .hide-xs { display: none; }
     }
+    .mode-card { cursor: pointer; transition: transform .15s ease, box-shadow .15s ease; }
+    .mode-card:active { transform: scale(0.985); }
+    .card-play-badge { position: absolute; right: 12px; bottom: 10px; padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 800; color: #fff; background: rgba(14,165,160,0.92); box-shadow: 0 4px 12px rgba(0,0,0,0.28); backdrop-filter: blur(4px); pointer-events: none; }
+    .card-play-badge.vr { background: rgba(79,70,229,0.92); }
+    @media (max-height: 520px) {
+      .wrap { padding: 10px 14px 18px; gap: 10px; }
+      .mode-card { padding: 12px; gap: 8px; }
+      .card-preview { height: 148px; }
+      .card-desc { font-size: 12.5px; line-height: 1.4; }
+    }
 </style>
 </head>
 <body>
@@ -217,11 +227,12 @@
       </header>
 
       <div class="cards-grid">
-        <article class="mode-card">
+        <article id="tablet-mode-card" class="mode-card">
           <div class="card-preview">
             <canvas id="preview-t-canvas"></canvas>
             <span class="card-tag">平板 / 手机互动</span>
             <span class="card-duration">10 分钟</span>
+            <span class="card-play-badge">点击进入 ▶</span>
           </div>
           <h2 class="card-title"><span id="t-card-title"></span><span id="t-done-badge" class="done-pill">已完成</span></h2>
           <p id="t-card-desc" class="card-desc"></p>
@@ -229,11 +240,12 @@
           <button id="enter-tablet-btn" class="primary-btn btn-tablet" type="button">进入平板训练</button>
         </article>
 
-        <article class="mode-card">
+        <article id="vr-mode-card" class="mode-card">
           <div class="card-preview">
             <canvas id="preview-v-canvas"></canvas>
             <span class="card-tag">VR 简易头盔</span>
             <span class="card-duration">10 分钟</span>
+            <span class="card-play-badge vr">点击进入 ▶</span>
           </div>
           <h2 class="card-title"><span id="v-card-title"></span><span id="v-done-badge" class="done-pill">已完成</span></h2>
           <p id="v-card-desc" class="card-desc"></p>
@@ -1933,6 +1945,8 @@
         if (backHub && !this.isSingleDayMode) backHub.addEventListener('click', () => this.showScreen('hub'));
         document.getElementById('enter-tablet-btn').addEventListener('click', () => { enterFullscreenSafe(); this.openTabletDemo(); });
         document.getElementById('enter-vr-btn').addEventListener('click', () => { enterFullscreenSafe(); this.openVRIntro(); });
+        document.getElementById('tablet-mode-card')?.addEventListener('click', (e) => { if (e.target.closest('button')) return; enterFullscreenSafe(); this.openTabletDemo(); });
+        document.getElementById('vr-mode-card')?.addEventListener('click', (e) => { if (e.target.closest('button')) return; enterFullscreenSafe(); this.openVRIntro(); });
         document.getElementById('demo-back-btn').addEventListener('click', () => this.tStarted ? this.resumeTablet() : this.showScreen('day'));
         document.getElementById('demo-start-btn').addEventListener('click', () => this.tStarted ? this.resumeTablet() : this.startTabletPlay());
         document.getElementById('tablet-exit-btn').addEventListener('click', () => this.pauseTablet());
