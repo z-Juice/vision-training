@@ -675,9 +675,11 @@
     /* ================= VR STORY THEATER & AUDIO ENGINE ================= */
     const VR_THEME_META = {
       1: {
-        name: '太空虫洞大冒险', egg: '金色小火箭',
-        chapters: ['起飞进入星际虫洞', '穿越旋转彩虹星环', '遇见发光土星与飞碟', '流星雨极速冲刺', '太空烟花大派对'],
-        notes: [261.6, 329.6, 392.0, 523.3, 440.0, 392.0, 329.6, 293.7]
+        name: '太空虫洞大冒险', egg: '金色铠甲战机',
+        chapters: ['铠甲合体进入虫洞', '穿越彩虹能量星环', '土星光环与飞碟侦察', '流星雨光影冲刺', '英雄胜利烟花派对'],
+        notes: [392.0, 392.0, 440.0, 523.3, 587.3, 523.3, 440.0, 392.0, 523.3, 587.3, 659.3, 784.0, 659.3, 587.3, 523.3, 440.0],
+        bass: [130.8, 146.8, 164.8, 196.0],
+        heroMode: true
       },
       2: {
         name: '深海潜艇寻宝记', egg: '发光小金鱼',
@@ -717,46 +719,61 @@
       step: 0,
       lastChapter: -1,
       lastEggIdx: -1,
+      lastMidIdx: -1,
       finaleSpoken: false,
       start(themeId) {
         this.stop();
         this.step = 0;
         this.lastChapter = -1;
         this.lastEggIdx = -1;
+        this.lastMidIdx = -1;
         this.finaleSpoken = false;
         const meta = VR_THEME_META[themeId] || VR_THEME_META[1];
+        const intervalMs = meta.heroMode ? 390 : 680;
         this.bgmTimer = setInterval(() => {
           if (!this.enabled || !SoundFX.enabled) return;
           const f = meta.notes[this.step % meta.notes.length];
+          if (meta.heroMode) {
+            // Energetic heroic synth march (triangle lead + warm bass pulse)
+            this.playWaveNote(f, 0.24, 0.032, 'triangle');
+            if (this.step % 2 === 0 && meta.bass) {
+              const bf = meta.bass[Math.floor(this.step / 4) % meta.bass.length];
+              this.playWaveNote(bf, 0.32, 0.024, 'sine');
+            }
+          } else {
+            this.playSoftNote(f, 0.28, 0.032);
+          }
           this.step++;
-          this.playSoftNote(f, 0.28, 0.032);
-        }, 680);
+        }, intervalMs);
       },
       stop() {
         if (this.bgmTimer) { clearInterval(this.bgmTimer); this.bgmTimer = null; }
         try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (_) {}
       },
-      playSoftNote(freq, dur, vol) {
+      playWaveNote(freq, dur, vol, type = 'sine') {
         try {
           SoundFX.ensure();
           if (!SoundFX.ctx) return;
           const now = SoundFX.ctx.currentTime;
           const o = SoundFX.ctx.createOscillator(), g = SoundFX.ctx.createGain();
-          o.type = 'sine'; o.frequency.setValueAtTime(freq, now);
+          o.type = type; o.frequency.setValueAtTime(freq, now);
           g.gain.setValueAtTime(0.0001, now);
-          g.gain.linearRampToValueAtTime(vol, now + 0.03);
+          g.gain.linearRampToValueAtTime(vol, now + 0.025);
           g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
           o.connect(g); g.connect(SoundFX.ctx.destination);
           o.start(now); o.stop(now + dur + 0.02);
         } catch (_) {}
       },
+      playSoftNote(freq, dur, vol) {
+        this.playWaveNote(freq, dur, vol, 'sine');
+      },
       chimeEgg() {
         if (!this.enabled || !SoundFX.enabled) return;
-        [659.3, 784.0, 1046.5].forEach((f, i) => setTimeout(() => this.playSoftNote(f, 0.22, 0.065), i * 80));
+        [659.3, 784.0, 1046.5].forEach((f, i) => setTimeout(() => this.playWaveNote(f, 0.22, 0.065, 'triangle'), i * 75));
       },
       chimeStar() {
         if (!this.enabled || !SoundFX.enabled) return;
-        [523.3, 659.3, 784.0, 1046.5].forEach((f, i) => setTimeout(() => this.playSoftNote(f, 0.3, 0.075), i * 95));
+        [523.3, 659.3, 784.0, 1046.5, 1318.5].forEach((f, i) => setTimeout(() => this.playWaveNote(f, 0.28, 0.072, 'triangle'), i * 85));
       },
       speak(text) {
         if (!this.enabled || !SoundFX.enabled) return;
@@ -764,7 +781,7 @@
           if (!window.speechSynthesis) return;
           window.speechSynthesis.cancel();
           const u = new SpeechSynthesisUtterance(text);
-          u.lang = 'zh-CN'; u.rate = 1.02; u.pitch = 1.15; u.volume = 0.85;
+          u.lang = 'zh-CN'; u.rate = 1.03; u.pitch = 1.15; u.volume = 0.88;
           window.speechSynthesis.speak(u);
         } catch (_) {}
       },
@@ -773,11 +790,40 @@
         const ch = Math.min(4, Math.floor(t / 120));
         if (ch !== this.lastChapter) {
           this.lastChapter = ch;
-          if (ch === 0) {
-            this.speak(`欢迎来到${meta.name}！仔细看前面，途中会出现${meta.egg}哦！`);
+          if (meta.heroMode) {
+            const heroChapters = [
+              '星际铠甲合体！小勇士准备出发，眼睛盯紧中间的飞船，帮它穿越太空虫洞吧！',
+              '太棒了，点亮第一颗星际勋章！铠甲能量升级，准备穿越彩虹能量星环！',
+              '点亮第二颗勋章！前方发现发光大土星和外星小飞碟，开启光影侦察模式！',
+              '点亮第三颗勋章！注意，流星雨来啦！开启光影护盾，全速冲刺！',
+              '点亮第四颗勋章！冲出流星雨啦，太空英雄胜利派对马上开始！'
+            ];
+            if (ch > 0) this.chimeStar();
+            this.speak(heroChapters[ch]);
           } else {
-            this.chimeStar();
-            this.speak(`太棒了，点亮第${ch}颗大星星！接下来是：${meta.chapters[ch]}！`);
+            if (ch === 0) {
+              this.speak(`欢迎来到${meta.name}！仔细看前面，途中会出现${meta.egg}哦！`);
+            } else {
+              this.chimeStar();
+              this.speak(`太棒了，点亮第${ch}颗大星星！接下来是：${meta.chapters[ch]}！`);
+            }
+          }
+        }
+        // Mid-chapter interactive voice quests for heroMode (timed away from egg windows)
+        if (meta.heroMode) {
+          const midPrompts = [
+            { at: 72, text: '能量雷达启动啦！快看看中间飞船的光影护盾亮不亮，亮的话大声说“亮啦”！' },
+            { at: 192, text: '彩虹能量环转起来啦！小勇士，你看到彩虹里有几种颜色呀？说给爸爸妈妈听听！' },
+            { at: 312, text: '外星小飞碟在跟我们招手呢！大声喊一句“你好小飞碟”，给铠甲充能吧！' },
+            { at: 432, text: '光影护盾能量快满啦！眼睛紧紧盯住中间飞船，一起倒数：三、二、一，冲呀！' },
+            { at: 535, text: '小勇士太厉害了，最后三十秒，把眼睛睁得大大的，准备迎接胜利大烟花！' }
+          ];
+          for (let i = 0; i < midPrompts.length; i++) {
+            if (t >= midPrompts[i].at && t < midPrompts[i].at + 2.5 && this.lastMidIdx < i) {
+              this.lastMidIdx = i;
+              this.speak(midPrompts[i].text);
+              break;
+            }
           }
         }
         const eggCycle = Math.floor((t - 18) / 42);
@@ -785,14 +831,26 @@
         if (t >= 18 && t < 570 && eggLocal >= 0 && eggLocal < 1.0 && eggCycle !== this.lastEggIdx) {
           this.lastEggIdx = eggCycle;
           this.chimeEgg();
-          if (eggCycle % 2 === 0) {
+          if (meta.heroMode) {
+            const eggLines = [
+              `雷达发现${meta.egg}！快大声告诉爸爸妈妈，你看到第${eggCycle + 1}架啦！`,
+              `哇，${meta.egg}闪闪发光飞过来了！小勇士，它现在在飞船左边还是右边呀？`,
+              `第${eggCycle + 1}架${meta.egg}出动！快帮它喊一声“加油”！`,
+              `超级眼力！${meta.egg}又出现啦，盯住它给铠甲充满能量！`
+            ];
+            if (eggCycle % 2 === 0 || eggCycle === 1) {
+              this.speak(eggLines[eggCycle % eggLines.length]);
+            }
+          } else if (eggCycle % 2 === 0) {
             this.speak(`哇，${meta.egg}出现啦！快告诉爸爸妈妈你看到第${eggCycle + 1}个啦！`);
           }
         }
         if (t >= 575 && !this.finaleSpoken) {
           this.finaleSpoken = true;
           this.chimeStar();
-          this.speak('集齐五颗大星星啦！立体烟花大派对开始！');
+          this.speak(meta.heroMode
+            ? '五颗星际勋章全部集齐！光影铠甲大胜利，立体烟花大派对开始！'
+            : '集齐五颗大星星啦！立体烟花大派对开始！');
         }
       }
     };
@@ -1050,7 +1108,12 @@
       gr.addColorStop(0, 'rgba(250,204,21,0.75)'); gr.addColorStop(1, 'rgba(250,204,21,0)');
       ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(ex, ey, sc * 1.15, 0, Math.PI * 2); ctx.fill();
       if (themeId === 1) {
-        drawCuteRocket(ctx, ex, ey, sc * 1.18, t, true);
+        // Golden Armor Jet energy trail
+        const trail = ctx.createLinearGradient(ex, ey, ex, ey + sc * 1.35);
+        trail.addColorStop(0, 'rgba(250,204,21,0.72)'); trail.addColorStop(1, 'rgba(56,189,248,0)');
+        ctx.strokeStyle = trail; ctx.lineWidth = Math.max(3, sc * 0.22); ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(ex, ey + sc * 0.25); ctx.lineTo(ex, ey + sc * 1.35); ctx.stroke();
+        drawCuteRocket(ctx, ex, ey, sc * 1.2, t, true);
       } else if (themeId === 2) {
         // Glowing golden fish
         ctx.fillStyle = '#facc15';
@@ -1166,8 +1229,21 @@
             ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(mx + box * 0.14, my - box * 0.05); ctx.stroke();
           }
         }
-        // Center Hero Rocket (anchors foveal fixation!)
-        drawCuteRocket(ctx, cx + Math.sin(t * 1.1) * box * 0.05 + eyeSign * box * 0.014, cy + Math.cos(t * 1.3) * box * 0.04, box * 0.23, t, false);
+        // Center Hero Rocket + 3D-parallax Light-Armor Energy Shield Ring (anchors foveal fixation!)
+        const rx = cx + Math.sin(t * 1.1) * box * 0.05 + eyeSign * box * 0.014;
+        const ry = cy + Math.cos(t * 1.3) * box * 0.04;
+        const shieldR = box * (0.155 + 0.012 * Math.sin(t * 3.2));
+        ctx.save();
+        ctx.translate(rx + eyeSign * box * 0.008, ry);
+        ctx.rotate(t * 1.15);
+        ctx.lineWidth = Math.max(2.2, box * 0.011);
+        for (let a = 0; a < 3; a++) {
+          const sa = a * (Math.PI * 2 / 3);
+          ctx.strokeStyle = a % 2 === 0 ? 'rgba(56,189,248,0.82)' : 'rgba(250,204,21,0.85)';
+          ctx.beginPath(); ctx.arc(0, 0, shieldR, sa, sa + 1.25); ctx.stroke();
+        }
+        ctx.restore();
+        drawCuteRocket(ctx, rx, ry, box * 0.23, t, false);
         // Subtle bottom chapter caption
         const chNames = VR_THEME_META[1].chapters;
         ctx.save();
@@ -1389,7 +1465,7 @@
       { name: '🏠 小房子', color: 'rgba(251,146,60,0.28)', pts: [[0.5,0.14],[0.2,0.44],[0.8,0.44],[0.2,0.84],[0.8,0.84]], edges: [[0,1],[0,2],[1,2],[1,3],[2,4],[3,4]], timeout: 48 },
       { name: '💎 大钻石', color: 'rgba(34,211,238,0.28)', pts: [[0.3,0.2],[0.7,0.2],[0.88,0.44],[0.5,0.86],[0.12,0.44]], edges: [[0,1],[1,2],[2,3],[3,4],[4,0],[4,2]], timeout: 48 },
       { name: '🍬 大糖果', color: 'rgba(244,114,182,0.28)', pts: [[0.14,0.34],[0.14,0.66],[0.34,0.5],[0.66,0.5],[0.86,0.34],[0.86,0.66],[0.5,0.26],[0.5,0.74]], edges: [[0,1],[0,2],[1,2],[2,6],[6,3],[2,7],[7,3],[3,4],[3,5],[4,5]], timeout: 52 },
-      { name: '🏹 小箭头', color: 'rgba(56,189,248,0.28)', pts: [[0.14,0.38],[0.54,0.38],[0.54,0.2],[0.88,0.5],[0.54,0.8],[0.54,0.62],[0.14,0.62]], edges: [[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,0]], timeout: 52 },
+      { name: '⚔️ 英雄光剑', color: 'rgba(56,189,248,0.3)', pts: [[0.5,0.12],[0.38,0.3],[0.62,0.3],[0.38,0.66],[0.62,0.66],[0.2,0.66],[0.8,0.66],[0.5,0.88]], edges: [[0,1],[0,2],[1,3],[2,4],[5,3],[3,4],[4,6],[3,7],[4,7]], timeout: 54 },
       { name: '🐟 小金鱼', color: 'rgba(56,189,248,0.28)', pts: [[0.14,0.5],[0.42,0.2],[0.42,0.8],[0.66,0.5],[0.88,0.24],[0.88,0.76]], edges: [[0,1],[0,2],[1,3],[2,3],[3,4],[3,5],[4,5]], timeout: 52 },
       { name: '🎀 蝴蝶结', color: 'rgba(244,114,182,0.28)', pts: [[0.5,0.5],[0.16,0.22],[0.16,0.78],[0.84,0.22],[0.84,0.78]], edges: [[0,1],[0,2],[1,2],[0,3],[0,4],[3,4]], timeout: 50 },
       { name: '⛵ 小帆船', color: 'rgba(52,211,153,0.28)', pts: [[0.5,0.14],[0.16,0.56],[0.5,0.56],[0.84,0.56],[0.3,0.84],[0.7,0.84]], edges: [[0,1],[0,2],[1,2],[2,3],[1,4],[4,5],[5,3]], timeout: 54 },
@@ -1404,7 +1480,7 @@
       { name: '🦊 小狐狸', color: 'rgba(251,146,60,0.28)', pts: [[0.2,0.16],[0.4,0.38],[0.6,0.38],[0.8,0.16],[0.16,0.56],[0.84,0.56],[0.5,0.86]], edges: [[0,1],[1,2],[2,3],[0,4],[3,5],[4,6],[5,6],[4,1],[5,2]], timeout: 64 },
       { name: '✈️ 纸飞机', color: 'rgba(96,165,250,0.28)', pts: [[0.88,0.16],[0.14,0.44],[0.42,0.56],[0.58,0.86],[0.42,0.76],[0.64,0.6]], edges: [[0,1],[1,2],[2,0],[0,3],[3,5],[5,2],[2,4],[4,5]], timeout: 65 },
       { name: '🏆 冠军奖杯', color: 'rgba(250,204,21,0.3)', pts: [[0.2,0.18],[0.8,0.18],[0.3,0.56],[0.7,0.56],[0.5,0.56],[0.5,0.82],[0.26,0.86],[0.74,0.86]], edges: [[0,1],[0,2],[1,3],[2,4],[4,3],[4,5],[5,6],[5,7],[6,7]], timeout: 66 },
-      { name: '🛡️ 骑士盾牌', color: 'rgba(129,140,248,0.28)', pts: [[0.2,0.18],[0.5,0.14],[0.8,0.18],[0.22,0.54],[0.5,0.5],[0.78,0.54],[0.5,0.88]], edges: [[0,1],[1,2],[0,3],[2,5],[3,6],[5,6],[1,4],[4,6],[3,4],[4,5]], timeout: 68 },
+      { name: '🦸 铠甲头盔', color: 'rgba(250,204,21,0.3)', pts: [[0.5,0.12],[0.2,0.28],[0.8,0.28],[0.36,0.48],[0.64,0.48],[0.18,0.64],[0.82,0.64],[0.5,0.86]], edges: [[0,1],[0,2],[0,3],[0,4],[1,5],[2,6],[3,4],[3,5],[4,6],[5,7],[6,7]], timeout: 68 },
       { name: '🏰 魔法城堡', color: 'rgba(192,132,252,0.28)', pts: [[0.24,0.18],[0.5,0.14],[0.76,0.18],[0.16,0.42],[0.34,0.42],[0.66,0.42],[0.84,0.42],[0.16,0.84],[0.84,0.84]], edges: [[0,3],[0,4],[1,4],[1,5],[2,5],[2,6],[3,7],[6,8],[7,8],[4,5]], timeout: 72 },
       { name: '🤖 机器人', color: 'rgba(56,189,248,0.28)', pts: [[0.34,0.16],[0.66,0.16],[0.34,0.4],[0.66,0.4],[0.2,0.44],[0.8,0.44],[0.2,0.82],[0.8,0.82]], edges: [[0,1],[0,2],[1,3],[2,3],[4,5],[4,6],[5,7],[6,7],[2,4],[3,5]], timeout: 72 },
       { name: '🚂 小火车', color: 'rgba(74,222,128,0.28)', pts: [[0.16,0.22],[0.46,0.22],[0.46,0.46],[0.84,0.46],[0.16,0.78],[0.46,0.78],[0.84,0.78],[0.72,0.24]], edges: [[0,1],[0,4],[1,2],[2,3],[3,6],[4,5],[5,6],[2,5],[7,3]], timeout: 74 },
