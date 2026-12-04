@@ -1050,7 +1050,67 @@
       gr.addColorStop(0, 'rgba(250,204,21,0.75)'); gr.addColorStop(1, 'rgba(250,204,21,0)');
       ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(ex, ey, sc * 1.15, 0, Math.PI * 2); ctx.fill();
       if (themeId === 1) {
-        drawCuteRocket(ctx, ex, ey, sc * 0.9, t, true);
+        // DAY 1 FLAGSHIP: 5-Chapter Space Wormhole Adventure (1:1 Balanced Binocular Stimulation)
+        const ch = Math.min(4, Math.floor(t / 120));
+        const swap = Math.floor(t / 16) % 2 === 1;
+        const showTunnel = isLeft ? !swap : swap;
+        if (showTunnel) {
+          drawVRConcentric(ctx, cx, cy, box, t);
+        } else {
+          ctx.fillStyle = ch === 3 ? '#0c0a24' : '#050918'; ctx.fillRect(x0, y0, box, box);
+          drawVROpticalRing(ctx, cx, cy, box * 0.48, t * (ch === 3 ? 1.35 : 1.0), 0.78 + 0.22 * Math.sin(t * 0.9));
+        }
+        // Warp starfield (faster in Chapter 3-4)
+        const starSpd = ch === 3 ? 0.58 : 0.36;
+        for (let i = 0; i < 28; i++) {
+          const ang = i * 2.399, dist = ((t * starSpd + i * 0.17) % 1) * box * 0.64;
+          const sx = cx + Math.cos(ang) * dist + eyeSign * dist * 0.045;
+          const sy = cy + Math.sin(ang) * dist;
+          ctx.fillStyle = i % 4 === 0 ? '#fde047' : (i % 4 === 1 ? '#38bdf8' : '#ffffff');
+          ctx.beginPath(); ctx.arc(sx, sy, 1.6 + (dist / box) * 3.8, 0, Math.PI * 2); ctx.fill();
+        }
+        // Chapter 1+: Expanding neon rainbow wormhole rings
+        if (ch >= 1) {
+          const rCols = ['#38bdf8', '#f472b6', '#facc15', '#4ade80'];
+          for (let r = 0; r < 3; r++) {
+            const p = ((t * 0.45 + r / 3) % 1);
+            ctx.save(); ctx.globalAlpha = Math.sin(p * Math.PI) * 0.55;
+            ctx.strokeStyle = rCols[(r + ch) % rCols.length]; ctx.lineWidth = Math.max(2.5, box * 0.012);
+            ctx.beginPath(); ctx.arc(cx + eyeSign * p * box * 0.025, cy, p * box * 0.52, 0, Math.PI * 2); ctx.stroke();
+            ctx.restore();
+          }
+        }
+        // Ringed Saturn planet with 3D stereo parallax
+        const sx = cx - box * 0.27 + Math.sin(t * 0.55) * box * 0.08 + eyeSign * box * 0.022;
+        const sy = cy - box * 0.24 + Math.cos(t * 0.68) * box * 0.05;
+        ctx.fillStyle = '#fb923c'; ctx.beginPath(); ctx.arc(sx, sy, box * 0.085, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#fde047'; ctx.lineWidth = Math.max(2.5, box * 0.016);
+        ctx.beginPath(); ctx.ellipse(sx, sy, box * 0.165, box * 0.044, -0.3, 0, Math.PI * 2); ctx.stroke();
+        // Cute friendly UFO (bigger & more active in Chapter 2+)
+        const ufoScale = ch === 2 ? box * 0.21 : box * 0.16;
+        drawCuteUFO(ctx, cx + box * 0.26 + Math.cos(t * 0.85) * box * 0.07 - eyeSign * box * 0.02, cy - box * 0.17 + Math.sin(t * 1.15) * box * 0.07, ufoScale, t);
+        // Chapter 3+: Shooting comets across the sky
+        if (ch >= 2) {
+          for (let m = 0; m < (ch === 3 ? 4 : 2); m++) {
+            const mp = ((t * 0.65 + m * 0.37) % 1);
+            const mx = x0 + box * (1.08 - mp * 1.25) + eyeSign * box * 0.015;
+            const my = y0 + box * (0.14 + m * 0.22 + mp * 0.35);
+            const gr = ctx.createLinearGradient(mx, my, mx + box * 0.14, my - box * 0.05);
+            gr.addColorStop(0, '#fef08a'); gr.addColorStop(1, 'rgba(56,189,248,0)');
+            ctx.strokeStyle = gr; ctx.lineWidth = Math.max(2.5, box * 0.014); ctx.lineCap = 'round';
+            ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(mx + box * 0.14, my - box * 0.05); ctx.stroke();
+          }
+        }
+        // Center Hero Rocket (anchors foveal fixation!)
+        drawCuteRocket(ctx, cx + Math.sin(t * 1.1) * box * 0.05 + eyeSign * box * 0.014, cy + Math.cos(t * 1.3) * box * 0.04, box * 0.23, t, false);
+        // Subtle bottom chapter caption pill
+        const chNames = VR_THEME_META[1].chapters;
+        ctx.save();
+        ctx.font = `700 ${Math.max(10, Math.round(box * 0.042))}px sans-serif`;
+        ctx.fillStyle = 'rgba(255,255,255,0.68)'; ctx.textAlign = 'center';
+        ctx.fillText(`第 ${ch + 1} 幕 · ${chNames[ch]}`, cx, y0 + box - Math.max(10, box * 0.04));
+        ctx.restore();
+
       } else if (themeId === 2) {
         // Glowing golden fish
         ctx.fillStyle = '#facc15';
@@ -1345,51 +1405,92 @@
 
     /* ================= 7 PLAYABLE TABLET GAME CONTROLLERS ================= */
     const DOT_LEVELS = [
-      { name: '三角形', pts: [[0.5,0.16],[0.16,0.82],[0.84,0.82]], edges: [[0,1],[1,2],[2,0]], timeout: 35 },
-      { name: '正方形', pts: [[0.2,0.2],[0.8,0.2],[0.8,0.8],[0.2,0.8]], edges: [[0,1],[1,2],[2,3],[3,0]], timeout: 40 },
-      { name: '字母 A', pts: [[0.5,0.14],[0.34,0.52],[0.66,0.52],[0.18,0.86],[0.82,0.86]], edges: [[0,1],[1,3],[0,2],[2,4],[1,2]], timeout: 45 },
-      { name: '小房子', pts: [[0.5,0.14],[0.2,0.44],[0.8,0.44],[0.2,0.84],[0.8,0.84]], edges: [[0,1],[0,2],[1,2],[1,3],[2,4],[3,4]], timeout: 48 },
-      { name: '基础小鱼', pts: [[0.14,0.5],[0.42,0.2],[0.42,0.8],[0.66,0.5],[0.88,0.24],[0.88,0.76]], edges: [[0,1],[0,2],[1,3],[2,3],[3,4],[3,5],[4,5]], timeout: 52 },
-      { name: '小木船', pts: [[0.5,0.15],[0.16,0.56],[0.5,0.56],[0.84,0.56],[0.3,0.84],[0.7,0.84]], edges: [[0,1],[0,2],[1,2],[2,3],[1,4],[4,5],[5,3]], timeout: 55 },
-      { name: '皇冠', pts: [[0.16,0.34],[0.34,0.56],[0.5,0.24],[0.66,0.56],[0.84,0.34],[0.2,0.8],[0.8,0.8]], edges: [[0,1],[1,2],[2,3],[3,4],[0,5],[4,6],[5,6]], timeout: 60 },
-      { name: '小火箭', pts: [[0.5,0.12],[0.34,0.34],[0.66,0.34],[0.34,0.74],[0.66,0.74],[0.18,0.86],[0.82,0.86]], edges: [[0,1],[0,2],[1,2],[1,3],[2,4],[3,4],[3,5],[4,6]], timeout: 62 }
+      { name: '📐 三角形', color: 'rgba(56,189,248,0.28)', pts: [[0.5,0.16],[0.16,0.82],[0.84,0.82]], edges: [[0,1],[1,2],[2,0]], timeout: 35 },
+      { name: '🟦 正方形', color: 'rgba(99,102,241,0.28)', pts: [[0.2,0.2],[0.8,0.2],[0.8,0.8],[0.2,0.8]], edges: [[0,1],[1,2],[2,3],[3,0]], timeout: 40 },
+      { name: '🪁 小风筝', color: 'rgba(244,114,182,0.28)', pts: [[0.5,0.12],[0.2,0.46],[0.8,0.46],[0.5,0.86]], edges: [[0,1],[0,2],[1,3],[2,3],[1,2]], timeout: 42 },
+      { name: '🔤 字母 A', color: 'rgba(250,204,21,0.26)', pts: [[0.5,0.14],[0.34,0.52],[0.66,0.52],[0.18,0.86],[0.82,0.86]], edges: [[0,1],[1,3],[0,2],[2,4],[1,2]], timeout: 45 },
+      { name: '🏠 小房子', color: 'rgba(251,146,60,0.28)', pts: [[0.5,0.14],[0.2,0.44],[0.8,0.44],[0.2,0.84],[0.8,0.84]], edges: [[0,1],[0,2],[1,2],[1,3],[2,4],[3,4]], timeout: 48 },
+      { name: '💎 大钻石', color: 'rgba(34,211,238,0.28)', pts: [[0.3,0.2],[0.7,0.2],[0.88,0.44],[0.5,0.86],[0.12,0.44]], edges: [[0,1],[1,2],[2,3],[3,4],[4,0],[4,2]], timeout: 50 },
+      { name: '🐟 小金鱼', color: 'rgba(56,189,248,0.28)', pts: [[0.14,0.5],[0.42,0.2],[0.42,0.8],[0.66,0.5],[0.88,0.24],[0.88,0.76]], edges: [[0,1],[0,2],[1,3],[2,3],[3,4],[3,5],[4,5]], timeout: 52 },
+      { name: '⛵ 小帆船', color: 'rgba(52,211,153,0.28)', pts: [[0.5,0.14],[0.16,0.56],[0.5,0.56],[0.84,0.56],[0.3,0.84],[0.7,0.84]], edges: [[0,1],[0,2],[1,2],[2,3],[1,4],[4,5],[5,3]], timeout: 55 },
+      { name: '🌀 小风车', color: 'rgba(192,132,252,0.28)', pts: [[0.5,0.5],[0.5,0.14],[0.84,0.34],[0.84,0.68],[0.5,0.86],[0.16,0.68],[0.16,0.34]], edges: [[0,1],[1,2],[0,2],[0,4],[4,5],[0,5],[0,3],[0,6]], timeout: 58 },
+      { name: '👑 国王皇冠', color: 'rgba(250,204,21,0.3)', pts: [[0.16,0.34],[0.34,0.56],[0.5,0.22],[0.66,0.56],[0.84,0.34],[0.2,0.8],[0.8,0.8]], edges: [[0,1],[1,2],[2,3],[3,4],[0,5],[4,6],[5,6]], timeout: 60 },
+      { name: '🚀 星际火箭', color: 'rgba(248,113,113,0.28)', pts: [[0.5,0.12],[0.34,0.34],[0.66,0.34],[0.34,0.74],[0.66,0.74],[0.18,0.86],[0.82,0.86]], edges: [[0,1],[0,2],[1,2],[1,3],[2,4],[3,4],[3,5],[4,6]], timeout: 62 },
+      { name: '🎄 圣诞树', color: 'rgba(74,222,128,0.28)', pts: [[0.5,0.12],[0.26,0.44],[0.74,0.44],[0.16,0.74],[0.84,0.74],[0.5,0.74],[0.5,0.9]], edges: [[0,1],[0,2],[1,2],[1,3],[2,4],[3,5],[4,5],[5,6]], timeout: 65 }
     ];
 
     function edgeKey(a, b) { return a < b ? `${a}-${b}` : `${b}-${a}`; }
 
     function createGameController(type, host) {
       if (type === 'dots') return {
-        cfg: null, done: new Set(), hintEdge: null, dragging: false, startIdx: -1, selIdx: -1, px: 0, py: 0,
+        cfg: null, done: new Set(), hintEdge: null, dragging: false, startIdx: -1, selIdx: -1, hoverIdx: -1,
+        px: 0, py: 0, particles: [], floats: [], wrongFlash: null, wrongCount: 0, celebrateT: 0,
+        scaleNotes: [523.3, 587.3, 659.3, 698.5, 784.0, 880.0, 987.8, 1046.5],
         loadLevel(lv) {
           this.cfg = DOT_LEVELS[(lv - 1) % DOT_LEVELS.length];
-          this.done = new Set(); this.hintEdge = null; this.dragging = false; this.startIdx = -1; this.selIdx = -1;
+          this.done = new Set(); this.hintEdge = null; this.dragging = false; this.startIdx = -1; this.selIdx = -1; this.hoverIdx = -1;
+          this.particles = []; this.floats = []; this.wrongFlash = null; this.wrongCount = 0; this.celebrateT = 0;
           host.setLevelMeta(this.cfg.name, this.cfg.timeout);
         },
         layout(w, h) {
-          const pad = Math.min(w, h) * 0.08;
+          const pad = Math.min(w, h) * 0.075;
           if (h > w * 1.15) {
-            const hh = h / 2, box = Math.min(w - pad * 2, hh - pad * 1.5);
-            return { left: { x: (w - box) / 2, y: (hh - box) / 2, s: box }, right: { x: (w - box) / 2, y: hh + (hh - box) / 2, s: box } };
+            const hh = h / 2, box = Math.min(w - pad * 2, hh - pad * 1.7);
+            return { left: { x: (w - box) / 2, y: (hh - box) / 2 + pad * 0.25, s: box }, right: { x: (w - box) / 2, y: hh + (hh - box) / 2 + pad * 0.15, s: box }, vertical: true };
           }
-          const hw = w / 2, box = Math.min(hw - pad * 1.4, h - pad * 2);
-          return { left: { x: (hw - box) / 2, y: (h - box) / 2, s: box }, right: { x: hw + (hw - box) / 2, y: (h - box) / 2, s: box } };
+          const hw = w / 2, box = Math.min(hw - pad * 1.5, h - pad * 2.1);
+          return { left: { x: (hw - box) / 2, y: (h - box) / 2 + pad * 0.3, s: box }, right: { x: hw + (hw - box) / 2, y: (h - box) / 2 + pad * 0.3, s: box }, vertical: false };
         },
         rCoords(w, h) { const { right } = this.layout(w, h); return this.cfg.pts.map(([x, y]) => ({ x: right.x + x * right.s, y: right.y + y * right.s })); },
         hit(x, y, w, h) {
-          const cs = this.rCoords(w, h), r = Math.max(30, Math.min(w, h) * 0.068);
-          for (let i = 0; i < cs.length; i++) if (Math.hypot(x - cs[i].x, y - cs[i].y) <= r) return i;
-          return -1;
+          const cs = this.rCoords(w, h), tier = getPrecisionTier();
+          const r = Math.max(28, Math.min(w, h) * (tier === 3 ? 0.056 : tier === 2 ? 0.064 : 0.074));
+          let best = -1, bestD = r;
+          for (let i = 0; i < cs.length; i++) {
+            const d = Math.hypot(x - cs[i].x, y - cs[i].y);
+            if (d <= bestD) { bestD = d; best = i; }
+          }
+          return best;
         },
-        tryConnect(a, b) {
+        spawnEdgeBurst(p1, p2) {
+          const cols = ['#fde047', '#38bdf8', '#4ade80', '#f472b6', '#ffffff'];
+          for (let i = 0; i < 18; i++) {
+            const f = Math.random();
+            const ang = Math.random() * Math.PI * 2;
+            const spd = 45 + Math.random() * 140;
+            this.particles.push({
+              x: p1.x + (p2.x - p1.x) * f, y: p1.y + (p2.y - p1.y) * f,
+              vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 30,
+              r: 3 + Math.random() * 4.5, col: cols[i % cols.length], life: 0.55 + Math.random() * 0.3, maxLife: 0.85
+            });
+          }
+          this.floats.push({ x: (p1.x + p2.x) / 2, y: (p1.y + p2.y) / 2 - 10, txt: '+2 ⭐', life: 0.85, maxLife: 0.85 });
+        },
+        tryConnect(a, b, w, h) {
           const k = edgeKey(a, b);
           if (this.done.has(k)) return false;
+          const rc = this.rCoords(w, h);
           if (this.cfg.edges.some(([u, v]) => edgeKey(u, v) === k)) {
-            this.done.add(k); if (this.hintEdge && edgeKey(this.hintEdge[0], this.hintEdge[1]) === k) this.hintEdge = null;
-            host.addStars(2); SoundFX.ok();
-            if (this.done.size === this.cfg.edges.length) host.clearLevel();
+            this.done.add(k); this.wrongCount = 0;
+            if (this.hintEdge && edgeKey(this.hintEdge[0], this.hintEdge[1]) === k) this.hintEdge = null;
+            const note = this.scaleNotes[(this.done.size - 1) % this.scaleNotes.length];
+            SoundFX.tone(note, 0.14, 'triangle', 0.14, 0);
+            SoundFX.tone(note * 1.25, 0.16, 'sine', 0.08, 0.05);
+            this.spawnEdgeBurst(rc[a], rc[b]);
+            host.addStars(2);
+            if (this.done.size === this.cfg.edges.length) {
+              this.celebrateT = 1.1;
+              host.clearLevel();
+            }
             return true;
           }
-          SoundFX.wrong(); return false;
+          this.wrongFlash = { p1: rc[a], p2: rc[b], t: 0.45 };
+          this.wrongCount++;
+          SoundFX.wrong();
+          if (this.wrongCount >= 2 && !this.hintEdge) {
+            for (const [u, v] of this.cfg.edges) if (!this.done.has(edgeKey(u, v))) { this.hintEdge = [u, v]; break; }
+          }
+          return false;
         },
         onHint() {
           for (const [a, b] of this.cfg.edges) if (!this.done.has(edgeKey(a, b))) { this.hintEdge = [a, b]; SoundFX.tone(660, 0.12); return; }
@@ -1398,32 +1499,110 @@
           this.px = x; this.py = y;
           const idx = this.hit(x, y, w, h);
           if (idx !== -1) {
-            if (this.selIdx !== -1 && this.selIdx !== idx) { this.tryConnect(this.selIdx, idx); this.selIdx = -1; this.dragging = false; }
-            else { this.dragging = true; this.startIdx = idx; this.selIdx = idx; }
+            if (this.selIdx !== -1 && this.selIdx !== idx) {
+              if (this.tryConnect(this.selIdx, idx, w, h)) { this.selIdx = idx; this.startIdx = idx; this.dragging = true; }
+              else { this.selIdx = -1; this.dragging = false; }
+            } else { this.dragging = true; this.startIdx = idx; this.selIdx = idx; SoundFX.tone(440, 0.06, 'sine', 0.06); }
           } else { this.selIdx = -1; this.dragging = false; }
         },
         onMove(x, y, w, h) {
           if (!this.dragging) return;
           this.px = x; this.py = y;
           const idx = this.hit(x, y, w, h);
-          if (idx !== -1 && idx !== this.startIdx && this.tryConnect(this.startIdx, idx)) { this.startIdx = idx; this.selIdx = idx; }
+          this.hoverIdx = (idx !== -1 && idx !== this.startIdx) ? idx : -1;
+          if (idx !== -1 && idx !== this.startIdx && this.tryConnect(this.startIdx, idx, w, h)) {
+            this.startIdx = idx; this.selIdx = idx; this.hoverIdx = -1;
+          }
         },
-        onUp() { this.dragging = false; this.startIdx = -1; },
-        update() {},
+        onUp() { this.dragging = false; this.startIdx = -1; this.hoverIdx = -1; },
+        update(dt) {
+          if (this.celebrateT > 0) this.celebrateT = Math.max(0, this.celebrateT - dt);
+          if (this.wrongFlash) { this.wrongFlash.t -= dt; if (this.wrongFlash.t <= 0) this.wrongFlash = null; }
+          for (let i = this.particles.length - 1; i >= 0; i--) {
+            const p = this.particles[i];
+            p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 260 * dt; p.life -= dt;
+            if (p.life <= 0) this.particles.splice(i, 1);
+          }
+          for (let i = this.floats.length - 1; i >= 0; i--) {
+            const f = this.floats[i];
+            f.y -= 48 * dt; f.life -= dt;
+            if (f.life <= 0) this.floats.splice(i, 1);
+          }
+        },
         render(ctx, w, h, t) {
           drawGrating(ctx, w, h, t, Math.floor(t / 6), Math.min(1.5, 1 + host.level * 0.04));
-          const { left } = this.layout(w, h), lw = Math.max(5, Math.min(w, h) * 0.011), dr = Math.max(10, Math.min(w, h) * 0.02);
-          const lc = this.cfg.pts.map(([x, y]) => ({ x: left.x + x * left.s, y: left.y + y * left.s }));
-          this.cfg.edges.forEach(([a, b]) => drawGlowLine(ctx, lc[a].x, lc[a].y, lc[b].x, lc[b].y, '#0ea5e9', lw));
-          lc.forEach(p => drawBlueDot(ctx, p.x, p.y, dr * 0.88, false));
+          const lay = this.layout(w, h), tier = getPrecisionTier();
+          const sizeMul = tier === 3 ? 0.84 : tier === 2 ? 0.96 : 1.1;
+          const lw = Math.max(5, Math.min(w, h) * 0.011 * sizeMul), dr = Math.max(9, Math.min(w, h) * 0.02 * sizeMul);
+
+          // Center soft dashed divider + subtle top pill guide
+          ctx.save();
+          ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.lineWidth = 3; ctx.setLineDash([10, 10]);
+          ctx.beginPath();
+          if (lay.vertical) { ctx.moveTo(w * 0.08, h / 2); ctx.lineTo(w * 0.92, h / 2); }
+          else { ctx.moveTo(w / 2, h * 0.06); ctx.lineTo(w / 2, h * 0.94); }
+          ctx.stroke(); ctx.restore();
+
+          const drawLabel = (cx, y, txt, bg) => {
+            const fs = Math.max(12, Math.round(Math.min(w, h) * 0.032));
+            ctx.save(); ctx.font = `800 ${fs}px sans-serif`;
+            const tw = ctx.measureText(txt).width + 22, th = fs + 12;
+            ctx.fillStyle = bg; ctx.beginPath(); ctx.roundRect(cx - tw / 2, y - th / 2, tw, th, 999); ctx.fill();
+            ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(txt, cx, y);
+            ctx.restore();
+          };
+          const rem = this.cfg.edges.length - this.done.size;
+          drawLabel(lay.left.x + lay.left.s / 2, Math.max(22, lay.left.y - 16), `📖 参照图形 · ${this.cfg.name}`, 'rgba(15,23,42,0.78)');
+          drawLabel(lay.right.x + lay.right.s / 2, Math.max(22, lay.right.y - 16), rem > 0 ? `✏️ 动手连线（还差 ${rem} 条）` : '🎉 太棒啦！', rem > 0 ? 'rgba(14,165,160,0.88)' : 'rgba(245,158,11,0.94)');
+
+          // Left reference shape
+          const lc = this.cfg.pts.map(([x, y]) => ({ x: lay.left.x + x * lay.left.s, y: lay.left.y + y * lay.left.s }));
+          ctx.save();
+          ctx.fillStyle = this.cfg.color; ctx.beginPath();
+          lc.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y));
+          ctx.closePath(); ctx.fill(); ctx.restore();
+          this.cfg.edges.forEach(([a, b]) => drawGlowLine(ctx, lc[a].x, lc[a].y, lc[b].x, lc[b].y, '#38bdf8', lw));
+          lc.forEach(p => drawBlueDot(ctx, p.x, p.y, dr * 0.86, false));
+
+          // Right interactive canvas
           const rc = this.rCoords(w, h);
-          if (this.hintEdge) {
-            ctx.save(); ctx.setLineDash([12, 10]); ctx.strokeStyle = `rgba(251,191,36,${0.55 + 0.45 * Math.sin(t * 8)})`;
-            ctx.lineWidth = lw + 3; ctx.beginPath(); ctx.moveTo(rc[this.hintEdge[0]].x, rc[this.hintEdge[0]].y); ctx.lineTo(rc[this.hintEdge[1]].x, rc[this.hintEdge[1]].y); ctx.stroke(); ctx.restore();
+          if (this.done.size === this.cfg.edges.length) {
+            ctx.save(); ctx.fillStyle = this.cfg.color; ctx.beginPath();
+            rc.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y));
+            ctx.closePath(); ctx.fill(); ctx.restore();
           }
-          this.done.forEach(k => { const [a, b] = k.split('-').map(Number); drawGlowLine(ctx, rc[a].x, rc[a].y, rc[b].x, rc[b].y, '#0ea5e9', lw); });
-          if (this.dragging && this.startIdx !== -1) drawGlowLine(ctx, rc[this.startIdx].x, rc[this.startIdx].y, this.px, this.py, '#f59e0b', lw);
-          rc.forEach((p, i) => drawBlueDot(ctx, p.x, p.y, dr, i === this.selIdx || (this.hintEdge && (i === this.hintEdge[0] || i === this.hintEdge[1]))));
+          if (this.hintEdge) {
+            ctx.save(); ctx.setLineDash([12, 10]); ctx.strokeStyle = `rgba(251,191,36,${0.6 + 0.4 * Math.sin(t * 9)})`;
+            ctx.lineWidth = lw + 4; ctx.beginPath(); ctx.moveTo(rc[this.hintEdge[0]].x, rc[this.hintEdge[0]].y); ctx.lineTo(rc[this.hintEdge[1]].x, rc[this.hintEdge[1]].y); ctx.stroke(); ctx.restore();
+          }
+          if (this.wrongFlash) {
+            ctx.save(); ctx.setLineDash([8, 8]); ctx.strokeStyle = `rgba(239,68,68,${this.wrongFlash.t * 2})`;
+            ctx.lineWidth = lw + 2; ctx.beginPath(); ctx.moveTo(this.wrongFlash.p1.x, this.wrongFlash.p1.y); ctx.lineTo(this.wrongFlash.p2.x, this.wrongFlash.p2.y); ctx.stroke(); ctx.restore();
+          }
+          this.done.forEach(k => { const [a, b] = k.split('-').map(Number); drawGlowLine(ctx, rc[a].x, rc[a].y, rc[b].x, rc[b].y, '#38bdf8', lw); });
+          if (this.dragging && this.startIdx !== -1) {
+            drawGlowLine(ctx, rc[this.startIdx].x, rc[this.startIdx].y, this.px, this.py, '#fbbf24', lw);
+            ctx.save(); ctx.font = `${Math.max(20, Math.round(dr * 2.1))}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText('✏️', this.px + dr * 0.7, this.py - dr * 0.9); ctx.restore();
+          }
+          // High-contrast halo behind every interactive dot so it pops over any grating
+          rc.forEach((p, i) => {
+            const active = i === this.selIdx || i === this.hoverIdx || (this.hintEdge && (i === this.hintEdge[0] || i === this.hintEdge[1]));
+            ctx.save(); ctx.beginPath(); ctx.arc(p.x, p.y, dr * (active ? 1.85 : 1.42), 0, Math.PI * 2);
+            ctx.fillStyle = active ? 'rgba(251,191,36,0.42)' : 'rgba(15,23,42,0.52)'; ctx.fill(); ctx.restore();
+            drawBlueDot(ctx, p.x, p.y, dr * (i === this.hoverIdx ? 1.18 : 1.0), active);
+          });
+          // Sparkle particles & floating +2 stars
+          this.particles.forEach(p => {
+            ctx.save(); ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+            drawStarShape(ctx, p.x, p.y, p.r, p.col); ctx.restore();
+          });
+          this.floats.forEach(f => {
+            ctx.save(); ctx.globalAlpha = Math.max(0, f.life / f.maxLife);
+            ctx.font = `900 ${Math.max(16, Math.round(Math.min(w, h) * 0.044))}px sans-serif`;
+            ctx.textAlign = 'center'; ctx.fillStyle = '#fde047'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 4;
+            ctx.strokeText(f.txt, f.x, f.y); ctx.fillText(f.txt, f.x, f.y); ctx.restore();
+          });
         }
       };
 
