@@ -1050,67 +1050,7 @@
       gr.addColorStop(0, 'rgba(250,204,21,0.75)'); gr.addColorStop(1, 'rgba(250,204,21,0)');
       ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(ex, ey, sc * 1.15, 0, Math.PI * 2); ctx.fill();
       if (themeId === 1) {
-        // DAY 1 FLAGSHIP: 5-Chapter Space Wormhole Adventure (1:1 Balanced Binocular Stimulation)
-        const ch = Math.min(4, Math.floor(t / 120));
-        const swap = Math.floor(t / 16) % 2 === 1;
-        const showTunnel = isLeft ? !swap : swap;
-        if (showTunnel) {
-          drawVRConcentric(ctx, cx, cy, box, t);
-        } else {
-          ctx.fillStyle = ch === 3 ? '#0c0a24' : '#050918'; ctx.fillRect(x0, y0, box, box);
-          drawVROpticalRing(ctx, cx, cy, box * 0.48, t * (ch === 3 ? 1.35 : 1.0), 0.78 + 0.22 * Math.sin(t * 0.9));
-        }
-        // Warp starfield (faster in Chapter 3-4)
-        const starSpd = ch === 3 ? 0.58 : 0.36;
-        for (let i = 0; i < 28; i++) {
-          const ang = i * 2.399, dist = ((t * starSpd + i * 0.17) % 1) * box * 0.64;
-          const sx = cx + Math.cos(ang) * dist + eyeSign * dist * 0.045;
-          const sy = cy + Math.sin(ang) * dist;
-          ctx.fillStyle = i % 4 === 0 ? '#fde047' : (i % 4 === 1 ? '#38bdf8' : '#ffffff');
-          ctx.beginPath(); ctx.arc(sx, sy, 1.6 + (dist / box) * 3.8, 0, Math.PI * 2); ctx.fill();
-        }
-        // Chapter 1+: Expanding neon rainbow wormhole rings
-        if (ch >= 1) {
-          const rCols = ['#38bdf8', '#f472b6', '#facc15', '#4ade80'];
-          for (let r = 0; r < 3; r++) {
-            const p = ((t * 0.45 + r / 3) % 1);
-            ctx.save(); ctx.globalAlpha = Math.sin(p * Math.PI) * 0.55;
-            ctx.strokeStyle = rCols[(r + ch) % rCols.length]; ctx.lineWidth = Math.max(2.5, box * 0.012);
-            ctx.beginPath(); ctx.arc(cx + eyeSign * p * box * 0.025, cy, p * box * 0.52, 0, Math.PI * 2); ctx.stroke();
-            ctx.restore();
-          }
-        }
-        // Ringed Saturn planet with 3D stereo parallax
-        const sx = cx - box * 0.27 + Math.sin(t * 0.55) * box * 0.08 + eyeSign * box * 0.022;
-        const sy = cy - box * 0.24 + Math.cos(t * 0.68) * box * 0.05;
-        ctx.fillStyle = '#fb923c'; ctx.beginPath(); ctx.arc(sx, sy, box * 0.085, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = '#fde047'; ctx.lineWidth = Math.max(2.5, box * 0.016);
-        ctx.beginPath(); ctx.ellipse(sx, sy, box * 0.165, box * 0.044, -0.3, 0, Math.PI * 2); ctx.stroke();
-        // Cute friendly UFO (bigger & more active in Chapter 2+)
-        const ufoScale = ch === 2 ? box * 0.21 : box * 0.16;
-        drawCuteUFO(ctx, cx + box * 0.26 + Math.cos(t * 0.85) * box * 0.07 - eyeSign * box * 0.02, cy - box * 0.17 + Math.sin(t * 1.15) * box * 0.07, ufoScale, t);
-        // Chapter 3+: Shooting comets across the sky
-        if (ch >= 2) {
-          for (let m = 0; m < (ch === 3 ? 4 : 2); m++) {
-            const mp = ((t * 0.65 + m * 0.37) % 1);
-            const mx = x0 + box * (1.08 - mp * 1.25) + eyeSign * box * 0.015;
-            const my = y0 + box * (0.14 + m * 0.22 + mp * 0.35);
-            const gr = ctx.createLinearGradient(mx, my, mx + box * 0.14, my - box * 0.05);
-            gr.addColorStop(0, '#fef08a'); gr.addColorStop(1, 'rgba(56,189,248,0)');
-            ctx.strokeStyle = gr; ctx.lineWidth = Math.max(2.5, box * 0.014); ctx.lineCap = 'round';
-            ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(mx + box * 0.14, my - box * 0.05); ctx.stroke();
-          }
-        }
-        // Center Hero Rocket (anchors foveal fixation!)
-        drawCuteRocket(ctx, cx + Math.sin(t * 1.1) * box * 0.05 + eyeSign * box * 0.014, cy + Math.cos(t * 1.3) * box * 0.04, box * 0.23, t, false);
-        // Subtle bottom chapter caption pill
-        const chNames = VR_THEME_META[1].chapters;
-        ctx.save();
-        ctx.font = `700 ${Math.max(10, Math.round(box * 0.042))}px sans-serif`;
-        ctx.fillStyle = 'rgba(255,255,255,0.68)'; ctx.textAlign = 'center';
-        ctx.fillText(`第 ${ch + 1} 幕 · ${chNames[ch]}`, cx, y0 + box - Math.max(10, box * 0.04));
-        ctx.restore();
-
+        drawCuteRocket(ctx, ex, ey, sc * 1.18, t, true);
       } else if (themeId === 2) {
         // Glowing golden fish
         ctx.fillStyle = '#facc15';
@@ -1175,31 +1115,66 @@
       ctx.save(); ctx.beginPath(); ctx.rect(x0, y0, box, box); ctx.clip();
 
       if (themeId === 1) {
-        // DAY 1: Space Wormhole Adventure
+        // DAY 1 FLAGSHIP: 5-Chapter Space Wormhole Adventure (1:1 Balanced Binocular Stimulation)
+        const ch = Math.min(4, Math.floor(t / 120));
         const swap = Math.floor(t / 16) % 2 === 1;
         const showTunnel = isLeft ? !swap : swap;
         if (showTunnel) {
           drawVRConcentric(ctx, cx, cy, box, t);
         } else {
-          ctx.fillStyle = '#070b1a'; ctx.fillRect(x0, y0, box, box);
-          drawVROpticalRing(ctx, cx, cy, box * 0.48, t, 0.78 + 0.22 * Math.sin(t * 0.9));
+          ctx.fillStyle = ch === 3 ? '#0c0a24' : '#050918'; ctx.fillRect(x0, y0, box, box);
+          drawVROpticalRing(ctx, cx, cy, box * 0.48, t * (ch === 3 ? 1.35 : 1.0), 0.78 + 0.22 * Math.sin(t * 0.9));
         }
-        // Flying stars
-        for (let i = 0; i < 24; i++) {
-          const ang = i * 2.399, dist = ((t * 0.35 + i * 0.19) % 1) * box * 0.62;
-          ctx.fillStyle = i % 3 === 0 ? '#fde047' : '#ffffff';
-          ctx.beginPath(); ctx.arc(cx + Math.cos(ang) * dist + eyeSign * dist * 0.04, cy + Math.sin(ang) * dist, 1.8 + (dist / box) * 3.5, 0, Math.PI * 2); ctx.fill();
+        // Warp starfield (faster in Chapter 4 Meteor Dash)
+        const starSpd = ch === 3 ? 0.58 : 0.36;
+        for (let i = 0; i < 28; i++) {
+          const ang = i * 2.399, dist = ((t * starSpd + i * 0.17) % 1) * box * 0.64;
+          const sx = cx + Math.cos(ang) * dist + eyeSign * dist * 0.045;
+          const sy = cy + Math.sin(ang) * dist;
+          ctx.fillStyle = i % 4 === 0 ? '#fde047' : (i % 4 === 1 ? '#38bdf8' : '#ffffff');
+          ctx.beginPath(); ctx.arc(sx, sy, 1.6 + (dist / box) * 3.8, 0, Math.PI * 2); ctx.fill();
         }
-        // Saturn & UFO with gentle 3D parallax
-        const sx = cx - box * 0.26 + Math.sin(t * 0.6) * box * 0.08 + eyeSign * box * 0.02;
-        const sy = cy - box * 0.24 + Math.cos(t * 0.7) * box * 0.05;
+        // Chapter 2+: Expanding neon rainbow wormhole rings
+        if (ch >= 1) {
+          const rCols = ['#38bdf8', '#f472b6', '#facc15', '#4ade80'];
+          for (let r = 0; r < 3; r++) {
+            const p = ((t * 0.45 + r / 3) % 1);
+            ctx.save(); ctx.globalAlpha = Math.sin(p * Math.PI) * 0.55;
+            ctx.strokeStyle = rCols[(r + ch) % rCols.length]; ctx.lineWidth = Math.max(2.5, box * 0.012);
+            ctx.beginPath(); ctx.arc(cx + eyeSign * p * box * 0.025, cy, p * box * 0.52, 0, Math.PI * 2); ctx.stroke();
+            ctx.restore();
+          }
+        }
+        // Ringed Saturn planet with 3D stereo parallax
+        const sx = cx - box * 0.27 + Math.sin(t * 0.55) * box * 0.08 + eyeSign * box * 0.022;
+        const sy = cy - box * 0.24 + Math.cos(t * 0.68) * box * 0.05;
         ctx.fillStyle = '#fb923c'; ctx.beginPath(); ctx.arc(sx, sy, box * 0.085, 0, Math.PI * 2); ctx.fill();
         ctx.strokeStyle = '#fde047'; ctx.lineWidth = Math.max(2.5, box * 0.016);
-        ctx.beginPath(); ctx.ellipse(sx, sy, box * 0.16, box * 0.042, -0.3, 0, Math.PI * 2); ctx.stroke();
-        drawCuteUFO(ctx, cx + box * 0.26 + Math.cos(t * 0.8) * box * 0.06 - eyeSign * box * 0.018, cy - box * 0.18 + Math.sin(t * 1.1) * box * 0.06, box * 0.16, t);
-        // Center hero rocket (anchors foveal fixation!)
-        drawCuteRocket(ctx, cx + Math.sin(t * 1.1) * box * 0.05 + eyeSign * box * 0.012, cy + Math.cos(t * 1.3) * box * 0.04, box * 0.22, t, false);
-
+        ctx.beginPath(); ctx.ellipse(sx, sy, box * 0.165, box * 0.044, -0.3, 0, Math.PI * 2); ctx.stroke();
+        // Cute friendly UFO (larger & livelier in Chapter 3+)
+        const ufoScale = ch === 2 ? box * 0.21 : box * 0.16;
+        drawCuteUFO(ctx, cx + box * 0.26 + Math.cos(t * 0.85) * box * 0.07 - eyeSign * box * 0.02, cy - box * 0.17 + Math.sin(t * 1.15) * box * 0.07, ufoScale, t);
+        // Chapter 3+: Shooting comets across the sky
+        if (ch >= 2) {
+          for (let m = 0; m < (ch === 3 ? 4 : 2); m++) {
+            const mp = ((t * 0.65 + m * 0.37) % 1);
+            const mx = x0 + box * (1.08 - mp * 1.25) + eyeSign * box * 0.015;
+            const my = y0 + box * (0.14 + m * 0.22 + mp * 0.35);
+            const gr = ctx.createLinearGradient(mx, my, mx + box * 0.14, my - box * 0.05);
+            gr.addColorStop(0, '#fef08a'); gr.addColorStop(1, 'rgba(56,189,248,0)');
+            ctx.strokeStyle = gr; ctx.lineWidth = Math.max(2.5, box * 0.014); ctx.lineCap = 'round';
+            ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(mx + box * 0.14, my - box * 0.05); ctx.stroke();
+          }
+        }
+        // Center Hero Rocket (anchors foveal fixation!)
+        drawCuteRocket(ctx, cx + Math.sin(t * 1.1) * box * 0.05 + eyeSign * box * 0.014, cy + Math.cos(t * 1.3) * box * 0.04, box * 0.23, t, false);
+        // Subtle bottom chapter caption
+        const chNames = VR_THEME_META[1].chapters;
+        ctx.save();
+        ctx.font = `700 ${Math.max(10, Math.round(box * 0.042))}px sans-serif`;
+        ctx.fillStyle = 'rgba(255,255,255,0.68)'; ctx.textAlign = 'center';
+        ctx.fillText(`第 ${ch + 1} 幕 · ${chNames[ch]}`, cx, y0 + box - Math.max(10, box * 0.04));
+        ctx.restore();
       } else if (themeId === 2) {
         // DAY 2: Deep Sea Submarine
         const swap = Math.floor(t / 18) % 2 === 1;
@@ -1406,17 +1381,35 @@
     /* ================= 7 PLAYABLE TABLET GAME CONTROLLERS ================= */
     const DOT_LEVELS = [
       { name: '📐 三角形', color: 'rgba(56,189,248,0.28)', pts: [[0.5,0.16],[0.16,0.82],[0.84,0.82]], edges: [[0,1],[1,2],[2,0]], timeout: 35 },
-      { name: '🟦 正方形', color: 'rgba(99,102,241,0.28)', pts: [[0.2,0.2],[0.8,0.2],[0.8,0.8],[0.2,0.8]], edges: [[0,1],[1,2],[2,3],[3,0]], timeout: 40 },
-      { name: '🪁 小风筝', color: 'rgba(244,114,182,0.28)', pts: [[0.5,0.12],[0.2,0.46],[0.8,0.46],[0.5,0.86]], edges: [[0,1],[0,2],[1,3],[2,3],[1,2]], timeout: 42 },
-      { name: '🔤 字母 A', color: 'rgba(250,204,21,0.26)', pts: [[0.5,0.14],[0.34,0.52],[0.66,0.52],[0.18,0.86],[0.82,0.86]], edges: [[0,1],[1,3],[0,2],[2,4],[1,2]], timeout: 45 },
+      { name: '🟦 正方形', color: 'rgba(99,102,241,0.28)', pts: [[0.2,0.2],[0.8,0.2],[0.8,0.8],[0.2,0.8]], edges: [[0,1],[1,2],[2,3],[3,0]], timeout: 38 },
+      { name: '🪁 小风筝', color: 'rgba(244,114,182,0.28)', pts: [[0.5,0.12],[0.2,0.46],[0.8,0.46],[0.5,0.86]], edges: [[0,1],[0,2],[1,3],[2,3],[1,2]], timeout: 40 },
+      { name: '⏳ 小沙漏', color: 'rgba(251,191,36,0.28)', pts: [[0.2,0.18],[0.8,0.18],[0.5,0.5],[0.2,0.82],[0.8,0.82]], edges: [[0,1],[0,2],[1,2],[2,3],[2,4],[3,4]], timeout: 42 },
+      { name: '🔤 字母 A', color: 'rgba(250,204,21,0.26)', pts: [[0.5,0.14],[0.34,0.52],[0.66,0.52],[0.18,0.86],[0.82,0.86]], edges: [[0,1],[1,3],[0,2],[2,4],[1,2]], timeout: 44 },
+      { name: '✉️ 小信封', color: 'rgba(52,211,153,0.28)', pts: [[0.16,0.24],[0.84,0.24],[0.84,0.78],[0.16,0.78],[0.5,0.52]], edges: [[0,1],[1,2],[2,3],[3,0],[0,4],[1,4]], timeout: 46 },
       { name: '🏠 小房子', color: 'rgba(251,146,60,0.28)', pts: [[0.5,0.14],[0.2,0.44],[0.8,0.44],[0.2,0.84],[0.8,0.84]], edges: [[0,1],[0,2],[1,2],[1,3],[2,4],[3,4]], timeout: 48 },
-      { name: '💎 大钻石', color: 'rgba(34,211,238,0.28)', pts: [[0.3,0.2],[0.7,0.2],[0.88,0.44],[0.5,0.86],[0.12,0.44]], edges: [[0,1],[1,2],[2,3],[3,4],[4,0],[4,2]], timeout: 50 },
+      { name: '💎 大钻石', color: 'rgba(34,211,238,0.28)', pts: [[0.3,0.2],[0.7,0.2],[0.88,0.44],[0.5,0.86],[0.12,0.44]], edges: [[0,1],[1,2],[2,3],[3,4],[4,0],[4,2]], timeout: 48 },
+      { name: '🍬 大糖果', color: 'rgba(244,114,182,0.28)', pts: [[0.14,0.34],[0.14,0.66],[0.34,0.5],[0.66,0.5],[0.86,0.34],[0.86,0.66],[0.5,0.26],[0.5,0.74]], edges: [[0,1],[0,2],[1,2],[2,6],[6,3],[2,7],[7,3],[3,4],[3,5],[4,5]], timeout: 52 },
+      { name: '🏹 小箭头', color: 'rgba(56,189,248,0.28)', pts: [[0.14,0.38],[0.54,0.38],[0.54,0.2],[0.88,0.5],[0.54,0.8],[0.54,0.62],[0.14,0.62]], edges: [[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,0]], timeout: 52 },
       { name: '🐟 小金鱼', color: 'rgba(56,189,248,0.28)', pts: [[0.14,0.5],[0.42,0.2],[0.42,0.8],[0.66,0.5],[0.88,0.24],[0.88,0.76]], edges: [[0,1],[0,2],[1,3],[2,3],[3,4],[3,5],[4,5]], timeout: 52 },
-      { name: '⛵ 小帆船', color: 'rgba(52,211,153,0.28)', pts: [[0.5,0.14],[0.16,0.56],[0.5,0.56],[0.84,0.56],[0.3,0.84],[0.7,0.84]], edges: [[0,1],[0,2],[1,2],[2,3],[1,4],[4,5],[5,3]], timeout: 55 },
+      { name: '🎀 蝴蝶结', color: 'rgba(244,114,182,0.28)', pts: [[0.5,0.5],[0.16,0.22],[0.16,0.78],[0.84,0.22],[0.84,0.78]], edges: [[0,1],[0,2],[1,2],[0,3],[0,4],[3,4]], timeout: 50 },
+      { name: '⛵ 小帆船', color: 'rgba(52,211,153,0.28)', pts: [[0.5,0.14],[0.16,0.56],[0.5,0.56],[0.84,0.56],[0.3,0.84],[0.7,0.84]], edges: [[0,1],[0,2],[1,2],[2,3],[1,4],[4,5],[5,3]], timeout: 54 },
+      { name: '⛺ 露营帐篷', color: 'rgba(251,146,60,0.28)', pts: [[0.5,0.16],[0.14,0.82],[0.38,0.82],[0.5,0.54],[0.62,0.82],[0.86,0.82]], edges: [[0,1],[0,5],[1,2],[2,3],[3,4],[4,5],[0,3]], timeout: 54 },
+      { name: '🍄 小蘑菇', color: 'rgba(248,113,113,0.28)', pts: [[0.5,0.14],[0.16,0.5],[0.36,0.5],[0.64,0.5],[0.84,0.5],[0.36,0.86],[0.64,0.86]], edges: [[0,1],[0,4],[1,2],[2,3],[3,4],[2,5],[3,6],[5,6]], timeout: 56 },
       { name: '🌀 小风车', color: 'rgba(192,132,252,0.28)', pts: [[0.5,0.5],[0.5,0.14],[0.84,0.34],[0.84,0.68],[0.5,0.86],[0.16,0.68],[0.16,0.34]], edges: [[0,1],[1,2],[0,2],[0,4],[4,5],[0,5],[0,3],[0,6]], timeout: 58 },
-      { name: '👑 国王皇冠', color: 'rgba(250,204,21,0.3)', pts: [[0.16,0.34],[0.34,0.56],[0.5,0.22],[0.66,0.56],[0.84,0.34],[0.2,0.8],[0.8,0.8]], edges: [[0,1],[1,2],[2,3],[3,4],[0,5],[4,6],[5,6]], timeout: 60 },
-      { name: '🚀 星际火箭', color: 'rgba(248,113,113,0.28)', pts: [[0.5,0.12],[0.34,0.34],[0.66,0.34],[0.34,0.74],[0.66,0.74],[0.18,0.86],[0.82,0.86]], edges: [[0,1],[0,2],[1,2],[1,3],[2,4],[3,4],[3,5],[4,6]], timeout: 62 },
-      { name: '🎄 圣诞树', color: 'rgba(74,222,128,0.28)', pts: [[0.5,0.12],[0.26,0.44],[0.74,0.44],[0.16,0.74],[0.84,0.74],[0.5,0.74],[0.5,0.9]], edges: [[0,1],[0,2],[1,2],[1,3],[2,4],[3,5],[4,5],[5,6]], timeout: 65 }
+      { name: '👑 国王皇冠', color: 'rgba(250,204,21,0.3)', pts: [[0.16,0.34],[0.34,0.56],[0.5,0.22],[0.66,0.56],[0.84,0.34],[0.2,0.8],[0.8,0.8]], edges: [[0,1],[1,2],[2,3],[3,4],[0,5],[4,6],[5,6]], timeout: 58 },
+      { name: '🚀 星际火箭', color: 'rgba(248,113,113,0.28)', pts: [[0.5,0.12],[0.34,0.34],[0.66,0.34],[0.34,0.74],[0.66,0.74],[0.16,0.86],[0.84,0.86]], edges: [[0,1],[0,2],[1,2],[1,3],[2,4],[3,4],[3,5],[4,6]], timeout: 60 },
+      { name: '🎄 圣诞树', color: 'rgba(74,222,128,0.28)', pts: [[0.5,0.12],[0.26,0.44],[0.74,0.44],[0.16,0.74],[0.84,0.74],[0.5,0.74],[0.5,0.9]], edges: [[0,1],[0,2],[1,2],[1,3],[2,4],[3,5],[4,5],[5,6]], timeout: 60 },
+      { name: '🚗 小汽车', color: 'rgba(56,189,248,0.28)', pts: [[0.32,0.28],[0.68,0.28],[0.14,0.52],[0.86,0.52],[0.14,0.78],[0.86,0.78],[0.32,0.78],[0.68,0.78]], edges: [[0,1],[0,2],[1,3],[2,3],[2,4],[3,5],[4,6],[6,7],[7,5]], timeout: 62 },
+      { name: '🐱 小猫咪', color: 'rgba(251,191,36,0.28)', pts: [[0.22,0.18],[0.38,0.36],[0.62,0.36],[0.78,0.18],[0.18,0.56],[0.82,0.56],[0.5,0.84]], edges: [[0,1],[1,2],[2,3],[0,4],[3,5],[4,6],[5,6],[1,4],[2,5]], timeout: 64 },
+      { name: '🦊 小狐狸', color: 'rgba(251,146,60,0.28)', pts: [[0.2,0.16],[0.4,0.38],[0.6,0.38],[0.8,0.16],[0.16,0.56],[0.84,0.56],[0.5,0.86]], edges: [[0,1],[1,2],[2,3],[0,4],[3,5],[4,6],[5,6],[4,1],[5,2]], timeout: 64 },
+      { name: '✈️ 纸飞机', color: 'rgba(96,165,250,0.28)', pts: [[0.88,0.16],[0.14,0.44],[0.42,0.56],[0.58,0.86],[0.42,0.76],[0.64,0.6]], edges: [[0,1],[1,2],[2,0],[0,3],[3,5],[5,2],[2,4],[4,5]], timeout: 65 },
+      { name: '🏆 冠军奖杯', color: 'rgba(250,204,21,0.3)', pts: [[0.2,0.18],[0.8,0.18],[0.3,0.56],[0.7,0.56],[0.5,0.56],[0.5,0.82],[0.26,0.86],[0.74,0.86]], edges: [[0,1],[0,2],[1,3],[2,4],[4,3],[4,5],[5,6],[5,7],[6,7]], timeout: 66 },
+      { name: '🛡️ 骑士盾牌', color: 'rgba(129,140,248,0.28)', pts: [[0.2,0.18],[0.5,0.14],[0.8,0.18],[0.22,0.54],[0.5,0.5],[0.78,0.54],[0.5,0.88]], edges: [[0,1],[1,2],[0,3],[2,5],[3,6],[5,6],[1,4],[4,6],[3,4],[4,5]], timeout: 68 },
+      { name: '🏰 魔法城堡', color: 'rgba(192,132,252,0.28)', pts: [[0.24,0.18],[0.5,0.14],[0.76,0.18],[0.16,0.42],[0.34,0.42],[0.66,0.42],[0.84,0.42],[0.16,0.84],[0.84,0.84]], edges: [[0,3],[0,4],[1,4],[1,5],[2,5],[2,6],[3,7],[6,8],[7,8],[4,5]], timeout: 72 },
+      { name: '🤖 机器人', color: 'rgba(56,189,248,0.28)', pts: [[0.34,0.16],[0.66,0.16],[0.34,0.4],[0.66,0.4],[0.2,0.44],[0.8,0.44],[0.2,0.82],[0.8,0.82]], edges: [[0,1],[0,2],[1,3],[2,3],[4,5],[4,6],[5,7],[6,7],[2,4],[3,5]], timeout: 72 },
+      { name: '🚂 小火车', color: 'rgba(74,222,128,0.28)', pts: [[0.16,0.22],[0.46,0.22],[0.46,0.46],[0.84,0.46],[0.16,0.78],[0.46,0.78],[0.84,0.78],[0.72,0.24]], edges: [[0,1],[0,4],[1,2],[2,3],[3,6],[4,5],[5,6],[2,5],[7,3]], timeout: 74 },
+      { name: '⭐ 闪亮大星', color: 'rgba(250,204,21,0.3)', pts: [[0.5,0.12],[0.61,0.37],[0.88,0.39],[0.68,0.57],[0.74,0.84],[0.5,0.7],[0.26,0.84],[0.32,0.57],[0.12,0.39],[0.39,0.37]], edges: [[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7],[7,8],[8,9],[9,0]], timeout: 75 },
+      { name: '🛸 太空飞船', color: 'rgba(34,211,238,0.28)', pts: [[0.5,0.16],[0.3,0.36],[0.7,0.36],[0.12,0.56],[0.88,0.56],[0.32,0.74],[0.68,0.74],[0.22,0.88],[0.78,0.88]], edges: [[0,1],[0,2],[1,2],[1,3],[2,4],[3,4],[3,5],[4,6],[5,6],[5,7],[6,8]], timeout: 78 }
     ];
 
     function edgeKey(a, b) { return a < b ? `${a}-${b}` : `${b}-${a}`; }
