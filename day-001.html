@@ -675,8 +675,8 @@
     /* ================= VR STORY THEATER & AUDIO ENGINE ================= */
     const VR_THEME_META = {
       1: {
-        name: '太空虫洞大冒险', egg: '金色铠甲战机',
-        chapters: ['铠甲合体进入虫洞', '穿越彩虹能量星环', '土星光环与飞碟侦察', '流星雨光影冲刺', '英雄胜利烟花派对'],
+        name: '太空虫洞大冒险', egg: '金色铠甲召唤器',
+        chapters: ['火焰红金铠甲合体', '疾风蓝光铠甲穿星环', '银白铠甲侦察飞碟', '黄金护盾冲刺流星雨', '金色帝皇铠甲烟花派对'],
         notes: [392.0, 392.0, 440.0, 523.3, 587.3, 523.3, 440.0, 392.0, 523.3, 587.3, 659.3, 784.0, 659.3, 587.3, 523.3, 440.0],
         bass: [130.8, 146.8, 164.8, 196.0],
         heroMode: true
@@ -735,10 +735,10 @@
           const f = meta.notes[this.step % meta.notes.length];
           if (meta.heroMode) {
             // Energetic heroic synth march (triangle lead + warm bass pulse)
-            this.playWaveNote(f, 0.24, 0.032, 'triangle');
+            this.playWaveNote(f, 0.25, 0.055, 'triangle');
             if (this.step % 2 === 0 && meta.bass) {
               const bf = meta.bass[Math.floor(this.step / 4) % meta.bass.length];
-              this.playWaveNote(bf, 0.32, 0.024, 'sine');
+              this.playWaveNote(bf, 0.32, 0.042, 'sine');
             }
           } else {
             this.playSoftNote(f, 0.28, 0.032);
@@ -792,11 +792,11 @@
           this.lastChapter = ch;
           if (meta.heroMode) {
             const heroChapters = [
-              '星际铠甲合体！小勇士准备出发，眼睛盯紧中间的飞船，帮它穿越太空虫洞吧！',
-              '太棒了，点亮第一颗星际勋章！铠甲能量升级，准备穿越彩虹能量星环！',
-              '点亮第二颗勋章！前方发现发光大土星和外星小飞碟，开启光影侦察模式！',
-              '点亮第三颗勋章！注意，流星雨来啦！开启光影护盾，全速冲刺！',
-              '点亮第四颗勋章！冲出流星雨啦，太空英雄胜利派对马上开始！'
+              '红金火焰铠甲，合体！小勇士准备出发，眼睛盯紧中间的火焰铠甲，穿越太空虫洞！',
+              '太棒了，点亮第一颗勋章！蓝色疾风铠甲登场，一起穿越彩虹能量星环！',
+              '点亮第二颗勋章！银白闪电铠甲出击，前方发现发光大土星和外星小飞碟！',
+              '点亮第三颗勋章！黑金大地铠甲开启光影护盾，流星雨全速冲刺！',
+              '点亮第四颗勋章！终极金色帝皇铠甲合体登场，英雄胜利烟花派对马上开始！'
             ];
             if (ch > 0) this.chimeStar();
             this.speak(heroChapters[ch]);
@@ -833,10 +833,10 @@
           this.chimeEgg();
           if (meta.heroMode) {
             const eggLines = [
-              `雷达发现${meta.egg}！快大声告诉爸爸妈妈，你看到第${eggCycle + 1}架啦！`,
-              `哇，${meta.egg}闪闪发光飞过来了！小勇士，它现在在飞船左边还是右边呀？`,
-              `第${eggCycle + 1}架${meta.egg}出动！快帮它喊一声“加油”！`,
-              `超级眼力！${meta.egg}又出现啦，盯住它给铠甲充满能量！`
+              `雷达发现${meta.egg}！快大声告诉爸爸妈妈，你看到第${eggCycle + 1}个啦！`,
+              `哇，${meta.egg}闪闪发光飞过来了！小勇士，它在铠甲勇士左边还是右边呀？`,
+              `第${eggCycle + 1}个${meta.egg}出现！快喊一声“合体能量满格”！`,
+              `超级眼力！${meta.egg}又飞出来啦，盯住它给铠甲勇士充满能量！`
             ];
             if (eggCycle % 2 === 0 || eggCycle === 1) {
               this.speak(eggLines[eggCycle % eggLines.length]);
@@ -1089,6 +1089,152 @@
       ctx.restore();
     }
 
+    function drawArmorHero(ctx, x, y, size, t, ch) {
+      // 5 Iconic Armor Hero Palettes: 0 Flame Red, 1 Wind Blue, 2 Snow Silver, 3 Earth Gold-Black, 4 Ultimate Gold Emperor
+      const palettes = [
+        { main: '#ef4444', dark: '#991b1b', trim: '#facc15', visor: '#38bdf8', core: '#38bdf8', flame: '#fb923c', cape: '#dc2626' },
+        { main: '#2563eb', dark: '#1e3a8a', trim: '#e2e8f0', visor: '#fde047', core: '#4ade80', flame: '#38bdf8', cape: '#1d4ed8' },
+        { main: '#e2e8f0', dark: '#64748b', trim: '#facc15', visor: '#38bdf8', core: '#facc15', flame: '#93c5fd', cape: '#94a3b8' },
+        { main: '#f59e0b', dark: '#1e293b', trim: '#fde047', visor: '#fb7185', core: '#a855f7', flame: '#facc15', cape: '#b45309' },
+        { main: '#facc15', dark: '#b45309', trim: '#fef08a', visor: '#ef4444', core: '#38bdf8', flame: '#fde047', cape: '#f59e0b' }
+      ];
+      const pal = palettes[Math.max(0, Math.min(4, ch || 0))];
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(Math.sin(t * 2.1) * 0.06);
+      const s = size * 0.52;
+
+      // Twin energy jet flames behind boots
+      const fl = 0.85 + 0.25 * Math.sin(t * 16);
+      ctx.fillStyle = pal.flame;
+      ctx.beginPath(); ctx.moveTo(-s * 0.28, s * 0.72); ctx.lineTo(-s * 0.14, s * (1.28 * fl)); ctx.lineTo(-s * 0.04, s * 0.72); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(s * 0.04, s * 0.72); ctx.lineTo(s * 0.14, s * (1.28 * fl)); ctx.lineTo(s * 0.28, s * 0.72); ctx.closePath(); ctx.fill();
+
+      // Flowing hero cape behind torso
+      ctx.fillStyle = pal.cape;
+      ctx.beginPath();
+      ctx.moveTo(-s * 0.42, -s * 0.02);
+      ctx.lineTo(s * 0.42, -s * 0.02);
+      ctx.lineTo(s * (0.58 + 0.06 * Math.sin(t * 6)), s * 0.78);
+      ctx.lineTo(-s * (0.58 - 0.06 * Math.sin(t * 6)), s * 0.78);
+      ctx.closePath();
+      ctx.fill();
+
+      // Armored torso + waist belt
+      ctx.fillStyle = pal.main;
+      ctx.beginPath();
+      ctx.moveTo(-s * 0.4, -s * 0.04);
+      ctx.lineTo(s * 0.4, -s * 0.04);
+      ctx.lineTo(s * 0.28, s * 0.56);
+      ctx.lineTo(-s * 0.28, s * 0.56);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = pal.trim; ctx.lineWidth = Math.max(1.8, s * 0.07); ctx.stroke();
+
+      // Shoulder armor pauldrons (spiky mecha look)
+      ctx.fillStyle = pal.trim;
+      ctx.beginPath(); ctx.moveTo(-s * 0.36, -s * 0.08); ctx.lineTo(-s * 0.72, -s * 0.22); ctx.lineTo(-s * 0.58, s * 0.14); ctx.lineTo(-s * 0.34, s * 0.12); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(s * 0.36, -s * 0.08); ctx.lineTo(s * 0.72, -s * 0.22); ctx.lineTo(s * 0.58, s * 0.14); ctx.lineTo(s * 0.34, s * 0.12); ctx.closePath(); ctx.fill();
+
+      // Raised flying hero arms
+      ctx.strokeStyle = pal.main; ctx.lineWidth = Math.max(3, s * 0.16); ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(-s * 0.42, s * 0.08); ctx.lineTo(-s * 0.62, -s * 0.34); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(s * 0.42, s * 0.08); ctx.lineTo(s * 0.62, -s * 0.34); ctx.stroke();
+      // Golden gauntlets
+      ctx.fillStyle = pal.trim;
+      ctx.beginPath(); ctx.arc(-s * 0.63, -s * 0.37, s * 0.12, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(s * 0.63, -s * 0.37, s * 0.12, 0, Math.PI * 2); ctx.fill();
+
+      // Armored boots
+      ctx.fillStyle = pal.dark;
+      ctx.fillRect(-s * 0.28, s * 0.52, s * 0.2, s * 0.28);
+      ctx.fillRect(s * 0.08, s * 0.52, s * 0.2, s * 0.28);
+
+      // Golden belt + center buckle
+      ctx.fillStyle = pal.trim;
+      ctx.fillRect(-s * 0.3, s * 0.42, s * 0.6, s * 0.12);
+      ctx.fillStyle = pal.core;
+      ctx.beginPath(); ctx.arc(0, s * 0.48, s * 0.075, 0, Math.PI * 2); ctx.fill();
+
+      // Pulsing Chest Energy Core (V-plate + glowing crystal)
+      const pulse = 0.85 + 0.2 * Math.sin(t * 7);
+      ctx.fillStyle = pal.trim;
+      ctx.beginPath(); ctx.moveTo(-s * 0.28, s * 0.02); ctx.lineTo(0, s * 0.28); ctx.lineTo(s * 0.28, s * 0.02); ctx.lineTo(0, s * 0.12); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = pal.core;
+      ctx.beginPath(); ctx.arc(0, s * 0.18, s * 0.11 * pulse, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.arc(0, s * 0.18, s * 0.05 * pulse, 0, Math.PI * 2); ctx.fill();
+
+      // Helmet base
+      ctx.fillStyle = pal.main;
+      ctx.beginPath(); ctx.arc(0, -s * 0.36, s * 0.34, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = pal.trim; ctx.lineWidth = Math.max(1.8, s * 0.06); ctx.stroke();
+
+      // Iconic Armor Hero V-Crest / Crown Horns
+      ctx.fillStyle = pal.trim;
+      ctx.beginPath();
+      ctx.moveTo(0, -s * 0.52);
+      ctx.lineTo(-s * 0.42, -s * 0.88);
+      ctx.lineTo(-s * 0.14, -s * 0.66);
+      ctx.lineTo(0, -s * 0.92);
+      ctx.lineTo(s * 0.14, -s * 0.66);
+      ctx.lineTo(s * 0.42, -s * 0.88);
+      ctx.closePath();
+      ctx.fill();
+
+      // Glowing Hero Visor Eyes (sharp heroic angle)
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.moveTo(-s * 0.27, -s * 0.42); ctx.lineTo(0, -s * 0.33); ctx.lineTo(s * 0.27, -s * 0.42);
+      ctx.lineTo(s * 0.22, -s * 0.24); ctx.lineTo(0, -s * 0.27); ctx.lineTo(-s * 0.22, -s * 0.24);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = pal.visor;
+      ctx.beginPath(); ctx.moveTo(-s * 0.22, -s * 0.39); ctx.lineTo(-s * 0.04, -s * 0.33); ctx.lineTo(-s * 0.18, -s * 0.28); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(s * 0.22, -s * 0.39); ctx.lineTo(s * 0.04, -s * 0.33); ctx.lineTo(s * 0.18, -s * 0.28); ctx.closePath(); ctx.fill();
+
+      // Chin guard silver plate
+      ctx.fillStyle = '#e2e8f0';
+      ctx.beginPath(); ctx.moveTo(-s * 0.14, -s * 0.22); ctx.lineTo(s * 0.14, -s * 0.22); ctx.lineTo(0, -s * 0.08); ctx.closePath(); ctx.fill();
+
+      // Ultimate Emperor extra golden aura on Chapter 5 (ch === 4)
+      if (ch === 4) {
+        const auraCols = ['#ef4444', '#38bdf8', '#facc15', '#4ade80', '#e2e8f0'];
+        for (let k = 0; k < 5; k++) {
+          const ang = t * 2.2 + (k * Math.PI * 2) / 5;
+          ctx.fillStyle = auraCols[k];
+          ctx.beginPath(); ctx.arc(Math.cos(ang) * s * 0.92, Math.sin(ang) * s * 0.92, s * 0.09, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+      ctx.restore();
+    }
+
+    function drawArmorSummoner(ctx, x, y, size, t) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(Math.sin(t * 2.4) * 0.15);
+      const r = size * 0.56;
+      // Golden wings
+      ctx.fillStyle = '#facc15';
+      ctx.beginPath(); ctx.moveTo(-r * 0.4, 0); ctx.lineTo(-r * 1.15, -r * 0.38); ctx.lineTo(-r * 0.92, r * 0.26); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(r * 0.4, 0); ctx.lineTo(r * 1.15, -r * 0.38); ctx.lineTo(r * 0.92, r * 0.26); ctx.closePath(); ctx.fill();
+      // Octagonal golden summoner emblem
+      ctx.fillStyle = '#b45309'; ctx.strokeStyle = '#fef08a'; ctx.lineWidth = Math.max(2, r * 0.14);
+      ctx.beginPath();
+      for (let i = 0; i < 6; i++) {
+        const a = (i * Math.PI) / 3 - Math.PI / 6;
+        const px = Math.cos(a) * r * 0.62, py = Math.sin(a) * r * 0.62;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      // Glowing Taiji / Elemental energy core
+      const pulse = 0.82 + 0.22 * Math.sin(t * 9);
+      ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(0, 0, r * 0.34 * pulse, 0, Math.PI); ctx.fill();
+      ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(0, 0, r * 0.34 * pulse, Math.PI, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(0, 0, r * 0.12, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
     function drawEasterEgg(ctx, cx, cy, box, t, themeId, eyeSign) {
       if (t < 18 || t >= 570) return;
       const cycle = Math.floor((t - 18) / 42);
@@ -1113,7 +1259,7 @@
         trail.addColorStop(0, 'rgba(250,204,21,0.72)'); trail.addColorStop(1, 'rgba(56,189,248,0)');
         ctx.strokeStyle = trail; ctx.lineWidth = Math.max(3, sc * 0.22); ctx.lineCap = 'round';
         ctx.beginPath(); ctx.moveTo(ex, ey + sc * 0.25); ctx.lineTo(ex, ey + sc * 1.35); ctx.stroke();
-        drawCuteRocket(ctx, ex, ey, sc * 1.2, t, true);
+        drawArmorSummoner(ctx, ex, ey, sc * 1.25, t);
       } else if (themeId === 2) {
         // Glowing golden fish
         ctx.fillStyle = '#facc15';
@@ -1232,7 +1378,7 @@
         // Center Hero Rocket + 3D-parallax Light-Armor Energy Shield Ring (anchors foveal fixation!)
         const rx = cx + Math.sin(t * 1.1) * box * 0.05 + eyeSign * box * 0.014;
         const ry = cy + Math.cos(t * 1.3) * box * 0.04;
-        const shieldR = box * (0.155 + 0.012 * Math.sin(t * 3.2));
+        const shieldR = box * (0.195 + 0.014 * Math.sin(t * 3.2));
         ctx.save();
         ctx.translate(rx + eyeSign * box * 0.008, ry);
         ctx.rotate(t * 1.15);
@@ -1243,7 +1389,7 @@
           ctx.beginPath(); ctx.arc(0, 0, shieldR, sa, sa + 1.25); ctx.stroke();
         }
         ctx.restore();
-        drawCuteRocket(ctx, rx, ry, box * 0.23, t, false);
+        drawArmorHero(ctx, rx, ry, box * 0.32, t, ch);
         // Subtle bottom chapter caption
         const chNames = VR_THEME_META[1].chapters;
         ctx.save();
