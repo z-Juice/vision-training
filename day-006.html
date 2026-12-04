@@ -269,6 +269,16 @@
     }
     .ptr-indicator.visible { opacity: 1; }
     .ptr-indicator.ready { background: #0ea5a0; }
+    .cal-stage {
+      width: 100%; background: #ffffff; border: 2px solid #cbd5e1; border-radius: 14px;
+      padding: 14px 10px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: center;
+    }
+    .cal-item { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .cal-label { font-size: 11.5px; font-weight: 700; color: #475569; }
+    .cal-sliders { display: flex; flex-direction: column; gap: 8px; text-align: left; }
+    .cal-row { display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 700; color: #334155; }
+    .cal-row input[type="range"] { flex: 1; accent-color: #0ea5a0; }
+    .pill-btn.cal-done { border-color: #10b981; color: #047857; background: #ecfdf5; }
 </style>
 </head>
 <body>
@@ -283,6 +293,8 @@
         </div>
         <div class="topbar-actions">
           <a class="pill-btn" href="./index.html">← 返回主站</a>
+          <button id="tier-btn" class="pill-btn" type="button">🎯 精细度：基础</button>
+          <button id="cal-open-btn" class="pill-btn" type="button">🔴🔵 红蓝校准</button>
           <button class="pill-btn js-fs" type="button"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg> 全屏</button>
         </div>
       </header>
@@ -411,6 +423,31 @@
     </div>
   </div>
 
+  <div id="anaglyph-cal-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <h3 class="modal-title">🔴🔵 红蓝眼镜防漏光校准</h3>
+      <p class="modal-text">适配<strong>左红右蓝</strong>眼镜（请先关闭设备护眼模式/原彩显示）。家长戴上眼镜<strong>轮流闭一只眼</strong>，拖动滑块让对应图案刚好融入白底消失即可。</p>
+      <div class="cal-stage">
+        <div class="cal-item">
+          <svg width="72" height="72" viewBox="0 0 100 100"><polygon id="cal-red-shape" points="50,8 63,36 94,39 70,59 77,90 50,74 23,90 30,59 6,39 37,36" fill="rgb(255,40,40)"/></svg>
+          <span class="cal-label">闭右眼（左眼红片）调至消失</span>
+        </div>
+        <div class="cal-item">
+          <svg width="72" height="72" viewBox="0 0 100 100"><circle id="cal-blue-shape" cx="50" cy="50" r="38" fill="rgb(0,145,255)"/></svg>
+          <span class="cal-label">闭左眼（右眼蓝片）调至消失</span>
+        </div>
+      </div>
+      <div class="cal-sliders">
+        <label class="cal-row">红层亮度 <input id="cal-r-range" type="range" min="0" max="175" value="35" /></label>
+        <label class="cal-row">蓝层亮度 <input id="cal-b-range" type="range" min="0" max="175" value="30" /></label>
+      </div>
+      <div class="modal-actions">
+        <button id="cal-reset-btn" class="secondary-btn" type="button">恢复默认</button>
+        <button id="cal-save-btn" class="primary-btn btn-tablet" type="button">保存生效</button>
+      </div>
+    </div>
+  </div>
+
   <div id="vr-finish-modal" class="modal-backdrop">
     <div class="modal-card">
       <h3 class="modal-title">✨ 今日 VR 观看已完成</h3>
@@ -427,6 +464,96 @@
       'use strict';
       const DAY_OBJ = {"day": 6, "code": "day-006", "label": "DAY 006", "tabletTitle": "红蓝斗兽棋对战", "tabletShort": "红蓝斗兽棋", "tabletType": "cards", "tabletTags": ["红蓝分视", "精细辨认", "趣味策略"], "tabletDesc": "在红蓝叠色手牌中辨认象狮虎豹狼狗猫鼠，点击出牌进入中央 VS 区与对手比大小赢取星星。", "tabletHint": "按左侧大小顺序（象最大、鼠最小，鼠可克象），点击下方红蓝手牌出战赢过对手卡牌。", "vrTitle": "童话森林昼夜奇遇", "vrShort": "童话森林", "vrTheme": 6, "vrTags": ["昼夜交替", "中心凹脱抑制", "极光萤火虫"], "vrDesc": "在暖光童话小屋与月光极光森林间平滑交替，看小狐狸与猫头鹰打招呼、萤火虫飞舞，寻找发光萤火虫罐。"};
       
+
+      const CAL_KEY = 'vt_anaglyph_cal_v1';
+      const TIER_KEY = 'vt_precision_tier_v1';
+      const STREAK_KEY = 'vt_auto_streak_v1';
+      const TIER_NAMES = { 1: '基础', 2: '进阶', 3: '精细' };
+
+      function getAnaglyphCal() {
+        try {
+          const v = JSON.parse(localStorage.getItem(CAL_KEY) || 'null');
+          if (v && typeof v.rLift === 'number' && typeof v.bLift === 'number') return v;
+        } catch (_) {}
+        return { rLift: 35, bLift: 30, calibrated: false };
+      }
+      function anaglyphRedColor(cal) {
+        const c = cal || getAnaglyphCal();
+        return `rgb(255, ${c.rLift}, ${c.rLift})`;
+      }
+      function anaglyphBlueColor(cal) {
+        const c = cal || getAnaglyphCal();
+        const g = Math.min(235, 115 + Math.round(c.bLift * 0.72));
+        return `rgb(${c.bLift}, ${g}, 255)`;
+      }
+      function getPrecisionTier() {
+        try {
+          const n = parseInt(localStorage.getItem(TIER_KEY) || '1', 10);
+          return n >= 1 && n <= 3 ? n : 1;
+        } catch (_) { return 1; }
+      }
+      function setPrecisionTier(n) {
+        const clamped = Math.max(1, Math.min(3, n));
+        try { localStorage.setItem(TIER_KEY, String(clamped)); } catch (_) {}
+        return clamped;
+      }
+      function refreshCalAndTierButtons() {
+        const t = getPrecisionTier();
+        const tBtn = document.getElementById('tier-btn');
+        if (tBtn) tBtn.textContent = `🎯 精细度：${TIER_NAMES[t]}`;
+        const cBtn = document.getElementById('cal-open-btn');
+        if (cBtn) {
+          const cal = getAnaglyphCal();
+          cBtn.classList.toggle('cal-done', !!cal.calibrated);
+          cBtn.textContent = cal.calibrated ? '🔴🔵 已校准' : '🔴🔵 红蓝校准';
+        }
+      }
+      function bindCalAndTierUI() {
+        refreshCalAndTierButtons();
+        const tBtn = document.getElementById('tier-btn');
+        if (tBtn) {
+          tBtn.addEventListener('click', () => {
+            const next = (getPrecisionTier() % 3) + 1;
+            setPrecisionTier(next);
+            try { localStorage.setItem(STREAK_KEY, '0'); } catch (_) {}
+            refreshCalAndTierButtons();
+          });
+        }
+        const modal = document.getElementById('anaglyph-cal-modal');
+        const rIn = document.getElementById('cal-r-range');
+        const bIn = document.getElementById('cal-b-range');
+        const rShape = document.getElementById('cal-red-shape');
+        const bShape = document.getElementById('cal-blue-shape');
+        function syncPreview() {
+          const tmp = { rLift: parseInt(rIn.value, 10), bLift: parseInt(bIn.value, 10) };
+          if (rShape) rShape.setAttribute('fill', anaglyphRedColor(tmp));
+          if (bShape) bShape.setAttribute('fill', anaglyphBlueColor(tmp));
+        }
+        document.getElementById('cal-open-btn')?.addEventListener('click', () => {
+          const cal = getAnaglyphCal();
+          rIn.value = String(cal.rLift);
+          bIn.value = String(cal.bLift);
+          syncPreview();
+          modal.classList.add('open');
+        });
+        rIn?.addEventListener('input', syncPreview);
+        bIn?.addEventListener('input', syncPreview);
+        document.getElementById('cal-reset-btn')?.addEventListener('click', () => {
+          rIn.value = '35'; bIn.value = '30'; syncPreview();
+        });
+        document.getElementById('cal-save-btn')?.addEventListener('click', () => {
+          try {
+            localStorage.setItem(CAL_KEY, JSON.stringify({
+              rLift: parseInt(rIn.value, 10),
+              bLift: parseInt(bIn.value, 10),
+              calibrated: true
+            }));
+          } catch (_) {}
+          refreshCalAndTierButtons();
+          modal.classList.remove('open');
+        });
+      }
+
     /* ================= AUDIO SYNTHESIS ================= */
     const SoundFX = {
       ctx: null, enabled: true,
@@ -486,7 +613,8 @@
     /* ================= SHARED GRATING & DRAWING HELPERS ================= */
     function drawGrating(ctx, w, h, t, modeIdx, freqScale = 1) {
       const mode = modeIdx % 5;
-      const step = Math.max(18, Math.round(Math.min(w, h) / (13 * freqScale)));
+      const tierMul = [1.0, 1.0, 1.4, 1.9][getPrecisionTier()] || 1.0;
+      const step = Math.max(10, Math.round(Math.min(w, h) / (13 * freqScale * tierMul)));
       const shift = (t * 28) % (step * 2);
       if (mode === 0) {
         for (let x = -step * 2; x < w + step * 2; x += step) {
@@ -1393,33 +1521,39 @@
           this.aimY = 0.42 + Math.cos(this.aimT * 1.4) * 0.11;
         },
         render(ctx, w, h, t) {
-          // Stadium + pitch
-          ctx.fillStyle = '#1e3a8a'; ctx.fillRect(0, 0, w, h * 0.52);
-          for (let i = 0; i < 6; i++) { ctx.fillStyle = i % 2 === 0 ? '#16a34a' : '#15803d'; ctx.fillRect(0, h * (0.52 + i * 0.08), w, h * 0.085); }
-          // Goal frame
-          const gx = w * 0.2, gy = h * 0.22, gw = w * 0.6, gh = h * 0.36;
-          ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 6; ctx.strokeRect(gx, gy, gw, gh);
-          ctx.strokeStyle = 'rgba(255,255,255,0.22)'; ctx.lineWidth = 1.5;
-          for (let x = gx; x <= gx + gw; x += 22) { ctx.beginPath(); ctx.moveTo(x, gy); ctx.lineTo(x, gy + gh); ctx.stroke(); }
-          for (let y = gy; y <= gy + gh; y += 22) { ctx.beginPath(); ctx.moveTo(gx, y); ctx.lineTo(gx + gw, y); ctx.stroke(); }
-          // Red-Blue anaglyph zone
-          ctx.fillStyle = 'rgba(239,68,68,0.34)'; ctx.fillRect(gx + gw * 0.08, gy + gh * 0.1, gw * 0.38, gh * 0.8);
-          ctx.fillStyle = 'rgba(59,130,246,0.28)'; ctx.fillRect(gx + gw * 0.54, gy + gh * 0.1, gw * 0.38, gh * 0.8);
-          // Keeper silhouette
-          ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.arc(w * 0.5, gy + gh * 0.45, Math.min(w, h) * 0.035, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = '#0f172a'; ctx.fillRect(w * 0.47, gy + gh * 0.52, w * 0.06, gh * 0.4);
-          // Mode prompt
-          ctx.fillStyle = '#fff'; ctx.font = `800 ${Math.round(Math.min(w, h) * 0.05)}px sans-serif`; ctx.textAlign = 'center';
-          ctx.fillText(this.fbT > 0 ? this.feedback : (this.mode === 'shoot' ? '开始射门 · 点击屏幕起脚' : '开始守门 · 点击黄圈扑救'), w * 0.5, h * 0.14);
+          const cal = getAnaglyphCal();
+          const colR = anaglyphRedColor(cal), colB = anaglyphBlueColor(cal);
+          // True white-background dichoptic field: neutral gray pitch anchor + Blue layer (Left Eye) + Red layer (Right Eye)
+          ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h);
+          ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(0, h * 0.58); ctx.lineTo(w, h * 0.58); ctx.stroke();
+          // Goal frame & net in Blue layer (seen clearly by Left Eye with red lens)
+          const gx = w * 0.18, gy = h * 0.2, gw = w * 0.64, gh = h * 0.38;
+          ctx.strokeStyle = colB; ctx.lineWidth = 7; ctx.strokeRect(gx, gy, gw, gh);
+          ctx.lineWidth = 1.6;
+          for (let x = gx + 28; x < gx + gw; x += 28) { ctx.beginPath(); ctx.moveTo(x, gy); ctx.lineTo(x, gy + gh); ctx.stroke(); }
+          for (let y = gy + 26; y < gy + gh; y += 26) { ctx.beginPath(); ctx.moveTo(gx, y); ctx.lineTo(gx + gw, y); ctx.stroke(); }
+          // Keeper silhouette in Blue layer (Left Eye)
+          const kpX = w * (0.5 + 0.14 * Math.sin(t * 1.4));
+          ctx.fillStyle = colB;
+          ctx.beginPath(); ctx.arc(kpX, gy + gh * 0.42, Math.min(w, h) * 0.04, 0, Math.PI * 2); ctx.fill();
+          ctx.fillRect(kpX - w * 0.032, gy + gh * 0.49, w * 0.064, gh * 0.44);
+          // Neutral top prompt (visible to both eyes)
+          ctx.fillStyle = '#334155'; ctx.font = `800 ${Math.round(Math.min(w, h) * 0.046)}px sans-serif`; ctx.textAlign = 'center';
+          ctx.fillText(this.fbT > 0 ? this.feedback : (this.mode === 'shoot' ? '佩戴左红右蓝眼镜 · 点击屏幕射门' : '佩戴左红右蓝眼镜 · 点击红圈扑救'), w * 0.5, h * 0.12);
+          const szScale = getPrecisionTier() === 3 ? 0.8 : getPrecisionTier() === 2 ? 0.9 : 1.0;
           if (this.mode === 'shoot') {
-            ctx.strokeStyle = '#fde047'; ctx.lineWidth = 5;
-            ctx.beginPath(); ctx.arc(this.aimX * w, this.aimY * h, Math.min(w, h) * 0.055, 0, Math.PI * 2); ctx.stroke();
-            // Football
-            ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(w * 0.5, h * 0.84, Math.min(w, h) * 0.05, 0, Math.PI * 2); ctx.fill();
-            ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3; ctx.stroke();
+            // Aiming ring in Red layer (seen clearly by Right Eye with blue lens)
+            ctx.strokeStyle = colR; ctx.lineWidth = 6;
+            ctx.beginPath(); ctx.arc(this.aimX * w, this.aimY * h, Math.min(w, h) * 0.06 * szScale, 0, Math.PI * 2); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(this.aimX * w - 12, this.aimY * h); ctx.lineTo(this.aimX * w + 12, this.aimY * h);
+            ctx.moveTo(this.aimX * w, this.aimY * h - 12); ctx.lineTo(this.aimX * w, this.aimY * h + 12); ctx.stroke();
+            // Football in Blue layer (Left Eye)
+            ctx.fillStyle = colB; ctx.beginPath(); ctx.arc(w * 0.5, h * 0.82, Math.min(w, h) * 0.055, 0, Math.PI * 2); ctx.fill();
           } else {
-            ctx.save(); ctx.setLineDash([10, 8]); ctx.strokeStyle = '#fde047'; ctx.lineWidth = 5;
-            ctx.beginPath(); ctx.arc(this.saveX * w, this.saveY * h, Math.min(w, h) * (this.slowHint ? 0.11 : 0.085), 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+            // Dashed save target in Red layer (Right Eye)
+            ctx.save(); ctx.setLineDash([10, 7]); ctx.strokeStyle = colR; ctx.lineWidth = 6;
+            ctx.beginPath(); ctx.arc(this.saveX * w, this.saveY * h, Math.min(w, h) * (this.slowHint ? 0.11 : 0.085) * szScale, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
           }
         }
       };
@@ -1598,29 +1732,33 @@
         },
         onMove() {}, onUp() {}, update() {},
         render(ctx, w, h) {
-          ctx.fillStyle = '#14532d'; ctx.fillRect(0, 0, w, h);
-          // Hierarchy hint on left
-          ctx.fillStyle = 'rgba(255,255,255,0.75)'; ctx.font = `700 ${Math.round(Math.min(w, h) * 0.028)}px sans-serif`; ctx.textAlign = 'left';
-          ctx.fillText('象>狮>虎>豹>狼>狗>猫>鼠>象', 16, 30);
-          // Message
-          ctx.fillStyle = '#fde047'; ctx.font = `800 ${Math.round(Math.min(w, h) * 0.044)}px sans-serif`; ctx.textAlign = 'center';
-          ctx.fillText(this.msg, w * 0.5, h * 0.13);
-          // Opponent card
-          const ow = Math.min(w * 0.22, 140), oh = Math.min(h * 0.28, 165);
-          const ox = w / 2 - ow / 2, oy = h * 0.2;
-          ctx.fillStyle = '#f59e0b'; ctx.fillRect(ox, oy, ow, oh);
-          ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.strokeRect(ox, oy, ow, oh);
-          ctx.fillStyle = '#1e293b'; ctx.font = `900 ${Math.round(oh * 0.38)}px sans-serif`; ctx.fillText(this.opp.e, w / 2, oy + oh * 0.48);
-          ctx.font = `800 ${Math.round(oh * 0.18)}px sans-serif`; ctx.fillText(`对手：${this.opp.n}`, w / 2, oy + oh * 0.8);
-          // Player anaglyph red-blue cards
+          const cal = getAnaglyphCal();
+          const swap = (this.wins % 2 === 1);
+          const oppCol = swap ? anaglyphBlueColor(cal) : anaglyphRedColor(cal);
+          const handCol = swap ? anaglyphRedColor(cal) : anaglyphBlueColor(cal);
+          // True white-background dichoptic card table (Opponent & Player hand split across Red/Blue eyes and swap every round!)
+          ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h);
+          ctx.fillStyle = '#475569'; ctx.font = `700 ${Math.round(Math.min(w, h) * 0.028)}px sans-serif`; ctx.textAlign = 'left';
+          ctx.fillText('象>狮>虎>豹>狼>狗>猫>鼠>象', 16, 28);
+          ctx.fillStyle = '#0f172a'; ctx.font = `800 ${Math.round(Math.min(w, h) * 0.042)}px sans-serif`; ctx.textAlign = 'center';
+          ctx.fillText(this.msg, w * 0.5, h * 0.12);
+          // Opponent card (one eye's calibrated color on pure white)
+          const ow = Math.min(w * 0.24, 150), oh = Math.min(h * 0.29, 165);
+          const ox = w / 2 - ow / 2, oy = h * 0.18;
+          ctx.fillStyle = '#ffffff'; ctx.fillRect(ox, oy, ow, oh);
+          ctx.strokeStyle = oppCol; ctx.lineWidth = 5; ctx.strokeRect(ox, oy, ow, oh);
+          ctx.fillStyle = oppCol;
+          ctx.font = `900 ${Math.round(oh * 0.42)}px sans-serif`; ctx.fillText(this.opp.n, w / 2, oy + oh * 0.46);
+          ctx.font = `800 ${Math.round(oh * 0.16)}px sans-serif`; ctx.fillText(`对手 · 战力 ${this.opp.r}`, w / 2, oy + oh * 0.8);
+          // Player 3 hand cards (the OTHER eye's calibrated color on pure white)
           this.cardRects(w, h).forEach((rc, i) => {
             const c = this.hand[i];
-            ctx.fillStyle = '#2563eb'; ctx.fillRect(rc.x, rc.y, rc.w, rc.h);
-            ctx.fillStyle = 'rgba(239,68,68,0.52)'; ctx.fillRect(rc.x + rc.w * 0.12, rc.y + rc.h * 0.08, rc.w * 0.76, rc.h * 0.84);
-            ctx.strokeStyle = i === this.hintIdx ? '#fde047' : '#ffffff'; ctx.lineWidth = i === this.hintIdx ? 6 : 3;
+            ctx.fillStyle = '#ffffff'; ctx.fillRect(rc.x, rc.y, rc.w, rc.h);
+            ctx.strokeStyle = i === this.hintIdx ? '#f59e0b' : handCol; ctx.lineWidth = i === this.hintIdx ? 7 : 5;
             ctx.strokeRect(rc.x, rc.y, rc.w, rc.h);
-            ctx.fillStyle = '#fff'; ctx.font = `900 ${Math.round(rc.h * 0.36)}px sans-serif`; ctx.fillText(c.e, rc.x + rc.w / 2, rc.y + rc.h * 0.46);
-            ctx.font = `800 ${Math.round(rc.h * 0.2)}px sans-serif`; ctx.fillText(c.n, rc.x + rc.w / 2, rc.y + rc.h * 0.8);
+            ctx.fillStyle = handCol;
+            ctx.font = `900 ${Math.round(rc.h * 0.42)}px sans-serif`; ctx.fillText(c.n, rc.x + rc.w / 2, rc.y + rc.h * 0.46);
+            ctx.font = `800 ${Math.round(rc.h * 0.16)}px sans-serif`; ctx.fillText(`战力 ${c.r}`, rc.x + rc.w / 2, rc.y + rc.h * 0.8);
           });
         }
       };
@@ -1890,11 +2028,28 @@
       clearLevel() {
         if (this.lock) return;
         this.lock = true;
-        if (this.timedOut) this.stats.timeout++; else if (this.usedHint) this.stats.hinted++; else this.stats.independent++;
+        let tierUpMsg = '';
+        if (this.timedOut) { this.stats.timeout++; try { localStorage.setItem(STREAK_KEY, '0'); } catch (_) {} }
+        else if (this.usedHint) { this.stats.hinted++; try { localStorage.setItem(STREAK_KEY, '0'); } catch (_) {} }
+        else {
+          this.stats.independent++;
+          try {
+            const st = parseInt(localStorage.getItem(STREAK_KEY) || '0', 10) + 1;
+            const curT = getPrecisionTier();
+            if (st >= 5 && curT < 3) {
+              const nt = setPrecisionTier(curT + 1);
+              localStorage.setItem(STREAK_KEY, '0');
+              refreshCalAndTierButtons();
+              tierUpMsg = ` · 精细度升至「${TIER_NAMES[nt]}」`;
+            } else {
+              localStorage.setItem(STREAK_KEY, String(st));
+            }
+          } catch (_) {}
+        }
         this.addStars(5); SoundFX.levelUp();
         const nextLv = this.level + 1;
         document.getElementById('banner-big').textContent = '恭喜过关！';
-        document.getElementById('banner-sub').textContent = `LV UP · 第 ${nextLv} 关`;
+        document.getElementById('banner-sub').textContent = `LV UP · 第 ${nextLv} 关${tierUpMsg}`;
         const b = document.getElementById('level-banner'); b.classList.add('show');
         setTimeout(() => {
           if (!this.tRun) return;
@@ -2037,6 +2192,7 @@
       },
 
       bindUI() {
+        bindCalAndTierUI();
         document.querySelectorAll('.js-fs').forEach(b => b.addEventListener('click', toggleFullscreen));
         const backHub = document.getElementById('back-hub-btn');
         if (backHub && !this.isSingleDayMode) backHub.addEventListener('click', () => this.showScreen('hub'));

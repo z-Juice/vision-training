@@ -229,6 +229,16 @@
     }
     .ptr-indicator.visible { opacity: 1; }
     .ptr-indicator.ready { background: #0ea5a0; }
+    .cal-stage {
+      width: 100%; background: #ffffff; border: 2px solid #cbd5e1; border-radius: 14px;
+      padding: 14px 10px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: center;
+    }
+    .cal-item { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .cal-label { font-size: 11.5px; font-weight: 700; color: #475569; }
+    .cal-sliders { display: flex; flex-direction: column; gap: 8px; text-align: left; }
+    .cal-row { display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 700; color: #334155; }
+    .cal-row input[type="range"] { flex: 1; accent-color: #0ea5a0; }
+    .pill-btn.cal-done { border-color: #10b981; color: #047857; background: #ecfdf5; }
 </style>
 </head>
 <body>
@@ -240,6 +250,8 @@
           <h1 class="title">视力训练主站</h1>
         </div>
         <div class="topbar-actions">
+          <button id="tier-btn" class="pill-btn" type="button">🎯 精细度：基础</button>
+          <button id="cal-open-btn" class="pill-btn" type="button">🔴🔵 红蓝校准</button>
           <button id="fs-btn" class="pill-btn" type="button"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg> 全屏显示</button>
         </div>
       </header>
@@ -247,9 +259,124 @@
       <p class="note">提示：在 iPad / 手机浏览器中点「添加到主屏幕」后打开，可彻底隐藏地址栏全屏训练。</p>
     </div>
   </section>
+  <div id="anaglyph-cal-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <h3 class="modal-title">🔴🔵 红蓝眼镜防漏光校准</h3>
+      <p class="modal-text">适配<strong>左红右蓝</strong>眼镜（请先关闭设备护眼模式/原彩显示）。家长戴上眼镜<strong>轮流闭一只眼</strong>，拖动滑块让对应图案刚好融入白底消失即可。</p>
+      <div class="cal-stage">
+        <div class="cal-item">
+          <svg width="72" height="72" viewBox="0 0 100 100"><polygon id="cal-red-shape" points="50,8 63,36 94,39 70,59 77,90 50,74 23,90 30,59 6,39 37,36" fill="rgb(255,40,40)"/></svg>
+          <span class="cal-label">闭右眼（左眼红片）调至消失</span>
+        </div>
+        <div class="cal-item">
+          <svg width="72" height="72" viewBox="0 0 100 100"><circle id="cal-blue-shape" cx="50" cy="50" r="38" fill="rgb(0,145,255)"/></svg>
+          <span class="cal-label">闭左眼（右眼蓝片）调至消失</span>
+        </div>
+      </div>
+      <div class="cal-sliders">
+        <label class="cal-row">红层亮度 <input id="cal-r-range" type="range" min="0" max="175" value="35" /></label>
+        <label class="cal-row">蓝层亮度 <input id="cal-b-range" type="range" min="0" max="175" value="30" /></label>
+      </div>
+      <div class="modal-actions">
+        <button id="cal-reset-btn" class="secondary-btn" type="button">恢复默认</button>
+        <button id="cal-save-btn" class="primary-btn btn-tablet" type="button">保存生效</button>
+      </div>
+    </div>
+  </div>
   <script>
     (function () {
       'use strict';
+
+      const CAL_KEY = 'vt_anaglyph_cal_v1';
+      const TIER_KEY = 'vt_precision_tier_v1';
+      const STREAK_KEY = 'vt_auto_streak_v1';
+      const TIER_NAMES = { 1: '基础', 2: '进阶', 3: '精细' };
+
+      function getAnaglyphCal() {
+        try {
+          const v = JSON.parse(localStorage.getItem(CAL_KEY) || 'null');
+          if (v && typeof v.rLift === 'number' && typeof v.bLift === 'number') return v;
+        } catch (_) {}
+        return { rLift: 35, bLift: 30, calibrated: false };
+      }
+      function anaglyphRedColor(cal) {
+        const c = cal || getAnaglyphCal();
+        return `rgb(255, ${c.rLift}, ${c.rLift})`;
+      }
+      function anaglyphBlueColor(cal) {
+        const c = cal || getAnaglyphCal();
+        const g = Math.min(235, 115 + Math.round(c.bLift * 0.72));
+        return `rgb(${c.bLift}, ${g}, 255)`;
+      }
+      function getPrecisionTier() {
+        try {
+          const n = parseInt(localStorage.getItem(TIER_KEY) || '1', 10);
+          return n >= 1 && n <= 3 ? n : 1;
+        } catch (_) { return 1; }
+      }
+      function setPrecisionTier(n) {
+        const clamped = Math.max(1, Math.min(3, n));
+        try { localStorage.setItem(TIER_KEY, String(clamped)); } catch (_) {}
+        return clamped;
+      }
+      function refreshCalAndTierButtons() {
+        const t = getPrecisionTier();
+        const tBtn = document.getElementById('tier-btn');
+        if (tBtn) tBtn.textContent = `🎯 精细度：${TIER_NAMES[t]}`;
+        const cBtn = document.getElementById('cal-open-btn');
+        if (cBtn) {
+          const cal = getAnaglyphCal();
+          cBtn.classList.toggle('cal-done', !!cal.calibrated);
+          cBtn.textContent = cal.calibrated ? '🔴🔵 已校准' : '🔴🔵 红蓝校准';
+        }
+      }
+      function bindCalAndTierUI() {
+        refreshCalAndTierButtons();
+        const tBtn = document.getElementById('tier-btn');
+        if (tBtn) {
+          tBtn.addEventListener('click', () => {
+            const next = (getPrecisionTier() % 3) + 1;
+            setPrecisionTier(next);
+            try { localStorage.setItem(STREAK_KEY, '0'); } catch (_) {}
+            refreshCalAndTierButtons();
+          });
+        }
+        const modal = document.getElementById('anaglyph-cal-modal');
+        const rIn = document.getElementById('cal-r-range');
+        const bIn = document.getElementById('cal-b-range');
+        const rShape = document.getElementById('cal-red-shape');
+        const bShape = document.getElementById('cal-blue-shape');
+        function syncPreview() {
+          const tmp = { rLift: parseInt(rIn.value, 10), bLift: parseInt(bIn.value, 10) };
+          if (rShape) rShape.setAttribute('fill', anaglyphRedColor(tmp));
+          if (bShape) bShape.setAttribute('fill', anaglyphBlueColor(tmp));
+        }
+        document.getElementById('cal-open-btn')?.addEventListener('click', () => {
+          const cal = getAnaglyphCal();
+          rIn.value = String(cal.rLift);
+          bIn.value = String(cal.bLift);
+          syncPreview();
+          modal.classList.add('open');
+        });
+        rIn?.addEventListener('input', syncPreview);
+        bIn?.addEventListener('input', syncPreview);
+        document.getElementById('cal-reset-btn')?.addEventListener('click', () => {
+          rIn.value = '35'; bIn.value = '30'; syncPreview();
+        });
+        document.getElementById('cal-save-btn')?.addEventListener('click', () => {
+          try {
+            localStorage.setItem(CAL_KEY, JSON.stringify({
+              rLift: parseInt(rIn.value, 10),
+              bLift: parseInt(bIn.value, 10),
+              calibrated: true
+            }));
+          } catch (_) {}
+          refreshCalAndTierButtons();
+          modal.classList.remove('open');
+        });
+      }
+
+      bindCalAndTierUI();
       const DAYS = [{"day": 1, "code": "day-001", "label": "DAY 001", "tabletTitle": "光栅铅笔画 · 点阵连线", "tabletShort": "光栅铅笔画", "tabletType": "dots", "tabletTags": ["精细刺激", "手眼协调", "自动升难度"], "tabletDesc": "在动态切换的高对比度光栅与棋盘格背景下，对照左侧图形连接右侧蓝点，完成一关自动升级。", "tabletHint": "按住右侧蓝点拖向相邻蓝点（或依次点击两点），连出与左侧相同的图形。", "vrTitle": "太空虫洞大冒险", "vrShort": "太空虫洞", "vrTheme": 1, "vrTags": ["纵深光栅", "太空剧场", "找彩蛋+烟花"], "vrDesc": "驾驶飞船穿越黑白纵深虫洞与旋转星环，偶遇发光星球与外星飞碟，寻找金色小火箭彩蛋，集齐 5 颗星触发 3D 烟花。"}, {"day": 2, "code": "day-002", "label": "DAY 002", "tabletTitle": "光栅接躲大球", "tabletShort": "光栅接躲大球", "tabletType": "catch", "tabletTags": ["精细刺激", "动态追视", "快速反应"], "tabletDesc": "在高速切换的多彩光栅背景下，用左右按键控制小人接住弹跳彩球、避开红球，满星自动升级。", "tabletHint": "点击屏幕左右方向键（或直接左右拖动）移动底部小人，接住绿色/蓝色弹跳大球，避开红色闪电球。", "vrTitle": "深海潜艇寻宝记", "vrShort": "深海潜艇", "vrTheme": 2, "vrTags": ["噪声波纹", "海底剧场", "均衡互换"], "vrDesc": "乘小潜艇穿过深海光栅水波，看发光水母起舞、蓝鲸游过、宝箱冒出珍珠，寻找发光小金鱼彩蛋，集星放烟花。"}, {"day": 3, "code": "day-003", "label": "DAY 003", "tabletTitle": "点球世界杯", "tabletShort": "点球世界杯", "tabletType": "penalty", "tabletTags": ["红蓝分视", "动态瞄准", "手眼配合"], "tabletDesc": "在红蓝分视球门中交替完成射门与守门挑战：瞄准游走光圈起脚射门，预判虚线落点飞身扑救。", "tabletHint": "射门时等黄色瞄准圈进入理想位置点击屏幕起脚；守门时点击球门内的黄色虚线圈完成扑救。", "vrTitle": "恐龙谷小火车", "vrShort": "恐龙小火车", "vrTheme": 3, "vrTags": ["旋涡隧道", "恐龙剧场", "脱抑制交替"], "vrDesc": "坐着奇幻小火车穿过旋转光栅隧道进入恐龙谷，看长颈龙眨眼、小火山喷彩泡，寻找彩虹恐龙蛋彩蛋。"}, {"day": 4, "code": "day-004", "label": "DAY 004", "tabletTitle": "滚球管道拼图", "tabletShort": "滚球管道", "tabletType": "pipes", "tabletTags": ["视觉追踪", "空间推理", "路径预演"], "tabletDesc": "开局先以黄光示范路线，点击滑动方格拼通紫色星光管道，让小球顺利滚向终点旗帜。", "tabletHint": "观察开局黄光路线提示，点击空位旁边的管道方块将其滑入空位，连通路段后小球自动出发。", "vrTitle": "魔幻立体水晶城", "vrShort": "立体水晶城", "vrTheme": 4, "vrTags": ["3D视差", "魔法剧场", "清晰柔焦"], "vrDesc": "在立体视差水晶城中看旋转水晶球、飞舞折纸飞机与发光蝴蝶，伴随清晰柔焦呼吸变化，寻找金色魔法钥匙。"}, {"day": 5, "code": "day-005", "label": "DAY 005", "tabletTitle": "缤纷光栅打砖块", "tabletShort": "缤纷砖块", "tabletType": "bricks", "tabletTags": ["精细刺激", "轨迹预判", "手眼协调"], "tabletDesc": "在动态条纹背景下滑动底部挡板接住弹跳小球，击碎上方缤纷砖块阵列，清空全部砖块升级。", "tabletHint": "用手指左右滑动屏幕底部（或点击左右按钮）移动挡板，接住小球反弹消除上方所有砖块。", "vrTitle": "彩虹云端飞行员", "vrShort": "云端飞行员", "vrTheme": 5, "vrTags": ["同心波纹", "万花筒云海", "均衡刺激"], "vrDesc": "驾驶小飞机穿过扩散云环与彩虹万花筒光圈，偶遇热气球与飞鸟，寻找金色皇冠云彩蛋，集齐 5 星放烟花。"}, {"day": 6, "code": "day-006", "label": "DAY 006", "tabletTitle": "红蓝斗兽棋对战", "tabletShort": "红蓝斗兽棋", "tabletType": "cards", "tabletTags": ["红蓝分视", "精细辨认", "趣味策略"], "tabletDesc": "在红蓝叠色手牌中辨认象狮虎豹狼狗猫鼠，点击出牌进入中央 VS 区与对手比大小赢取星星。", "tabletHint": "按左侧大小顺序（象最大、鼠最小，鼠可克象），点击下方红蓝手牌出战赢过对手卡牌。", "vrTitle": "童话森林昼夜奇遇", "vrShort": "童话森林", "vrTheme": 6, "vrTags": ["昼夜交替", "中心凹脱抑制", "极光萤火虫"], "vrDesc": "在暖光童话小屋与月光极光森林间平滑交替，看小狐狸与猫头鹰打招呼、萤火虫飞舞，寻找发光萤火虫罐。"}, {"day": 7, "code": "day-007", "label": "DAY 007", "tabletTitle": "步步为营光栅迷宫", "tabletShort": "步步为营", "tabletType": "maze", "tabletTags": ["精细追踪", "边界控制", "周度综合"], "tabletDesc": "在动态光栅背景下引导小角色沿高亮安全通道前进收集星星、抵达奖杯，不能走出通道边界。", "tabletHint": "点击通道上下一步的格子（或按住角色沿通道拖动）稳步前进，收集全部星星到达奖杯。", "vrTitle": "超级奇观周度巡游", "vrShort": "奇观大巡游", "vrTheme": 7, "vrTags": ["五大世界", "时空传送门", "盛大烟花"], "vrDesc": "每 2 分钟穿越时空传送门切换太空、深海、恐龙谷、水晶城与云端奇观，寻找金色超级奖杯，最后畅享 3D 烟花派对。"}];
       let prog = {};
       try { prog = JSON.parse(localStorage.getItem('vision_training_progress_v1') || '{}'); } catch (e) {}
