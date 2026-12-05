@@ -611,43 +611,80 @@
 
     /* ================= SHARED GRATING & DRAWING HELPERS ================= */
     function drawGrating(ctx, w, h, t, modeIdx, freqScale = 1) {
-      const mode = modeIdx % 5;
+      const mode = modeIdx % 8;
       const tierMul = [1.0, 1.0, 1.4, 1.9][getPrecisionTier()] || 1.0;
       const step = Math.max(10, Math.round(Math.min(w, h) / (13 * freqScale * tierMul)));
-      const shift = (t * 28) % (step * 2);
+      const shift = (t * 30) % (step * 2);
       if (mode === 0) {
+        // High-contrast Red-Green vertical grating
         for (let x = -step * 2; x < w + step * 2; x += step) {
           ctx.fillStyle = Math.floor((x + shift) / step) % 2 === 0 ? '#e53935' : '#22c55e';
           ctx.fillRect(x, 0, step + 1, h);
         }
       } else if (mode === 1) {
+        // Tilted dynamic Black-White checkerboard (multi-axis astigmatism stimulation)
         const cell = Math.max(20, Math.round(step * 1.15));
+        const diag = Math.hypot(w, h);
+        ctx.save();
         ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h);
+        ctx.translate(w / 2, h / 2); ctx.rotate(Math.sin(t * 0.25) * 0.26);
         ctx.fillStyle = '#0f172a';
-        const sx = (t * 18) % cell, sy = (t * 10) % cell;
-        for (let y = -cell * 2; y < h + cell * 2; y += cell)
-          for (let x = -cell * 2; x < w + cell * 2; x += cell)
-            if ((Math.floor(x / cell) + Math.floor(y / cell)) % 2 === 0) ctx.fillRect(x + sx, y + sy, cell, cell);
+        const sx = (t * 18) % (cell * 2);
+        for (let y = -diag; y < diag; y += cell)
+          for (let x = -diag; x < diag; x += cell)
+            if ((Math.floor(x / cell) + Math.floor(y / cell)) % 2 === 0) ctx.fillRect(x + sx, y, cell, cell);
+        ctx.restore();
       } else if (mode === 2) {
+        // High-contrast Black-White vertical grating
         for (let x = -step * 2; x < w + step * 2; x += step) {
           ctx.fillStyle = Math.floor((x + shift) / step) % 2 === 0 ? '#0f172a' : '#f8fafc';
           ctx.fillRect(x, 0, step + 1, h);
         }
       } else if (mode === 3) {
-        ctx.save();
-        ctx.fillStyle = '#16a34a'; ctx.fillRect(0, 0, w, h);
-        ctx.fillStyle = '#4338ca';
+        // Tilted Purple-Green checkerboard
+        const cell = Math.max(20, Math.round(step * 1.18));
         const diag = Math.hypot(w, h);
-        ctx.translate(w / 2, h / 2); ctx.rotate(-Math.PI / 6);
+        ctx.save();
+        ctx.fillStyle = '#22c55e'; ctx.fillRect(0, 0, w, h);
+        ctx.translate(w / 2, h / 2); ctx.rotate(-0.34);
+        ctx.fillStyle = '#6d28d9';
+        const sx = (t * 16) % (cell * 2);
+        for (let y = -diag; y < diag; y += cell)
+          for (let x = -diag; x < diag; x += cell)
+            if ((Math.floor(x / cell) + Math.floor(y / cell)) % 2 === 0) ctx.fillRect(x + sx, y, cell, cell);
+        ctx.restore();
+      } else if (mode === 4) {
+        // Diagonal Blue-Yellow grating
+        ctx.save();
+        ctx.fillStyle = '#facc15'; ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = '#1d4ed8';
+        const diag = Math.hypot(w, h);
+        ctx.translate(w / 2, h / 2); ctx.rotate(0.42);
         for (let x = -diag; x < diag; x += step * 2) ctx.fillRect(x + shift, -diag, step, diag * 2);
         ctx.restore();
+      } else if (mode === 5) {
+        // Red-Green checkerboard
+        const cell = Math.max(20, Math.round(step * 1.15));
+        ctx.fillStyle = '#16a34a'; ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = '#dc2626';
+        const sx = (t * 16) % (cell * 2);
+        for (let y = -cell; y < h + cell; y += cell)
+          for (let x = -cell * 2; x < w + cell * 2; x += cell)
+            if ((Math.floor(x / cell) + Math.floor(y / cell)) % 2 === 0) ctx.fillRect(x + sx, y, cell, cell);
+      } else if (mode === 6) {
+        // Purple-Green vertical grating
+        for (let x = -step * 2; x < w + step * 2; x += step) {
+          ctx.fillStyle = Math.floor((x + shift) / step) % 2 === 0 ? '#7c3aed' : '#22c55e';
+          ctx.fillRect(x, 0, step + 1, h);
+        }
       } else {
+        // Blue-Yellow checkerboard
         const cell = Math.max(22, Math.round(step * 1.2));
         ctx.fillStyle = '#facc15'; ctx.fillRect(0, 0, w, h);
         ctx.fillStyle = '#1d4ed8';
-        const sx = (t * 16) % cell;
+        const sx = (t * 16) % (cell * 2);
         for (let y = -cell; y < h + cell; y += cell)
-          for (let x = -cell; x < w + cell; x += cell)
+          for (let x = -cell * 2; x < w + cell * 2; x += cell)
             if ((Math.floor(x / cell) + Math.floor(y / cell)) % 2 === 0) ctx.fillRect(x + sx, y, cell, cell);
       }
     }
@@ -680,9 +717,11 @@
         notes: [261.6, 329.6, 392.0, 523.3, 440.0, 392.0, 329.6, 293.7]
       },
       2: {
-        name: '深海潜艇寻宝记', egg: '发光小金鱼',
-        chapters: ['潜入神秘光栅海沟', '发光水母霓虹舞会', '微笑蓝鲸伴游时刻', '沉船宝箱珍珠喷泉', '海底气泡烟花派对'],
-        notes: [293.7, 349.2, 440.0, 523.3, 440.0, 392.0, 349.2, 329.6]
+        name: '铠甲勇士深海寻宝大冒险', egg: '金色铠甲海星召唤器',
+        chapters: ['火焰铠甲驾驶潜艇下潜', '风鹰铠甲破水母迷阵', '银白铠甲与蓝鲸巡航', '黑金铠甲智斗大章鱼', '帝皇铠甲海底烟花庆典'],
+        notes: [329.6, 392.0, 440.0, 523.3, 493.9, 440.0, 392.0, 329.6, 440.0, 523.3, 587.3, 659.3, 587.3, 523.3, 440.0, 392.0],
+        bass: [130.8, 164.8, 146.8, 196.0],
+        seaHeroStory: true
       },
       3: {
         name: '恐龙谷小火车', egg: '彩虹恐龙蛋',
@@ -769,46 +808,60 @@
       step: 0,
       lastChapter: -1,
       lastEggIdx: -1,
+      lastMidIdx: -1,
       finaleSpoken: false,
       start(themeId) {
         this.stop();
         this.step = 0;
         this.lastChapter = -1;
         this.lastEggIdx = -1;
+        this.lastMidIdx = -1;
         this.finaleSpoken = false;
         const meta = VR_THEME_META[themeId] || VR_THEME_META[1];
+        const intervalMs = meta.seaHeroStory ? 410 : 680;
         this.bgmTimer = setInterval(() => {
           if (!this.enabled || !SoundFX.enabled) return;
           const f = meta.notes[this.step % meta.notes.length];
+          if (meta.seaHeroStory) {
+            this.playWaveNote(f, 0.27, 0.052, 'triangle');
+            if (this.step % 2 === 0 && meta.bass) {
+              const bf = meta.bass[Math.floor(this.step / 4) % meta.bass.length];
+              this.playWaveNote(bf, 0.34, 0.04, 'sine');
+            }
+          } else {
+            this.playSoftNote(f, 0.28, 0.032);
+          }
           this.step++;
-          this.playSoftNote(f, 0.28, 0.032);
-        }, 680);
+        }, intervalMs);
       },
       stop() {
         if (this.bgmTimer) { clearInterval(this.bgmTimer); this.bgmTimer = null; }
         try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (_) {}
       },
-      playSoftNote(freq, dur, vol) {
+      playWaveNote(freq, dur, vol, type = 'sine') {
         try {
           SoundFX.ensure();
           if (!SoundFX.ctx) return;
           const now = SoundFX.ctx.currentTime;
           const o = SoundFX.ctx.createOscillator(), g = SoundFX.ctx.createGain();
-          o.type = 'sine'; o.frequency.setValueAtTime(freq, now);
+          o.type = type; o.frequency.setValueAtTime(freq, now);
           g.gain.setValueAtTime(0.0001, now);
-          g.gain.linearRampToValueAtTime(vol, now + 0.03);
+          g.gain.linearRampToValueAtTime(vol, now + 0.025);
           g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
           o.connect(g); g.connect(SoundFX.ctx.destination);
           o.start(now); o.stop(now + dur + 0.02);
         } catch (_) {}
       },
+      playSoftNote(freq, dur, vol) {
+        this.playWaveNote(freq, dur, vol, 'sine');
+      },
       chimeEgg() {
         if (!this.enabled || !SoundFX.enabled) return;
-        [659.3, 784.0, 1046.5].forEach((f, i) => setTimeout(() => this.playSoftNote(f, 0.22, 0.065), i * 80));
+        [659.3, 784.0, 1046.5].forEach((f, i) => setTimeout(() => this.playWaveNote(f, 0.22, 0.068, 'triangle'), i * 75));
       },
       chimeStar() {
         if (!this.enabled || !SoundFX.enabled) return;
-        [523.3, 659.3, 784.0, 1046.5].forEach((f, i) => setTimeout(() => this.playSoftNote(f, 0.3, 0.075), i * 95));
+        [523.3, 659.3, 784.0, 1046.5, 1318.5].forEach((f, i) => setTimeout(() => this.playWaveNote(f, 0.28, 0.075, 'triangle'), i * 85));
       },
       speak(text) {
         if (!this.enabled || !SoundFX.enabled) return;
@@ -816,7 +869,7 @@
           if (!window.speechSynthesis) return;
           window.speechSynthesis.cancel();
           const u = new SpeechSynthesisUtterance(text);
-          u.lang = 'zh-CN'; u.rate = 1.02; u.pitch = 1.15; u.volume = 0.85;
+          u.lang = 'zh-CN'; u.rate = 1.03; u.pitch = 1.15; u.volume = 0.88;
           window.speechSynthesis.speak(u);
         } catch (_) {}
       },
@@ -825,11 +878,44 @@
         const ch = Math.min(4, Math.floor(t / 120));
         if (ch !== this.lastChapter) {
           this.lastChapter = ch;
-          if (ch === 0) {
-            this.speak(`欢迎来到${meta.name}！仔细看前面，途中会出现${meta.egg}哦！`);
+          if (meta.seaHeroStory) {
+            const storyChapters = [
+              '铠甲潜艇启动！红金火焰铠甲潜入神秘深海，听说海底藏着传说中的光影大宝箱，小勇士我们出发吧！',
+              '点亮第一颗深海勋章！哇，前方出现发光水母迷阵，蓝色风鹰铠甲出动，用疾风能量波驱散海雾！',
+              '点亮第二颗勋章！看呀，一只超级温柔的大蓝鲸游过来带路了！银白闪电铠甲护航，跟着蓝鲸找沉船！',
+              '点亮第三颗勋章！不好，一只调皮的机械大章鱼霸占了金宝箱！黑金大地铠甲登场，准备发射光影能量炮！',
+              '点亮第四颗勋章！大章鱼晕乎乎认输啦，宝箱打开喷出漫天珍珠！终极金色帝皇铠甲登场，深海庆典开始！'
+            ];
+            if (ch > 0) this.chimeStar();
+            this.speak(storyChapters[ch]);
           } else {
-            this.chimeStar();
-            this.speak(`太棒了，点亮第${ch}颗大星星！接下来是：${meta.chapters[ch]}！`);
+            if (ch === 0) {
+              this.speak(`欢迎来到${meta.name}！仔细看前面，途中会出现${meta.egg}哦！`);
+            } else {
+              this.chimeStar();
+              this.speak(`太棒了，点亮第${ch}颗大星星！接下来是：${meta.chapters[ch]}！`);
+            }
+          }
+        }
+        // Rich mid-chapter interactive story beats (timed away from egg windows)
+        if (meta.seaHeroStory) {
+          const midPrompts = [
+            { at: 48, text: '潜艇正在深海呼吸变焦，一会儿游近一会儿游远！眼睛紧紧盯住驾驶舱里的火焰铠甲哦！' },
+            { at: 90, text: '海底气泡越冒越多啦，小勇士大声喊一句“潜艇加速”，帮火焰铠甲冲出珊瑚海沟！' },
+            { at: 170, text: '迷雾一阵阵飘过来啦，风鹰铠甲正在释放蓝色能量波！你看到发光的小水母有几只呀？' },
+            { at: 215, text: '迷雾快要被风鹰铠甲吹散啦，再坚持一下，大蓝鲸马上就要来接我们了！' },
+            { at: 290, text: '大蓝鲸在跟银白铠甲微笑呢！快大声喊一句“你好大蓝鲸”，谢谢它帮我们带路！' },
+            { at: 335, text: '海底雷达响起来啦，前面马上就要看到黄金大宝箱了，眼睛盯紧正中央哦！' },
+            { at: 410, text: '黑金铠甲蓄力完成！快盯住大章鱼，跟我一起大声喊：三、二、一，光影能量炮发射！' },
+            { at: 455, text: '打中啦！大章鱼头顶冒小星星啦，金宝箱正在喷出亮晶晶的大珍珠！' },
+            { at: 535, text: '终极金色帝皇铠甲举起海底宝石啦！最后三十秒，把眼睛睁大，迎接海底立体大烟花！' }
+          ];
+          for (let i = 0; i < midPrompts.length; i++) {
+            if (t >= midPrompts[i].at && t < midPrompts[i].at + 2.5 && this.lastMidIdx < i) {
+              this.lastMidIdx = i;
+              this.speak(midPrompts[i].text);
+              break;
+            }
           }
         }
         const eggCycle = Math.floor((t - 18) / 42);
@@ -837,14 +923,26 @@
         if (t >= 18 && t < 570 && eggLocal >= 0 && eggLocal < 1.0 && eggCycle !== this.lastEggIdx) {
           this.lastEggIdx = eggCycle;
           this.chimeEgg();
-          if (eggCycle % 2 === 0) {
+          if (meta.seaHeroStory) {
+            const eggLines = [
+              `海底雷达响啦！${meta.egg}飞出来了，快告诉爸爸妈妈这是第${eggCycle + 1}个！`,
+              `哇，闪闪发光的${meta.egg}游过来啦！小勇士，它在左边还是右边呀？`,
+              `第${eggCycle + 1}个${meta.egg}出现！快帮铠甲勇士喊一声“能量满格”！`,
+              `好眼力！${meta.egg}又亮起来啦，盯住它给海底铠甲充能！`
+            ];
+            if (eggCycle % 2 === 0 || eggCycle === 1) {
+              this.speak(eggLines[eggCycle % eggLines.length]);
+            }
+          } else if (eggCycle % 2 === 0) {
             this.speak(`哇，${meta.egg}出现啦！快告诉爸爸妈妈你看到第${eggCycle + 1}个啦！`);
           }
         }
         if (t >= 575 && !this.finaleSpoken) {
           this.finaleSpoken = true;
           this.chimeStar();
-          this.speak('集齐五颗大星星啦！立体烟花大派对开始！');
+          this.speak(meta.seaHeroStory
+            ? '五颗深海勋章全部集齐！铠甲勇士深海寻宝大胜利，海底立体烟花大派对开始！'
+            : '集齐五颗大星星啦！立体烟花大派对开始！');
         }
       }
     };
@@ -1083,6 +1181,151 @@
       ctx.restore();
     }
 
+    function drawArmorHero(ctx, x, y, size, t, ch) {
+      const palettes = [
+        { main: '#ef4444', dark: '#991b1b', trim: '#facc15', visor: '#38bdf8', core: '#38bdf8', flame: '#fb923c', cape: '#dc2626' },
+        { main: '#2563eb', dark: '#1e3a8a', trim: '#e2e8f0', visor: '#fde047', core: '#4ade80', flame: '#38bdf8', cape: '#1d4ed8' },
+        { main: '#e2e8f0', dark: '#64748b', trim: '#facc15', visor: '#38bdf8', core: '#facc15', flame: '#93c5fd', cape: '#94a3b8' },
+        { main: '#f59e0b', dark: '#1e293b', trim: '#fde047', visor: '#fb7185', core: '#a855f7', flame: '#facc15', cape: '#b45309' },
+        { main: '#facc15', dark: '#b45309', trim: '#fef08a', visor: '#ef4444', core: '#38bdf8', flame: '#fde047', cape: '#f59e0b' }
+      ];
+      const pal = palettes[Math.max(0, Math.min(4, ch || 0))];
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(Math.sin(t * 2.1) * 0.05);
+      const s = size * 0.52;
+      const fl = 0.85 + 0.25 * Math.sin(t * 16);
+      ctx.fillStyle = pal.flame;
+      ctx.beginPath(); ctx.moveTo(-s * 0.28, s * 0.72); ctx.lineTo(-s * 0.14, s * (1.22 * fl)); ctx.lineTo(-s * 0.04, s * 0.72); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(s * 0.04, s * 0.72); ctx.lineTo(s * 0.14, s * (1.22 * fl)); ctx.lineTo(s * 0.28, s * 0.72); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = pal.cape;
+      ctx.beginPath();
+      ctx.moveTo(-s * 0.42, -s * 0.02); ctx.lineTo(s * 0.42, -s * 0.02);
+      ctx.lineTo(s * (0.56 + 0.06 * Math.sin(t * 6)), s * 0.76);
+      ctx.lineTo(-s * (0.56 - 0.06 * Math.sin(t * 6)), s * 0.76);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = pal.main;
+      ctx.beginPath();
+      ctx.moveTo(-s * 0.4, -s * 0.04); ctx.lineTo(s * 0.4, -s * 0.04);
+      ctx.lineTo(s * 0.28, s * 0.56); ctx.lineTo(-s * 0.28, s * 0.56);
+      ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = pal.trim; ctx.lineWidth = Math.max(1.8, s * 0.07); ctx.stroke();
+      ctx.fillStyle = pal.trim;
+      ctx.beginPath(); ctx.moveTo(-s * 0.36, -s * 0.08); ctx.lineTo(-s * 0.72, -s * 0.22); ctx.lineTo(-s * 0.58, s * 0.14); ctx.lineTo(-s * 0.34, s * 0.12); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(s * 0.36, -s * 0.08); ctx.lineTo(s * 0.72, -s * 0.22); ctx.lineTo(s * 0.58, s * 0.14); ctx.lineTo(s * 0.34, s * 0.12); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = pal.main; ctx.lineWidth = Math.max(3, s * 0.16); ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(-s * 0.42, s * 0.08); ctx.lineTo(-s * 0.62, -s * 0.3); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(s * 0.42, s * 0.08); ctx.lineTo(s * 0.62, -s * 0.3); ctx.stroke();
+      ctx.fillStyle = pal.trim;
+      ctx.beginPath(); ctx.arc(-s * 0.63, -s * 0.33, s * 0.12, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(s * 0.63, -s * 0.33, s * 0.12, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = pal.dark;
+      ctx.fillRect(-s * 0.28, s * 0.52, s * 0.2, s * 0.26);
+      ctx.fillRect(s * 0.08, s * 0.52, s * 0.2, s * 0.26);
+      ctx.fillStyle = pal.trim;
+      ctx.fillRect(-s * 0.3, s * 0.42, s * 0.6, s * 0.12);
+      ctx.fillStyle = pal.core;
+      ctx.beginPath(); ctx.arc(0, s * 0.48, s * 0.075, 0, Math.PI * 2); ctx.fill();
+      const pulse = 0.85 + 0.2 * Math.sin(t * 7);
+      ctx.fillStyle = pal.trim;
+      ctx.beginPath(); ctx.moveTo(-s * 0.28, s * 0.02); ctx.lineTo(0, s * 0.28); ctx.lineTo(s * 0.28, s * 0.02); ctx.lineTo(0, s * 0.12); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = pal.core;
+      ctx.beginPath(); ctx.arc(0, s * 0.18, s * 0.11 * pulse, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.arc(0, s * 0.18, s * 0.05 * pulse, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = pal.main;
+      ctx.beginPath(); ctx.arc(0, -s * 0.36, s * 0.34, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = pal.trim; ctx.lineWidth = Math.max(1.8, s * 0.06); ctx.stroke();
+      ctx.fillStyle = pal.trim;
+      ctx.beginPath();
+      ctx.moveTo(0, -s * 0.52); ctx.lineTo(-s * 0.42, -s * 0.88); ctx.lineTo(-s * 0.14, -s * 0.66);
+      ctx.lineTo(0, -s * 0.92); ctx.lineTo(s * 0.14, -s * 0.66); ctx.lineTo(s * 0.42, -s * 0.88);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.moveTo(-s * 0.27, -s * 0.42); ctx.lineTo(0, -s * 0.33); ctx.lineTo(s * 0.27, -s * 0.42);
+      ctx.lineTo(s * 0.22, -s * 0.24); ctx.lineTo(0, -s * 0.27); ctx.lineTo(-s * 0.22, -s * 0.24);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = pal.visor;
+      ctx.beginPath(); ctx.moveTo(-s * 0.22, -s * 0.39); ctx.lineTo(-s * 0.04, -s * 0.33); ctx.lineTo(-s * 0.18, -s * 0.28); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(s * 0.22, -s * 0.39); ctx.lineTo(s * 0.04, -s * 0.33); ctx.lineTo(s * 0.18, -s * 0.28); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#e2e8f0';
+      ctx.beginPath(); ctx.moveTo(-s * 0.14, -s * 0.22); ctx.lineTo(s * 0.14, -s * 0.22); ctx.lineTo(0, -s * 0.08); ctx.closePath(); ctx.fill();
+      if (ch === 4) {
+        const auraCols = ['#ef4444', '#38bdf8', '#facc15', '#4ade80', '#e2e8f0'];
+        for (let k = 0; k < 5; k++) {
+          const ang = t * 2.2 + (k * Math.PI * 2) / 5;
+          ctx.fillStyle = auraCols[k];
+          ctx.beginPath(); ctx.arc(Math.cos(ang) * s * 0.92, Math.sin(ang) * s * 0.92, s * 0.09, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+      ctx.restore();
+    }
+
+    function drawArmorSubmarine(ctx, x, y, size, t) {
+      ctx.save(); ctx.translate(x, y); ctx.rotate(Math.sin(t * 1.4) * 0.05);
+      const r = size * 0.55;
+      // Headlight beam
+      const beam = ctx.createLinearGradient(r * 0.65, 0, r * 1.9, 0);
+      beam.addColorStop(0, 'rgba(254,240,138,0.48)'); beam.addColorStop(1, 'rgba(56,189,248,0)');
+      ctx.fillStyle = beam;
+      ctx.beginPath(); ctx.moveTo(r * 0.65, -r * 0.12); ctx.lineTo(r * 1.85, -r * 0.55); ctx.lineTo(r * 1.85, r * 0.55); ctx.lineTo(r * 0.65, r * 0.12); ctx.closePath(); ctx.fill();
+      // Spinning propeller
+      ctx.fillStyle = '#facc15';
+      const propH = r * (0.28 + 0.16 * Math.abs(Math.sin(t * 18)));
+      ctx.fillRect(-r * 1.05, -propH, r * 0.16, propH * 2);
+      // Submarine hull (crimson-gold armor hull)
+      ctx.fillStyle = '#dc2626'; ctx.strokeStyle = '#facc15'; ctx.lineWidth = Math.max(2.5, r * 0.08);
+      ctx.beginPath(); ctx.ellipse(0, r * 0.12, r * 0.88, r * 0.44, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      // Glass dome cockpit with Flame Armor Hero inside!
+      ctx.fillStyle = 'rgba(186,230,253,0.42)'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = Math.max(2, r * 0.06);
+      ctx.beginPath(); ctx.arc(0, -r * 0.16, r * 0.46, Math.PI, Math.PI * 2); ctx.closePath(); ctx.fill(); ctx.stroke();
+      drawArmorHero(ctx, 0, -r * 0.12, size * 0.42, t, 0);
+      // Porthole stripe
+      ctx.fillStyle = '#facc15'; ctx.fillRect(-r * 0.58, r * 0.12, r * 1.16, r * 0.11);
+      ctx.restore();
+    }
+
+    function drawMechaOctopus(ctx, x, y, size, t, dizzy) {
+      ctx.save(); ctx.translate(x, y + Math.sin(t * 3) * size * 0.04);
+      const r = size * 0.44;
+      // Waving tentacles
+      ctx.strokeStyle = '#9333ea'; ctx.lineWidth = Math.max(3, r * 0.24); ctx.lineCap = 'round';
+      for (let i = -2; i <= 2; i++) {
+        const wave = Math.sin(t * 5 + i * 1.1) * r * 0.28;
+        ctx.beginPath(); ctx.moveTo(i * r * 0.28, r * 0.2);
+        ctx.quadraticCurveTo(i * r * 0.45 + wave, r * 0.72, i * r * 0.55 - wave * 0.6, r * 1.1);
+        ctx.stroke();
+      }
+      // Armored dome head
+      ctx.fillStyle = '#581c87'; ctx.strokeStyle = '#c084fc'; ctx.lineWidth = Math.max(2, r * 0.08);
+      ctx.beginPath(); ctx.arc(0, -r * 0.05, r * 0.66, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      // Eyes (dizzy spirals when hit!)
+      ctx.fillStyle = dizzy ? '#fde047' : '#ef4444';
+      ctx.beginPath(); ctx.arc(-r * 0.24, -r * 0.05, r * 0.16, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(r * 0.24, -r * 0.05, r * 0.16, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath(); ctx.arc(-r * 0.24, -r * 0.05, r * 0.07, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(r * 0.24, -r * 0.05, r * 0.07, 0, Math.PI * 2); ctx.fill();
+      if (dizzy) {
+        for (let s = 0; s < 3; s++) {
+          const a = t * 5 + (s * Math.PI * 2) / 3;
+          drawStarShape(ctx, Math.cos(a) * r * 0.72, -r * 0.82 + Math.sin(a) * r * 0.18, r * 0.16, '#fde047');
+        }
+      }
+      ctx.restore();
+    }
+
+    function drawStarfishSummoner(ctx, x, y, size, t) {
+      ctx.save(); ctx.translate(x, y); ctx.rotate(t * 0.9);
+      const r = size * 0.62;
+      drawStarShape(ctx, 0, 0, r, '#facc15');
+      drawStarShape(ctx, 0, 0, r * 0.52, '#fef08a');
+      ctx.fillStyle = '#0284c7'; ctx.beginPath(); ctx.arc(0, 0, r * 0.26, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(0, 0, r * 0.1, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
     function drawEasterEgg(ctx, cx, cy, box, t, themeId, eyeSign) {
       if (t < 18 || t >= 570) return;
       const cycle = Math.floor((t - 18) / 42);
@@ -1104,11 +1347,12 @@
       if (themeId === 1) {
         drawCuteRocket(ctx, ex, ey, sc * 0.9, t, true);
       } else if (themeId === 2) {
-        // Glowing golden fish
-        ctx.fillStyle = '#facc15';
-        ctx.beginPath(); ctx.ellipse(ex, ey, sc * 0.55, sc * 0.34, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.moveTo(ex + sc * 0.45, ey); ctx.lineTo(ex + sc * 0.82, ey - sc * 0.3); ctx.lineTo(ex + sc * 0.82, ey + sc * 0.3); ctx.closePath(); ctx.fill();
-        ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(ex - sc * 0.24, ey - sc * 0.06, sc * 0.07, 0, Math.PI * 2); ctx.fill();
+        // Golden Armor Starfish Summoner with golden trail
+        const trail = ctx.createLinearGradient(ex, ey, ex - sc * 1.1, ey + sc * 0.5);
+        trail.addColorStop(0, 'rgba(250,204,21,0.78)'); trail.addColorStop(1, 'rgba(56,189,248,0)');
+        ctx.strokeStyle = trail; ctx.lineWidth = Math.max(3, sc * 0.22); ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(ex - sc * 1.1, ey + sc * 0.5); ctx.stroke();
+        drawStarfishSummoner(ctx, ex, ey, sc * 1.25, t);
       } else if (themeId === 3) {
         // Rainbow dino egg
         ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.ellipse(ex, ey, sc * 0.38, sc * 0.5, 0, 0, Math.PI * 2); ctx.fill();
@@ -1193,40 +1437,122 @@
         drawCuteRocket(ctx, cx + Math.sin(t * 1.1) * box * 0.05 + eyeSign * box * 0.012, cy + Math.cos(t * 1.3) * box * 0.04, box * 0.22, t, false);
 
       } else if (themeId === 2) {
-        // DAY 2: Deep Sea Submarine
-        const swap = Math.floor(t / 18) % 2 === 1;
+        // DAY 2 FLAGSHIP: 5-Chapter Armor Hero Deep-Sea Story Theater
+        // Combines Oshi Stereoscopic Zoom Breathing (Ch0) + Gentle Contrast Alternation (Ch1) + Balanced Dual-Eye Grating
+        const ch = Math.min(4, Math.floor(t / 120));
+        const swap = Math.floor(t / 16) % 2 === 1;
         const showGabor = isLeft ? !swap : swap;
+        // Chapter 0 features smooth 16s Stereoscopic Zoom Breathing (0.82x <-> 1.06x)
+        const zoomBreathing = ch === 0 ? (0.94 + 0.12 * Math.sin(t * 0.4)) : 1.0;
+
+        ctx.save();
+        ctx.translate(cx, cy); ctx.scale(zoomBreathing, zoomBreathing); ctx.translate(-cx, -cy);
+
         if (showGabor) {
           drawVRNoiseGabor(ctx, cx, cy, box, t);
         } else {
           const gr = ctx.createLinearGradient(x0, y0, x0, y0 + box);
-          gr.addColorStop(0, '#0284c7'); gr.addColorStop(1, '#082f49');
+          gr.addColorStop(0, ch === 3 ? '#1e1b4b' : '#0369a1');
+          gr.addColorStop(1, '#041424');
           ctx.fillStyle = gr; ctx.fillRect(x0, y0, box, box);
-          // Colorful mosaic coral wheel
-          drawVROpticalRing(ctx, cx, cy, box * 0.42, -t * 0.8, 0.65);
+          drawVROpticalRing(ctx, cx, cy, box * 0.44, -t * (ch === 3 ? 1.1 : 0.75), 0.68);
         }
-        // Rising bubbles
-        for (let i = 0; i < 16; i++) {
-          const bx = x0 + ((i * 73) % 100) / 100 * box;
-          const by = y0 + box - (((t * 45 + i * 37) % (box + 30)));
-          ctx.strokeStyle = 'rgba(224,242,254,0.65)'; ctx.lineWidth = 2;
-          ctx.beginPath(); ctx.arc(bx + Math.sin(t * 2 + i) * 6, by, 4 + (i % 4) * 2.5, 0, Math.PI * 2); ctx.stroke();
+
+        // Rising ocean bubbles
+        for (let i = 0; i < 18; i++) {
+          const bx = x0 + ((i * 73) % 100) / 100 * box + eyeSign * ((i % 3) - 1) * 5;
+          const by = y0 + box - (((t * 48 + i * 37) % (box + 30)));
+          ctx.strokeStyle = 'rgba(224,242,254,0.68)'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(bx + Math.sin(t * 2 + i) * 6, by, 3.5 + (i % 4) * 2.4, 0, Math.PI * 2); ctx.stroke();
         }
-        // Glowing jellyfish
-        drawJellyfish(ctx, cx - box * 0.28 + eyeSign * box * 0.015, cy - box * 0.16, box * 0.14, t, '#f472b6');
-        drawJellyfish(ctx, cx + box * 0.28 - eyeSign * box * 0.015, cy - box * 0.2, box * 0.12, t + 1.4, '#38bdf8');
-        // Friendly blue whale swimming across center
-        drawWhale(ctx, cx + Math.sin(t * 0.45) * box * 0.16 + eyeSign * box * 0.02, cy + Math.cos(t * 0.7) * box * 0.06, box * 0.24, t);
-        // Treasure chest popping pearls every 24s
-        const pop = (t % 24) > 19;
-        const tx = cx, ty = y0 + box * 0.82;
-        ctx.fillStyle = '#92400e'; ctx.fillRect(tx - box * 0.12, ty - box * 0.06, box * 0.24, box * 0.12);
-        ctx.fillStyle = '#facc15'; ctx.fillRect(tx - box * 0.12, ty - box * 0.02, box * 0.24, box * 0.025);
-        if (pop) {
-          for (let p = 0; p < 6; p++) {
-            drawStarShape(ctx, tx + Math.sin(t * 5 + p) * box * 0.14, ty - box * 0.1 - ((t * 60 + p * 18) % (box * 0.24)), box * 0.03, '#fef08a');
+
+        // Chapter-specific Story Set-Pieces!
+        if (ch === 0) {
+          // Ch 1: Flame Armor Hero piloting Crimson Armor Submarine + coral fish
+          drawArmorSubmarine(ctx, cx + Math.sin(t * 0.9) * box * 0.06 + eyeSign * box * 0.018, cy + Math.cos(t * 1.1) * box * 0.05, box * 0.42, t);
+          // Colorful reef fish swimming past
+          for (let f = 0; f < 3; f++) {
+            const fx = x0 + ((t * 52 + f * 120) % (box + 60)) - 30;
+            const fy = y0 + box * (0.22 + f * 0.25) + Math.sin(t * 3 + f) * 8;
+            ctx.fillStyle = ['#facc15', '#fb7185', '#4ade80'][f];
+            ctx.beginPath(); ctx.ellipse(fx, fy, box * 0.036, box * 0.02, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.moveTo(fx - box * 0.03, fy); ctx.lineTo(fx - box * 0.055, fy - box * 0.018); ctx.lineTo(fx - box * 0.055, fy + box * 0.018); ctx.closePath(); ctx.fill();
           }
+        } else if (ch === 1) {
+          // Ch 2: Wind Blue Armor Hero breaking Neon Jellyfish Mist + Gentle 4s Contrast Alternation (Oshi De-suppression!)
+          drawJellyfish(ctx, cx - box * 0.27 + eyeSign * box * 0.018, cy - box * 0.16, box * 0.15, t, '#f472b6');
+          drawJellyfish(ctx, cx + box * 0.27 - eyeSign * box * 0.018, cy - box * 0.18, box * 0.14, t + 1.4, '#38bdf8');
+          drawJellyfish(ctx, cx + box * 0.02, cy - box * 0.3, box * 0.11, t + 2.5, '#c084fc');
+          // Wind energy pulse ring
+          const wp = (t * 0.55) % 1;
+          ctx.save(); ctx.globalAlpha = Math.sin(wp * Math.PI) * 0.7;
+          ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = Math.max(3, box * 0.014);
+          ctx.beginPath(); ctx.arc(cx, cy + box * 0.04, wp * box * 0.44, 0, Math.PI * 2); ctx.stroke();
+          ctx.restore();
+          drawArmorHero(ctx, cx + Math.sin(t * 1.2) * box * 0.05 + eyeSign * box * 0.015, cy + box * 0.05, box * 0.31, t, 1);
+          // Gentle 4s binocular contrast alternation (one eye vivid, other eye soft mist to break suppression)
+          const leftVivid = Math.floor(t / 4) % 2 === 0;
+          const isSoftEye = isLeft ? !leftVivid : leftVivid;
+          if (isSoftEye) {
+            ctx.fillStyle = 'rgba(15,23,42,0.42)';
+            ctx.fillRect(x0, y0, box, box);
+          }
+        } else if (ch === 2) {
+          // Ch 3: Silver Snow Armor Hero escorted by Smiling Blue Whale
+          drawWhale(ctx, cx + Math.sin(t * 0.45) * box * 0.12 + eyeSign * box * 0.02, cy + box * 0.12 + Math.cos(t * 0.7) * box * 0.04, box * 0.3, t);
+          drawArmorHero(ctx, cx - box * 0.04 + Math.cos(t * 1.1) * box * 0.06 + eyeSign * box * 0.014, cy - box * 0.14, box * 0.28, t, 2);
+        } else if (ch === 3) {
+          // Ch 4: Earth Gold-Black Armor Hero vs Mecha Octopus guarding Golden Treasure Chest!
+          const beamCycle = t % 6;
+          const firing = beamCycle > 2.2 && beamCycle < 4.5;
+          const dizzy = beamCycle >= 3.2;
+          // Treasure chest at bottom right
+          const tx = cx + box * 0.18, ty = y0 + box * 0.8;
+          ctx.fillStyle = '#92400e'; ctx.fillRect(tx - box * 0.13, ty - box * 0.07, box * 0.26, box * 0.13);
+          ctx.fillStyle = '#facc15'; ctx.fillRect(tx - box * 0.13, ty - box * 0.02, box * 0.26, box * 0.028);
+          if (dizzy) {
+            for (let p = 0; p < 7; p++) {
+              drawStarShape(ctx, tx + Math.sin(t * 5 + p) * box * 0.15, ty - box * 0.09 - ((t * 65 + p * 16) % (box * 0.28)), box * 0.032, '#fef08a');
+            }
+          }
+          // Mecha Octopus guarding chest
+          const ox = cx + box * 0.2 + eyeSign * box * 0.016, oy = cy - box * 0.02;
+          drawMechaOctopus(ctx, ox, oy, box * 0.34, t, dizzy);
+          // Earth Gold-Black Armor Hero on left
+          const hx = cx - box * 0.22 + eyeSign * box * 0.014, hy = cy + box * 0.02 + Math.sin(t * 2) * box * 0.03;
+          drawArmorHero(ctx, hx, hy, box * 0.29, t, 3);
+          // Rainbow energy cannon blast!
+          if (firing) {
+            const p = Math.min(1, (beamCycle - 2.2) / 1.0);
+            const ex2 = hx + (ox - hx) * p;
+            const grb = ctx.createLinearGradient(hx, hy, ex2, oy);
+            grb.addColorStop(0, '#facc15'); grb.addColorStop(0.5, '#38bdf8'); grb.addColorStop(1, '#f472b6');
+            ctx.strokeStyle = grb; ctx.lineWidth = Math.max(5, box * 0.028); ctx.lineCap = 'round';
+            ctx.beginPath(); ctx.moveTo(hx + box * 0.08, hy - box * 0.02); ctx.lineTo(ex2, oy); ctx.stroke();
+            ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.arc(ex2, oy, box * 0.045, 0, Math.PI * 2); ctx.fill();
+          }
+        } else {
+          // Ch 5: Ultimate Gold Emperor Armor Hero holding Deep-Sea Energy Gem + Pearl Celebration!
+          drawWhale(ctx, cx - box * 0.22 + Math.sin(t * 0.6) * box * 0.06, cy + box * 0.24, box * 0.2, t);
+          drawJellyfish(ctx, cx + box * 0.28, cy - box * 0.22, box * 0.12, t, '#f472b6');
+          // Glowing ocean gem halo
+          const rx = cx + Math.sin(t * 1.1) * box * 0.04 + eyeSign * box * 0.015, ry = cy - box * 0.02;
+          ctx.save(); ctx.translate(rx, ry); ctx.rotate(t * 1.1);
+          ctx.strokeStyle = 'rgba(250,204,21,0.85)'; ctx.lineWidth = Math.max(2.5, box * 0.012);
+          ctx.beginPath(); ctx.arc(0, 0, box * 0.21, 0, Math.PI * 1.6); ctx.stroke();
+          ctx.restore();
+          drawArmorHero(ctx, rx, ry, box * 0.34, t, 4);
         }
+
+        ctx.restore();
+
+        // Subtle bottom chapter story caption
+        const chNames = VR_THEME_META[2].chapters;
+        ctx.save();
+        ctx.font = `700 ${Math.max(10, Math.round(box * 0.042))}px sans-serif`;
+        ctx.fillStyle = 'rgba(255,255,255,0.72)'; ctx.textAlign = 'center';
+        ctx.fillText(`第 ${ch + 1} 幕 · ${chNames[ch]}`, cx, y0 + box - Math.max(10, box * 0.04));
+        ctx.restore();
 
       } else if (themeId === 3) {
         // DAY 3: Dinosaur Valley Train
@@ -1480,58 +1806,175 @@
       };
 
       if (type === 'catch') return {
-        px: 0.5, dir: 0, balls: [], caught: 0, goal: 5, hintOn: false, spawnT: 0,
-        loadLevel(lv) { this.balls = []; this.caught = 0; this.goal = 4 + Math.min(4, lv); this.hintOn = false; this.spawnT = 0.2; host.setLevelMeta(`接球 ${this.goal} 个`, 45); },
+        px: 0.5, dir: 0, dragActive: false, balls: [], particles: [], floats: [],
+        caught: 0, goal: 6, combo: 0, shieldOn: false, hintOn: false, spawnT: 0, shieldCd: 8,
+        heroNames: ['红金火焰铠甲', '疾风蓝光铠甲', '银白闪电铠甲', '黑金大地铠甲', '金色帝皇铠甲'],
+        scaleNotes: [523.3, 587.3, 659.3, 698.5, 784.0, 880.0, 987.8, 1046.5],
+        loadLevel(lv) {
+          this.balls = []; this.particles = []; this.floats = [];
+          this.caught = 0; this.goal = 5 + Math.min(5, lv); this.combo = 0;
+          this.hintOn = false; this.spawnT = 0.25; this.shieldCd = 7;
+          const hName = this.heroNames[(lv - 1) % this.heroNames.length];
+          host.setLevelMeta(`${hName} · 接球 ${this.goal} 个`, 50);
+        },
         onHint() { this.hintOn = true; SoundFX.tone(660, 0.12); },
-        onDown(x, y, w) { this.dir = x < w * 0.35 ? -1 : x > w * 0.65 ? 1 : 0; if (this.dir === 0) this.px = Math.max(0.08, Math.min(0.92, x / w)); },
-        onMove(x, y, w) { if (this.dir === 0) this.px = Math.max(0.08, Math.min(0.92, x / w)); },
-        onUp() { this.dir = 0; },
-        update(dt) {
-          this.px = Math.max(0.08, Math.min(0.92, this.px + this.dir * dt * 0.68));
-          this.spawnT -= dt;
-          if (this.spawnT <= 0 && this.balls.length < 3) {
-            const bad = host.level >= 2 && Math.random() < 0.25;
-            this.balls.push({ x: 0.12 + Math.random() * 0.76, y: 0.08, vx: (Math.random() - 0.5) * 0.22, vy: 0.24 + host.level * 0.025, bad, color: bad ? '#ef4444' : (Math.random() < 0.5 ? '#22c55e' : '#0284c7') });
-            this.spawnT = Math.max(1.1, 2.0 - host.level * 0.08);
+        onDown(x, y, w, h) {
+          const btnY = h * 0.56, btnR = Math.min(w, h) * 0.095;
+          if (Math.hypot(x - w * 0.09, y - btnY) <= btnR) { this.dir = -1; this.dragActive = false; return; }
+          if (Math.hypot(x - w * 0.91, y - btnY) <= btnR) { this.dir = 1; this.dragActive = false; return; }
+          this.dir = 0; this.dragActive = true;
+          this.px = Math.max(0.08, Math.min(0.92, x / w));
+        },
+        onMove(x, y, w) {
+          if (this.dragActive) this.px = Math.max(0.08, Math.min(0.92, x / w));
+        },
+        onUp() { this.dir = 0; this.dragActive = false; },
+        spawnBurst(nx, ny, cols, txt) {
+          for (let i = 0; i < 16; i++) {
+            const a = Math.random() * Math.PI * 2, spd = 0.14 + Math.random() * 0.3;
+            this.particles.push({ x: nx, y: ny, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd - 0.08, r: 4 + Math.random() * 4, col: cols[i % cols.length], life: 0.55, maxLife: 0.55 });
           }
+          if (txt) this.floats.push({ x: nx, y: ny - 0.04, txt, life: 0.9, maxLife: 0.9 });
+        },
+        update(dt) {
+          this.px = Math.max(0.08, Math.min(0.92, this.px + this.dir * dt * 0.72));
+          this.spawnT -= dt;
+          this.shieldCd -= dt;
+          const tier = getPrecisionTier();
+          if (this.spawnT <= 0 && this.balls.length < 3) {
+            let kind = 'energy';
+            if (!this.shieldOn && this.shieldCd <= 0 && Math.random() < 0.38) {
+              kind = 'shield'; this.shieldCd = 14;
+            } else if (host.level >= 2 && Math.random() < 0.25) {
+              kind = 'bad';
+            }
+            const energyCols = ['#22c55e', '#38bdf8', '#facc15'];
+            this.balls.push({
+              x: 0.14 + Math.random() * 0.72, y: 0.06,
+              vx: (Math.random() - 0.5) * (0.2 + tier * 0.04),
+              vy: 0.23 + Math.min(0.16, host.level * 0.022) + (tier - 1) * 0.03,
+              kind,
+              color: kind === 'bad' ? '#ef4444' : kind === 'shield' ? '#38bdf8' : energyCols[Math.floor(Math.random() * energyCols.length)]
+            });
+            this.spawnT = Math.max(1.05, 1.95 - host.level * 0.08);
+          }
+          const catchW = tier === 3 ? 0.088 : tier === 2 ? 0.098 : 0.112;
           for (let i = this.balls.length - 1; i >= 0; i--) {
             const b = this.balls[i];
             b.x += b.vx * dt; b.y += b.vy * dt;
-            if (b.x < 0.07 || b.x > 0.93) b.vx *= -1;
-            if (b.y > 0.8 && b.y < 0.92 && Math.abs(b.x - this.px) < 0.095) {
+            if (b.x < 0.08 || b.x > 0.92) b.vx *= -1;
+            if (b.y > 0.75 && b.y < 0.91 && Math.abs(b.x - this.px) < catchW) {
               this.balls.splice(i, 1);
-              if (b.bad) { SoundFX.wrong(); }
-              else { this.caught++; host.addStars(3); SoundFX.ok(); if (this.caught >= this.goal) host.clearLevel(); }
-            } else if (b.y > 1.05) { this.balls.splice(i, 1); }
+              if (b.kind === 'bad') {
+                if (this.shieldOn) {
+                  this.shieldOn = false;
+                  SoundFX.tone(784, 0.16);
+                  this.spawnBurst(this.px, 0.78, ['#38bdf8', '#facc15', '#ffffff'], '🛡️ 护盾挡住啦!');
+                } else {
+                  this.combo = 0;
+                  SoundFX.wrong();
+                  this.spawnBurst(this.px, 0.78, ['#ef4444', '#fb923c'], '⚡ 小心闪电!');
+                }
+              } else if (b.kind === 'shield') {
+                this.shieldOn = true;
+                host.addStars(2);
+                SoundFX.tone(880, 0.2);
+                this.spawnBurst(this.px, 0.78, ['#38bdf8', '#bae6fd', '#ffffff'], '🛡️ 光影护盾!');
+              } else {
+                this.caught++; this.combo++;
+                host.addStars(3);
+                const nf = this.scaleNotes[(this.caught - 1) % this.scaleNotes.length];
+                SoundFX.tone(nf, 0.15);
+                const label = this.combo >= 3 ? `🔥 ${this.combo}连击 +3⭐` : '+3 ⭐';
+                this.spawnBurst(b.x, b.y, ['#fde047', '#38bdf8', '#4ade80', '#ffffff'], label);
+                if (this.caught >= this.goal) host.clearLevel();
+              }
+            } else if (b.y > 1.05) {
+              this.balls.splice(i, 1);
+            }
+          }
+          for (let i = this.particles.length - 1; i >= 0; i--) {
+            const p = this.particles[i]; p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt;
+            if (p.life <= 0) this.particles.splice(i, 1);
+          }
+          for (let i = this.floats.length - 1; i >= 0; i--) {
+            const f = this.floats[i]; f.y -= dt * 0.08; f.life -= dt;
+            if (f.life <= 0) this.floats.splice(i, 1);
           }
         },
         render(ctx, w, h, t) {
-          drawGrating(ctx, w, h, t, Math.floor(t / 5), Math.min(1.5, 1 + host.level * 0.05));
-          // Grass floor
-          ctx.fillStyle = '#16a34a'; ctx.fillRect(0, h * 0.88, w, h * 0.12);
-          ctx.fillStyle = '#4ade80'; ctx.fillRect(0, h * 0.88, w, h * 0.02);
-          // Balls
+          drawGrating(ctx, w, h, t, Math.floor(t / 6), Math.min(1.5, 1 + host.level * 0.05));
+          const tier = getPrecisionTier();
+          const ballScale = tier === 3 ? 0.048 : tier === 2 ? 0.054 : 0.06;
+          // Star-Ocean Armor Energy Deck
+          ctx.fillStyle = 'rgba(15,23,42,0.88)'; ctx.fillRect(0, h * 0.88, w, h * 0.12);
+          ctx.fillStyle = '#38bdf8'; ctx.fillRect(0, h * 0.88, w, Math.max(4, h * 0.012));
+          // Balls (Energy Orbs, Shield Bubble, Shadow Lightning)
           this.balls.forEach(b => {
-            const bx = b.x * w, by = b.y * h, r = Math.min(w, h) * 0.055;
-            if (this.hintOn && !b.bad) {
+            const bx = b.x * w, by = b.y * h, r = Math.min(w, h) * ballScale;
+            if (this.hintOn && b.kind !== 'bad') {
               ctx.save(); ctx.strokeStyle = '#fde047'; ctx.lineWidth = 4; ctx.setLineDash([8, 6]);
-              ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx, h * 0.86); ctx.stroke(); ctx.restore();
+              ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx, h * 0.84); ctx.stroke(); ctx.restore();
             }
-            ctx.beginPath(); ctx.arc(bx, by, r, 0, Math.PI * 2); ctx.fillStyle = b.color; ctx.fill();
-            ctx.lineWidth = 3; ctx.strokeStyle = '#fff'; ctx.stroke();
-            // Perforated holes like 9374.mp4
-            ctx.fillStyle = 'rgba(255,255,255,0.65)';
-            [[-0.35,-0.2],[0.35,-0.2],[0,0.28]].forEach(([ox, oy]) => { ctx.beginPath(); ctx.arc(bx + ox * r, by + oy * r, r * 0.18, 0, Math.PI * 2); ctx.fill(); });
+            ctx.save();
+            // Outer glow
+            ctx.beginPath(); ctx.arc(bx, by, r * 1.22, 0, Math.PI * 2);
+            ctx.fillStyle = b.kind === 'bad' ? 'rgba(239,68,68,0.34)' : 'rgba(255,255,255,0.28)'; ctx.fill();
+            ctx.beginPath(); ctx.arc(bx, by, r, 0, Math.PI * 2);
+            ctx.fillStyle = b.color; ctx.fill();
+            ctx.lineWidth = 3.5; ctx.strokeStyle = '#ffffff'; ctx.stroke();
+            if (b.kind === 'bad') {
+              // Lightning bolt icon
+              ctx.fillStyle = '#fef08a';
+              ctx.beginPath();
+              ctx.moveTo(bx + r * 0.1, by - r * 0.55); ctx.lineTo(bx - r * 0.35, by + r * 0.05);
+              ctx.lineTo(bx, by + r * 0.05); ctx.lineTo(bx - r * 0.12, by + r * 0.58);
+              ctx.lineTo(bx + r * 0.38, by - r * 0.06); ctx.lineTo(bx + r * 0.05, by - r * 0.06);
+              ctx.closePath(); ctx.fill();
+            } else if (b.kind === 'shield') {
+              // Shield emblem
+              ctx.fillStyle = '#ffffff';
+              ctx.font = `900 ${Math.round(r * 1.1)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+              ctx.fillText('🛡️', bx, by + 1);
+            } else {
+              // Radiant energy star core
+              drawStarShape(ctx, bx, by, r * 0.52, '#ffffff');
+            }
+            ctx.restore();
           });
-          // Character
-          const cx = this.px * w, cy = h * 0.82, cr = Math.min(w, h) * 0.052;
-          ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(cx, cy - cr * 0.5, cr * 0.65, 0, Math.PI * 2); ctx.fill();
-          ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 3; ctx.stroke();
-          ctx.fillStyle = '#0ea5e9'; ctx.fillRect(cx - cr * 0.55, cy + cr * 0.1, cr * 1.1, cr * 0.9);
+          // Armor Hero Character (rotates through all 5 Armor Heroes by level!)
+          const cx = this.px * w, cy = h * 0.80, heroSize = Math.min(w, h) * 0.22;
+          const heroCh = (host.level - 1) % 5;
+          // Glowing catcher pad under feet
+          ctx.save();
+          ctx.fillStyle = 'rgba(250,204,21,0.35)';
+          ctx.beginPath(); ctx.ellipse(cx, h * 0.875, heroSize * 0.58, heroSize * 0.12, 0, 0, Math.PI * 2); ctx.fill();
+          drawArmorHero(ctx, cx, cy, heroSize, t, heroCh);
+          // Active Protective Shield Bubble around Armor Hero!
+          if (this.shieldOn) {
+            ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 4;
+            ctx.fillStyle = 'rgba(56,189,248,0.22)';
+            ctx.beginPath(); ctx.arc(cx, cy, heroSize * 0.58 + Math.sin(t * 6) * 3, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          }
+          ctx.restore();
+          // Particles & Floating Texts
+          this.particles.forEach(p => {
+            ctx.save(); ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+            ctx.fillStyle = p.col; ctx.beginPath(); ctx.arc(p.x * w, p.y * h, p.r, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
+          });
+          this.floats.forEach(f => {
+            ctx.save(); ctx.globalAlpha = Math.max(0, f.life / f.maxLife);
+            ctx.font = `900 ${Math.max(16, Math.round(Math.min(w, h) * 0.044))}px sans-serif`;
+            ctx.textAlign = 'center'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 4;
+            ctx.strokeText(f.txt, f.x * w, f.y * h);
+            ctx.fillStyle = '#fde047'; ctx.fillText(f.txt, f.x * w, f.y * h);
+            ctx.restore();
+          });
           // Left/Right on-screen arrows
-          [[w * 0.1, '◀'], [w * 0.9, '▶']].forEach(([ax, sym]) => {
-            ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.beginPath(); ctx.arc(ax, h * 0.55, Math.min(w, h) * 0.06, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = '#0f172a'; ctx.font = `900 ${Math.round(Math.min(w, h) * 0.055)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(sym, ax, h * 0.55);
+          [[w * 0.09, '◀'], [w * 0.91, '▶']].forEach(([ax, sym]) => {
+            ctx.fillStyle = 'rgba(255,255,255,0.84)'; ctx.beginPath(); ctx.arc(ax, h * 0.56, Math.min(w, h) * 0.056, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#0f172a'; ctx.font = `900 ${Math.round(Math.min(w, h) * 0.052)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(sym, ax, h * 0.56);
           });
         }
       };
