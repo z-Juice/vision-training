@@ -867,7 +867,7 @@
             { at: 90, text: '小火车马上要冲出时空隧道啦，小勇士大声喊一句“呜呜加速”，帮火焰铠甲冲出去！' },
             { at: 170, text: '山谷迷雾一阵阵飘过来，风鹰铠甲正在施展清风能量！快大声喊一句“你好长颈龙”！' },
             { at: 215, text: '天上还飘着红黄相间的大热气球呢，快告诉爸爸妈妈你看到热气球在左边还是右边！' },
-            { at: 290, text: '彩虹火山正在一近一远呼吸变焦呢！盯住银白铠甲和彩色大泡泡，看看泡泡飞得多高！' },
+            { at: 290, text: '彩虹火山和光影能量环交替亮起来啦！盯住银白铠甲和彩色大泡泡，看看泡泡飞得多高！' },
             { at: 335, text: '前方雷达响起来啦，听说有一只霸王龙宝宝在铁轨前面等我们，做好准备哦！' },
             { at: 410, text: '黑金铠甲蓄力完成！眼睛盯住小霸王龙，跟我一起大声喊：三、二、一，光影音波发射！' },
             { at: 455, text: '成功啦！小霸王龙头顶冒出小星星和爱心，开心地让开铁轨，跟我们一起去派对啦！' },
@@ -1461,18 +1461,14 @@
         }
 
       } else if (themeId === 3) {
-        // DAY 3 FLAGSHIP: 5-Chapter Armor Hero Dinosaur Valley Adventure
-        // Integrates Oshi Double-Vortex De-suppression (Ch0) + Gentle 4s Contrast Alternation (Ch1) + 16s Stereoscopic Zoom (Ch2)
+        // DAY 3 SPECIALTY: PURE HIGH-FREQUENCY BINOCULAR DE-SUPPRESSION
+        // Consistent 3-second left/right eye contrast alternation (vivid + colorful energy ring vs gentle mist) across Ch0-Ch3, ZERO zoom breathing!
         const ch = Math.min(4, Math.floor(t / 120));
-        const swap = Math.floor(t / 14) % 2 === 1;
+        const swap = Math.floor(t / 12) % 2 === 1;
         const showVortex = isLeft ? !swap : swap;
-        const zoomScale = ch === 2 ? (0.94 + 0.12 * Math.sin(t * 0.4)) : 1.0;
-
-        ctx.save();
-        ctx.translate(cx, cy); ctx.scale(zoomScale, zoomScale); ctx.translate(-cx, -cy);
 
         if (showVortex) {
-          if (ch === 0) drawVRDoubleVortex(ctx, cx, cy, box, t);
+          if (ch === 0 || ch === 2) drawVRDoubleVortex(ctx, cx, cy, box, t);
           else drawVRVortex(ctx, cx, cy, box, t);
         } else {
           const sky = ctx.createLinearGradient(x0, y0, x0, y0 + box);
@@ -1481,43 +1477,34 @@
           sky.addColorStop(1, '#14532d');
           ctx.fillStyle = sky; ctx.fillRect(x0, y0, box, box);
           ctx.fillStyle = '#15803d'; ctx.fillRect(x0, y0 + box * 0.66, box, box * 0.34);
-          // Train tracks
           ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2.5;
           ctx.beginPath(); ctx.moveTo(x0, y0 + box * 0.78); ctx.lineTo(x0 + box, y0 + box * 0.78); ctx.stroke();
         }
 
         if (ch === 0) {
-          // Ch 1: Flame Armor Hero driving Armored Steam Train through Double-Vortex Tunnel!
-          drawArmorTrain(ctx, cx + Math.sin(t * 1.1) * box * 0.06 + eyeSign * box * 0.018, cy + box * 0.06, box * 0.46, t);
+          drawArmorTrain(ctx, cx + Math.sin(t * 1.1) * box * 0.06 + eyeSign * box * 0.016, cy + box * 0.06, box * 0.46, t);
         } else if (ch === 1) {
-          // Ch 2: Wind Blue Armor Hero + Friendly Long-Neck Dino + Hot Air Balloon + 4s Gentle Contrast Alternation
-          const bx = cx - box * 0.27 + Math.sin(t * 0.7) * box * 0.05 + eyeSign * box * 0.016, by = cy - box * 0.24 + Math.cos(t * 0.9) * box * 0.04;
+          const bx = cx - box * 0.27 + Math.sin(t * 0.7) * box * 0.05 + eyeSign * box * 0.015, by = cy - box * 0.24 + Math.cos(t * 0.9) * box * 0.04;
           ctx.fillStyle = '#fb7185'; ctx.beginPath(); ctx.arc(bx, by, box * 0.085, 0, Math.PI * 2); ctx.fill();
           ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.ellipse(bx, by, box * 0.038, box * 0.085, 0, 0, Math.PI * 2); ctx.fill();
           ctx.fillStyle = '#92400e'; ctx.fillRect(bx - box * 0.028, by + box * 0.1, box * 0.056, box * 0.04);
-          drawCuteDino(ctx, cx + box * 0.16 + eyeSign * box * 0.015, cy + box * 0.12, box * 0.32, t);
-          drawArmorHero(ctx, cx - box * 0.16 + Math.cos(t * 1.2) * box * 0.04 + eyeSign * box * 0.015, cy + box * 0.02, box * 0.28, t, 1);
-          // Gentle 4s contrast alternation (Oshi de-suppression)
-          const leftVivid = Math.floor(t / 4) % 2 === 0;
-          const isSoftEye = isLeft ? !leftVivid : leftVivid;
-          if (isSoftEye) { ctx.fillStyle = 'rgba(15,23,42,0.42)'; ctx.fillRect(x0, y0, box, box); }
+          drawCuteDino(ctx, cx + box * 0.16 + eyeSign * box * 0.014, cy + box * 0.12, box * 0.32, t);
+          drawArmorHero(ctx, cx - box * 0.16 + Math.cos(t * 1.2) * box * 0.04 + eyeSign * box * 0.014, cy + box * 0.02, box * 0.28, t, 1);
         } else if (ch === 2) {
-          // Ch 3: Snow Silver Armor Hero + Playful Rainbow Bubble Volcano (with 16s Stereoscopic Zoom Breathing!)
           ctx.fillStyle = '#57534e';
           ctx.beginPath(); ctx.moveTo(x0 + box * 0.5, y0 + box * 0.72); ctx.lineTo(x0 + box * 0.7, y0 + box * 0.28); ctx.lineTo(x0 + box * 0.9, y0 + box * 0.72); ctx.closePath(); ctx.fill();
           for (let b = 0; b < 7; b++) {
             const p = ((t * 0.72 + b * 0.15) % 1);
             ctx.fillStyle = ['#f472b6', '#facc15', '#38bdf8', '#a855f7', '#fb923c', '#4ade80', '#fef08a'][b];
-            ctx.beginPath(); ctx.arc(x0 + box * 0.7 + Math.sin(p * 6 + b) * box * 0.09 + eyeSign * (b % 2 ? 6 : -6), y0 + box * 0.26 - p * box * 0.24, box * (0.024 + p * 0.036), 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(x0 + box * 0.7 + Math.sin(p * 6 + b) * box * 0.09, y0 + box * 0.26 - p * box * 0.24, box * (0.024 + p * 0.036), 0, Math.PI * 2); ctx.fill();
           }
-          drawArmorHero(ctx, cx - box * 0.16 + Math.sin(t * 1.1) * box * 0.05 + eyeSign * box * 0.016, cy + box * 0.02, box * 0.31, t, 2);
+          drawArmorHero(ctx, cx - box * 0.16 + Math.sin(t * 1.1) * box * 0.05 + eyeSign * box * 0.015, cy + box * 0.02, box * 0.31, t, 2);
         } else if (ch === 3) {
-          // Ch 4: Earth Gold-Black Armor Hero calming Playful T-Rex with Rainbow Sonic Wave!
           const cycle = t % 6;
           const firing = cycle > 2.2 && cycle < 4.5;
           const happy = cycle >= 3.2;
           const hx = cx - box * 0.24 + eyeSign * box * 0.014, hy = cy + box * 0.04;
-          const dx = cx + box * 0.2 + eyeSign * box * 0.016, dy = cy + box * 0.08;
+          const dx = cx + box * 0.2 + eyeSign * box * 0.015, dy = cy + box * 0.08;
           drawCuteTRex(ctx, dx, dy, box * 0.34, t, happy);
           drawArmorHero(ctx, hx, hy, box * 0.29, t, 3);
           if (firing) {
@@ -1531,15 +1518,32 @@
             }
           }
         } else {
-          // Ch 5: Ultimate Gold Emperor Armor Hero + Dino Friends Celebration!
           drawCuteDino(ctx, cx - box * 0.26, cy + box * 0.16, box * 0.22, t);
           drawCuteTRex(ctx, cx + box * 0.28, cy + box * 0.18, box * 0.22, t, true);
           drawArmorHero(ctx, cx + Math.sin(t * 1.1) * box * 0.04 + eyeSign * box * 0.015, cy - box * 0.04, box * 0.34, t, 4);
         }
 
-        ctx.restore();
+        // Core De-suppression Layer (Ch0-Ch3): 3-second alternating Vivid+EnergyRing vs Soft-Contrast Mist!
+        if (ch < 4) {
+          const leftVivid = Math.floor(t / 3) % 2 === 0;
+          const isVividEye = isLeft ? leftVivid : !leftVivid;
+          if (isVividEye) {
+            // Vivid active eye gets a crisp rotating colorful de-suppression halo
+            ctx.save(); ctx.translate(cx, cy); ctx.rotate(t * 1.4);
+            ctx.lineWidth = Math.max(3, box * 0.015);
+            ['#facc15', '#38bdf8', '#f472b6'].forEach((col, i) => {
+              ctx.strokeStyle = col; ctx.globalAlpha = 0.72;
+              const sa = i * (Math.PI * 2 / 3);
+              ctx.beginPath(); ctx.arc(0, 0, box * 0.42, sa, sa + 1.15); ctx.stroke();
+            });
+            ctx.restore();
+          } else {
+            // Fellow eye gets gentle contrast reduction (dark-mode safe, forces brain to switch attention to active eye)
+            ctx.fillStyle = 'rgba(15,23,42,0.46)';
+            ctx.fillRect(x0, y0, box, box);
+          }
+        }
 
-        // Bottom chapter story caption
         const chNames = VR_THEME_META[3].chapters;
         ctx.save();
         ctx.font = `700 ${Math.max(10, Math.round(box * 0.042))}px sans-serif`;

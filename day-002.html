@@ -881,7 +881,7 @@
           if (meta.seaHeroStory) {
             const storyChapters = [
               '铠甲潜艇启动！红金火焰铠甲潜入神秘深海，听说海底藏着传说中的光影大宝箱，小勇士我们出发吧！',
-              '点亮第一颗深海勋章！哇，前方出现发光水母迷阵，蓝色风鹰铠甲出动，用疾风能量波驱散海雾！',
+              '点亮第一颗深海勋章！哇，前方出现旋转的立体海洋水晶和发光水母，蓝色风鹰铠甲带我们穿越海底百叶窗！',
               '点亮第二颗勋章！看呀，一只超级温柔的大蓝鲸游过来带路了！银白闪电铠甲护航，跟着蓝鲸找沉船！',
               '点亮第三颗勋章！不好，一只调皮的机械大章鱼霸占了金宝箱！黑金大地铠甲登场，准备发射光影能量炮！',
               '点亮第四颗勋章！大章鱼晕乎乎认输啦，宝箱打开喷出漫天珍珠！终极金色帝皇铠甲登场，深海庆典开始！'
@@ -902,8 +902,8 @@
           const midPrompts = [
             { at: 48, text: '潜艇正在深海呼吸变焦，一会儿游近一会儿游远！眼睛紧紧盯住驾驶舱里的火焰铠甲哦！' },
             { at: 90, text: '海底气泡越冒越多啦，小勇士大声喊一句“潜艇加速”，帮火焰铠甲冲出珊瑚海沟！' },
-            { at: 170, text: '迷雾一阵阵飘过来啦，风鹰铠甲正在释放蓝色能量波！你看到发光的小水母有几只呀？' },
-            { at: 215, text: '迷雾快要被风鹰铠甲吹散啦，再坚持一下，大蓝鲸马上就要来接我们了！' },
+            { at: 170, text: '透过深海条纹看后面，旋转的立体水晶一会儿变大一会儿变小，你看到它浮出来了吗？' },
+            { at: 215, text: '风鹰铠甲穿过立体水晶阵啦！再看一会儿，大蓝鲸马上就要游过来接我们了！' },
             { at: 290, text: '大蓝鲸在跟银白铠甲微笑呢！快大声喊一句“你好大蓝鲸”，谢谢它帮我们带路！' },
             { at: 335, text: '海底雷达响起来啦，前面马上就要看到黄金大宝箱了，眼睛盯紧正中央哦！' },
             { at: 410, text: '黑金铠甲蓄力完成！快盯住大章鱼，跟我一起大声喊：三、二、一，光影能量炮发射！' },
@@ -1326,6 +1326,28 @@
       ctx.restore();
     }
 
+    function draw3DStereoCrystal(ctx, cx, cy, r, t, eyeSign) {
+      // True 3D rotating wireframe octahedron with real binocular horizontal disparity!
+      const yaw = t * 0.9 + eyeSign * 0.095; // Left/right eye angular disparity (~5.4 deg stereo depth!)
+      const pitch = 0.35 + Math.sin(t * 0.6) * 0.18;
+      const verts = [[0, -1, 0], [1, 0, 0], [0, 0, 1], [-1, 0, 0], [0, 0, -1], [0, 1, 0]];
+      const proj = verts.map(([x, y, z]) => {
+        const x1 = x * Math.cos(yaw) - z * Math.sin(yaw);
+        const z1 = x * Math.sin(yaw) + z * Math.cos(yaw);
+        const y2 = y * Math.cos(pitch) - z1 * Math.sin(pitch);
+        const z2 = y * Math.sin(pitch) + z1 * Math.cos(pitch);
+        const persp = 2.6 / (2.6 - z2 * 0.55);
+        return [cx + x1 * r * persp, cy + y2 * r * persp];
+      });
+      const edges = [[0,1],[0,2],[0,3],[0,4],[5,1],[5,2],[5,3],[5,4],[1,2],[2,3],[3,4],[4,1]];
+      ctx.save();
+      ctx.strokeStyle = 'rgba(186,230,253,0.88)'; ctx.lineWidth = Math.max(2.2, r * 0.045);
+      edges.forEach(([a, b]) => {
+        ctx.beginPath(); ctx.moveTo(proj[a][0], proj[a][1]); ctx.lineTo(proj[b][0], proj[b][1]); ctx.stroke();
+      });
+      ctx.restore();
+    }
+
     function drawEasterEgg(ctx, cx, cy, box, t, themeId, eyeSign) {
       if (t < 18 || t >= 570) return;
       const cycle = Math.floor((t - 18) / 42);
@@ -1437,13 +1459,12 @@
         drawCuteRocket(ctx, cx + Math.sin(t * 1.1) * box * 0.05 + eyeSign * box * 0.012, cy + Math.cos(t * 1.3) * box * 0.04, box * 0.22, t, false);
 
       } else if (themeId === 2) {
-        // DAY 2 FLAGSHIP: 5-Chapter Armor Hero Deep-Sea Story Theater
-        // Combines Oshi Stereoscopic Zoom Breathing (Ch0) + Gentle Contrast Alternation (Ch1) + Balanced Dual-Eye Grating
+        // DAY 2 SPECIALTY: PURE DYNAMIC STEREOPSIS ZOOM & 3D DEPTH FUSION
+        // Continuous 16s stereoscopic zoom breathing (0.82x <-> 1.06x) across Ch0-Ch3 + true 3D disparity crystal & layered depth!
         const ch = Math.min(4, Math.floor(t / 120));
         const swap = Math.floor(t / 16) % 2 === 1;
         const showGabor = isLeft ? !swap : swap;
-        // Chapter 0 features smooth 16s Stereoscopic Zoom Breathing (0.82x <-> 1.06x)
-        const zoomBreathing = ch === 0 ? (0.94 + 0.12 * Math.sin(t * 0.4)) : 1.0;
+        const zoomBreathing = ch < 4 ? (0.94 + 0.12 * Math.sin(t * 0.4)) : 1.0;
 
         ctx.save();
         ctx.translate(cx, cy); ctx.scale(zoomBreathing, zoomBreathing); ctx.translate(-cx, -cy);
@@ -1455,58 +1476,51 @@
           gr.addColorStop(0, ch === 3 ? '#1e1b4b' : '#0369a1');
           gr.addColorStop(1, '#041424');
           ctx.fillStyle = gr; ctx.fillRect(x0, y0, box, box);
-          drawVROpticalRing(ctx, cx, cy, box * 0.44, -t * (ch === 3 ? 1.1 : 0.75), 0.68);
+          drawVROpticalRing(ctx, cx, cy, box * 0.44, -t * 0.72, 0.65);
         }
 
-        // Rising ocean bubbles
+        // Foreground 3D stereo parallax bubbles (pop out toward viewer!)
         for (let i = 0; i < 18; i++) {
-          const bx = x0 + ((i * 73) % 100) / 100 * box + eyeSign * ((i % 3) - 1) * 5;
-          const by = y0 + box - (((t * 48 + i * 37) % (box + 30)));
-          ctx.strokeStyle = 'rgba(224,242,254,0.68)'; ctx.lineWidth = 2;
-          ctx.beginPath(); ctx.arc(bx + Math.sin(t * 2 + i) * 6, by, 3.5 + (i % 4) * 2.4, 0, Math.PI * 2); ctx.stroke();
+          const depth = (i % 3) - 1; // -1 far, 0 mid, +1 near
+          const bx = x0 + ((i * 73) % 100) / 100 * box + eyeSign * depth * box * 0.018;
+          const by = y0 + box - (((t * (42 + depth * 10) + i * 37) % (box + 30)));
+          ctx.strokeStyle = depth > 0 ? 'rgba(224,242,254,0.82)' : 'rgba(186,230,253,0.48)';
+          ctx.lineWidth = depth > 0 ? 2.4 : 1.5;
+          ctx.beginPath(); ctx.arc(bx + Math.sin(t * 2 + i) * 5, by, 3.5 + (i % 4) * 2.2, 0, Math.PI * 2); ctx.stroke();
         }
 
-        // Chapter-specific Story Set-Pieces!
         if (ch === 0) {
-          // Ch 1: Flame Armor Hero piloting Crimson Armor Submarine + coral fish
-          drawArmorSubmarine(ctx, cx + Math.sin(t * 0.9) * box * 0.06 + eyeSign * box * 0.018, cy + Math.cos(t * 1.1) * box * 0.05, box * 0.42, t);
-          // Colorful reef fish swimming past
+          // Ch 1: Flame Armor Submarine diving with stereo depth + reef fish
+          drawArmorSubmarine(ctx, cx + Math.sin(t * 0.9) * box * 0.06 + eyeSign * box * 0.02, cy + Math.cos(t * 1.1) * box * 0.05, box * 0.42, t);
           for (let f = 0; f < 3; f++) {
-            const fx = x0 + ((t * 52 + f * 120) % (box + 60)) - 30;
+            const fx = x0 + ((t * 52 + f * 120) % (box + 60)) - 30 + eyeSign * box * 0.014;
             const fy = y0 + box * (0.22 + f * 0.25) + Math.sin(t * 3 + f) * 8;
             ctx.fillStyle = ['#facc15', '#fb7185', '#4ade80'][f];
             ctx.beginPath(); ctx.ellipse(fx, fy, box * 0.036, box * 0.02, 0, 0, Math.PI * 2); ctx.fill();
             ctx.beginPath(); ctx.moveTo(fx - box * 0.03, fy); ctx.lineTo(fx - box * 0.055, fy - box * 0.018); ctx.lineTo(fx - box * 0.055, fy + box * 0.018); ctx.closePath(); ctx.fill();
           }
         } else if (ch === 1) {
-          // Ch 2: Wind Blue Armor Hero breaking Neon Jellyfish Mist + Gentle 4s Contrast Alternation (Oshi De-suppression!)
-          drawJellyfish(ctx, cx - box * 0.27 + eyeSign * box * 0.018, cy - box * 0.16, box * 0.15, t, '#f472b6');
-          drawJellyfish(ctx, cx + box * 0.27 - eyeSign * box * 0.018, cy - box * 0.18, box * 0.14, t + 1.4, '#38bdf8');
-          drawJellyfish(ctx, cx + box * 0.02, cy - box * 0.3, box * 0.11, t + 2.5, '#c084fc');
-          // Wind energy pulse ring
-          const wp = (t * 0.55) % 1;
-          ctx.save(); ctx.globalAlpha = Math.sin(wp * Math.PI) * 0.7;
-          ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = Math.max(3, box * 0.014);
-          ctx.beginPath(); ctx.arc(cx, cy + box * 0.04, wp * box * 0.44, 0, Math.PI * 2); ctx.stroke();
-          ctx.restore();
-          drawArmorHero(ctx, cx + Math.sin(t * 1.2) * box * 0.05 + eyeSign * box * 0.015, cy + box * 0.05, box * 0.31, t, 1);
-          // Gentle 4s binocular contrast alternation (one eye vivid, other eye soft mist to break suppression)
-          const leftVivid = Math.floor(t / 4) % 2 === 0;
-          const isSoftEye = isLeft ? !leftVivid : leftVivid;
-          if (isSoftEye) {
-            ctx.fillStyle = 'rgba(15,23,42,0.42)';
-            ctx.fillRect(x0, y0, box, box);
+          // Ch 2: Oshi Stereoscopic Zoom Louver + True 3D Rotating Stereo Crystal + Wind Blue Armor Hero & Jellyfish
+          draw3DStereoCrystal(ctx, cx, cy, box * 0.34, t, eyeSign);
+          drawJellyfish(ctx, cx - box * 0.27 + eyeSign * box * 0.022, cy - box * 0.16, box * 0.14, t, '#f472b6');
+          drawJellyfish(ctx, cx + box * 0.27 - eyeSign * box * 0.022, cy - box * 0.18, box * 0.13, t + 1.4, '#38bdf8');
+          drawArmorHero(ctx, cx + Math.sin(t * 1.1) * box * 0.04 + eyeSign * box * 0.016, cy + box * 0.06, box * 0.29, t, 1);
+          // Subtle horizontal louver bars (binocular stereoscopic completion behind bars, dark eye-friendly!)
+          ctx.fillStyle = 'rgba(2,6,23,0.34)';
+          const barH = box / 14;
+          for (let b = 0; b < 7; b++) {
+            ctx.fillRect(x0, y0 + b * barH * 2, box, barH * 0.72);
           }
         } else if (ch === 2) {
-          // Ch 3: Silver Snow Armor Hero escorted by Smiling Blue Whale
-          drawWhale(ctx, cx + Math.sin(t * 0.45) * box * 0.12 + eyeSign * box * 0.02, cy + box * 0.12 + Math.cos(t * 0.7) * box * 0.04, box * 0.3, t);
+          // Ch 3: Silver Snow Armor Hero escorted by Smiling Blue Whale + 3D Crystal backdrop
+          draw3DStereoCrystal(ctx, cx, cy, box * 0.38, -t * 0.7, eyeSign);
+          drawWhale(ctx, cx + Math.sin(t * 0.45) * box * 0.12 + eyeSign * box * 0.024, cy + box * 0.12 + Math.cos(t * 0.7) * box * 0.04, box * 0.3, t);
           drawArmorHero(ctx, cx - box * 0.04 + Math.cos(t * 1.1) * box * 0.06 + eyeSign * box * 0.014, cy - box * 0.14, box * 0.28, t, 2);
         } else if (ch === 3) {
-          // Ch 4: Earth Gold-Black Armor Hero vs Mecha Octopus guarding Golden Treasure Chest!
+          // Ch 4: Earth Gold-Black Armor Hero vs Mecha Octopus guarding Golden Treasure Chest
           const beamCycle = t % 6;
           const firing = beamCycle > 2.2 && beamCycle < 4.5;
           const dizzy = beamCycle >= 3.2;
-          // Treasure chest at bottom right
           const tx = cx + box * 0.18, ty = y0 + box * 0.8;
           ctx.fillStyle = '#92400e'; ctx.fillRect(tx - box * 0.13, ty - box * 0.07, box * 0.26, box * 0.13);
           ctx.fillStyle = '#facc15'; ctx.fillRect(tx - box * 0.13, ty - box * 0.02, box * 0.26, box * 0.028);
@@ -1515,13 +1529,10 @@
               drawStarShape(ctx, tx + Math.sin(t * 5 + p) * box * 0.15, ty - box * 0.09 - ((t * 65 + p * 16) % (box * 0.28)), box * 0.032, '#fef08a');
             }
           }
-          // Mecha Octopus guarding chest
-          const ox = cx + box * 0.2 + eyeSign * box * 0.016, oy = cy - box * 0.02;
+          const ox = cx + box * 0.2 + eyeSign * box * 0.022, oy = cy - box * 0.02;
           drawMechaOctopus(ctx, ox, oy, box * 0.34, t, dizzy);
-          // Earth Gold-Black Armor Hero on left
-          const hx = cx - box * 0.22 + eyeSign * box * 0.014, hy = cy + box * 0.02 + Math.sin(t * 2) * box * 0.03;
+          const hx = cx - box * 0.22 + eyeSign * box * 0.016, hy = cy + box * 0.02 + Math.sin(t * 2) * box * 0.03;
           drawArmorHero(ctx, hx, hy, box * 0.29, t, 3);
-          // Rainbow energy cannon blast!
           if (firing) {
             const p = Math.min(1, (beamCycle - 2.2) / 1.0);
             const ex2 = hx + (ox - hx) * p;
@@ -1532,21 +1543,15 @@
             ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.arc(ex2, oy, box * 0.045, 0, Math.PI * 2); ctx.fill();
           }
         } else {
-          // Ch 5: Ultimate Gold Emperor Armor Hero holding Deep-Sea Energy Gem + Pearl Celebration!
+          // Ch 5: Ultimate Gold Emperor Armor Hero + 3D Crystal Celebration
+          draw3DStereoCrystal(ctx, cx, cy, box * 0.4, t * 0.8, eyeSign);
           drawWhale(ctx, cx - box * 0.22 + Math.sin(t * 0.6) * box * 0.06, cy + box * 0.24, box * 0.2, t);
           drawJellyfish(ctx, cx + box * 0.28, cy - box * 0.22, box * 0.12, t, '#f472b6');
-          // Glowing ocean gem halo
-          const rx = cx + Math.sin(t * 1.1) * box * 0.04 + eyeSign * box * 0.015, ry = cy - box * 0.02;
-          ctx.save(); ctx.translate(rx, ry); ctx.rotate(t * 1.1);
-          ctx.strokeStyle = 'rgba(250,204,21,0.85)'; ctx.lineWidth = Math.max(2.5, box * 0.012);
-          ctx.beginPath(); ctx.arc(0, 0, box * 0.21, 0, Math.PI * 1.6); ctx.stroke();
-          ctx.restore();
-          drawArmorHero(ctx, rx, ry, box * 0.34, t, 4);
+          drawArmorHero(ctx, cx + Math.sin(t * 1.1) * box * 0.04 + eyeSign * box * 0.018, cy - box * 0.02, box * 0.34, t, 4);
         }
 
         ctx.restore();
 
-        // Subtle bottom chapter story caption
         const chNames = VR_THEME_META[2].chapters;
         ctx.save();
         ctx.font = `700 ${Math.max(10, Math.round(box * 0.042))}px sans-serif`;
