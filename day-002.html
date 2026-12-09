@@ -802,40 +802,295 @@
       }
     });
 
+    const VR_STORY_BEATS = [
+          {
+                    "at": 1,
+                    "r": "n",
+                    "t": "扑通！欢迎来到蔚蓝神秘的深海世界！今天一大早，铠甲潜艇基地收到了一串冒着金光的求救泡泡信！"
+          },
+          {
+                    "at": 14,
+                    "r": "c",
+                    "t": "咕噜咕噜，救命呀铠甲勇士！我是爱唱歌的蓝鲸宝宝泡泡，我的海底音乐盒不见了，我现在一句歌也唱不出来啦！"
+          },
+          {
+                    "at": 27,
+                    "r": "h",
+                    "t": "别急泡泡！红金火焰铠甲驾驶深海潜艇出发！小勇士，快盯住正中央的潜艇，我们要顺着泡泡线索往下潜啦！"
+          },
+          {
+                    "at": 40,
+                    "r": "n",
+                    "t": "哇，你发现没有？深海潜艇正在像小鱼呼吸一样，一会儿慢慢游近，一会儿又轻轻游远，海水在眼前变得立体极了！"
+          },
+          {
+                    "at": 53,
+                    "r": "h",
+                    "t": "这就是深海立体呼吸引擎！眼睛紧紧跟着潜艇一近一远地看，就像在给眼睛做超级舒服的太空体操！"
+          },
+          {
+                    "at": 66,
+                    "r": "n",
+                    "t": "咕噜噜，一群穿着黄黑条纹的小丑鱼游过来，它们一边吐泡泡一边指着海底深处，好像看见了偷音乐盒的家伙。"
+          },
+          {
+                    "at": 79,
+                    "r": "c",
+                    "t": "报告火焰铠甲！刚才有个长着八条长胳膊的黑影，抱着一个叮咚响的小盒子，一溜烟钻进水母迷阵里去了！"
+          },
+          {
+                    "at": 92,
+                    "r": "h",
+                    "t": "八条长胳膊？哈哈，小勇士你猜猜海底谁长着八条触手呀？快大声说给爸爸妈妈听听，猜对给潜艇加速！"
+          },
+          {
+                    "at": 105,
+                    "r": "n",
+                    "t": "没错，是大章鱼！火焰铠甲拉响潜艇汽笛，呜呜，我们冲出珊瑚海沟，马上换蓝色风鹰铠甲闯进水母迷阵！"
+          },
+          {
+                    "at": 120,
+                    "r": "h",
+                    "t": "点亮第一颗深海勋章！蓝色风鹰铠甲登场！哇，眼前出现了一排排像海底百叶窗一样的光影条纹！"
+          },
+          {
+                    "at": 133,
+                    "r": "n",
+                    "t": "透过这一道道条纹往深处看，正中央竟然漂浮着一颗会自己旋转的立体海洋水晶，一会儿变大，一会儿变小！"
+          },
+          {
+                    "at": 146,
+                    "r": "h",
+                    "t": "那是打开沉船宝箱的3D水晶钥匙！小勇士，把眼睛聚焦在条纹后面旋转的水晶上，你看到它浮出屏幕了吗？"
+          },
+          {
+                    "at": 159,
+                    "r": "n",
+                    "t": "周围的霓虹发光水母穿着粉红和天蓝的小裙子，正一上一下地跳着海底摇摆舞，把路挡得严严实实的。"
+          },
+          {
+                    "at": 172,
+                    "r": "c",
+                    "t": "飘呀飘，晃呀晃，风鹰铠甲你们好呀！我们不是来捣乱的，刚才大章鱼跑太快，把我们的舞队都撞歪啦！"
+          },
+          {
+                    "at": 185,
+                    "r": "h",
+                    "t": "原来是这样！风鹰铠甲轻轻扇动蓝色光翼，吹出一阵温柔的海底清风，帮小水母们重新排成了整齐的方阵！"
+          },
+          {
+                    "at": 198,
+                    "r": "n",
+                    "t": "小水母开心极了，立刻往两边让开一条发光大道，还把那颗浮在半空中的立体海洋水晶轻轻推到了潜艇前面！"
+          },
+          {
+                    "at": 211,
+                    "r": "h",
+                    "t": "拿到水晶钥匙啦！水晶在眼前一近一远地闪耀着立体光芒，我们带着钥匙继续下潜，去和蓝鲸泡泡汇合！"
+          },
+          {
+                    "at": 224,
+                    "r": "n",
+                    "t": "穿过霓虹水母群，深海变得越来越安静，远处传来一阵温柔的咕噜声，一只超级庞大的身影正微笑着游过来！"
+          },
+          {
+                    "at": 240,
+                    "r": "h",
+                    "t": "点亮第二颗深海勋章！银白闪电铠甲护航！快看呀，是温柔的蓝鲸妈妈和蓝鲸宝宝泡泡来接我们啦！"
+          },
+          {
+                    "at": 253,
+                    "r": "n",
+                    "t": "大蓝鲸就像一座会游泳的蓝色小岛，游到潜艇旁边轻轻摆动大尾巴，还友善地向小勇士眨了眨圆溜溜的大眼睛。"
+          },
+          {
+                    "at": 266,
+                    "r": "h",
+                    "t": "小勇士，快大声喊一句：你好大蓝鲸！大蓝鲸最喜欢听有礼貌的小朋友跟它打招呼啦！"
+          },
+          {
+                    "at": 279,
+                    "r": "c",
+                    "t": "噗噗，啵啵！哎呀，我的嗓子还是发不出歌声，只能吹泡泡！我吹一个八条腿的泡泡，你们看像不像大章鱼？"
+          },
+          {
+                    "at": 292,
+                    "r": "n",
+                    "t": "哈哈，泡泡吹出来的章鱼泡泡歪歪扭扭的，一条腿长、一条腿短，逗得银白铠甲和蓝鲸妈妈全都笑弯了腰！"
+          },
+          {
+                    "at": 305,
+                    "r": "h",
+                    "t": "放心吧泡泡，我们已经拿到立体海洋水晶钥匙啦！跟着蓝鲸妈妈带路，潜艇一会儿靠近一会儿拉远，全速巡航！"
+          },
+          {
+                    "at": 318,
+                    "r": "n",
+                    "t": "深海里飘起一层又一层透明的小气泡，近处的气泡大大的，远处的气泡小小的，立体感就像真的在海底游泳一样。"
+          },
+          {
+                    "at": 331,
+                    "r": "h",
+                    "t": "海底声呐滴滴滴响起来了！正前方那艘古老的大沉船里，正一闪一闪地冒出金光，还有叮咚叮咚的音乐声！"
+          },
+          {
+                    "at": 344,
+                    "r": "n",
+                    "t": "大章鱼一定就躲在沉船的黄金大宝箱后面！银白铠甲和蓝鲸母子停下脚步，接下来要请黑金大地铠甲上场咯！"
+          },
+          {
+                    "at": 360,
+                    "r": "h",
+                    "t": "点亮第三颗深海勋章！黑金大地铠甲登场！哇，黄金大宝箱上面，果然趴着一只威风凛凛的机械大章鱼！"
+          },
+          {
+                    "at": 373,
+                    "r": "b",
+                    "t": "哼哼，我叫八爪嘟嘟！谁也不许靠近我的闪亮宝箱！这里面的音乐盒叮咚叮咚的，我……我还没听够呢！"
+          },
+          {
+                    "at": 386,
+                    "r": "n",
+                    "t": "黑金铠甲仔细一看，忍不住笑了起来：哎呀八爪嘟嘟，你的八条触手紧张得都自己打成蝴蝶结啦，快解不开咯！"
+          },
+          {
+                    "at": 399,
+                    "r": "b",
+                    "t": "才、才没有呢！其实是因为深海里太黑太安静了，没人跟我玩捉迷藏，我才把音乐盒借来听听歌的嘛……"
+          },
+          {
+                    "at": 412,
+                    "r": "h",
+                    "t": "哈哈，原来你不是坏蛋，只是想找好朋友玩呀！那黑金铠甲就发射最温柔的挠痒痒光影泡泡炮，帮你把触手解开！"
+          },
+          {
+                    "at": 425,
+                    "r": "h",
+                    "t": "小勇士，眼睛盯紧大章鱼，跟我一起大声喊：三、二、一，挠痒痒泡泡炮，发射！"
+          },
+          {
+                    "at": 438,
+                    "r": "b",
+                    "t": "哈哈哈！好痒呀好痒呀！别挠我的第三条腿和第七条腿啦！哈哈哈哈，我认输啦，触手蝴蝶结全都松开啦！"
+          },
+          {
+                    "at": 451,
+                    "r": "n",
+                    "t": "八爪嘟嘟头顶冒出开心的小星星，不好意思地把黄金宝箱往旁边一推，风鹰铠甲的3D水晶钥匙咔哒一声打开了锁！"
+          },
+          {
+                    "at": 464,
+                    "r": "c",
+                    "t": "哇！宝箱打开了！漫天都是亮晶晶的大珍珠，还有我的海底音乐盒！啦啦啦，我的美妙歌声回来啦！"
+          },
+          {
+                    "at": 480,
+                    "r": "h",
+                    "t": "点亮第四颗深海勋章！终极金色帝皇铠甲，闪耀海底！五位铠甲勇士和蓝鲸一家，还有大章鱼嘟嘟全变成好朋友啦！"
+          },
+          {
+                    "at": 493,
+                    "r": "b",
+                    "t": "对不起呀小蓝鲸泡泡，以后我不随便拿你的东西了，我用八条触手帮你敲贝壳打节拍，给你伴奏好不好？"
+          },
+          {
+                    "at": 506,
+                    "r": "c",
+                    "t": "太好啦八爪嘟嘟！有你敲贝壳，还有霓虹水母跳舞，这是海底最棒的音乐会！小勇士你也一起来听呀！"
+          },
+          {
+                    "at": 519,
+                    "r": "n",
+                    "t": "金宝箱源源不断地喷出七彩珍珠和立体海底烟花，一近一远地像在眼前轻轻绽放，把整片深海照得像童话宫殿。"
+          },
+          {
+                    "at": 532,
+                    "r": "h",
+                    "t": "小勇士太厉害了，最后三十秒睁大眼睛，盯紧正中央的金色帝皇铠甲，把最美的深海烟花收进眼睛里！"
+          },
+          {
+                    "at": 546,
+                    "r": "n",
+                    "t": "小丑鱼排成爱心的形状游过，大蓝鲸喷出高高的彩虹水柱，八爪嘟嘟挥舞着八条触手拼命给小勇士鼓掌！"
+          },
+          {
+                    "at": 560,
+                    "r": "c",
+                    "t": "谢谢你帮我找回歌声，眼力最棒的深海小船长！以后每天都要好好保护眼睛，我们下次海底见哦！"
+          },
+          {
+                    "at": 574,
+                    "r": "h",
+                    "t": "五颗深海勋章全部集齐！铠甲勇士深海寻宝大胜利！海底立体烟花总派对开始，耶！"
+          },
+          {
+                    "at": 588,
+                    "r": "n",
+                    "t": "今天十分钟的深海大冒险圆满结束啦，等画面停下，记得轻轻眨眨眼睛休息一下，小勇士超级棒！"
+          }
+];
+
     const VRAudio = {
       enabled: true,
       bgmTimer: null,
       step: 0,
       lastChapter: -1,
       lastEggIdx: -1,
-      lastMidIdx: -1,
-      finaleSpoken: false,
+      lastBeatIdx: -1,
+      lastSpeakAt: 0,
+      preferredVoice: null,
+      voicesReady: false,
+      initVoices() {
+        try {
+          if (!window.speechSynthesis) return;
+          const pick = () => {
+            const voices = window.speechSynthesis.getVoices() || [];
+            const zh = voices.filter(v => /zh|cmn|chinese/i.test(v.lang || '') || /Tingting|Meijia|Xiaoxiao|Yu-shu|Sinji|Chinese|中文/i.test(v.name || ''));
+            if (!zh.length) return;
+            const preferred = zh.find(v => /Tingting|Xiaoxiao|Xiaoyi|Yunjian|Meijia|Enhanced|Premium|Siri/i.test(v.name || ''))
+              || zh.find(v => /zh[-_]CN/i.test(v.lang || ''))
+              || zh[0];
+            this.preferredVoice = preferred || null;
+            this.voicesReady = true;
+          };
+          pick();
+          if (typeof window.speechSynthesis.onvoiceschanged !== 'undefined') {
+            window.speechSynthesis.onvoiceschanged = pick;
+          }
+        } catch (_) {}
+      },
       start(themeId) {
         this.stop();
+        this.initVoices();
         this.step = 0;
         this.lastChapter = -1;
         this.lastEggIdx = -1;
-        this.lastMidIdx = -1;
-        this.finaleSpoken = false;
+        this.lastBeatIdx = -1;
+        this.lastSpeakAt = 0;
         const meta = VR_THEME_META[themeId] || VR_THEME_META[1];
-        const intervalMs = meta.seaHeroStory ? 410 : 680;
+        const isStory = !!meta.seaHeroStory;
+        const intervalMs = isStory ? 410 : 680;
         this.bgmTimer = setInterval(() => {
           if (!this.enabled || !SoundFX.enabled) return;
           const f = meta.notes[this.step % meta.notes.length];
-          if (meta.seaHeroStory) {
-            this.playWaveNote(f, 0.27, 0.052, 'triangle');
+          const isSpeaking = !!(window.speechSynthesis && window.speechSynthesis.speaking);
+          const duck = isSpeaking ? 0.38 : 1.0;
+          if (isStory) {
+            this.playWaveNote(f, 0.26, 0.052 * duck, 'triangle');
             if (this.step % 2 === 0 && meta.bass) {
               const bf = meta.bass[Math.floor(this.step / 4) % meta.bass.length];
-              this.playWaveNote(bf, 0.34, 0.04, 'sine');
+              this.playWaveNote(bf, 0.33, 0.04 * duck, 'sine');
             }
           } else {
-            this.playSoftNote(f, 0.28, 0.032);
+            this.playSoftNote(f, 0.28, 0.032 * duck);
           }
           this.step++;
         }, intervalMs);
       },
       stop() {
         if (this.bgmTimer) { clearInterval(this.bgmTimer); this.bgmTimer = null; }
+        this.lastBeatIdx = -1;
+        this.lastSpeakAt = 0;
         try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (_) {}
       },
       playWaveNote(freq, dur, vol, type = 'sine') {
@@ -863,13 +1118,23 @@
         if (!this.enabled || !SoundFX.enabled) return;
         [523.3, 659.3, 784.0, 1046.5, 1318.5].forEach((f, i) => setTimeout(() => this.playWaveNote(f, 0.28, 0.075, 'triangle'), i * 85));
       },
-      speak(text) {
+      speak(text, role = 'n') {
         if (!this.enabled || !SoundFX.enabled) return;
         try {
           if (!window.speechSynthesis) return;
           window.speechSynthesis.cancel();
           const u = new SpeechSynthesisUtterance(text);
-          u.lang = 'zh-CN'; u.rate = 1.03; u.pitch = 1.15; u.volume = 0.88;
+          u.lang = 'zh-CN';
+          if (this.preferredVoice) u.voice = this.preferredVoice;
+          const profiles = {
+            n: { rate: 0.97, pitch: 1.10 },
+            c: { rate: 1.02, pitch: 1.24 },
+            h: { rate: 0.97, pitch: 0.95 },
+            b: { rate: 0.92, pitch: 0.84 }
+          };
+          const p = profiles[role] || profiles.n;
+          u.rate = p.rate; u.pitch = p.pitch; u.volume = 0.94;
+          this.lastSpeakAt = Date.now();
           window.speechSynthesis.speak(u);
         } catch (_) {}
       },
@@ -878,43 +1143,27 @@
         const ch = Math.min(4, Math.floor(t / 120));
         if (ch !== this.lastChapter) {
           this.lastChapter = ch;
-          if (meta.seaHeroStory) {
-            const storyChapters = [
-              '铠甲潜艇启动！红金火焰铠甲潜入神秘深海，听说海底藏着传说中的光影大宝箱，小勇士我们出发吧！',
-              '点亮第一颗深海勋章！哇，前方出现旋转的立体海洋水晶和发光水母，蓝色风鹰铠甲带我们穿越海底百叶窗！',
-              '点亮第二颗勋章！看呀，一只超级温柔的大蓝鲸游过来带路了！银白闪电铠甲护航，跟着蓝鲸找沉船！',
-              '点亮第三颗勋章！不好，一只调皮的机械大章鱼霸占了金宝箱！黑金大地铠甲登场，准备发射光影能量炮！',
-              '点亮第四颗勋章！大章鱼晕乎乎认输啦，宝箱打开喷出漫天珍珠！终极金色帝皇铠甲登场，深海庆典开始！'
-            ];
-            if (ch > 0) this.chimeStar();
-            this.speak(storyChapters[ch]);
-          } else {
+          if (ch > 0) this.chimeStar();
+          if (!meta.seaHeroStory) {
             if (ch === 0) {
               this.speak(`欢迎来到${meta.name}！仔细看前面，途中会出现${meta.egg}哦！`);
             } else {
-              this.chimeStar();
               this.speak(`太棒了，点亮第${ch}颗大星星！接下来是：${meta.chapters[ch]}！`);
             }
           }
         }
-        // Rich mid-chapter interactive story beats (timed away from egg windows)
         if (meta.seaHeroStory) {
-          const midPrompts = [
-            { at: 48, text: '潜艇正在深海呼吸变焦，一会儿游近一会儿游远！眼睛紧紧盯住驾驶舱里的火焰铠甲哦！' },
-            { at: 90, text: '海底气泡越冒越多啦，小勇士大声喊一句“潜艇加速”，帮火焰铠甲冲出珊瑚海沟！' },
-            { at: 170, text: '透过深海条纹看后面，旋转的立体水晶一会儿变大一会儿变小，你看到它浮出来了吗？' },
-            { at: 215, text: '风鹰铠甲穿过立体水晶阵啦！再看一会儿，大蓝鲸马上就要游过来接我们了！' },
-            { at: 290, text: '大蓝鲸在跟银白铠甲微笑呢！快大声喊一句“你好大蓝鲸”，谢谢它帮我们带路！' },
-            { at: 335, text: '海底雷达响起来啦，前面马上就要看到黄金大宝箱了，眼睛盯紧正中央哦！' },
-            { at: 410, text: '黑金铠甲蓄力完成！快盯住大章鱼，跟我一起大声喊：三、二、一，光影能量炮发射！' },
-            { at: 455, text: '打中啦！大章鱼头顶冒小星星啦，金宝箱正在喷出亮晶晶的大珍珠！' },
-            { at: 535, text: '终极金色帝皇铠甲举起海底宝石啦！最后三十秒，把眼睛睁大，迎接海底立体大烟花！' }
-          ];
-          for (let i = 0; i < midPrompts.length; i++) {
-            if (t >= midPrompts[i].at && t < midPrompts[i].at + 2.5 && this.lastMidIdx < i) {
-              this.lastMidIdx = i;
-              this.speak(midPrompts[i].text);
-              break;
+          const nextIdx = this.lastBeatIdx + 1;
+          if (nextIdx < VR_STORY_BEATS.length) {
+            const beat = VR_STORY_BEATS[nextIdx];
+            if (t >= beat.at) {
+              const speaking = !!(window.speechSynthesis && window.speechSynthesis.speaking);
+              const sinceLast = Date.now() - this.lastSpeakAt;
+              const overdue = (t - beat.at) >= 4.0;
+              if (!speaking || overdue || sinceLast > 12500) {
+                this.lastBeatIdx = nextIdx;
+                this.speak(beat.t, beat.r || 'n');
+              }
             }
           }
         }
@@ -923,26 +1172,9 @@
         if (t >= 18 && t < 570 && eggLocal >= 0 && eggLocal < 1.0 && eggCycle !== this.lastEggIdx) {
           this.lastEggIdx = eggCycle;
           this.chimeEgg();
-          if (meta.seaHeroStory) {
-            const eggLines = [
-              `海底雷达响啦！${meta.egg}飞出来了，快告诉爸爸妈妈这是第${eggCycle + 1}个！`,
-              `哇，闪闪发光的${meta.egg}游过来啦！小勇士，它在左边还是右边呀？`,
-              `第${eggCycle + 1}个${meta.egg}出现！快帮铠甲勇士喊一声“能量满格”！`,
-              `好眼力！${meta.egg}又亮起来啦，盯住它给海底铠甲充能！`
-            ];
-            if (eggCycle % 2 === 0 || eggCycle === 1) {
-              this.speak(eggLines[eggCycle % eggLines.length]);
-            }
-          } else if (eggCycle % 2 === 0) {
+          if (!meta.seaHeroStory && eggCycle % 2 === 0) {
             this.speak(`哇，${meta.egg}出现啦！快告诉爸爸妈妈你看到第${eggCycle + 1}个啦！`);
           }
-        }
-        if (t >= 575 && !this.finaleSpoken) {
-          this.finaleSpoken = true;
-          this.chimeStar();
-          this.speak(meta.seaHeroStory
-            ? '五颗深海勋章全部集齐！铠甲勇士深海寻宝大胜利，海底立体烟花大派对开始！'
-            : '集齐五颗大星星啦！立体烟花大派对开始！');
         }
       }
     };

@@ -765,41 +765,295 @@
       }
     });
 
+    const VR_STORY_BEATS = [
+          {
+                    "at": 1,
+                    "r": "n",
+                    "t": "欢迎登上星际光影号！今晚银河系出了一件大事，有一颗爱打喷嚏的小星星，名叫糖豆，它一连打了三个大喷嚏！"
+          },
+          {
+                    "at": 14,
+                    "r": "c",
+                    "t": "阿嚏！阿嚏！阿嚏！哎呀不好啦，我把银河系的彩虹颜色全都打散啦，我好害羞，先躲进太空虫洞里啦！"
+          },
+          {
+                    "at": 27,
+                    "r": "h",
+                    "t": "别怕糖豆！红金火焰铠甲，合体！小勇士，快把眼睛盯紧屏幕正中央的火焰铠甲，我们开飞船钻进虫洞找它！"
+          },
+          {
+                    "at": 40,
+                    "r": "n",
+                    "t": "哇，虫洞像一条会旋转的彩色光影隧道，一圈又一圈把飞船吸了进去，飞船周围还亮起了闪闪的护盾！"
+          },
+          {
+                    "at": 53,
+                    "r": "h",
+                    "t": "雷达滴滴响啦！前面飘过来一串亮晶晶的小光点，那是糖豆打喷嚏掉下来的星尘脚印，我们顺着脚印追！"
+          },
+          {
+                    "at": 66,
+                    "r": "n",
+                    "t": "小勇士，你仔细看看中间的飞船护盾亮不亮呀？如果护盾亮晶晶的，就大声告诉爸爸妈妈说：护盾满格啦！"
+          },
+          {
+                    "at": 79,
+                    "r": "n",
+                    "t": "火焰铠甲悄悄按下了加速按钮，轰隆隆，光影飞船像一颗红色小流星，嗖的一下甩开了虫洞里的小漩涡！"
+          },
+          {
+                    "at": 92,
+                    "r": "c",
+                    "t": "喂，火焰铠甲，前面有好多好多旋转的彩虹圈圈，我刚才打喷嚏，把红色和黄色的颜料豆豆都粘在上面啦！"
+          },
+          {
+                    "at": 105,
+                    "r": "h",
+                    "t": "收到！小勇士抓稳扶手，虫洞第一关马上冲过去了！准备召唤蓝色疾风铠甲，一起去彩虹星环捡颜色豆！"
+          },
+          {
+                    "at": 120,
+                    "r": "h",
+                    "t": "点亮第一颗星际勋章！蓝色疾风铠甲，风速合体！哇，前面就是会唱歌、还会转圈圈的彩虹能量星环！"
+          },
+          {
+                    "at": 133,
+                    "r": "n",
+                    "t": "彩虹星环像一座巨大的太空摩天轮，一圈红、一圈黄、一圈蓝，正慢悠悠地挡在飞船正前方呢。"
+          },
+          {
+                    "at": 146,
+                    "r": "c",
+                    "t": "嘻嘻，想从我身上飞过去呀？先回答一个超级简单的小问题：香蕉和太阳是什么颜色的呀？快大声说出来！"
+          },
+          {
+                    "at": 159,
+                    "r": "h",
+                    "t": "哈哈，当然是金灿灿的黄色啦！答对咯！看，疾风铠甲像蓝色小燕子一样，嗖的一声穿过第一道彩虹环！"
+          },
+          {
+                    "at": 172,
+                    "r": "n",
+                    "t": "哎呀，有一颗圆滚滚的黄色颜料豆，正躲在星环最中间一闪一闪的，像在跟小勇士玩捉迷藏呢！"
+          },
+          {
+                    "at": 185,
+                    "r": "h",
+                    "t": "疾风铠甲伸出能量小磁铁，哔哔哔，吸回来啦！黄色颜料豆回到能量瓶里，飞船的翅膀瞬间变得更亮了！"
+          },
+          {
+                    "at": 198,
+                    "r": "n",
+                    "t": "小勇士，你数一数眼前的彩虹星环里，能看到几种颜色呀？眼睛轻轻盯住正中央，慢慢说给爸爸妈妈听。"
+          },
+          {
+                    "at": 211,
+                    "r": "c",
+                    "t": "呜呜，太棒啦！你们已经帮我捡回两颗颜色豆了！可是最调皮的蓝色颜料豆，滚到前面那颗大土星旁边去啦！"
+          },
+          {
+                    "at": 224,
+                    "r": "h",
+                    "t": "别着急糖豆，蓝色疾风铠甲带你全速冲出星环！下一站，银白闪电铠甲要登场去拜访大土星咯！"
+          },
+          {
+                    "at": 240,
+                    "r": "h",
+                    "t": "点亮第二颗星际勋章！银白闪电铠甲，光速出击！看呀，前方出现了一颗戴着大草帽的发光大土星！"
+          },
+          {
+                    "at": 253,
+                    "r": "n",
+                    "t": "就在土星圆滚滚的星环旁边，停着一艘绿油油的小飞碟，正咔嚓咔嚓地对着土星环流口水呢。"
+          },
+          {
+                    "at": 266,
+                    "r": "c",
+                    "t": "唔，我叫咕噜！我飞了好远好远，肚子饿得咕咕叫，这个土星环看起来好像一个超级大的奶油甜甜圈呀！"
+          },
+          {
+                    "at": 279,
+                    "r": "n",
+                    "t": "哈哈，银白闪电铠甲差点笑出声来，赶紧提醒小飞碟：咕噜咕噜，那可不能咬，那是石头和冰块做的土星环！"
+          },
+          {
+                    "at": 292,
+                    "r": "c",
+                    "t": "啊，难怪硌得我天线都歪啦！对了，刚才有一颗蓝汪汪的颜料豆滚过来，我还以为是蓝莓糖，帮你们收起来啦！"
+          },
+          {
+                    "at": 305,
+                    "r": "h",
+                    "t": "太感谢你啦小飞碟咕噜！小勇士，快大声喊一句：谢谢你小飞碟！把铠甲的礼貌能量传给它吧！"
+          },
+          {
+                    "at": 318,
+                    "r": "n",
+                    "t": "咕噜开心极了，把小飞碟的彩色灯一闪一闪地眨起来，还把亮晶晶的蓝色颜料豆轻轻放进了银白铠甲手里。"
+          },
+          {
+                    "at": 331,
+                    "r": "c",
+                    "t": "对了铠甲勇士，我刚才还看见一颗害羞的小星星，咻的一下躲进了前面的流星雨滑梯里，还一直打喷嚏呢！"
+          },
+          {
+                    "at": 344,
+                    "r": "h",
+                    "t": "那一定是糖豆！谢谢你的重要情报！小勇士做好准备，前方流星雨超级壮观，我们要召唤黑金大地铠甲护航！"
+          },
+          {
+                    "at": 360,
+                    "r": "h",
+                    "t": "点亮第三颗星际勋章！黑金大地铠甲，金刚护盾展开！哇，数不清的流星像金色小雨点一样迎面飞过来了！"
+          },
+          {
+                    "at": 373,
+                    "r": "n",
+                    "t": "别担心，黑金大地铠甲的护盾像一把超级结实的光影大伞，小流星啪嗒啪嗒撞在上面，全都变成了漂亮的火花！"
+          },
+          {
+                    "at": 386,
+                    "r": "h",
+                    "t": "雷达锁定糖豆的位置啦！它正躲在流星雨最深处的一朵小星云后面，露出一只亮晶晶的小眼睛偷偷看我们呢！"
+          },
+          {
+                    "at": 399,
+                    "r": "c",
+                    "t": "阿嚏！我……我把银河系的颜色弄乱了，星星小伙伴们会不会生我的气，以后都不跟我一起玩了呀？"
+          },
+          {
+                    "at": 412,
+                    "r": "n",
+                    "t": "黑金大地铠甲温柔地停下飞船说：傻糖豆，大家才不会怪你呢，小勇士和我们一路追过来，把颜色豆全都找回来啦！"
+          },
+          {
+                    "at": 425,
+                    "r": "h",
+                    "t": "小勇士，我们一起给害羞的糖豆加油好不好？眼睛盯紧正中央，大声倒数：三、二、一，糖豆快出来吧！"
+          },
+          {
+                    "at": 438,
+                    "r": "c",
+                    "t": "哇，听见小勇士这么暖心的声音，我一点也不害怕啦！我跳出来咯，咱们一起把彩虹放回银河系吧！"
+          },
+          {
+                    "at": 451,
+                    "r": "n",
+                    "t": "糖豆开心地跳到光影飞船的船头上，身上的小星星光芒越来越亮，连周围的流星雨都放慢了脚步给它鼓掌。"
+          },
+          {
+                    "at": 464,
+                    "r": "h",
+                    "t": "黑金护盾能量百分百！我们冲出流星雨啦！现在，请五位铠甲合体，迎接终极金色帝皇铠甲登场！"
+          },
+          {
+                    "at": 480,
+                    "r": "h",
+                    "t": "点亮第四颗星际勋章！终极金色帝皇铠甲，荣耀合体！红黄蓝三颗颜料豆飞上天空，哗啦一下铺开一条超级大彩虹！"
+          },
+          {
+                    "at": 493,
+                    "r": "n",
+                    "t": "哇，整个银河系瞬间又变得五彩缤纷啦！小飞碟咕噜开着飞船赶过来，土星也摇晃着大草帽放起了星星礼花！"
+          },
+          {
+                    "at": 506,
+                    "r": "c",
+                    "t": "嘻嘻，我再也不怕打喷嚏啦！谢谢小勇士一直睁大眼睛陪着我们，你真是银河系眼力最棒的超级小队长！"
+          },
+          {
+                    "at": 519,
+                    "r": "n",
+                    "t": "帝皇铠甲举起金色光剑，在星空正中央画了一个大大的爱心，一朵又一朵立体大烟花在左右眼前同时绽放！"
+          },
+          {
+                    "at": 532,
+                    "r": "h",
+                    "t": "小勇士太厉害了，坚持到了最后冲刺！眼睛轻轻跟着正中央的金色烟花看，看看哪一朵烟花开得最圆最大！"
+          },
+          {
+                    "at": 546,
+                    "r": "n",
+                    "t": "红色烟花像小太阳，蓝色烟花像蓝宝石，金色烟花像数不清的小星星雨，全都落进了小勇士的勋章盒里。"
+          },
+          {
+                    "at": 560,
+                    "r": "c",
+                    "t": "小勇士，今天的太空大冒险太好玩啦！下一次我们还要一起去更神奇的世界探险哦，拉钩上吊一百年不许变！"
+          },
+          {
+                    "at": 574,
+                    "r": "h",
+                    "t": "五颗星际勋章全部集齐！光影铠甲大胜利！立体烟花总派对开始，给最棒的小勇士鼓掌欢呼吧！"
+          },
+          {
+                    "at": 588,
+                    "r": "n",
+                    "t": "今天十分钟的太空故事圆满完成啦，等画面结束，记得摘下眼镜让眼睛轻松眨一眨，你真棒！"
+          }
+];
+
     const VRAudio = {
       enabled: true,
       bgmTimer: null,
       step: 0,
       lastChapter: -1,
       lastEggIdx: -1,
-      lastMidIdx: -1,
-      finaleSpoken: false,
+      lastBeatIdx: -1,
+      lastSpeakAt: 0,
+      preferredVoice: null,
+      voicesReady: false,
+      initVoices() {
+        try {
+          if (!window.speechSynthesis) return;
+          const pick = () => {
+            const voices = window.speechSynthesis.getVoices() || [];
+            const zh = voices.filter(v => /zh|cmn|chinese/i.test(v.lang || '') || /Tingting|Meijia|Xiaoxiao|Yu-shu|Sinji|Chinese|中文/i.test(v.name || ''));
+            if (!zh.length) return;
+            const preferred = zh.find(v => /Tingting|Xiaoxiao|Xiaoyi|Yunjian|Meijia|Enhanced|Premium|Siri/i.test(v.name || ''))
+              || zh.find(v => /zh[-_]CN/i.test(v.lang || ''))
+              || zh[0];
+            this.preferredVoice = preferred || null;
+            this.voicesReady = true;
+          };
+          pick();
+          if (typeof window.speechSynthesis.onvoiceschanged !== 'undefined') {
+            window.speechSynthesis.onvoiceschanged = pick;
+          }
+        } catch (_) {}
+      },
       start(themeId) {
         this.stop();
+        this.initVoices();
         this.step = 0;
         this.lastChapter = -1;
         this.lastEggIdx = -1;
-        this.lastMidIdx = -1;
-        this.finaleSpoken = false;
+        this.lastBeatIdx = -1;
+        this.lastSpeakAt = 0;
         const meta = VR_THEME_META[themeId] || VR_THEME_META[1];
-        const intervalMs = meta.heroMode ? 390 : 680;
+        const isStory = !!meta.heroMode;
+        const intervalMs = isStory ? 390 : 680;
         this.bgmTimer = setInterval(() => {
           if (!this.enabled || !SoundFX.enabled) return;
           const f = meta.notes[this.step % meta.notes.length];
-          if (meta.heroMode) {
-            // Energetic heroic synth march (triangle lead + warm bass pulse)
-            this.playWaveNote(f, 0.25, 0.055, 'triangle');
+          const isSpeaking = !!(window.speechSynthesis && window.speechSynthesis.speaking);
+          const duck = isSpeaking ? 0.38 : 1.0;
+          if (isStory) {
+            this.playWaveNote(f, 0.26, 0.055 * duck, 'triangle');
             if (this.step % 2 === 0 && meta.bass) {
               const bf = meta.bass[Math.floor(this.step / 4) % meta.bass.length];
-              this.playWaveNote(bf, 0.32, 0.042, 'sine');
+              this.playWaveNote(bf, 0.33, 0.042 * duck, 'sine');
             }
           } else {
-            this.playSoftNote(f, 0.28, 0.032);
+            this.playSoftNote(f, 0.28, 0.032 * duck);
           }
           this.step++;
         }, intervalMs);
       },
       stop() {
         if (this.bgmTimer) { clearInterval(this.bgmTimer); this.bgmTimer = null; }
+        this.lastBeatIdx = -1;
+        this.lastSpeakAt = 0;
         try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (_) {}
       },
       playWaveNote(freq, dur, vol, type = 'sine') {
@@ -821,19 +1075,29 @@
       },
       chimeEgg() {
         if (!this.enabled || !SoundFX.enabled) return;
-        [659.3, 784.0, 1046.5].forEach((f, i) => setTimeout(() => this.playWaveNote(f, 0.22, 0.065, 'triangle'), i * 75));
+        [659.3, 784.0, 1046.5].forEach((f, i) => setTimeout(() => this.playWaveNote(f, 0.22, 0.068, 'triangle'), i * 75));
       },
       chimeStar() {
         if (!this.enabled || !SoundFX.enabled) return;
-        [523.3, 659.3, 784.0, 1046.5, 1318.5].forEach((f, i) => setTimeout(() => this.playWaveNote(f, 0.28, 0.072, 'triangle'), i * 85));
+        [523.3, 659.3, 784.0, 1046.5, 1318.5].forEach((f, i) => setTimeout(() => this.playWaveNote(f, 0.28, 0.075, 'triangle'), i * 85));
       },
-      speak(text) {
+      speak(text, role = 'n') {
         if (!this.enabled || !SoundFX.enabled) return;
         try {
           if (!window.speechSynthesis) return;
           window.speechSynthesis.cancel();
           const u = new SpeechSynthesisUtterance(text);
-          u.lang = 'zh-CN'; u.rate = 1.03; u.pitch = 1.15; u.volume = 0.88;
+          u.lang = 'zh-CN';
+          if (this.preferredVoice) u.voice = this.preferredVoice;
+          const profiles = {
+            n: { rate: 0.97, pitch: 1.10 },
+            c: { rate: 1.02, pitch: 1.24 },
+            h: { rate: 0.97, pitch: 0.95 },
+            b: { rate: 0.92, pitch: 0.84 }
+          };
+          const p = profiles[role] || profiles.n;
+          u.rate = p.rate; u.pitch = p.pitch; u.volume = 0.94;
+          this.lastSpeakAt = Date.now();
           window.speechSynthesis.speak(u);
         } catch (_) {}
       },
@@ -842,39 +1106,27 @@
         const ch = Math.min(4, Math.floor(t / 120));
         if (ch !== this.lastChapter) {
           this.lastChapter = ch;
-          if (meta.heroMode) {
-            const heroChapters = [
-              '红金火焰铠甲，合体！小勇士准备出发，眼睛盯紧中间的火焰铠甲，穿越太空虫洞！',
-              '太棒了，点亮第一颗勋章！蓝色疾风铠甲登场，一起穿越彩虹能量星环！',
-              '点亮第二颗勋章！银白闪电铠甲出击，前方发现发光大土星和外星小飞碟！',
-              '点亮第三颗勋章！黑金大地铠甲开启光影护盾，流星雨全速冲刺！',
-              '点亮第四颗勋章！终极金色帝皇铠甲合体登场，英雄胜利烟花派对马上开始！'
-            ];
-            if (ch > 0) this.chimeStar();
-            this.speak(heroChapters[ch]);
-          } else {
+          if (ch > 0) this.chimeStar();
+          if (!meta.heroMode) {
             if (ch === 0) {
               this.speak(`欢迎来到${meta.name}！仔细看前面，途中会出现${meta.egg}哦！`);
             } else {
-              this.chimeStar();
               this.speak(`太棒了，点亮第${ch}颗大星星！接下来是：${meta.chapters[ch]}！`);
             }
           }
         }
-        // Mid-chapter interactive voice quests for heroMode (timed away from egg windows)
         if (meta.heroMode) {
-          const midPrompts = [
-            { at: 72, text: '能量雷达启动啦！快看看中间飞船的光影护盾亮不亮，亮的话大声说“亮啦”！' },
-            { at: 192, text: '彩虹能量环转起来啦！小勇士，你看到彩虹里有几种颜色呀？说给爸爸妈妈听听！' },
-            { at: 312, text: '外星小飞碟在跟我们招手呢！大声喊一句“你好小飞碟”，给铠甲充能吧！' },
-            { at: 432, text: '光影护盾能量快满啦！眼睛紧紧盯住中间飞船，一起倒数：三、二、一，冲呀！' },
-            { at: 535, text: '小勇士太厉害了，最后三十秒，把眼睛睁得大大的，准备迎接胜利大烟花！' }
-          ];
-          for (let i = 0; i < midPrompts.length; i++) {
-            if (t >= midPrompts[i].at && t < midPrompts[i].at + 2.5 && this.lastMidIdx < i) {
-              this.lastMidIdx = i;
-              this.speak(midPrompts[i].text);
-              break;
+          const nextIdx = this.lastBeatIdx + 1;
+          if (nextIdx < VR_STORY_BEATS.length) {
+            const beat = VR_STORY_BEATS[nextIdx];
+            if (t >= beat.at) {
+              const speaking = !!(window.speechSynthesis && window.speechSynthesis.speaking);
+              const sinceLast = Date.now() - this.lastSpeakAt;
+              const overdue = (t - beat.at) >= 4.0;
+              if (!speaking || overdue || sinceLast > 12500) {
+                this.lastBeatIdx = nextIdx;
+                this.speak(beat.t, beat.r || 'n');
+              }
             }
           }
         }
@@ -883,26 +1135,9 @@
         if (t >= 18 && t < 570 && eggLocal >= 0 && eggLocal < 1.0 && eggCycle !== this.lastEggIdx) {
           this.lastEggIdx = eggCycle;
           this.chimeEgg();
-          if (meta.heroMode) {
-            const eggLines = [
-              `雷达发现${meta.egg}！快大声告诉爸爸妈妈，你看到第${eggCycle + 1}个啦！`,
-              `哇，${meta.egg}闪闪发光飞过来了！小勇士，它在铠甲勇士左边还是右边呀？`,
-              `第${eggCycle + 1}个${meta.egg}出现！快喊一声“合体能量满格”！`,
-              `超级眼力！${meta.egg}又飞出来啦，盯住它给铠甲勇士充满能量！`
-            ];
-            if (eggCycle % 2 === 0 || eggCycle === 1) {
-              this.speak(eggLines[eggCycle % eggLines.length]);
-            }
-          } else if (eggCycle % 2 === 0) {
+          if (!meta.heroMode && eggCycle % 2 === 0) {
             this.speak(`哇，${meta.egg}出现啦！快告诉爸爸妈妈你看到第${eggCycle + 1}个啦！`);
           }
-        }
-        if (t >= 575 && !this.finaleSpoken) {
-          this.finaleSpoken = true;
-          this.chimeStar();
-          this.speak(meta.heroMode
-            ? '五颗星际勋章全部集齐！光影铠甲大胜利，立体烟花大派对开始！'
-            : '集齐五颗大星星啦！立体烟花大派对开始！');
         }
       }
     };

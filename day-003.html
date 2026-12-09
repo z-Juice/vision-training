@@ -766,40 +766,295 @@
       }
     });
 
+    const VR_STORY_BEATS = [
+          {
+                    "at": 1,
+                    "r": "n",
+                    "t": "呜呜，咔嚓咔嚓！欢迎登上铠甲时空小火车！今天我们要开进神秘的恐龙山谷，可刚出发就收到了紧急广播！"
+          },
+          {
+                    "at": 14,
+                    "r": "b",
+                    "t": "喂喂，我是恐龙谷的霸王龙阿猛！我的一颗会发光的宝贝恐龙蛋，刚才像皮球一样骨碌碌滚进大雾里不见啦！"
+          },
+          {
+                    "at": 27,
+                    "r": "h",
+                    "t": "阿猛别着急！红金火焰铠甲，列车全速出发！小勇士，眼睛盯紧正中央的小火车，我们马上钻进双旋涡时空隧道！"
+          },
+          {
+                    "at": 40,
+                    "r": "n",
+                    "t": "哇，你快看左右眼前的黑白双旋涡，滴溜溜地转起来啦！而且每隔三秒，山谷里的白雾就会在左右眼轮流散开！"
+          },
+          {
+                    "at": 53,
+                    "r": "h",
+                    "t": "小勇士别眨太快哦，这阵神奇的清风能帮两只眼睛一起看清大雾后面的秘密！看看火车烟囱冒出什么颜色的烟圈？"
+          },
+          {
+                    "at": 66,
+                    "r": "n",
+                    "t": "小火车跑得可快啦，铁轨哐当哐当唱着歌，火焰铠甲在车头打开超级探照灯，在双旋涡里仔细搜寻恐龙蛋的影子。"
+          },
+          {
+                    "at": 79,
+                    "r": "h",
+                    "t": "嘀嘀！探照灯照到铁轨旁边有一排圆滚滚的滚痕，还留着一点点金色的蛋壳星光，说明恐龙蛋往山谷里滚去了！"
+          },
+          {
+                    "at": 92,
+                    "r": "n",
+                    "t": "隧道出口越来越亮啦！小勇士，大声帮火焰铠甲喊一句：呜呜加速，冲出时空隧道！"
+          },
+          {
+                    "at": 105,
+                    "r": "h",
+                    "t": "好嘞，能量满格！小火车嗖的一声钻出双旋涡，前面就是白雾飘飘的恐龙大山谷，蓝色风鹰铠甲准备接班！"
+          },
+          {
+                    "at": 120,
+                    "r": "h",
+                    "t": "点亮第一颗恐龙勋章！蓝色风鹰铠甲登场！哇，恐龙谷里飘着一层层白雾，看我用清风能量一阵阵吹散它！"
+          },
+          {
+                    "at": 133,
+                    "r": "n",
+                    "t": "呼啦一下，白雾刚刚散开，一只脖子长得像大滑梯一样的绿色长颈龙，正悠闲地嚼着树顶最嫩的小叶子呢。"
+          },
+          {
+                    "at": 146,
+                    "r": "c",
+                    "t": "嘎吱嘎吱，呀，是铠甲小火车来啦！你们是在找一颗一闪一闪、还会像皮球一样蹦蹦跳跳的小恐龙蛋吗？"
+          },
+          {
+                    "at": 159,
+                    "r": "h",
+                    "t": "对呀对呀，长颈龙先生！小勇士，快大声喊一句：你好长颈龙，谢谢你告诉我们线索！"
+          },
+          {
+                    "at": 172,
+                    "r": "c",
+                    "t": "不客气不客气！我脖子长，站得比大树还高，刚才亲眼看见那颗调皮的蛋，一路滚着去追天上的大热气球啦！"
+          },
+          {
+                    "at": 185,
+                    "r": "n",
+                    "t": "真的耶！风鹰铠甲抬头一看，天上正飘着红黄相间的大热气球，小勇士快告诉爸爸妈妈，热气球在左边还是右边？"
+          },
+          {
+                    "at": 198,
+                    "r": "h",
+                    "t": "白雾又飘过来一阵，风鹰铠甲立刻挥动蓝色羽翼，三秒钟就把迷雾清得干干净净，顺着热气球的方向继续追踪！"
+          },
+          {
+                    "at": 211,
+                    "r": "c",
+                    "t": "对了，热气球下面就是爱吹泡泡的彩虹小火山，那颗恐龙蛋滚到火山脚下，被一阵泡泡雨给藏起来咯！"
+          },
+          {
+                    "at": 224,
+                    "r": "h",
+                    "t": "太关键的情报啦！跟长颈龙挥挥手说再见，银白闪电铠甲马上带我们开进快乐的彩虹火山谷！"
+          },
+          {
+                    "at": 240,
+                    "r": "h",
+                    "t": "点亮第二颗恐龙勋章！银白闪电铠甲接管列车！前面那座圆滚滚的小山，就是每天都开开心心的彩虹小火山！"
+          },
+          {
+                    "at": 253,
+                    "r": "n",
+                    "t": "这座小火山一点也不可怕，它不喷火，专门喷五颜六色的大泡泡！只要一有人夸它可爱，它就咕嘟咕嘟打泡泡嗝！"
+          },
+          {
+                    "at": 266,
+                    "r": "c",
+                    "t": "咕嘟咕嘟，嗝！哎呀，刚才有颗亮晶晶的大圆蛋滚到我脚边，蹭得我好痒，我一连打了五个彩虹大泡泡嗝！"
+          },
+          {
+                    "at": 279,
+                    "r": "n",
+                    "t": "哇，漫天都是红橙黄绿蓝的彩色大泡泡，把银白铠甲的小火车都包围啦，每三秒交替闪过一阵清晰的光影环！"
+          },
+          {
+                    "at": 292,
+                    "r": "h",
+                    "t": "小勇士，睁大眼睛盯住银白铠甲和彩色大泡泡，帮我们找找看，那颗发光的恐龙蛋是不是混在泡泡里面啦？"
+          },
+          {
+                    "at": 305,
+                    "r": "c",
+                    "t": "嘻嘻，不在天上啦！它刚刚顺着我旁边那条彩虹小斜坡，骨碌碌滚到前面铁轨的草丛里去打盹儿啦！"
+          },
+          {
+                    "at": 318,
+                    "r": "n",
+                    "t": "银白铠甲忍不住竖起大拇指：谢谢你小火山咕嘟！小火山害羞得脸一红，又咕嘟咕嘟喷出一串爱心形状的泡泡！"
+          },
+          {
+                    "at": 331,
+                    "r": "h",
+                    "t": "呜呜，列车穿过火山谷！可是前方雷达突然滴滴警报，铁轨正中间站着一个气鼓鼓的大身影，把路拦住啦！"
+          },
+          {
+                    "at": 344,
+                    "r": "n",
+                    "t": "呀，是丢失了蛋宝宝的霸王龙阿猛！它急得直跺脚，接下来赶紧请沉着冷静的黑金大地铠甲登场安抚它！"
+          },
+          {
+                    "at": 360,
+                    "r": "h",
+                    "t": "点亮第三颗恐龙勋章！黑金大地铠甲登场！哇，小霸王龙阿猛站在铁轨前面，大嘴巴张得圆圆的，急得都快哭鼻子啦！"
+          },
+          {
+                    "at": 373,
+                    "r": "b",
+                    "t": "呜呜，我找遍了整个山谷都没找到我的宝贝蛋！它平时最怕黑了，要是迷路了可怎么办呀，呜呜呜……"
+          },
+          {
+                    "at": 386,
+                    "r": "n",
+                    "t": "原来霸王龙一点也不凶，它只是一位超级疼爱宝宝的好爸爸呀！黑金大地铠甲轻轻拍了拍它的肩膀安慰它。"
+          },
+          {
+                    "at": 399,
+                    "r": "h",
+                    "t": "阿猛别哭！我用彩虹光影音波帮你扫描一下周围的大雾和草丛，一定能听见恐龙蛋宝宝的心跳声！"
+          },
+          {
+                    "at": 412,
+                    "r": "h",
+                    "t": "小勇士，眼睛盯紧正中央的小霸王龙，跟我一起大声喊：三、二、一，彩虹寻蛋音波，发射！"
+          },
+          {
+                    "at": 425,
+                    "r": "n",
+                    "t": "嗡的一声，一道温柔的七彩音波穿过了山谷迷雾！突然，铁轨旁边的草丛里传来了“咚咚、咚咚”的声音！"
+          },
+          {
+                    "at": 438,
+                    "r": "c",
+                    "t": "爸爸！爸爸我在这里呀！我刚才追大热气球跑累了，在草丛里睡了一小觉，听到小勇士的声音就醒过来啦！"
+          },
+          {
+                    "at": 451,
+                    "r": "b",
+                    "t": "太好啦太好啦！我的宝贝发光蛋回来啦！阿猛头顶冒出好多开心的小星星和小爱心，高兴得在铁轨旁转圈圈！"
+          },
+          {
+                    "at": 464,
+                    "r": "h",
+                    "t": "阿猛让开铁轨，还自告奋勇要当铠甲列车的小保安呢！现在，终极金色帝皇铠甲降临恐龙谷，庆祝大团圆！"
+          },
+          {
+                    "at": 480,
+                    "r": "h",
+                    "t": "点亮第四颗恐龙勋章！终极金色帝皇铠甲，荣耀登场！恐龙山谷的迷雾完全散开，盛大的烟花庆典正式开始啦！"
+          },
+          {
+                    "at": 493,
+                    "r": "n",
+                    "t": "长颈龙脖子长戴着小花环赶过来，彩虹小火山咕嘟一路吹着彩色泡泡，霸王龙阿猛怀里稳稳抱着发光恐龙蛋！"
+          },
+          {
+                    "at": 506,
+                    "r": "b",
+                    "t": "谢谢你，眼力最厉害的小勇士！要不是你一路睁大眼睛帮铠甲勇士找线索，我都不知道什么时候才能找到宝宝呢！"
+          },
+          {
+                    "at": 519,
+                    "r": "c",
+                    "t": "滴溜溜！等我破壳变成小恐龙，我也要像小勇士一样勇敢，每天认真看清楚这个漂亮的大世界！"
+          },
+          {
+                    "at": 532,
+                    "r": "h",
+                    "t": "小勇士太棒啦，坚持到了最后三十秒！把眼睛睁得大大的，跟着正中央的金色帝皇铠甲欣赏恐龙谷立体大烟花！"
+          },
+          {
+                    "at": 546,
+                    "r": "n",
+                    "t": "一朵朵金色和彩虹色的烟花在恐龙谷夜空绽放，小火车鸣响欢快的汽笛，所有恐龙伙伴都在为你拍手欢呼！"
+          },
+          {
+                    "at": 560,
+                    "r": "c",
+                    "t": "小勇士，今天的恐龙谷寻蛋故事好不好听呀？明天还有更好玩的新冒险在等着你，我们明天不见不散哦！"
+          },
+          {
+                    "at": 574,
+                    "r": "h",
+                    "t": "五颗恐龙勋章全部集齐！铠甲勇士恐龙谷大胜利！立体烟花总派对开始，小勇士你最棒！"
+          },
+          {
+                    "at": 588,
+                    "r": "n",
+                    "t": "今天十分钟的恐龙谷探险圆满完成啦，等倒计时结束，记得摘下眼镜望望远处放松一下眼睛哦！"
+          }
+];
+
     const VRAudio = {
       enabled: true,
       bgmTimer: null,
       step: 0,
       lastChapter: -1,
       lastEggIdx: -1,
-      lastMidIdx: -1,
-      finaleSpoken: false,
+      lastBeatIdx: -1,
+      lastSpeakAt: 0,
+      preferredVoice: null,
+      voicesReady: false,
+      initVoices() {
+        try {
+          if (!window.speechSynthesis) return;
+          const pick = () => {
+            const voices = window.speechSynthesis.getVoices() || [];
+            const zh = voices.filter(v => /zh|cmn|chinese/i.test(v.lang || '') || /Tingting|Meijia|Xiaoxiao|Yu-shu|Sinji|Chinese|中文/i.test(v.name || ''));
+            if (!zh.length) return;
+            const preferred = zh.find(v => /Tingting|Xiaoxiao|Xiaoyi|Yunjian|Meijia|Enhanced|Premium|Siri/i.test(v.name || ''))
+              || zh.find(v => /zh[-_]CN/i.test(v.lang || ''))
+              || zh[0];
+            this.preferredVoice = preferred || null;
+            this.voicesReady = true;
+          };
+          pick();
+          if (typeof window.speechSynthesis.onvoiceschanged !== 'undefined') {
+            window.speechSynthesis.onvoiceschanged = pick;
+          }
+        } catch (_) {}
+      },
       start(themeId) {
         this.stop();
+        this.initVoices();
         this.step = 0;
         this.lastChapter = -1;
         this.lastEggIdx = -1;
-        this.lastMidIdx = -1;
-        this.finaleSpoken = false;
+        this.lastBeatIdx = -1;
+        this.lastSpeakAt = 0;
         const meta = VR_THEME_META[themeId] || VR_THEME_META[1];
-        const intervalMs = meta.dinoHeroStory ? 395 : 680;
+        const isStory = !!meta.dinoHeroStory;
+        const intervalMs = isStory ? 395 : 680;
         this.bgmTimer = setInterval(() => {
           if (!this.enabled || !SoundFX.enabled) return;
           const f = meta.notes[this.step % meta.notes.length];
-          if (meta.dinoHeroStory) {
-            this.playWaveNote(f, 0.25, 0.052, 'triangle');
+          const isSpeaking = !!(window.speechSynthesis && window.speechSynthesis.speaking);
+          const duck = isSpeaking ? 0.38 : 1.0;
+          if (isStory) {
+            this.playWaveNote(f, 0.26, 0.052 * duck, 'triangle');
             if (this.step % 2 === 0 && meta.bass) {
               const bf = meta.bass[Math.floor(this.step / 4) % meta.bass.length];
-              this.playWaveNote(bf, 0.32, 0.04, 'sine');
+              this.playWaveNote(bf, 0.33, 0.04 * duck, 'sine');
             }
           } else {
-            this.playSoftNote(f, 0.28, 0.032);
+            this.playSoftNote(f, 0.28, 0.032 * duck);
           }
           this.step++;
         }, intervalMs);
       },
       stop() {
         if (this.bgmTimer) { clearInterval(this.bgmTimer); this.bgmTimer = null; }
+        this.lastBeatIdx = -1;
+        this.lastSpeakAt = 0;
         try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (_) {}
       },
       playWaveNote(freq, dur, vol, type = 'sine') {
@@ -827,13 +1082,23 @@
         if (!this.enabled || !SoundFX.enabled) return;
         [523.3, 659.3, 784.0, 1046.5, 1318.5].forEach((f, i) => setTimeout(() => this.playWaveNote(f, 0.28, 0.075, 'triangle'), i * 85));
       },
-      speak(text) {
+      speak(text, role = 'n') {
         if (!this.enabled || !SoundFX.enabled) return;
         try {
           if (!window.speechSynthesis) return;
           window.speechSynthesis.cancel();
           const u = new SpeechSynthesisUtterance(text);
-          u.lang = 'zh-CN'; u.rate = 1.03; u.pitch = 1.15; u.volume = 0.88;
+          u.lang = 'zh-CN';
+          if (this.preferredVoice) u.voice = this.preferredVoice;
+          const profiles = {
+            n: { rate: 0.97, pitch: 1.10 },
+            c: { rate: 1.02, pitch: 1.24 },
+            h: { rate: 0.97, pitch: 0.95 },
+            b: { rate: 0.92, pitch: 0.84 }
+          };
+          const p = profiles[role] || profiles.n;
+          u.rate = p.rate; u.pitch = p.pitch; u.volume = 0.94;
+          this.lastSpeakAt = Date.now();
           window.speechSynthesis.speak(u);
         } catch (_) {}
       },
@@ -842,42 +1107,27 @@
         const ch = Math.min(4, Math.floor(t / 120));
         if (ch !== this.lastChapter) {
           this.lastChapter = ch;
-          if (meta.dinoHeroStory) {
-            const storyChapters = [
-              '呜呜，铠甲列车发车啦！红金火焰铠甲驾驶小火车，穿过神奇的双旋涡时空隧道，一起去恐龙谷探险吧！',
-              '点亮第一颗恐龙勋章！穿过隧道进入恐龙山谷啦，蓝色风鹰铠甲吹散山谷迷雾，看，大长颈龙在跟我们点头呢！',
-              '点亮第二颗勋章！银白闪电铠甲护航，前面是快乐彩虹火山谷，小火山正在咕嘟咕嘟喷彩色大泡泡！',
-              '点亮第三颗勋章！哇，一只淘气的小霸王龙拦在铁轨前面啦！黑金大地铠甲登场，发射彩虹光影音波安抚它！',
-              '点亮第四颗勋章！小霸王龙开心摇尾巴变成好朋友啦！终极金色帝皇铠甲登场，恐龙谷盛大烟花庆典开始！'
-            ];
-            if (ch > 0) this.chimeStar();
-            this.speak(storyChapters[ch]);
-          } else {
+          if (ch > 0) this.chimeStar();
+          if (!meta.dinoHeroStory) {
             if (ch === 0) {
               this.speak(`欢迎来到${meta.name}！仔细看前面，途中会出现${meta.egg}哦！`);
             } else {
-              this.chimeStar();
               this.speak(`太棒了，点亮第${ch}颗大星星！接下来是：${meta.chapters[ch]}！`);
             }
           }
         }
         if (meta.dinoHeroStory) {
-          const midPrompts = [
-            { at: 48, text: '时空双旋涡转起来啦！眼睛紧紧盯住中间的铠甲小火车，看看烟囱冒出什么颜色的烟圈呀！' },
-            { at: 90, text: '小火车马上要冲出时空隧道啦，小勇士大声喊一句“呜呜加速”，帮火焰铠甲冲出去！' },
-            { at: 170, text: '山谷迷雾一阵阵飘过来，风鹰铠甲正在施展清风能量！快大声喊一句“你好长颈龙”！' },
-            { at: 215, text: '天上还飘着红黄相间的大热气球呢，快告诉爸爸妈妈你看到热气球在左边还是右边！' },
-            { at: 290, text: '彩虹火山和光影能量环交替亮起来啦！盯住银白铠甲和彩色大泡泡，看看泡泡飞得多高！' },
-            { at: 335, text: '前方雷达响起来啦，听说有一只霸王龙宝宝在铁轨前面等我们，做好准备哦！' },
-            { at: 410, text: '黑金铠甲蓄力完成！眼睛盯住小霸王龙，跟我一起大声喊：三、二、一，光影音波发射！' },
-            { at: 455, text: '成功啦！小霸王龙头顶冒出小星星和爱心，开心地让开铁轨，跟我们一起去派对啦！' },
-            { at: 535, text: '终极金色帝皇铠甲和恐龙伙伴们齐聚一堂啦！最后三十秒睁大眼睛，迎接恐龙谷立体大烟花！' }
-          ];
-          for (let i = 0; i < midPrompts.length; i++) {
-            if (t >= midPrompts[i].at && t < midPrompts[i].at + 2.5 && this.lastMidIdx < i) {
-              this.lastMidIdx = i;
-              this.speak(midPrompts[i].text);
-              break;
+          const nextIdx = this.lastBeatIdx + 1;
+          if (nextIdx < VR_STORY_BEATS.length) {
+            const beat = VR_STORY_BEATS[nextIdx];
+            if (t >= beat.at) {
+              const speaking = !!(window.speechSynthesis && window.speechSynthesis.speaking);
+              const sinceLast = Date.now() - this.lastSpeakAt;
+              const overdue = (t - beat.at) >= 4.0;
+              if (!speaking || overdue || sinceLast > 12500) {
+                this.lastBeatIdx = nextIdx;
+                this.speak(beat.t, beat.r || 'n');
+              }
             }
           }
         }
@@ -886,26 +1136,9 @@
         if (t >= 18 && t < 570 && eggLocal >= 0 && eggLocal < 1.0 && eggCycle !== this.lastEggIdx) {
           this.lastEggIdx = eggCycle;
           this.chimeEgg();
-          if (meta.dinoHeroStory) {
-            const eggLines = [
-              `恐龙雷达响啦！${meta.egg}飞出来啦，快告诉爸爸妈妈你看到第${eggCycle + 1}个啦！`,
-              `哇，闪闪发光的${meta.egg}滚过来啦！小勇士，它在左边还是右边呀？`,
-              `第${eggCycle + 1}个${meta.egg}出现！快大声喊一句“恐龙蛋能量满格”！`,
-              `超级眼力！${meta.egg}又亮起来啦，盯住它给铠甲列车充能！`
-            ];
-            if (eggCycle % 2 === 0 || eggCycle === 1) {
-              this.speak(eggLines[eggCycle % eggLines.length]);
-            }
-          } else if (eggCycle % 2 === 0) {
+          if (!meta.dinoHeroStory && eggCycle % 2 === 0) {
             this.speak(`哇，${meta.egg}出现啦！快告诉爸爸妈妈你看到第${eggCycle + 1}个啦！`);
           }
-        }
-        if (t >= 575 && !this.finaleSpoken) {
-          this.finaleSpoken = true;
-          this.chimeStar();
-          this.speak(meta.dinoHeroStory
-            ? '五颗恐龙勋章全部集齐！铠甲勇士恐龙谷大胜利，立体烟花大派对开始！'
-            : '集齐五颗大星星啦！立体烟花大派对开始！');
         }
       }
     };
