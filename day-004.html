@@ -461,7 +461,7 @@
   <script>
     (function () {
       'use strict';
-      const DAY_OBJ = {"day": 4, "code": "day-004", "label": "DAY 004", "tabletTitle": "滚球管道拼图", "tabletShort": "滚球管道", "tabletType": "pipes", "tabletTags": ["视觉追踪", "空间推理", "路径预演"], "tabletDesc": "开局先以黄光示范路线，点击滑动方格拼通紫色星光管道，让小球顺利滚向终点旗帜。", "tabletHint": "观察开局黄光路线提示，点击空位旁边的管道方块将其滑入空位，连通路段后小球自动出发。", "vrTitle": "魔幻立体水晶城", "vrShort": "立体水晶城", "vrTheme": 4, "vrTags": ["3D视差", "魔法剧场", "清晰柔焦"], "vrDesc": "在立体视差水晶城中看旋转水晶球、飞舞折纸飞机与发光蝴蝶，伴随清晰柔焦呼吸变化，寻找金色魔法钥匙。"};
+      const DAY_OBJ = {"day": 4, "code": "day-004", "label": "DAY 004", "tabletTitle": "铠甲水晶管道拼图", "tabletShort": "水晶管道", "tabletType": "pipes", "tabletTags": ["8色光栅", "空间推理", "20关零死局"], "tabletDesc": "在8模式动态光栅背景下，滑移水晶管道接通铠甲能源轨道，开局金光预演路线，智能提示每一步。", "tabletHint": "观察开局金光路线，点击空位旁边的管道方块滑入空位；拼通后铠甲能量球自动沿轨道冲向奖杯。", "vrTitle": "魔幻立体水晶城", "vrShort": "立体水晶城", "vrTheme": 4, "vrTags": ["正弦Gabor", "视标阶梯缩放", "45段广播剧"], "vrDesc": "专攻正弦Gabor波纹与彩色精细视标阶梯缩放（每30秒双眼1:1互换），伴随《水晶小王子》45段多角色有声故事，寻找金色魔法钥匙。"};
       
 
       const CAL_KEY = 'vt_anaglyph_cal_v1';
@@ -611,43 +611,80 @@
 
     /* ================= SHARED GRATING & DRAWING HELPERS ================= */
     function drawGrating(ctx, w, h, t, modeIdx, freqScale = 1) {
-      const mode = modeIdx % 5;
+      const mode = modeIdx % 8;
       const tierMul = [1.0, 1.0, 1.4, 1.9][getPrecisionTier()] || 1.0;
       const step = Math.max(10, Math.round(Math.min(w, h) / (13 * freqScale * tierMul)));
-      const shift = (t * 28) % (step * 2);
+      const shift = (t * 30) % (step * 2);
       if (mode === 0) {
+        // High-contrast Red-Green vertical grating
         for (let x = -step * 2; x < w + step * 2; x += step) {
           ctx.fillStyle = Math.floor((x + shift) / step) % 2 === 0 ? '#e53935' : '#22c55e';
           ctx.fillRect(x, 0, step + 1, h);
         }
       } else if (mode === 1) {
+        // Tilted dynamic Black-White checkerboard (multi-axis astigmatism stimulation)
         const cell = Math.max(20, Math.round(step * 1.15));
+        const diag = Math.hypot(w, h);
+        ctx.save();
         ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h);
+        ctx.translate(w / 2, h / 2); ctx.rotate(Math.sin(t * 0.25) * 0.26);
         ctx.fillStyle = '#0f172a';
-        const sx = (t * 18) % cell, sy = (t * 10) % cell;
-        for (let y = -cell * 2; y < h + cell * 2; y += cell)
-          for (let x = -cell * 2; x < w + cell * 2; x += cell)
-            if ((Math.floor(x / cell) + Math.floor(y / cell)) % 2 === 0) ctx.fillRect(x + sx, y + sy, cell, cell);
+        const sx = (t * 18) % (cell * 2);
+        for (let y = -diag; y < diag; y += cell)
+          for (let x = -diag; x < diag; x += cell)
+            if ((Math.floor(x / cell) + Math.floor(y / cell)) % 2 === 0) ctx.fillRect(x + sx, y, cell, cell);
+        ctx.restore();
       } else if (mode === 2) {
+        // High-contrast Black-White vertical grating
         for (let x = -step * 2; x < w + step * 2; x += step) {
           ctx.fillStyle = Math.floor((x + shift) / step) % 2 === 0 ? '#0f172a' : '#f8fafc';
           ctx.fillRect(x, 0, step + 1, h);
         }
       } else if (mode === 3) {
-        ctx.save();
-        ctx.fillStyle = '#16a34a'; ctx.fillRect(0, 0, w, h);
-        ctx.fillStyle = '#4338ca';
+        // Tilted Purple-Green checkerboard
+        const cell = Math.max(20, Math.round(step * 1.18));
         const diag = Math.hypot(w, h);
-        ctx.translate(w / 2, h / 2); ctx.rotate(-Math.PI / 6);
+        ctx.save();
+        ctx.fillStyle = '#22c55e'; ctx.fillRect(0, 0, w, h);
+        ctx.translate(w / 2, h / 2); ctx.rotate(-0.34);
+        ctx.fillStyle = '#6d28d9';
+        const sx = (t * 16) % (cell * 2);
+        for (let y = -diag; y < diag; y += cell)
+          for (let x = -diag; x < diag; x += cell)
+            if ((Math.floor(x / cell) + Math.floor(y / cell)) % 2 === 0) ctx.fillRect(x + sx, y, cell, cell);
+        ctx.restore();
+      } else if (mode === 4) {
+        // Diagonal Blue-Yellow grating
+        ctx.save();
+        ctx.fillStyle = '#facc15'; ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = '#1d4ed8';
+        const diag = Math.hypot(w, h);
+        ctx.translate(w / 2, h / 2); ctx.rotate(0.42);
         for (let x = -diag; x < diag; x += step * 2) ctx.fillRect(x + shift, -diag, step, diag * 2);
         ctx.restore();
+      } else if (mode === 5) {
+        // Red-Green checkerboard
+        const cell = Math.max(20, Math.round(step * 1.15));
+        ctx.fillStyle = '#16a34a'; ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = '#dc2626';
+        const sx = (t * 16) % (cell * 2);
+        for (let y = -cell; y < h + cell; y += cell)
+          for (let x = -cell * 2; x < w + cell * 2; x += cell)
+            if ((Math.floor(x / cell) + Math.floor(y / cell)) % 2 === 0) ctx.fillRect(x + sx, y, cell, cell);
+      } else if (mode === 6) {
+        // Purple-Green vertical grating
+        for (let x = -step * 2; x < w + step * 2; x += step) {
+          ctx.fillStyle = Math.floor((x + shift) / step) % 2 === 0 ? '#7c3aed' : '#22c55e';
+          ctx.fillRect(x, 0, step + 1, h);
+        }
       } else {
+        // Blue-Yellow checkerboard
         const cell = Math.max(22, Math.round(step * 1.2));
         ctx.fillStyle = '#facc15'; ctx.fillRect(0, 0, w, h);
         ctx.fillStyle = '#1d4ed8';
-        const sx = (t * 16) % cell;
+        const sx = (t * 16) % (cell * 2);
         for (let y = -cell; y < h + cell; y += cell)
-          for (let x = -cell; x < w + cell; x += cell)
+          for (let x = -cell * 2; x < w + cell * 2; x += cell)
             if ((Math.floor(x / cell) + Math.floor(y / cell)) % 2 === 0) ctx.fillRect(x + sx, y, cell, cell);
       }
     }
@@ -690,9 +727,10 @@
         notes: [261.6, 293.7, 329.6, 392.0, 440.0, 392.0, 329.6, 261.6]
       },
       4: {
-        name: '魔幻立体水晶城', egg: '金色魔法钥匙',
-        chapters: ['推开立体水晶大门', '折纸飞机穿梭城堡', '发光蝴蝶魔法起舞', '水晶球呼吸奇观', '魔法城堡烟花派对'],
-        notes: [329.6, 392.0, 493.9, 587.3, 493.9, 440.0, 392.0, 329.6]
+        name: '魔幻立体水晶城', egg: '金色魔法钥匙', crystalStory: true,
+        chapters: ['推开立体水晶大门', '折纸飞机穿长廊', '发光蝴蝶魔法花房', '铠甲水晶钟楼', '魔法城堡烟花派对'],
+        notes: [329.6, 392.0, 493.9, 587.3, 659.3, 587.3, 493.9, 392.0],
+        bass: [164.8, 196.0, 220.0, 196.0]
       },
       5: {
         name: '彩虹云端飞行员', egg: '金色皇冠云',
@@ -763,73 +801,370 @@
       }
     });
 
+    const VR_STORY_BEATS = [
+          {
+                    "at": 1,
+                    "r": "n",
+                    "t": "叮咚！欢迎来到漂浮在云朵上面的魔幻水晶城！这里住着一位和楚宁一样大的水晶小王子，大家叫他小星。"
+          },
+          {
+                    "at": 14,
+                    "r": "c",
+                    "t": "你好呀小勇士！我遇上了一个大麻烦：守护城堡的星光宝石今天特别害羞，一会儿变大，一会儿突然缩小成一小点！"
+          },
+          {
+                    "at": 27,
+                    "r": "b",
+                    "t": "咕咕！糟糕啦小王子！我是猫头鹰管家糊涂涂！如果星光宝石缩到谁也看不见，今晚城堡的魔法灯就会全部熄灭啦！"
+          },
+          {
+                    "at": 40,
+                    "r": "h",
+                    "t": "别慌！蓝色风鹰铠甲前来报到！听说只要有一位眼力超棒的小勇士，在宝石缩小时依然盯紧它，它就会重新亮起来！"
+          },
+          {
+                    "at": 53,
+                    "r": "n",
+                    "t": "你快看正中央！一只眼睛看到柔和波动的魔法波纹，另一只眼睛看到亮晶晶的星光宝石，两只眼睛合在一起看可神奇啦！"
+          },
+          {
+                    "at": 66,
+                    "r": "c",
+                    "t": "哇，宝石刚才缩小了一号！小勇士，你仔细瞧瞧，就算它变小了，你还能看清它像一颗闪闪发光的大钻石吗？"
+          },
+          {
+                    "at": 79,
+                    "r": "b",
+                    "t": "哎呀呀，糊涂涂把单片眼镜戴反了，怎么看都像一颗发光的小花生！小勇士快大声告诉我，它是不是大宝石呀？"
+          },
+          {
+                    "at": 92,
+                    "r": "h",
+                    "t": "哈哈，糊涂涂真逗！星光宝石听见小勇士认出它，开心得又变大了一点，还偷偷飞进水晶城的长廊里去了！"
+          },
+          {
+                    "at": 105,
+                    "r": "c",
+                    "t": "小勇士太厉害啦！我们推开水晶城的大门，折一架超级酷的彩虹折纸飞机，一起追进长廊里去吧！"
+          },
+          {
+                    "at": 120,
+                    "r": "h",
+                    "t": "点亮第一颗水晶勋章！风鹰铠甲吹起一阵魔法清风，哗啦一声，一架彩色线条画成的折纸飞机飞到正中央啦！"
+          },
+          {
+                    "at": 133,
+                    "r": "n",
+                    "t": "每过三十秒，左右两只眼睛还会悄悄交换一次魔法任务，让左眼和右眼轮流看波纹、轮流看精细彩色图形，超级公平！"
+          },
+          {
+                    "at": 146,
+                    "r": "c",
+                    "t": "快看呀，星光宝石把魔法传给了这架折纸飞机！纸飞机也跟着每隔十秒钟变大变小，就像在云朵里一远一近地滑翔！"
+          },
+          {
+                    "at": 159,
+                    "r": "b",
+                    "t": "咕咕！纸飞机飞得太快，把我头顶的礼帽都吹歪啦！小勇士，你能看出纸飞机的机头是指向哪边的吗？"
+          },
+          {
+                    "at": 172,
+                    "r": "h",
+                    "t": "盯紧纸飞机最尖尖的机头哦！就算它缩成超级迷你的一小架，小勇士的火眼金睛也能一眼锁定它！"
+          },
+          {
+                    "at": 185,
+                    "r": "n",
+                    "t": "折纸飞机在水晶长廊里转了个漂亮的弯，翅膀上的红、黄、蓝细线条在深蓝夜空里像霓虹灯一样清楚。"
+          },
+          {
+                    "at": 198,
+                    "r": "c",
+                    "t": "太棒啦！每当你把缩小的小纸飞机看清楚，长廊两边的星光灯就亮起一盏！快大声喊一句：纸飞机飞高高！"
+          },
+          {
+                    "at": 211,
+                    "r": "b",
+                    "t": "咕咕，刚才我好像看见纸飞机后面飘出几片彩色的翅膀，原来它一路把我们带到了城堡最漂亮的蝴蝶花房！"
+          },
+          {
+                    "at": 224,
+                    "r": "h",
+                    "t": "前方魔法花香越来越浓啦！折纸飞机稳稳降落，下一站，发光蝴蝶花房里的神奇大考马上开始！"
+          },
+          {
+                    "at": 240,
+                    "r": "c",
+                    "t": "点亮第二颗水晶勋章！哇，欢迎来到发光蝴蝶花房！一只披着彩虹细线翅膀的魔法大蝴蝶，正停在画面最中间！"
+          },
+          {
+                    "at": 253,
+                    "r": "n",
+                    "t": "这只蝴蝶可讲究啦，它的翅膀上画满了精细的彩色脉络，一会儿舒展成大蝴蝶，一会儿又害羞地缩成一只迷你小蝴蝶。"
+          },
+          {
+                    "at": 266,
+                    "r": "b",
+                    "t": "咕咕，这只蝴蝶刚才跟我说，星光宝石就藏在花房尽头，不过要先考考小勇士：蝴蝶有几只大翅膀呀？"
+          },
+          {
+                    "at": 279,
+                    "r": "c",
+                    "t": "哈哈，左右两边加起来，一共是两对、四片漂亮的翅膀对不对？小勇士答对啦，蝴蝶开心得扇起了亮晶晶的星粉！"
+          },
+          {
+                    "at": 292,
+                    "r": "h",
+                    "t": "注意哦，背景里的正弦波纹也在轻轻转动方向呢！这是在帮小勇士的眼睛把竖着、横着、斜着的线条全都练得清清楚楚！"
+          },
+          {
+                    "at": 305,
+                    "r": "n",
+                    "t": "迷你蝴蝶突然缩到最小一号啦，可它翅膀上的粉红和亮蓝色依然闪闪发亮，像一颗会跳舞的小糖果。"
+          },
+          {
+                    "at": 318,
+                    "r": "c",
+                    "t": "小勇士，你现在还能看清这只缩小的魔法蝴蝶吗？如果看得清清楚楚，就大声告诉爸爸妈妈说：我看清小蝴蝶啦！"
+          },
+          {
+                    "at": 331,
+                    "r": "b",
+                    "t": "哇塞，糊涂涂佩服得羽毛都竖起来啦！蝴蝶带着我们穿过花房拱门，前面传来当当当的钟声，是水晶钟楼！"
+          },
+          {
+                    "at": 344,
+                    "r": "h",
+                    "t": "星光宝石的能量就在水晶钟楼顶上！召唤黑金和银白铠甲一起助阵，咱们马上点亮铠甲能量徽章！"
+          },
+          {
+                    "at": 360,
+                    "r": "h",
+                    "t": "点亮第三颗水晶勋章！到达水晶钟楼啦！看呀，钟楼正中央亮起了一枚威风凛凛的彩色铠甲能量徽章！"
+          },
+          {
+                    "at": 373,
+                    "r": "n",
+                    "t": "原来星光宝石并不是故意躲起来，而是因为水晶钟楼的发条停了，宝石没了能量，才会一阵阵缩小打哆嗦呢。"
+          },
+          {
+                    "at": 386,
+                    "r": "c",
+                    "t": "原来是这样呀！那只要小勇士用超级专注的目光，跟着铠甲徽章从大到小、再从小到大看清楚，就能帮钟楼上满发条！"
+          },
+          {
+                    "at": 399,
+                    "r": "b",
+                    "t": "咕咕，糊涂涂也来帮忙推发条！哎哟，推不动推不动，还是小勇士的眼神能量最厉害，滴答滴答，大钟开始走啦！"
+          },
+          {
+                    "at": 412,
+                    "r": "h",
+                    "t": "铠甲能量徽章蓄力中！小勇士把眼睛稳稳停在正中央的徽章上，跟我一起倒数：三、二、一，水晶钟楼启动！"
+          },
+          {
+                    "at": 425,
+                    "r": "n",
+                    "t": "当——当——当！清脆的魔法钟声响彻整座水晶城，原本忽大忽小的星光宝石终于不再害羞，稳稳亮出了璀璨的金光！"
+          },
+          {
+                    "at": 438,
+                    "r": "c",
+                    "t": "太好啦！城堡里所有房间的水晶灯一盏接一盏全亮起来了！小勇士，你比传说里最厉害的魔法师还要棒！"
+          },
+          {
+                    "at": 451,
+                    "r": "b",
+                    "t": "咕咕！我把单片眼镜戴正啦，这回我看得一清二楚，终极金色帝皇铠甲正捧着一顶大皇冠飞过来呢！"
+          },
+          {
+                    "at": 464,
+                    "r": "h",
+                    "t": "准备迎接最后一章！金色帝皇铠甲与水晶小王子，要为最勇敢、眼力最棒的小勇士举行盛大的皇冠烟花舞会！"
+          },
+          {
+                    "at": 480,
+                    "r": "h",
+                    "t": "点亮第四颗水晶勋章！终极金色帝皇铠甲闪耀登场！看，正中央出现了一顶镶满彩虹宝石的金色魔法皇冠！"
+          },
+          {
+                    "at": 493,
+                    "r": "c",
+                    "t": "小勇士，这顶金色皇冠是水晶城送给你的荣誉勋章！无论它放大还是缩小，上面的每一颗彩色小宝石都在向你眨眼！"
+          },
+          {
+                    "at": 506,
+                    "r": "n",
+                    "t": "折纸飞机在城堡上空绕圈撒下彩带，发光蝴蝶围成一圈跳起华尔兹，连糊涂涂猫头鹰都戴着歪礼帽跳起了踢踏舞！"
+          },
+          {
+                    "at": 519,
+                    "r": "b",
+                    "t": "咕咕，踢踏踢踏！哎呀我又踩到自己披风啦！哈哈，不过只要小勇士看得开心，糊涂涂摔个小跟头也值啦！"
+          },
+          {
+                    "at": 532,
+                    "r": "h",
+                    "t": "小勇士太棒了，坚持到最后冲刺啦！最后三十秒，把眼睛睁得大大的，盯住正中央闪闪发光的魔法皇冠和烟花！"
+          },
+          {
+                    "at": 546,
+                    "r": "n",
+                    "t": "一朵朵蓝紫色、金黄色和珊瑚粉的魔法烟花在水晶城夜空盛开，柔和的光波给两只眼睛送上最舒服的星光能量。"
+          },
+          {
+                    "at": 560,
+                    "r": "c",
+                    "t": "谢谢你陪我守护了魔幻水晶城，小勇士！以后每当你认真保护眼睛的时候，天上的星光宝石都会为你闪耀哦！"
+          },
+          {
+                    "at": 574,
+                    "r": "h",
+                    "t": "五颗水晶勋章全部集齐！魔幻水晶城大胜利！立体星光烟花总派对开始，给最厉害的小勇士热烈鼓掌！"
+          },
+          {
+                    "at": 588,
+                    "r": "n",
+                    "t": "今天十分钟的水晶城魔法故事圆满结束啦，等画面停下，记得摘下眼镜望望远处放松一下，你超级棒！"
+          }
+];
+
     const VRAudio = {
       enabled: true,
       bgmTimer: null,
       step: 0,
       lastChapter: -1,
       lastEggIdx: -1,
-      finaleSpoken: false,
+      lastBeatIdx: -1,
+      lastSpeakAt: 0,
+      preferredVoice: null,
+      voicesReady: false,
+      initVoices() {
+        try {
+          if (!window.speechSynthesis) return;
+          const pick = () => {
+            const voices = window.speechSynthesis.getVoices() || [];
+            const zh = voices.filter(v => /zh|cmn|chinese/i.test(v.lang || '') || /Tingting|Meijia|Xiaoxiao|Yu-shu|Sinji|Chinese|中文/i.test(v.name || ''));
+            if (!zh.length) return;
+            const preferred = zh.find(v => /Tingting|Xiaoxiao|Xiaoyi|Yunjian|Meijia|Enhanced|Premium|Siri/i.test(v.name || ''))
+              || zh.find(v => /zh[-_]CN/i.test(v.lang || ''))
+              || zh[0];
+            this.preferredVoice = preferred || null;
+            this.voicesReady = true;
+          };
+          pick();
+          if (typeof window.speechSynthesis.onvoiceschanged !== 'undefined') {
+            window.speechSynthesis.onvoiceschanged = pick;
+          }
+        } catch (_) {}
+      },
       start(themeId) {
         this.stop();
+        this.initVoices();
         this.step = 0;
         this.lastChapter = -1;
         this.lastEggIdx = -1;
-        this.finaleSpoken = false;
-        const meta = VR_THEME_META[themeId] || VR_THEME_META[1];
+        this.lastBeatIdx = -1;
+        this.lastSpeakAt = 0;
+        const meta = VR_THEME_META[themeId] || VR_THEME_META[4];
+        const isStory = !!meta.crystalStory;
+        const intervalMs = isStory ? 440 : 680;
         this.bgmTimer = setInterval(() => {
           if (!this.enabled || !SoundFX.enabled) return;
           const f = meta.notes[this.step % meta.notes.length];
+          const isSpeaking = !!(window.speechSynthesis && window.speechSynthesis.speaking);
+          const duck = isSpeaking ? 0.36 : 1.0;
+          if (isStory) {
+            // Magical crystal celesta / music-box arpeggio
+            this.playWaveNote(f, 0.32, 0.048 * duck, 'sine');
+            if (this.step % 2 === 0 && meta.bass) {
+              const bf = meta.bass[Math.floor(this.step / 4) % meta.bass.length];
+              this.playWaveNote(bf, 0.38, 0.036 * duck, 'triangle');
+            }
+          } else {
+            this.playSoftNote(f, 0.28, 0.032 * duck);
+          }
           this.step++;
-          this.playSoftNote(f, 0.28, 0.032);
-        }, 680);
+        }, intervalMs);
       },
       stop() {
         if (this.bgmTimer) { clearInterval(this.bgmTimer); this.bgmTimer = null; }
+        this.lastBeatIdx = -1;
+        this.lastSpeakAt = 0;
         try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (_) {}
       },
-      playSoftNote(freq, dur, vol) {
+      playWaveNote(freq, dur, vol, type = 'sine') {
         try {
           SoundFX.ensure();
           if (!SoundFX.ctx) return;
           const now = SoundFX.ctx.currentTime;
           const o = SoundFX.ctx.createOscillator(), g = SoundFX.ctx.createGain();
-          o.type = 'sine'; o.frequency.setValueAtTime(freq, now);
+          o.type = type; o.frequency.setValueAtTime(freq, now);
           g.gain.setValueAtTime(0.0001, now);
-          g.gain.linearRampToValueAtTime(vol, now + 0.03);
+          g.gain.linearRampToValueAtTime(vol, now + 0.025);
           g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
           o.connect(g); g.connect(SoundFX.ctx.destination);
           o.start(now); o.stop(now + dur + 0.02);
         } catch (_) {}
       },
+      playSoftNote(freq, dur, vol) {
+        this.playWaveNote(freq, dur, vol, 'sine');
+      },
       chimeEgg() {
         if (!this.enabled || !SoundFX.enabled) return;
-        [659.3, 784.0, 1046.5].forEach((f, i) => setTimeout(() => this.playSoftNote(f, 0.22, 0.065), i * 80));
+        [659.3, 784.0, 1046.5].forEach((f, i) => setTimeout(() => this.playWaveNote(f, 0.22, 0.068, 'triangle'), i * 75));
       },
       chimeStar() {
         if (!this.enabled || !SoundFX.enabled) return;
-        [523.3, 659.3, 784.0, 1046.5].forEach((f, i) => setTimeout(() => this.playSoftNote(f, 0.3, 0.075), i * 95));
+        [523.3, 659.3, 784.0, 1046.5, 1318.5].forEach((f, i) => setTimeout(() => this.playWaveNote(f, 0.28, 0.075, 'triangle'), i * 85));
       },
-      speak(text) {
+      speak(text, role = 'n') {
         if (!this.enabled || !SoundFX.enabled) return;
         try {
           if (!window.speechSynthesis) return;
           window.speechSynthesis.cancel();
           const u = new SpeechSynthesisUtterance(text);
-          u.lang = 'zh-CN'; u.rate = 1.02; u.pitch = 1.15; u.volume = 0.85;
+          u.lang = 'zh-CN';
+          if (this.preferredVoice) u.voice = this.preferredVoice;
+          const profiles = {
+            n: { rate: 0.97, pitch: 1.10 },
+            c: { rate: 1.02, pitch: 1.24 },
+            h: { rate: 0.97, pitch: 0.95 },
+            b: { rate: 0.92, pitch: 0.84 }
+          };
+          const p = profiles[role] || profiles.n;
+          u.rate = p.rate; u.pitch = p.pitch; u.volume = 0.94;
+          this.lastSpeakAt = Date.now();
           window.speechSynthesis.speak(u);
         } catch (_) {}
       },
       tick(t, themeId) {
-        const meta = VR_THEME_META[themeId] || VR_THEME_META[1];
+        const meta = VR_THEME_META[themeId] || VR_THEME_META[4];
         const ch = Math.min(4, Math.floor(t / 120));
         if (ch !== this.lastChapter) {
           this.lastChapter = ch;
-          if (ch === 0) {
-            this.speak(`欢迎来到${meta.name}！仔细看前面，途中会出现${meta.egg}哦！`);
-          } else {
-            this.chimeStar();
-            this.speak(`太棒了，点亮第${ch}颗大星星！接下来是：${meta.chapters[ch]}！`);
+          if (ch > 0) this.chimeStar();
+          if (!meta.crystalStory) {
+            if (ch === 0) {
+              this.speak(`欢迎来到${meta.name}！仔细看前面，途中会出现${meta.egg}哦！`);
+            } else {
+              this.speak(`太棒了，点亮第${ch}颗大星星！接下来是：${meta.chapters[ch]}！`);
+            }
+          }
+        }
+        if (meta.crystalStory) {
+          const nextIdx = this.lastBeatIdx + 1;
+          if (nextIdx < VR_STORY_BEATS.length) {
+            const beat = VR_STORY_BEATS[nextIdx];
+            if (t >= beat.at) {
+              const speaking = !!(window.speechSynthesis && window.speechSynthesis.speaking);
+              const sinceLast = Date.now() - this.lastSpeakAt;
+              const overdue = (t - beat.at) >= 4.0;
+              if (!speaking || overdue || sinceLast > 12500) {
+                this.lastBeatIdx = nextIdx;
+                this.speak(beat.t, beat.r || 'n');
+              }
+            }
           }
         }
         const eggCycle = Math.floor((t - 18) / 42);
@@ -837,14 +1172,9 @@
         if (t >= 18 && t < 570 && eggLocal >= 0 && eggLocal < 1.0 && eggCycle !== this.lastEggIdx) {
           this.lastEggIdx = eggCycle;
           this.chimeEgg();
-          if (eggCycle % 2 === 0) {
+          if (!meta.crystalStory && eggCycle % 2 === 0) {
             this.speak(`哇，${meta.egg}出现啦！快告诉爸爸妈妈你看到第${eggCycle + 1}个啦！`);
           }
-        }
-        if (t >= 575 && !this.finaleSpoken) {
-          this.finaleSpoken = true;
-          this.chimeStar();
-          this.speak('集齐五颗大星星啦！立体烟花大派对开始！');
         }
       }
     };
@@ -1161,6 +1491,206 @@
     }
 
     /* ---- Theme Eye Renderers (Balanced Dual-Eye Stimulation + Story) ---- */
+    /* ---- DAY 4 Pure Clinical Specialty: Sinusoidal Gabor x Step-Zooming Colorful Optotypes ---- */
+    function getCrystalStepScale(t) {
+      // 6-step staircase every 10 seconds: 100% -> 72% -> 48% -> 28% -> 72% -> 100%
+      const steps = [1.00, 0.72, 0.48, 0.28, 0.72, 1.00];
+      const idx = Math.floor(t / 10) % steps.length;
+      const prevIdx = (idx + steps.length - 1) % steps.length;
+      const frac = (t % 10);
+      const blend = Math.min(1, frac / 0.65);
+      const ease = blend * blend * (3 - 2 * blend);
+      return steps[prevIdx] + (steps[idx] - steps[prevIdx]) * ease;
+    }
+
+    function drawVRSineGabor(ctx, cx, cy, radius, t, angleRad) {
+      // Smooth sinusoidal grating windowed by circular Gaussian-like radial vignette
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+      ctx.clip();
+      ctx.translate(cx, cy);
+      ctx.rotate(angleRad);
+      const strips = 56;
+      const span = radius * 2.1;
+      const stripW = span / strips;
+      const freq = 0.088 * (240 / Math.max(70, radius));
+      const phase = t * 2.1;
+      for (let i = 0; i < strips; i++) {
+        const x = -span / 2 + i * stripW;
+        const v = 0.5 + 0.5 * Math.sin(x * freq + phase);
+        // Eye-friendly dark-stage high-contrast sinusoidal gray (26..232)
+        const lum = Math.round(26 + v * 206);
+        ctx.fillStyle = `rgb(${lum},${lum},${Math.min(255, lum + 10)})`;
+        ctx.fillRect(x, -span / 2, stripW + 1.2, span);
+      }
+      ctx.restore();
+      // Soft Gaussian edge mask blending cleanly into #070b18 midnight stage
+      const mask = ctx.createRadialGradient(cx, cy, radius * 0.22, cx, cy, radius);
+      mask.addColorStop(0, 'rgba(7,11,24,0)');
+      mask.addColorStop(0.58, 'rgba(7,11,24,0.12)');
+      mask.addColorStop(0.84, 'rgba(7,11,24,0.72)');
+      mask.addColorStop(1, 'rgba(7,11,24,1)');
+      ctx.fillStyle = mask;
+      ctx.beginPath(); ctx.arc(cx, cy, radius + 2, 0, Math.PI * 2); ctx.fill();
+    }
+
+    function drawVRCrystalOptotype(ctx, cx, cy, r, ch, t) {
+      // Crisp, high-contrast colorful line-art optotypes tailored to each chapter
+      ctx.save();
+      ctx.translate(cx, cy);
+      const lw = Math.max(1.8, r * 0.075);
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      const bob = Math.sin(t * 2.2) * r * 0.04;
+      ctx.translate(0, bob);
+
+      if (ch === 0) {
+        // Ch0: Faceted Rainbow Starlight Gem (魔法星光宝石)
+        ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = lw;
+        ctx.fillStyle = 'rgba(56,189,248,0.16)';
+        ctx.beginPath();
+        ctx.moveTo(0, -r * 0.88);
+        ctx.lineTo(r * 0.72, -r * 0.24);
+        ctx.lineTo(0, r * 0.92);
+        ctx.lineTo(-r * 0.72, -r * 0.24);
+        ctx.closePath();
+        ctx.fill(); ctx.stroke();
+        // Inner colorful facets
+        ctx.strokeStyle = '#facc15'; ctx.lineWidth = lw * 0.82;
+        ctx.beginPath();
+        ctx.moveTo(-r * 0.72, -r * 0.24); ctx.lineTo(r * 0.72, -r * 0.24);
+        ctx.moveTo(-r * 0.34, -r * 0.24); ctx.lineTo(0, -r * 0.88); ctx.lineTo(r * 0.34, -r * 0.24);
+        ctx.moveTo(-r * 0.34, -r * 0.24); ctx.lineTo(0, r * 0.92); ctx.lineTo(r * 0.34, -r * 0.24);
+        ctx.stroke();
+        ctx.strokeStyle = '#f472b6'; ctx.lineWidth = lw * 0.7;
+        ctx.beginPath();
+        ctx.moveTo(-r * 0.34, -r * 0.24); ctx.lineTo(0, r * 0.16); ctx.lineTo(r * 0.34, -r * 0.24);
+        ctx.stroke();
+        // Center starlight dot
+        ctx.fillStyle = '#fef08a';
+        ctx.beginPath(); ctx.arc(0, -r * 0.06, Math.max(2, r * 0.1), 0, Math.PI * 2); ctx.fill();
+      } else if (ch === 1) {
+        // Ch1: Rainbow Origami Paper Airplane (彩虹折纸飞机)
+        ctx.rotate(Math.sin(t * 1.4) * 0.12);
+        ctx.strokeStyle = '#facc15'; ctx.lineWidth = lw;
+        ctx.fillStyle = 'rgba(250,204,21,0.14)';
+        ctx.beginPath();
+        ctx.moveTo(r * 0.92, -r * 0.18);
+        ctx.lineTo(-r * 0.78, -r * 0.56);
+        ctx.lineTo(-r * 0.36, r * 0.08);
+        ctx.closePath();
+        ctx.fill(); ctx.stroke();
+
+        ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = lw;
+        ctx.fillStyle = 'rgba(56,189,248,0.16)';
+        ctx.beginPath();
+        ctx.moveTo(r * 0.92, -r * 0.18);
+        ctx.lineTo(-r * 0.36, r * 0.08);
+        ctx.lineTo(-r * 0.54, r * 0.62);
+        ctx.closePath();
+        ctx.fill(); ctx.stroke();
+
+        ctx.strokeStyle = '#f43f5e'; ctx.lineWidth = lw * 0.85;
+        ctx.beginPath();
+        ctx.moveTo(r * 0.92, -r * 0.18);
+        ctx.lineTo(-r * 0.16, r * 0.26);
+        ctx.lineTo(-r * 0.54, r * 0.62);
+        ctx.stroke();
+        // Tail speed lines
+        ctx.strokeStyle = '#4ade80'; ctx.lineWidth = lw * 0.65;
+        ctx.beginPath();
+        ctx.moveTo(-r * 0.88, -r * 0.14); ctx.lineTo(-r * 0.58, -r * 0.14);
+        ctx.moveTo(-r * 0.96, r * 0.16); ctx.lineTo(-r * 0.64, r * 0.16);
+        ctx.stroke();
+      } else if (ch === 2) {
+        // Ch2: Neon Fine-Veined Magic Butterfly (发光彩蝶)
+        const flap = 0.78 + 0.22 * Math.sin(t * 5.2);
+        ctx.scale(flap, 1);
+        // Upper wings
+        ctx.strokeStyle = '#f472b6'; ctx.lineWidth = lw;
+        ctx.fillStyle = 'rgba(244,114,182,0.16)';
+        [-1, 1].forEach(s => {
+          ctx.beginPath();
+          ctx.moveTo(0, -r * 0.06);
+          ctx.bezierCurveTo(s * r * 0.45, -r * 0.92, s * r * 1.05, -r * 0.52, s * r * 0.78, r * 0.08);
+          ctx.bezierCurveTo(s * r * 0.55, r * 0.22, s * r * 0.2, r * 0.12, 0, r * 0.06);
+          ctx.fill(); ctx.stroke();
+          // Lower wings
+          ctx.strokeStyle = '#38bdf8'; ctx.fillStyle = 'rgba(56,189,248,0.16)';
+          ctx.beginPath();
+          ctx.moveTo(0, r * 0.06);
+          ctx.bezierCurveTo(s * r * 0.68, r * 0.14, s * r * 0.72, r * 0.85, s * r * 0.22, r * 0.72);
+          ctx.bezierCurveTo(s * r * 0.08, r * 0.62, s * r * 0.05, r * 0.34, 0, r * 0.18);
+          ctx.fill(); ctx.stroke();
+          // Fine wing eye-spots
+          ctx.strokeStyle = '#facc15'; ctx.lineWidth = lw * 0.72;
+          ctx.beginPath(); ctx.arc(s * r * 0.48, -r * 0.24, r * 0.15, 0, Math.PI * 2); ctx.stroke();
+          ctx.beginPath(); ctx.arc(s * r * 0.34, r * 0.38, r * 0.1, 0, Math.PI * 2); ctx.stroke();
+          ctx.strokeStyle = '#f472b6'; ctx.lineWidth = lw;
+        });
+        // Body & antennae
+        ctx.strokeStyle = '#fef08a'; ctx.lineWidth = lw * 0.9;
+        ctx.beginPath(); ctx.moveTo(0, -r * 0.42); ctx.lineTo(0, r * 0.56); ctx.stroke();
+        ctx.lineWidth = lw * 0.65;
+        ctx.beginPath();
+        ctx.moveTo(0, -r * 0.42); ctx.quadraticCurveTo(-r * 0.16, -r * 0.76, -r * 0.28, -r * 0.74);
+        ctx.moveTo(0, -r * 0.42); ctx.quadraticCurveTo(r * 0.16, -r * 0.76, r * 0.28, -r * 0.74);
+        ctx.stroke();
+      } else if (ch === 3) {
+        // Ch3: Armor Hero Crystal Shield Crest (铠甲能量徽章)
+        ctx.strokeStyle = '#facc15'; ctx.lineWidth = lw;
+        ctx.fillStyle = 'rgba(250,204,21,0.14)';
+        ctx.beginPath();
+        ctx.moveTo(0, -r * 0.88);
+        ctx.lineTo(r * 0.74, -r * 0.52);
+        ctx.lineTo(r * 0.64, r * 0.24);
+        ctx.lineTo(0, r * 0.92);
+        ctx.lineTo(-r * 0.64, r * 0.24);
+        ctx.lineTo(-r * 0.74, -r * 0.52);
+        ctx.closePath();
+        ctx.fill(); ctx.stroke();
+        // Inner V-visor & energy crystal
+        ctx.strokeStyle = '#ef4444'; ctx.lineWidth = lw * 0.88;
+        ctx.beginPath();
+        ctx.moveTo(-r * 0.48, -r * 0.24); ctx.lineTo(0, r * 0.12); ctx.lineTo(r * 0.48, -r * 0.24);
+        ctx.stroke();
+        ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = lw * 0.8;
+        ctx.beginPath();
+        ctx.moveTo(0, -r * 0.58); ctx.lineTo(r * 0.22, -r * 0.22); ctx.lineTo(0, r * 0.52); ctx.lineTo(-r * 0.22, -r * 0.22); ctx.closePath();
+        ctx.stroke();
+        ctx.fillStyle = '#4ade80';
+        ctx.beginPath(); ctx.arc(0, -r * 0.22, Math.max(2, r * 0.11), 0, Math.PI * 2); ctx.fill();
+      } else {
+        // Ch4: Jeweled Golden Magic Crown (金色魔法皇冠)
+        ctx.strokeStyle = '#facc15'; ctx.lineWidth = lw;
+        ctx.fillStyle = 'rgba(250,204,21,0.18)';
+        ctx.beginPath();
+        ctx.moveTo(-r * 0.74, r * 0.48);
+        ctx.lineTo(-r * 0.82, -r * 0.36);
+        ctx.lineTo(-r * 0.36, r * 0.04);
+        ctx.lineTo(0, -r * 0.72);
+        ctx.lineTo(r * 0.36, r * 0.04);
+        ctx.lineTo(r * 0.82, -r * 0.36);
+        ctx.lineTo(r * 0.74, r * 0.48);
+        ctx.closePath();
+        ctx.fill(); ctx.stroke();
+        // Crown band + 3 colorful jewels
+        ctx.strokeStyle = '#f97316'; ctx.lineWidth = lw * 0.85;
+        ctx.beginPath(); ctx.moveTo(-r * 0.74, r * 0.24); ctx.lineTo(r * 0.74, r * 0.24); ctx.stroke();
+        [[-r * 0.42, r * 0.36, '#38bdf8'], [0, r * 0.36, '#f43f5e'], [r * 0.42, r * 0.36, '#4ade80']].forEach(([jx, jy, jc]) => {
+          ctx.fillStyle = jc;
+          ctx.beginPath(); ctx.arc(jx, jy, Math.max(2, r * 0.1), 0, Math.PI * 2); ctx.fill();
+        });
+        // Crown tip pearls
+        [[-r * 0.82, -r * 0.44], [0, -r * 0.8], [r * 0.82, -r * 0.44]].forEach(([px, py]) => {
+          ctx.fillStyle = '#fef08a';
+          ctx.beginPath(); ctx.arc(px, py, Math.max(2, r * 0.095), 0, Math.PI * 2); ctx.fill();
+        });
+      }
+      ctx.restore();
+    }
+
     function drawThemeEye(ctx, cx, cy, box, t, themeId, eyeSign) {
       const x0 = cx - box / 2, y0 = cy - box / 2;
       const isLeft = eyeSign < 0;
@@ -1256,40 +1786,56 @@
         drawCuteDino(ctx, cx + eyeSign * box * 0.015, cy + box * 0.08, box * 0.34, t);
 
       } else if (themeId === 4) {
-        // DAY 4: 3D Stereo Crystal Castle
-        ctx.fillStyle = '#0b1024'; ctx.fillRect(x0, y0, box, box);
-        // Magic checkerboard floor
-        const fy = y0 + box * 0.72;
-        for (let r = 0; r < 4; r++) {
-          for (let c = 0; c < 8; c++) {
-            ctx.fillStyle = (r + c) % 2 === 0 ? 'rgba(255,255,255,0.22)' : 'rgba(56,189,248,0.18)';
-            ctx.fillRect(x0 + (c / 8) * box, fy + (r / 4) * box * 0.28, box / 8, (box * 0.28) / 4);
+        // DAY 4 (v4.0 Pure Specialty): Sinusoidal Gabor Grating (one eye) x Step-Zooming Colorful Optotype (fellow eye)
+        // Strict 1:1 Left/Right eye swap every 30s; step-zoom acuity ladder every 10s
+        const ch = Math.min(4, Math.floor(t / 120));
+        ctx.fillStyle = '#070b18';
+        ctx.fillRect(x0, y0, box, box);
+
+        // Shared binocular fusion frame (subtle midnight castle starlight ring + 4 corner crystal stars)
+        ctx.save();
+        ctx.strokeStyle = 'rgba(148,163,184,0.22)';
+        ctx.lineWidth = Math.max(1.5, box * 0.005);
+        ctx.beginPath();
+        ctx.arc(cx, cy, box * 0.44, 0, Math.PI * 2);
+        ctx.stroke();
+        const starCols = ['#38bdf8', '#facc15', '#f472b6', '#4ade80'];
+        [[-0.38, -0.38], [0.38, -0.38], [-0.38, 0.38], [0.38, 0.38]].forEach(([sx, sy], i) => {
+          const tw = 0.65 + 0.35 * Math.sin(t * 2.4 + i * 1.5);
+          ctx.globalAlpha = tw * 0.85;
+          drawStarShape(ctx, cx + sx * box, cy + sy * box, box * 0.028, starCols[i]);
+        });
+        ctx.restore();
+
+        // Step-zoom acuity ladder (100% -> 72% -> 48% -> 28% -> 72% -> 100%)
+        const stepScale = getCrystalStepScale(t);
+        const gaborInLeft = (Math.floor(t / 30) % 2 === 0);
+        const showGabor = isLeft ? gaborInLeft : !gaborInLeft;
+
+        if (showGabor) {
+          // Smooth sinusoidal Gabor patch, rotating orientation across 4 meridians every 15s
+          const orientIdx = Math.floor(t / 15) % 4;
+          const angleRad = orientIdx * (Math.PI / 4);
+          const gRadius = box * (0.14 + 0.25 * stepScale);
+          drawVRSineGabor(ctx, cx, cy, gRadius, t, angleRad);
+          // Subtle central fixation dot so fovea stays locked cleanly
+          ctx.fillStyle = 'rgba(250,204,21,0.75)';
+          ctx.beginPath(); ctx.arc(cx, cy, Math.max(2.2, box * 0.009), 0, Math.PI * 2); ctx.fill();
+        } else {
+          // Ultra-fine colorful line-art optotype stepping down/up in exact sync
+          const optR = box * (0.095 + 0.225 * stepScale);
+          drawVRCrystalOptotype(ctx, cx, cy, optR, ch, t);
+        }
+
+        // Ch4 Celebration sparkles around outer frame (keeps center optotype/Gabor crystal clear)
+        if (ch === 4) {
+          for (let k = 0; k < 6; k++) {
+            const ang = t * 0.9 + k * (Math.PI / 3);
+            const fx = cx + Math.cos(ang) * box * 0.38;
+            const fy = cy + Math.sin(ang) * box * 0.38;
+            drawStarShape(ctx, fx, fy, box * (0.022 + 0.01 * Math.sin(t * 4 + k)), starCols[k % 4]);
           }
         }
-        // Floating color orbs with stereo depth
-        const colors = ['#22c55e', '#f97316', '#38bdf8', '#a855f7', '#eab308', '#f43f5e'];
-        [[0.2, 0.2], [0.5, 0.14], [0.8, 0.2], [0.2, 0.82], [0.5, 0.88], [0.8, 0.82]].forEach(([sx, sy], i) => {
-          ctx.fillStyle = colors[i];
-          ctx.beginPath(); ctx.arc(x0 + sx * box + eyeSign * box * 0.015, y0 + sy * box + Math.sin(t * 2 + i) * 5, box * 0.055, 0, Math.PI * 2); ctx.fill();
-        });
-        // True 3D binocular disparity rotating wireframe crystal
-        const zoom = 0.22 + 0.24 * (0.5 + 0.5 * Math.sin(t * 0.85));
-        const r = box * zoom, disp = eyeSign * zoom * box * 0.042;
-        const ry = t * 0.75, rx = t * 0.45;
-        const verts = [[0,1,0],[0,-1,0],[1,0,0],[-1,0,0],[0,0,1],[0,0,-1]].map(([vx, vy, vz]) => {
-          const x1 = vx * Math.cos(ry) - vz * Math.sin(ry), z1 = vx * Math.sin(ry) + vz * Math.cos(ry);
-          return [cx + disp + x1 * r, cy + (vy * Math.cos(rx) - z1 * Math.sin(rx)) * r];
-        });
-        ctx.strokeStyle = '#67e8f9'; ctx.lineWidth = Math.max(2.2, box * 0.012);
-        [[0,2],[0,3],[0,4],[0,5],[1,2],[1,3],[1,4],[1,5],[2,4],[4,3],[3,5],[5,2]].forEach(([a, b]) => {
-          ctx.beginPath(); ctx.moveTo(verts[a][0], verts[a][1]); ctx.lineTo(verts[b][0], verts[b][1]); ctx.stroke();
-        });
-        // Orbiting glowing butterflies
-        drawButterfly(ctx, cx + Math.cos(t * 1.3) * box * 0.28 + eyeSign * box * 0.02, cy + Math.sin(t * 1.9) * box * 0.2, box * 0.14, t, '#f472b6');
-        drawButterfly(ctx, cx - Math.cos(t * 1.1) * box * 0.26 - eyeSign * box * 0.02, cy - Math.sin(t * 1.5) * box * 0.18, box * 0.13, t + 1, '#38bdf8');
-        // Gentle periodic soft-focus breathing veil
-        const defocus = Math.max(0, Math.sin(t * 0.45) - 0.45) * 0.4;
-        if (defocus > 0) { ctx.fillStyle = `rgba(15,23,42,${defocus})`; ctx.fillRect(x0, y0, box, box); }
 
       } else if (themeId === 5) {
         // DAY 5: Rainbow Sky Pilot
@@ -1610,92 +2156,398 @@
       };
 
       if (type === 'pipes') return {
-        grid: [], emptyIdx: 0, solMove: -1, previewT: 2.0, rolling: false, rollT: 0, path: [],
-        loadLevel(lv) {
-          // 4x4 sliding pipe puzzles guaranteed 1-3 moves from solved!
-          // Tile types: 'S' start(top-left), 'E' end(bottom-right), 'H' horiz, 'V' vert, 'L' corner, 'B' blocker, '' empty
-          this.previewT = 2.0; this.rolling = false; this.rollT = 0; this.solMove = -1;
-          // Simple clean L-path: (0,0)->(1,0)->(2,0)->(3,0)->(3,1)->(3,2)->(3,3)
-          this.path = [[0,0],[1,0],[2,0],[3,0],[3,1],[3,2],[3,3]];
-          this.grid = Array(16).fill('B');
-          this.grid[0] = 'S'; this.grid[4] = 'V'; this.grid[8] = 'V'; this.grid[12] = 'L';
-          this.grid[13] = 'H'; this.grid[14] = 'H'; this.grid[15] = 'E';
-          // Create 1 to 3 deterministic scrambles
-          const swaps = lv === 1 ? [[13, 9]] : lv === 2 ? [[13, 9], [8, 9]] : [[14, 10], [13, 9], [8, 9]];
-          this.grid[9] = ''; this.emptyIdx = 9;
-          if (lv >= 3) { this.grid[10] = ''; this.grid[9] = 'B'; this.emptyIdx = 10; }
-          swaps.forEach(([from, to]) => {
-            if (this.grid[to] === '') { this.grid[to] = this.grid[from]; this.grid[from] = ''; this.emptyIdx = from; }
-          });
-          host.setLevelMeta(`管道拼图`, 55);
+        grid: [], emptyIdx: 0, solMove: -1, previewT: 2.6, rolling: false, rollT: 0, path: [],
+        slideAnim: null, particles: [], levelIdx: 0, movesMade: 0, targetMoves: 1,
+        heroThemes: [
+          { name: '火焰铠甲', main: '#ef4444', glow: '#fde047', pipe: '#dc2626', accent: '#f97316' },
+          { name: '风鹰铠甲', main: '#0284c7', glow: '#67e8f9', pipe: '#2563eb', accent: '#38bdf8' },
+          { name: '雪獒铠甲', main: '#e2e8f0', glow: '#38bdf8', pipe: '#6366f1', accent: '#a5b4fc' },
+          { name: '黑犀铠甲', main: '#f59e0b', glow: '#fef08a', pipe: '#9333ea', accent: '#c084fc' },
+          { name: '帝皇铠甲', main: '#eab308', glow: '#fef9c3', pipe: '#d97706', accent: '#fbbf24' }
+        ],
+        // Pipe connection openings per tile code
+        OPEN: {
+          'V': ['U', 'D'], 'H': ['L', 'R'],
+          'TR': ['U', 'R'], 'TL': ['U', 'L'], 'BR': ['D', 'R'], 'BL': ['D', 'L'],
+          'SD': ['D'], 'SR': ['R'], 'SU': ['U'], 'SL': ['L'],
+          'EU': ['U'], 'EL': ['L'], 'ED': ['D'], 'ER': ['R'],
+          'B': [], '': []
         },
-        isSolved() {
-          return this.grid[0] === 'S' && this.grid[4] === 'V' && this.grid[8] === 'V' && this.grid[12] === 'L' && this.grid[13] === 'H' && this.grid[14] === 'H' && this.grid[15] === 'E';
+        OPP: { U: 'D', D: 'U', L: 'R', R: 'L' },
+        DIRS: { U: [-1, 0], D: [1, 0], L: [0, -1], R: [0, 1] },
+        isFixed(tp) { return tp.startsWith('S') || tp.startsWith('E'); },
+        // 10 distinct solved 4x4 topologies (each with 1 empty slot ''), scrambled by exact valid reverse-moves
+        TEMPLATES: [
+          { // T0: Classic Left-Down L-path
+            solved: ['SD','B','B','B', 'V','B','','B', 'V','B','B','B', 'TR','H','H','EL'],
+            empty: 6,
+            scrambles: {
+              1: [10, 14], // wait - use direct adjacent sequences from empty!
+            }
+          }
+        ],
+        // Clean pre-built 10 topologies with explicit adjacent reverse-slide step lists from solved emptyIdx
+        LEVEL_SPECS: [
+          // 1-move warmups (Lv 1-2)
+          { name: '水晶入门 L道', grid: ['SD','B','B','B', 'V','B','B','B', 'V','','B','B', 'TR','H','H','EL'], empty: 9, rev: [13] },
+          { name: '星光右上折线', grid: ['SR','H','H','BL', 'B','B','','V', 'B','B','B','V', 'B','B','B','EU'], empty: 6, rev: [7] },
+          // 2-move fun (Lv 3-5)
+          { name: '双弯星轨', grid: ['SD','B','B','B', 'TR','H','BL','B', 'B','','V','B', 'B','B','TR','EL'], empty: 9, rev: [10, 14] },
+          { name: '阶梯水晶道', grid: ['SR','BL','B','B', 'B','TR','BL','B', 'B','','V','B', 'B','B','TR','EL'], empty: 9, rev: [10, 6] },
+          { name: '中路能源桥', grid: ['B','SD','B','B', 'B','V','','B', 'B','TR','H','BL', 'B','B','B','EU'], empty: 6, rev: [10, 9] },
+          // 3-move challenges (Lv 6-9)
+          { name: '水晶 S形廊', grid: ['SD','B','B','B', 'TR','H','BL','B', 'B','B','V','', 'B','B','TR','EL'], empty: 11, rev: [10, 6, 5] },
+          { name: '铠甲回旋湾', grid: ['SR','H','BL','B', 'B','','V','B', 'B','B','V','B', 'B','B','TR','EL'], empty: 5, rev: [6, 10, 14] },
+          { name: '星芒中转站', grid: ['B','B','SD','B', 'B','BR','TL','B', 'B','V','','B', 'B','TR','H','EL'], empty: 10, rev: [9, 13, 14] },
+          { name: '对角晶石阵', grid: ['SR','BL','B','B', 'B','V','','B', 'B','TR','BL','B', 'B','B','TR','EL'], empty: 6, rev: [10, 9, 5] },
+          // 4-move mastery (Lv 10-14)
+          { name: '皇冠长廊', grid: ['SD','B','B','B', 'V','B','B','B', 'TR','H','BL','', 'B','B','TR','EL'], empty: 11, rev: [10, 9, 8, 4] },
+          { name: '双折光影道', grid: ['SR','H','H','BL', 'B','B','','V', 'B','BR','H','TL', 'B','TR','H','EL'], empty: 6, rev: [7, 11, 10, 9] },
+          { name: '高塔能源管', grid: ['B','SD','B','B', 'B','V','B','B', 'B','TR','BL','', 'B','B','TR','EL'], empty: 11, rev: [10, 9, 5, 6] },
+          { name: '折纸风车路', grid: ['SR','BL','B','B', 'B','TR','H','BL', 'B','','B','V', 'B','B','B','EU'], empty: 9, rev: [5, 6, 7, 11] },
+          { name: '水晶堡秘道', grid: ['SD','B','B','B', 'TR','BL','','B', 'B','TR','BL','B', 'B','B','TR','EL'], empty: 6, rev: [5, 9, 10, 14] },
+          // 5-move champion (Lv 15-20)
+          { name: '帝皇星门 I', grid: ['SD','B','B','B', 'V','B','B','B', 'V','','B','B', 'TR','H','H','EL'], empty: 9, rev: [8, 12, 13, 14, 10] },
+          { name: '帝皇星门 II', grid: ['SR','H','BL','B', 'B','B','V','B', 'B','','TR','BL', 'B','B','B','EU'], empty: 9, rev: [10, 6, 2, 1, 5] },
+          { name: '帝皇星门 III', grid: ['B','B','SD','B', 'B','BR','TL','B', 'B','V','','B', 'B','TR','H','EL'], empty: 10, rev: [6, 5, 9, 13, 14] },
+          { name: '帝皇星门 IV', grid: ['SR','BL','B','B', 'B','TR','BL','B', 'B','','V','B', 'B','B','TR','EL'], empty: 9, rev: [5, 6, 10, 14, 13] },
+          { name: '帝皇星门 V', grid: ['SD','B','B','B', 'TR','H','BL','B', 'B','','V','B', 'B','B','TR','EL'], empty: 9, rev: [5, 6, 10, 14, 13] },
+          { name: '终极水晶总管', grid: ['SR','H','H','BL', 'B','B','','V', 'B','BR','H','TL', 'B','TR','H','EL'], empty: 6, rev: [2, 3, 7, 11, 10] }
+        ],
+        findConnectedPath(g) {
+          const grid = g || this.grid;
+          const sIdx = grid.findIndex(tp => tp.startsWith('S'));
+          if (sIdx < 0) return null;
+          let cur = sIdx, prevDir = null;
+          const visited = new Set([cur]);
+          const path = [[Math.floor(cur / 4), cur % 4]];
+          for (let step = 0; step < 18; step++) {
+            const tp = grid[cur];
+            if (tp.startsWith('E')) return path;
+            const outs = (this.OPEN[tp] || []).filter(d => d !== prevDir);
+            if (!outs.length) return null;
+            const dir = outs[0];
+            const [dr, dc] = this.DIRS[dir];
+            const nr = Math.floor(cur / 4) + dr, nc = (cur % 4) + dc;
+            if (nr < 0 || nr > 3 || nc < 0 || nc > 3) return null;
+            const nIdx = nr * 4 + nc;
+            if (visited.has(nIdx)) return null;
+            const nTp = grid[nIdx];
+            const need = this.OPP[dir];
+            if (!(this.OPEN[nTp] || []).includes(need)) return null;
+            visited.add(nIdx);
+            path.push([nr, nc]);
+            cur = nIdx;
+            prevDir = need;
+          }
+          return null;
+        },
+        solveNextMove() {
+          // Exact BFS shortest path to any connected solved state (max depth 7, <1ms)
+          const startKey = this.grid.join(',');
+          const queue = [{ g: this.grid.slice(), e: this.emptyIdx, first: -1, d: 0 }];
+          const seen = new Set([startKey]);
+          while (queue.length) {
+            const cur = queue.shift();
+            if (cur.d >= 7) continue;
+            const er = Math.floor(cur.e / 4), ec = cur.e % 4;
+            for (const [dr, dc] of [[-1,0],[1,0],[0,-1],[0,1]]) {
+              const nr = er + dr, nc = ec + dc;
+              if (nr < 0 || nr > 3 || nc < 0 || nc > 3) continue;
+              const nIdx = nr * 4 + nc;
+              if (this.isFixed(cur.g[nIdx])) continue;
+              const ng = cur.g.slice();
+              ng[cur.e] = ng[nIdx]; ng[nIdx] = '';
+              const firstMove = cur.first === -1 ? nIdx : cur.first;
+              if (this.findConnectedPath(ng)) return firstMove;
+              const key = ng.join(',');
+              if (!seen.has(key)) {
+                seen.add(key);
+                queue.push({ g: ng, e: nIdx, first: firstMove, d: cur.d + 1 });
+              }
+            }
+          }
+          return -1;
+        },
+        loadLevel(lv) {
+          this.levelIdx = (lv - 1) % this.LEVEL_SPECS.length;
+          const spec = this.LEVEL_SPECS[this.levelIdx];
+          this.grid = spec.grid.slice();
+          this.emptyIdx = spec.empty;
+          this.path = this.findConnectedPath(this.grid) || [[0,0],[3,3]];
+          // Apply deterministic valid reverse-slide moves from solved state
+          for (const tileIdx of spec.rev) {
+            const r1 = Math.floor(tileIdx / 4), c1 = tileIdx % 4;
+            const r2 = Math.floor(this.emptyIdx / 4), c2 = this.emptyIdx % 4;
+            if (Math.abs(r1 - r2) + Math.abs(c1 - c2) === 1 && !this.isFixed(this.grid[tileIdx])) {
+              this.grid[this.emptyIdx] = this.grid[tileIdx];
+              this.grid[tileIdx] = '';
+              this.emptyIdx = tileIdx;
+            }
+          }
+          this.previewT = 2.6;
+          this.rolling = false;
+          this.rollT = 0;
+          this.solMove = -1;
+          this.slideAnim = null;
+          this.particles = [];
+          this.movesMade = 0;
+          this.targetMoves = spec.rev.length;
+          const hero = this.heroThemes[this.levelIdx % this.heroThemes.length];
+          host.setLevelMeta(`第${lv}关 · ${hero.name} · ${spec.name}`, 65);
         },
         onHint() {
-          // Highlight a tile adjacent to empty that belongs in empty
-          const r = Math.floor(this.emptyIdx / 4), c = this.emptyIdx % 4;
-          const adj = [[-1,0],[1,0],[0,-1],[0,1]].map(([dr, dc]) => (r + dr >= 0 && r + dr < 4 && c + dc >= 0 && c + dc < 4) ? (r + dr) * 4 + (c + dc) : -1).filter(i => i >= 0);
-          for (const a of adj) {
-            if (['V', 'H', 'L'].includes(this.grid[a])) { this.solMove = a; SoundFX.tone(660, 0.12); return; }
+          const mv = this.solveNextMove();
+          if (mv >= 0) {
+            this.solMove = mv;
+            this.previewT = Math.max(this.previewT, 1.4);
+            SoundFX.tone(660, 0.12);
           }
         },
-        box(w, h) { const s = Math.min(w, h) * 0.78; return { x: (w - s) / 2, y: (h - s) / 2, s, cell: s / 4 }; },
+        box(w, h) {
+          const s = Math.min(w * 0.84, h * 0.78);
+          return { x: (w - s) / 2, y: (h - s) / 2 + h * 0.02, s, cell: s / 4 };
+        },
         onDown(x, y, w, h) {
           if (this.rolling) return;
           const b = this.box(w, h);
           const c = Math.floor((x - b.x) / b.cell), r = Math.floor((y - b.y) / b.cell);
           if (c < 0 || c > 3 || r < 0 || r > 3) return;
           const idx = r * 4 + c;
-          if (this.grid[idx] === 'S' || this.grid[idx] === 'E' || this.grid[idx] === '') return;
+          const tp = this.grid[idx];
+          if (!tp || this.isFixed(tp)) return;
           const er = Math.floor(this.emptyIdx / 4), ec = this.emptyIdx % 4;
           if (Math.abs(r - er) + Math.abs(c - ec) === 1) {
-            this.grid[this.emptyIdx] = this.grid[idx]; this.grid[idx] = ''; this.emptyIdx = idx; this.solMove = -1;
+            const toIdx = this.emptyIdx;
+            this.grid[toIdx] = tp;
+            this.grid[idx] = '';
+            this.emptyIdx = idx;
+            this.solMove = -1;
+            this.movesMade++;
+            this.slideAnim = { idx: toIdx, fromR: r, fromC: c, toR: er, toC: ec, p: 0 };
             SoundFX.ok();
-            if (this.isSolved()) { this.rolling = true; this.rollT = 0; }
-          } else { SoundFX.wrong(); }
+            const solvedPath = this.findConnectedPath();
+            if (solvedPath) {
+              this.path = solvedPath;
+              this.rolling = true;
+              this.rollT = 0;
+              this.previewT = 0;
+              SoundFX.tone(880, 0.14);
+            }
+          } else {
+            SoundFX.tone(240, 0.06);
+          }
         },
         onMove() {}, onUp() {},
         update(dt) {
           if (this.previewT > 0) this.previewT = Math.max(0, this.previewT - dt);
+          if (this.slideAnim) {
+            this.slideAnim.p = Math.min(1, this.slideAnim.p + dt * 8.5);
+            if (this.slideAnim.p >= 1) this.slideAnim = null;
+          }
           if (this.rolling) {
-            this.rollT += dt * 2.2;
-            if (this.rollT >= this.path.length - 1) { this.rolling = false; host.addStars(8); host.clearLevel(); }
+            this.rollT += dt * 2.8;
+            if (this.rollT >= this.path.length - 1) {
+              this.rolling = false;
+              host.addStars(10);
+              host.clearLevel();
+            }
+          }
+          for (let i = this.particles.length - 1; i >= 0; i--) {
+            const pt = this.particles[i];
+            pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.life -= dt;
+            if (pt.life <= 0) this.particles.splice(i, 1);
           }
         },
+        drawPipeGroove(ctx, tp, tx, ty, cell, strokeCol, glowCol) {
+          const cx = tx + cell / 2, cy = ty + cell / 2;
+          const outs = this.OPEN[tp] || [];
+          if (!outs.length) return;
+          ctx.save();
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          // Outer crystal pipe wall
+          ctx.strokeStyle = strokeCol;
+          ctx.lineWidth = cell * 0.34;
+          ctx.beginPath();
+          if (outs.length === 2) {
+            const p1 = this.edgePt(outs[0], tx, ty, cell), p2 = this.edgePt(outs[1], tx, ty, cell);
+            ctx.moveTo(p1[0], p1[1]);
+            ctx.quadraticCurveTo(cx, cy, p2[0], p2[1]);
+          } else {
+            const p1 = this.edgePt(outs[0], tx, ty, cell);
+            ctx.moveTo(cx, cy); ctx.lineTo(p1[0], p1[1]);
+          }
+          ctx.stroke();
+          // Inner glowing energy rail
+          ctx.strokeStyle = glowCol;
+          ctx.lineWidth = cell * 0.13;
+          ctx.stroke();
+          ctx.restore();
+        },
+        edgePt(dir, tx, ty, cell) {
+          const cx = tx + cell / 2, cy = ty + cell / 2;
+          if (dir === 'U') return [cx, ty];
+          if (dir === 'D') return [cx, ty + cell];
+          if (dir === 'L') return [tx, cy];
+          return [tx + cell, cy];
+        },
         render(ctx, w, h, t) {
-          ctx.fillStyle = '#4d7c0f'; ctx.fillRect(0, 0, w, h);
+          // 8-mode dynamic clinical grating background for continuous fine-stimulation
+          drawGrating(ctx, w, h, t, Math.floor(t / 7), 0.92);
+          ctx.fillStyle = 'rgba(7,11,24,0.62)';
+          ctx.fillRect(0, 0, w, h);
+
+          const hero = this.heroThemes[this.levelIdx % this.heroThemes.length];
           const b = this.box(w, h);
-          ctx.fillStyle = '#451a03'; ctx.fillRect(b.x - 10, b.y - 10, b.s + 20, b.s + 20);
+
+          // Crystal board outer glowing frame
+          ctx.save();
+          ctx.fillStyle = 'rgba(15,23,42,0.88)';
+          ctx.strokeStyle = hero.glow;
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.roundRect(b.x - 12, b.y - 12, b.s + 24, b.s + 24, 18);
+          ctx.fill(); ctx.stroke();
+          ctx.restore();
+
+          // Render 4x4 crystal tiles
           for (let i = 0; i < 16; i++) {
-            const r = Math.floor(i / 4), c = i % 4, tx = b.x + c * b.cell, ty = b.y + r * b.cell, tp = this.grid[i];
-            if (tp === '') { ctx.fillStyle = '#291509'; ctx.fillRect(tx + 3, ty + 3, b.cell - 6, b.cell - 6); continue; }
-            ctx.fillStyle = tp === 'B' ? '#78350f' : '#a855f7';
-            ctx.fillRect(tx + 3, ty + 3, b.cell - 6, b.cell - 6);
-            if (i === this.solMove) { ctx.strokeStyle = '#fde047'; ctx.lineWidth = 5; ctx.strokeRect(tx + 5, ty + 5, b.cell - 10, b.cell - 10); }
-            // Draw track groove
-            ctx.strokeStyle = '#1f2937'; ctx.lineWidth = b.cell * 0.28; ctx.lineCap = 'round';
-            const cx = tx + b.cell / 2, cy = ty + b.cell / 2;
-            if (tp === 'S') { ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx, ty + b.cell); ctx.stroke(); ctx.fillStyle = '#e879f9'; ctx.beginPath(); ctx.arc(cx, cy, b.cell * 0.18, 0, Math.PI * 2); ctx.fill(); }
-            if (tp === 'E') { ctx.beginPath(); ctx.moveTo(tx, cy); ctx.lineTo(cx, cy); ctx.stroke(); ctx.fillStyle = '#fde047'; ctx.font = `900 ${Math.round(b.cell * 0.38)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('🏁', cx, cy); }
-            if (tp === 'V') { ctx.beginPath(); ctx.moveTo(cx, ty); ctx.lineTo(cx, ty + b.cell); ctx.stroke(); }
-            if (tp === 'H') { ctx.beginPath(); ctx.moveTo(tx, cy); ctx.lineTo(tx + b.cell, cy); ctx.stroke(); }
-            if (tp === 'L') { ctx.beginPath(); ctx.moveTo(cx, ty); ctx.lineTo(cx, cy); ctx.lineTo(tx + b.cell, cy); ctx.stroke(); }
-          }
-          // Golden start preview
-          if (this.previewT > 0) {
-            ctx.save(); ctx.strokeStyle = `rgba(253,224,71,${Math.min(0.85, this.previewT)})`; ctx.lineWidth = b.cell * 0.2; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+            const r = Math.floor(i / 4), c = i % 4;
+            const tp = this.grid[i];
+            let tx = b.x + c * b.cell, ty = b.y + r * b.cell;
+            if (tp === '') {
+              ctx.fillStyle = 'rgba(2,6,23,0.82)';
+              ctx.beginPath();
+              ctx.roundRect(tx + 4, ty + 4, b.cell - 8, b.cell - 8, 10);
+              ctx.fill();
+              ctx.strokeStyle = 'rgba(148,163,184,0.28)';
+              ctx.lineWidth = 2;
+              ctx.setLineDash([5, 5]);
+              ctx.stroke();
+              ctx.setLineDash([]);
+              continue;
+            }
+            if (this.slideAnim && this.slideAnim.idx === i) {
+              const p = this.slideAnim.p;
+              const ease = p * (2 - p);
+              tx = b.x + (this.slideAnim.fromC + (this.slideAnim.toC - this.slideAnim.fromC) * ease) * b.cell;
+              ty = b.y + (this.slideAnim.fromR + (this.slideAnim.toR - this.slideAnim.fromR) * ease) * b.cell;
+            }
+            const fixed = this.isFixed(tp);
+            const isBlock = tp === 'B';
+            ctx.save();
+            ctx.fillStyle = fixed ? '#1e1b4b' : isBlock ? '#334155' : '#4c1d95';
             ctx.beginPath();
-            this.path.forEach(([r, c], idx) => { const x = b.x + (c + 0.5) * b.cell, y = b.y + (r + 0.5) * b.cell; idx ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
-            ctx.stroke(); ctx.restore();
+            ctx.roundRect(tx + 3, ty + 3, b.cell - 6, b.cell - 6, 11);
+            ctx.fill();
+            // Top crystal highlight bevel
+            ctx.strokeStyle = fixed ? '#facc15' : isBlock ? 'rgba(148,163,184,0.45)' : 'rgba(196,181,253,0.75)';
+            ctx.lineWidth = fixed ? 3 : 2;
+            ctx.stroke();
+
+            if (isBlock) {
+              // Subtle crystal stone pattern
+              ctx.strokeStyle = 'rgba(148,163,184,0.22)';
+              ctx.lineWidth = 2;
+              ctx.beginPath();
+              ctx.moveTo(tx + b.cell * 0.3, ty + b.cell * 0.5);
+              ctx.lineTo(tx + b.cell * 0.5, ty + b.cell * 0.3);
+              ctx.lineTo(tx + b.cell * 0.7, ty + b.cell * 0.5);
+              ctx.lineTo(tx + b.cell * 0.5, ty + b.cell * 0.7);
+              ctx.closePath();
+              ctx.stroke();
+            } else {
+              const railGlow = this.rolling ? hero.glow : 'rgba(232,121,249,0.78)';
+              this.drawPipeGroove(ctx, tp, tx, ty, b.cell, '#0f172a', railGlow);
+            }
+
+            const cx = tx + b.cell / 2, cy = ty + b.cell / 2;
+            if (tp.startsWith('S')) {
+              ctx.fillStyle = hero.main;
+              ctx.beginPath(); ctx.arc(cx, cy, b.cell * 0.24, 0, Math.PI * 2); ctx.fill();
+              ctx.strokeStyle = hero.glow; ctx.lineWidth = 3; ctx.stroke();
+              ctx.fillStyle = '#ffffff';
+              ctx.font = `900 ${Math.round(b.cell * 0.24)}px sans-serif`;
+              ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+              ctx.fillText('⚡', cx, cy);
+            } else if (tp.startsWith('E')) {
+              ctx.fillStyle = 'rgba(250,204,21,0.22)';
+              ctx.beginPath(); ctx.arc(cx, cy, b.cell * 0.28, 0, Math.PI * 2); ctx.fill();
+              ctx.font = `900 ${Math.round(b.cell * 0.4)}px sans-serif`;
+              ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+              ctx.fillText('🏆', cx, cy);
+            }
+
+            // Optimal BFS Hint highlight
+            if (i === this.solMove) {
+              const pulse = 0.65 + 0.35 * Math.sin(t * 7);
+              ctx.strokeStyle = `rgba(253,224,71,${pulse})`;
+              ctx.lineWidth = 5;
+              ctx.beginPath();
+              ctx.roundRect(tx + 5, ty + 5, b.cell - 10, b.cell - 10, 10);
+              ctx.stroke();
+              // Draw direction arrow toward empty slot
+              const er = Math.floor(this.emptyIdx / 4), ec = this.emptyIdx % 4;
+              const dx = ec - c, dy = er - r;
+              ctx.fillStyle = '#fde047';
+              ctx.font = `900 ${Math.round(b.cell * 0.34)}px sans-serif`;
+              ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+              const arrow = dx > 0 ? '➡️' : dx < 0 ? '⬅️' : dy > 0 ? '⬇️' : '⬆️';
+              ctx.fillText(arrow, cx, cy);
+            }
+            ctx.restore();
           }
-          // Rolling ball
-          if (this.rolling) {
-            const seg = Math.min(this.path.length - 2, Math.floor(this.rollT)), frac = this.rollT - seg;
+
+          // Animated golden route preview at level start or hint
+          if (this.previewT > 0 && this.path.length > 1) {
+            ctx.save();
+            ctx.strokeStyle = `rgba(253,224,71,${Math.min(0.88, this.previewT * 0.7)})`;
+            ctx.lineWidth = b.cell * 0.16;
+            ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+            ctx.setLineDash([b.cell * 0.22, b.cell * 0.16]);
+            ctx.lineDashOffset = -t * 55;
+            ctx.beginPath();
+            this.path.forEach(([pr, pc], idx) => {
+              const px = b.x + (pc + 0.5) * b.cell, py = b.y + (pr + 0.5) * b.cell;
+              idx ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
+            });
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // Rolling Armor Hero Crystal Energy Ball + Spark Trail
+          if (this.rolling && this.path.length > 1) {
+            const seg = Math.min(this.path.length - 2, Math.floor(this.rollT));
+            const frac = Math.min(1, this.rollT - seg);
             const [r1, c1] = this.path[seg], [r2, c2] = this.path[seg + 1];
-            const bx = b.x + (c1 + (c2 - c1) * frac + 0.5) * b.cell, by = b.y + (r1 + (r2 - r1) * frac + 0.5) * b.cell;
-            ctx.fillStyle = '#f43f5e'; ctx.beginPath(); ctx.arc(bx, by, b.cell * 0.2, 0, Math.PI * 2); ctx.fill();
+            const bx = b.x + (c1 + (c2 - c1) * frac + 0.5) * b.cell;
+            const by = b.y + (r1 + (r2 - r1) * frac + 0.5) * b.cell;
+            if (Math.random() < 0.65) {
+              this.particles.push({
+                x: bx, y: by,
+                vx: (Math.random() - 0.5) * 90, vy: (Math.random() - 0.5) * 90,
+                life: 0.42, col: Math.random() < 0.5 ? hero.glow : hero.accent
+              });
+            }
+            ctx.save();
+            ctx.shadowColor = hero.glow; ctx.shadowBlur = 16;
+            ctx.fillStyle = hero.main;
+            ctx.beginPath(); ctx.arc(bx, by, b.cell * 0.22, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = hero.glow; ctx.lineWidth = 3; ctx.stroke();
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath(); ctx.arc(bx - b.cell * 0.06, by - b.cell * 0.06, b.cell * 0.06, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
           }
+
+          // Render spark particles
+          this.particles.forEach(pt => {
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, pt.life * 2.2);
+            ctx.fillStyle = pt.col;
+            ctx.beginPath(); ctx.arc(pt.x, pt.y, 4.5, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
+          });
         }
       };
 
