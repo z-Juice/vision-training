@@ -461,7 +461,7 @@
   <script>
     (function () {
       'use strict';
-      const DAY_OBJ = {"day": 5, "code": "day-005", "label": "DAY 005", "tabletTitle": "缤纷光栅打砖块", "tabletShort": "缤纷砖块", "tabletType": "bricks", "tabletTags": ["精细刺激", "轨迹预判", "手眼协调"], "tabletDesc": "在动态条纹背景下滑动底部挡板接住弹跳小球，击碎上方缤纷砖块阵列，清空全部砖块升级。", "tabletHint": "用手指左右滑动屏幕底部（或点击左右按钮）移动挡板，接住小球反弹消除上方所有砖块。", "vrTitle": "彩虹云端飞行员", "vrShort": "云端飞行员", "vrTheme": 5, "vrTags": ["同心波纹", "万花筒云海", "均衡刺激"], "vrDesc": "驾驶小飞机穿过扩散云环与彩虹万花筒光圈，偶遇热气球与飞鸟，寻找金色皇冠云彩蛋，集齐 5 星放烟花。"};
+      const DAY_OBJ = {"day": 5, "code": "day-005", "label": "DAY 005", "tabletTitle": "铠甲能量打砖块", "tabletShort": "能量打砖块", "tabletType": "bricks", "tabletTags": ["8色光栅", "三连能量球", "12关阵型"], "tabletDesc": "在8模式动态光栅背景下滑动铠甲护盾接球消砖，收集三连球、宽盾与穿透火球道具，底部安全弹回零挫败。", "tabletHint": "手指左右滑动控制底部铠甲护盾接住能量球，撞碎全部高对比度砖块，接住掉落的✨🛡️🔥道具更过瘾！", "vrTitle": "彩虹云端飞行员", "vrShort": "云端飞行员", "vrTheme": 5, "vrTags": ["中心周边互补", "星芒云环", "45段广播剧"], "vrDesc": "专攻中心旋转星芒×周边同心云环互补刺激（每30秒双眼1:1互换），伴随《谁吹跑了云朵风车》45段广播剧寻找金色皇冠云。"};
       
 
       const CAL_KEY = 'vt_anaglyph_cal_v1';
@@ -611,43 +611,80 @@
 
     /* ================= SHARED GRATING & DRAWING HELPERS ================= */
     function drawGrating(ctx, w, h, t, modeIdx, freqScale = 1) {
-      const mode = modeIdx % 5;
+      const mode = modeIdx % 8;
       const tierMul = [1.0, 1.0, 1.4, 1.9][getPrecisionTier()] || 1.0;
       const step = Math.max(10, Math.round(Math.min(w, h) / (13 * freqScale * tierMul)));
-      const shift = (t * 28) % (step * 2);
+      const shift = (t * 30) % (step * 2);
       if (mode === 0) {
+        // High-contrast Red-Green vertical grating
         for (let x = -step * 2; x < w + step * 2; x += step) {
           ctx.fillStyle = Math.floor((x + shift) / step) % 2 === 0 ? '#e53935' : '#22c55e';
           ctx.fillRect(x, 0, step + 1, h);
         }
       } else if (mode === 1) {
+        // Tilted dynamic Black-White checkerboard (multi-axis astigmatism stimulation)
         const cell = Math.max(20, Math.round(step * 1.15));
+        const diag = Math.hypot(w, h);
+        ctx.save();
         ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h);
+        ctx.translate(w / 2, h / 2); ctx.rotate(Math.sin(t * 0.25) * 0.26);
         ctx.fillStyle = '#0f172a';
-        const sx = (t * 18) % cell, sy = (t * 10) % cell;
-        for (let y = -cell * 2; y < h + cell * 2; y += cell)
-          for (let x = -cell * 2; x < w + cell * 2; x += cell)
-            if ((Math.floor(x / cell) + Math.floor(y / cell)) % 2 === 0) ctx.fillRect(x + sx, y + sy, cell, cell);
+        const sx = (t * 18) % (cell * 2);
+        for (let y = -diag; y < diag; y += cell)
+          for (let x = -diag; x < diag; x += cell)
+            if ((Math.floor(x / cell) + Math.floor(y / cell)) % 2 === 0) ctx.fillRect(x + sx, y, cell, cell);
+        ctx.restore();
       } else if (mode === 2) {
+        // High-contrast Black-White vertical grating
         for (let x = -step * 2; x < w + step * 2; x += step) {
           ctx.fillStyle = Math.floor((x + shift) / step) % 2 === 0 ? '#0f172a' : '#f8fafc';
           ctx.fillRect(x, 0, step + 1, h);
         }
       } else if (mode === 3) {
-        ctx.save();
-        ctx.fillStyle = '#16a34a'; ctx.fillRect(0, 0, w, h);
-        ctx.fillStyle = '#4338ca';
+        // Tilted Purple-Green checkerboard
+        const cell = Math.max(20, Math.round(step * 1.18));
         const diag = Math.hypot(w, h);
-        ctx.translate(w / 2, h / 2); ctx.rotate(-Math.PI / 6);
+        ctx.save();
+        ctx.fillStyle = '#22c55e'; ctx.fillRect(0, 0, w, h);
+        ctx.translate(w / 2, h / 2); ctx.rotate(-0.34);
+        ctx.fillStyle = '#6d28d9';
+        const sx = (t * 16) % (cell * 2);
+        for (let y = -diag; y < diag; y += cell)
+          for (let x = -diag; x < diag; x += cell)
+            if ((Math.floor(x / cell) + Math.floor(y / cell)) % 2 === 0) ctx.fillRect(x + sx, y, cell, cell);
+        ctx.restore();
+      } else if (mode === 4) {
+        // Diagonal Blue-Yellow grating
+        ctx.save();
+        ctx.fillStyle = '#facc15'; ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = '#1d4ed8';
+        const diag = Math.hypot(w, h);
+        ctx.translate(w / 2, h / 2); ctx.rotate(0.42);
         for (let x = -diag; x < diag; x += step * 2) ctx.fillRect(x + shift, -diag, step, diag * 2);
         ctx.restore();
+      } else if (mode === 5) {
+        // Red-Green checkerboard
+        const cell = Math.max(20, Math.round(step * 1.15));
+        ctx.fillStyle = '#16a34a'; ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = '#dc2626';
+        const sx = (t * 16) % (cell * 2);
+        for (let y = -cell; y < h + cell; y += cell)
+          for (let x = -cell * 2; x < w + cell * 2; x += cell)
+            if ((Math.floor(x / cell) + Math.floor(y / cell)) % 2 === 0) ctx.fillRect(x + sx, y, cell, cell);
+      } else if (mode === 6) {
+        // Purple-Green vertical grating
+        for (let x = -step * 2; x < w + step * 2; x += step) {
+          ctx.fillStyle = Math.floor((x + shift) / step) % 2 === 0 ? '#7c3aed' : '#22c55e';
+          ctx.fillRect(x, 0, step + 1, h);
+        }
       } else {
+        // Blue-Yellow checkerboard
         const cell = Math.max(22, Math.round(step * 1.2));
         ctx.fillStyle = '#facc15'; ctx.fillRect(0, 0, w, h);
         ctx.fillStyle = '#1d4ed8';
-        const sx = (t * 16) % cell;
+        const sx = (t * 16) % (cell * 2);
         for (let y = -cell; y < h + cell; y += cell)
-          for (let x = -cell; x < w + cell; x += cell)
+          for (let x = -cell * 2; x < w + cell * 2; x += cell)
             if ((Math.floor(x / cell) + Math.floor(y / cell)) % 2 === 0) ctx.fillRect(x + sx, y, cell, cell);
       }
     }
@@ -695,9 +732,10 @@
         notes: [329.6, 392.0, 493.9, 587.3, 493.9, 440.0, 392.0, 329.6]
       },
       5: {
-        name: '彩虹云端飞行员', egg: '金色皇冠云',
-        chapters: ['螺旋桨起飞冲上云霄', '穿越同心云环隧道', '彩虹万花筒太阳圈', '热气球云海大巡游', '高空彩虹烟花派对'],
-        notes: [261.6, 329.6, 392.0, 440.0, 523.3, 440.0, 392.0, 329.6]
+        name: '彩虹云端飞行员', egg: '金色皇冠云', skyPilotStory: true,
+        chapters: ['螺旋桨起飞冲上云霄', '穿越棉花糖云环隧道', '彩虹太阳圈迷宫', '热气球云海大巡游', '高空彩虹烟花派对'],
+        notes: [261.6, 329.6, 392.0, 440.0, 523.3, 440.0, 392.0, 329.6],
+        bass: [130.8, 164.8, 196.0, 164.8]
       },
       6: {
         name: '童话森林昼夜奇遇', egg: '发光萤火虫罐',
@@ -763,73 +801,370 @@
       }
     });
 
+    const VR_STORY_BEATS = [
+          {
+                    "at": 1,
+                    "r": "n",
+                    "t": "嗡嗡嗡！欢迎来到软绵绵的彩虹云端王国！今天一大早，云端小飞行员团团刚擦亮黄色小飞机，就听见一阵大喊！"
+          },
+          {
+                    "at": 14,
+                    "r": "c",
+                    "t": "不好啦不好啦！给天空涂彩虹颜色的云朵大风车停下来啦！它最漂亮的金色风车叶片，昨晚被一阵超级大风吹跑啦！"
+          },
+          {
+                    "at": 27,
+                    "r": "h",
+                    "t": "别着急团团！蓝色风鹰铠甲，展翼起飞！小勇士，快把眼睛盯紧画面正中央的小十字和发光星芒，我们一起冲上云霄！"
+          },
+          {
+                    "at": 40,
+                    "r": "n",
+                    "t": "哇，这一回的魔法眼睛特别奇妙：一只眼睛看外圈一圈圈彩色的云朵光环，另一只眼睛看正中央转动的亮白星芒！"
+          },
+          {
+                    "at": 53,
+                    "r": "h",
+                    "t": "两只眼睛一起看的时候，就像把闪亮的大星芒装进了彩色云环正中间，这是风鹰铠甲最拿手的中心周边互补特训！"
+          },
+          {
+                    "at": 66,
+                    "r": "c",
+                    "t": "螺旋桨转起来咯，突突突！小勇士，你看到正中央的白色星芒在转圈圈吗？看得清的话大声说一句：小飞机起飞啦！"
+          },
+          {
+                    "at": 79,
+                    "r": "n",
+                    "t": "小飞机穿过软乎乎的棉花糖云层，机翼轻轻一抖，从云朵缝里居然掉出一根亮晶晶的白色羽毛，还传来一阵呼噜声！"
+          },
+          {
+                    "at": 92,
+                    "r": "b",
+                    "t": "呼噜——噗！呼噜——噗！谁在挠我的云朵肚皮呀？我只是昨晚睡得太香，不小心打了个大呼噜嘛……"
+          },
+          {
+                    "at": 105,
+                    "r": "c",
+                    "t": "呀，原来是大雷云轰隆隆打呼噜把风车吹跑的！小勇士抓稳操纵杆，我们穿过同心云环隧道，去追第一片金色风车叶！"
+          },
+          {
+                    "at": 120,
+                    "r": "h",
+                    "t": "点亮第一颗云端勋章！小飞机钻进一圈又一圈的同心云环隧道啦！每隔三十秒，左右眼还会悄悄互换外圈和中心哦！"
+          },
+          {
+                    "at": 133,
+                    "r": "n",
+                    "t": "在云环隧道深处，胖乎乎的大雷云轰隆隆正抱着一个棉花糖枕头飘在半空，一边打盹儿，一边把云朵吹得滴溜溜转。"
+          },
+          {
+                    "at": 146,
+                    "r": "c",
+                    "t": "喂，轰隆隆大叔醒一醒！你昨晚的超级呼噜风，把云朵大风车的金色叶片全都吹到彩虹太阳圈里去啦！"
+          },
+          {
+                    "at": 159,
+                    "r": "b",
+                    "t": "啊？真的吗？哈欠——真不好意思呀！可是我一醒过来就容易紧张，一紧张就忍不住又想吹泡泡风，呼——！"
+          },
+          {
+                    "at": 172,
+                    "r": "h",
+                    "t": "哈哈，轰隆隆大叔别紧张！风鹰铠甲打开平衡双翼，稳稳托住气流！小勇士，帮我们盯紧正中央旋转的星芒别跑偏！"
+          },
+          {
+                    "at": 185,
+                    "r": "n",
+                    "t": "就在同心云环一闪一闪的缝隙里，第一片金灿灿的风车叶片正像小回旋镖一样转着圈飞过来呢。"
+          },
+          {
+                    "at": 198,
+                    "r": "c",
+                    "t": "太好啦，我用小飞机的磁力小钩子勾住第一片啦！小勇士，快大声帮我们数一数，我们还需要再找几片凑齐四片呀？"
+          },
+          {
+                    "at": 211,
+                    "r": "b",
+                    "t": "呼呼，四减一等于三，还要找三片对不对？我轰隆隆虽然爱睡懒觉，可算数一点都不糊涂，我带你们去彩虹太阳圈！"
+          },
+          {
+                    "at": 224,
+                    "r": "h",
+                    "t": "有轰隆隆带路太棒啦！小飞机全速拉升，前方紫金闪耀的彩虹万花筒太阳圈就在眼前，准备冲进去！"
+          },
+          {
+                    "at": 240,
+                    "r": "h",
+                    "t": "点亮第二颗云端勋章！哇，进入彩虹太阳圈啦！外圈的紫金同心光环亮得像宝石，正中央的星芒光芒越来越耀眼！"
+          },
+          {
+                    "at": 253,
+                    "r": "n",
+                    "t": "原来太阳圈里住着一群调皮的小阳光精灵，它们捡到了风车的两片金色叶片，正拿来当滑板在光环里滑来滑去呢。"
+          },
+          {
+                    "at": 266,
+                    "r": "c",
+                    "t": "小阳光精灵你们好呀！风车没有叶片，天空就没办法画彩虹啦，能不能把金色叶片还给云端王国呀？"
+          },
+          {
+                    "at": 279,
+                    "r": "n",
+                    "t": "阳光精灵嘻嘻一笑说：可以呀！只要小勇士眼睛稳稳盯住正中央转动的星芒，大声说出彩虹里你最喜欢的颜色，就还给你们！"
+          },
+          {
+                    "at": 292,
+                    "r": "h",
+                    "t": "小勇士，快大声告诉爸爸妈妈，你最喜欢彩虹里的哪种颜色呀？红色、黄色、蓝色还是绿色？说出来给风鹰铠甲充能！"
+          },
+          {
+                    "at": 305,
+                    "r": "c",
+                    "t": "哇，阳光精灵听到小勇士响亮的声音，开心得鼓起掌来，嗖嗖两声，把两片亮晶晶的风车叶片送回到小飞机翅膀上了！"
+          },
+          {
+                    "at": 318,
+                    "r": "b",
+                    "t": "太棒啦！我们已经找到三片金色叶片咯！还差最后一片，刚才我眯着眼睛看见它飘到前面的热气球云海去了！"
+          },
+          {
+                    "at": 331,
+                    "r": "n",
+                    "t": "轰隆隆鼓起腮帮子，这回不再乱打呼噜，而是轻轻吹出一阵超级温柔的顺风，推着小飞机和风鹰铠甲飞向云海。"
+          },
+          {
+                    "at": 344,
+                    "r": "h",
+                    "t": "顺风加速的感觉真爽！前方飘着五颜六色的大热气球，咱们马上召唤火焰和黑金铠甲一起护航，找回最后一片！"
+          },
+          {
+                    "at": 360,
+                    "r": "h",
+                    "t": "点亮第三颗云端勋章！进入热气球云海啦！一只圆滚滚的彩虹大热气球正随着外圈云环轻轻晃悠，挂着最后一片风车叶！"
+          },
+          {
+                    "at": 373,
+                    "r": "c",
+                    "t": "呀，热气球篮子里的风筝小熊正在挥手呢！它说那片金色风车叶刚好卡在热气球绳子上了，小飞机飞近一点就能取下来！"
+          },
+          {
+                    "at": 386,
+                    "r": "n",
+                    "t": "风鹰铠甲和火焰铠甲一左一右飞到热气球两边，稳稳挡住高空侧风，让小飞行员团团稳稳对准正中央的星芒航线。"
+          },
+          {
+                    "at": 399,
+                    "r": "b",
+                    "t": "加油加油！我轰隆隆在下面铺好软绵绵的棉花糖云垫子，保证谁都不会掉下去！小勇士一定要盯紧正中间哦！"
+          },
+          {
+                    "at": 412,
+                    "r": "h",
+                    "t": "航线对齐啦！小勇士，眼睛稳稳锁住正中央旋转的星芒，跟我一起大声倒数：三、二、一，摘下金色叶片！"
+          },
+          {
+                    "at": 425,
+                    "r": "c",
+                    "t": "咔哒！拿到啦！四片金色风车叶片全部找齐咯！风筝小熊在热气球上开心地撒下了一大把五颜六色的糖果纸花！"
+          },
+          {
+                    "at": 438,
+                    "r": "n",
+                    "t": "小飞机带着四片金光闪闪的叶片全速返航，咔嚓咔嚓安回到云朵大风车上，风车立刻迎着微风欢快地旋转起来！"
+          },
+          {
+                    "at": 451,
+                    "r": "b",
+                    "t": "哇塞，风车一转，七彩霞光铺满了整片云海！我轰隆隆以后睡觉一定捂住嘴巴，再也不乱吹风车啦，哈哈！"
+          },
+          {
+                    "at": 464,
+                    "r": "h",
+                    "t": "大功告成！终极金色帝皇铠甲驾着彩虹云光降临云端王国，高空皇冠烟花大派对马上开幕！"
+          },
+          {
+                    "at": 480,
+                    "r": "h",
+                    "t": "点亮第四颗云端勋章！终极金色帝皇铠甲，云端合体！正中央的星芒光芒万丈，一顶耀眼的金色皇冠云浮在天空正中！"
+          },
+          {
+                    "at": 493,
+                    "r": "c",
+                    "t": "哇，快看云朵大风车越转越快，把整片天空画成了一道超级弯的大彩虹！小勇士，谢谢你一直帮我掌舵领航！"
+          },
+          {
+                    "at": 506,
+                    "r": "b",
+                    "t": "呼噜——哈哈，这回不是打呼噜，是我轰隆隆给大家变出来的彩色棉花糖礼炮！砰砰砰，天空开满星星花啦！"
+          },
+          {
+                    "at": 519,
+                    "r": "n",
+                    "t": "黄色小飞机、五彩热气球和五位铠甲勇士排成整齐的飞行梯队，绕着中心星芒划出一道道发光的彩虹航迹。"
+          },
+          {
+                    "at": 532,
+                    "r": "h",
+                    "t": "小勇士太厉害啦，坚持到最后三十秒！把眼睛睁得大大的，稳稳盯住正中央的金色星芒，把云端烟花全部收进眼底！"
+          },
+          {
+                    "at": 546,
+                    "r": "n",
+                    "t": "外圈的彩虹光环像游乐场的摩天轮一样柔和旋转，中心星芒一闪一闪，帮两只眼睛一起完成最棒的云端特训。"
+          },
+          {
+                    "at": 560,
+                    "r": "c",
+                    "t": "最帅的云端小机长，今天的飞行任务满分完成！下次我们还要一起飞去童话森林，看看夜晚的萤火虫哦！"
+          },
+          {
+                    "at": 574,
+                    "r": "h",
+                    "t": "五颗云端勋章全部集齐！彩虹云端飞行员大胜利！高空立体烟花总派对开始，给小勇士鼓掌！"
+          },
+          {
+                    "at": 588,
+                    "r": "n",
+                    "t": "今天十分钟的云端飞行故事圆满结束啦，等倒计时停下，记得摘下眼镜望望远处让眼睛轻松一下，你真棒！"
+          }
+];
+
     const VRAudio = {
       enabled: true,
       bgmTimer: null,
       step: 0,
       lastChapter: -1,
       lastEggIdx: -1,
-      finaleSpoken: false,
+      lastBeatIdx: -1,
+      lastSpeakAt: 0,
+      preferredVoice: null,
+      voicesReady: false,
+      initVoices() {
+        try {
+          if (!window.speechSynthesis) return;
+          const pick = () => {
+            const voices = window.speechSynthesis.getVoices() || [];
+            const zh = voices.filter(v => /zh|cmn|chinese/i.test(v.lang || '') || /Tingting|Meijia|Xiaoxiao|Yu-shu|Sinji|Chinese|中文/i.test(v.name || ''));
+            if (!zh.length) return;
+            const preferred = zh.find(v => /Tingting|Xiaoxiao|Xiaoyi|Yunjian|Meijia|Enhanced|Premium|Siri/i.test(v.name || ''))
+              || zh.find(v => /zh[-_]CN/i.test(v.lang || ''))
+              || zh[0];
+            this.preferredVoice = preferred || null;
+            this.voicesReady = true;
+          };
+          pick();
+          if (typeof window.speechSynthesis.onvoiceschanged !== 'undefined') {
+            window.speechSynthesis.onvoiceschanged = pick;
+          }
+        } catch (_) {}
+      },
       start(themeId) {
         this.stop();
+        this.initVoices();
         this.step = 0;
         this.lastChapter = -1;
         this.lastEggIdx = -1;
-        this.finaleSpoken = false;
-        const meta = VR_THEME_META[themeId] || VR_THEME_META[1];
+        this.lastBeatIdx = -1;
+        this.lastSpeakAt = 0;
+        const meta = VR_THEME_META[themeId] || VR_THEME_META[5];
+        const isStory = !!meta.skyPilotStory;
+        const intervalMs = isStory ? 405 : 680;
         this.bgmTimer = setInterval(() => {
           if (!this.enabled || !SoundFX.enabled) return;
           const f = meta.notes[this.step % meta.notes.length];
+          const isSpeaking = !!(window.speechSynthesis && window.speechSynthesis.speaking);
+          const duck = isSpeaking ? 0.36 : 1.0;
+          if (isStory) {
+            // Bright uplifting sky-glider synth melody
+            this.playWaveNote(f, 0.27, 0.050 * duck, 'triangle');
+            if (this.step % 2 === 0 && meta.bass) {
+              const bf = meta.bass[Math.floor(this.step / 4) % meta.bass.length];
+              this.playWaveNote(bf, 0.34, 0.038 * duck, 'sine');
+            }
+          } else {
+            this.playSoftNote(f, 0.28, 0.032 * duck);
+          }
           this.step++;
-          this.playSoftNote(f, 0.28, 0.032);
-        }, 680);
+        }, intervalMs);
       },
       stop() {
         if (this.bgmTimer) { clearInterval(this.bgmTimer); this.bgmTimer = null; }
+        this.lastBeatIdx = -1;
+        this.lastSpeakAt = 0;
         try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (_) {}
       },
-      playSoftNote(freq, dur, vol) {
+      playWaveNote(freq, dur, vol, type = 'sine') {
         try {
           SoundFX.ensure();
           if (!SoundFX.ctx) return;
           const now = SoundFX.ctx.currentTime;
           const o = SoundFX.ctx.createOscillator(), g = SoundFX.ctx.createGain();
-          o.type = 'sine'; o.frequency.setValueAtTime(freq, now);
+          o.type = type; o.frequency.setValueAtTime(freq, now);
           g.gain.setValueAtTime(0.0001, now);
-          g.gain.linearRampToValueAtTime(vol, now + 0.03);
+          g.gain.linearRampToValueAtTime(vol, now + 0.025);
           g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
           o.connect(g); g.connect(SoundFX.ctx.destination);
           o.start(now); o.stop(now + dur + 0.02);
         } catch (_) {}
       },
+      playSoftNote(freq, dur, vol) {
+        this.playWaveNote(freq, dur, vol, 'sine');
+      },
       chimeEgg() {
         if (!this.enabled || !SoundFX.enabled) return;
-        [659.3, 784.0, 1046.5].forEach((f, i) => setTimeout(() => this.playSoftNote(f, 0.22, 0.065), i * 80));
+        [659.3, 784.0, 1046.5].forEach((f, i) => setTimeout(() => this.playWaveNote(f, 0.22, 0.068, 'triangle'), i * 75));
       },
       chimeStar() {
         if (!this.enabled || !SoundFX.enabled) return;
-        [523.3, 659.3, 784.0, 1046.5].forEach((f, i) => setTimeout(() => this.playSoftNote(f, 0.3, 0.075), i * 95));
+        [523.3, 659.3, 784.0, 1046.5, 1318.5].forEach((f, i) => setTimeout(() => this.playWaveNote(f, 0.28, 0.075, 'triangle'), i * 85));
       },
-      speak(text) {
+      speak(text, role = 'n') {
         if (!this.enabled || !SoundFX.enabled) return;
         try {
           if (!window.speechSynthesis) return;
           window.speechSynthesis.cancel();
           const u = new SpeechSynthesisUtterance(text);
-          u.lang = 'zh-CN'; u.rate = 1.02; u.pitch = 1.15; u.volume = 0.85;
+          u.lang = 'zh-CN';
+          if (this.preferredVoice) u.voice = this.preferredVoice;
+          const profiles = {
+            n: { rate: 0.97, pitch: 1.10 },
+            c: { rate: 1.02, pitch: 1.24 },
+            h: { rate: 0.97, pitch: 0.95 },
+            b: { rate: 0.91, pitch: 0.83 }
+          };
+          const p = profiles[role] || profiles.n;
+          u.rate = p.rate; u.pitch = p.pitch; u.volume = 0.94;
+          this.lastSpeakAt = Date.now();
           window.speechSynthesis.speak(u);
         } catch (_) {}
       },
       tick(t, themeId) {
-        const meta = VR_THEME_META[themeId] || VR_THEME_META[1];
+        const meta = VR_THEME_META[themeId] || VR_THEME_META[5];
         const ch = Math.min(4, Math.floor(t / 120));
         if (ch !== this.lastChapter) {
           this.lastChapter = ch;
-          if (ch === 0) {
-            this.speak(`欢迎来到${meta.name}！仔细看前面，途中会出现${meta.egg}哦！`);
-          } else {
-            this.chimeStar();
-            this.speak(`太棒了，点亮第${ch}颗大星星！接下来是：${meta.chapters[ch]}！`);
+          if (ch > 0) this.chimeStar();
+          if (!meta.skyPilotStory) {
+            if (ch === 0) {
+              this.speak(`欢迎来到${meta.name}！仔细看前面，途中会出现${meta.egg}哦！`);
+            } else {
+              this.speak(`太棒了，点亮第${ch}颗大星星！接下来是：${meta.chapters[ch]}！`);
+            }
+          }
+        }
+        if (meta.skyPilotStory) {
+          const nextIdx = this.lastBeatIdx + 1;
+          if (nextIdx < VR_STORY_BEATS.length) {
+            const beat = VR_STORY_BEATS[nextIdx];
+            if (t >= beat.at) {
+              const speaking = !!(window.speechSynthesis && window.speechSynthesis.speaking);
+              const sinceLast = Date.now() - this.lastSpeakAt;
+              const overdue = (t - beat.at) >= 4.0;
+              if (!speaking || overdue || sinceLast > 12500) {
+                this.lastBeatIdx = nextIdx;
+                this.speak(beat.t, beat.r || 'n');
+              }
+            }
           }
         }
         const eggCycle = Math.floor((t - 18) / 42);
@@ -837,14 +1172,9 @@
         if (t >= 18 && t < 570 && eggLocal >= 0 && eggLocal < 1.0 && eggCycle !== this.lastEggIdx) {
           this.lastEggIdx = eggCycle;
           this.chimeEgg();
-          if (eggCycle % 2 === 0) {
+          if (!meta.skyPilotStory && eggCycle % 2 === 0) {
             this.speak(`哇，${meta.egg}出现啦！快告诉爸爸妈妈你看到第${eggCycle + 1}个啦！`);
           }
-        }
-        if (t >= 575 && !this.finaleSpoken) {
-          this.finaleSpoken = true;
-          this.chimeStar();
-          this.speak('集齐五颗大星星啦！立体烟花大派对开始！');
         }
       }
     };
@@ -1161,6 +1491,117 @@
     }
 
     /* ---- Theme Eye Renderers (Balanced Dual-Eye Stimulation + Story) ---- */
+    /* ---- DAY 5 Pure Clinical Specialty: Center-Surround Complementary Starburst (Oshi 12/05 Gem) ---- */
+    function drawVRPeripheryRings(ctx, cx, cy, box, t, ch) {
+      // Outer high-contrast concentric rings (r = 0.21..0.47 * box) + hollow dark center + red '+' fixation cross
+      const palettes = [
+        ['#facc15', '#1d4ed8'], // Ch0: Classic Yellow-Blue (Oshi signature)
+        ['#38bdf8', '#1e3a8a'], // Ch1: Sky-Indigo Cloud Rings
+        ['#facc15', '#6d28d9'], // Ch2: Gold-Purple Sun Kaleidoscope
+        ['#fb923c', '#0369a1'], // Ch3: Warm Sunset-Ocean Rings
+        ['#f472b6', '#2563eb']  // Ch4: Festival Rainbow-Blue Rings
+      ];
+      const [colA, colB] = palettes[ch % palettes.length];
+      const maxR = box * 0.46;
+      const innerHole = box * 0.205;
+      const ringCount = 9;
+      const ringW = (maxR - innerHole) / ringCount;
+      const phase = (t * 1.4) % 2;
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, maxR, 0, Math.PI * 2);
+      ctx.clip();
+      for (let i = ringCount + 1; i >= 0; i--) {
+        const r = innerHole + (i + (phase % 1)) * ringW;
+        if (r <= innerHole) continue;
+        ctx.fillStyle = ((i + Math.floor(phase)) % 2 === 0) ? colA : colB;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // Clean dark central aperture so fellow eye's starburst fuses cleanly inside with zero rivalry clutter
+      ctx.fillStyle = '#070b18';
+      ctx.beginPath();
+      ctx.arc(cx, cy, innerHole, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+      ctx.lineWidth = Math.max(1.5, box * 0.005);
+      ctx.stroke();
+
+      // Crisp central red '+' fixation cross (anchors foveal alignment)
+      const crossR = box * 0.055;
+      ctx.save();
+      ctx.strokeStyle = '#ef4444';
+      ctx.lineWidth = Math.max(2.6, box * 0.012);
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(cx - crossR, cy); ctx.lineTo(cx + crossR, cy);
+      ctx.moveTo(cx, cy - crossR); ctx.lineTo(cx, cy + crossR);
+      ctx.stroke();
+      ctx.fillStyle = '#fef08a';
+      ctx.beginPath(); ctx.arc(cx, cy, Math.max(2, box * 0.008), 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
+    function drawVRCenterStarburst(ctx, cx, cy, box, t, ch) {
+      // Pure dark periphery + rotating high-contrast white/gold radial starburst inside central window (r = 0..0.215 * box)
+      const starR = box * 0.215;
+      const rays = 16;
+      const rot = t * 1.15 * (ch % 2 === 0 ? 1 : -1);
+      const rayColors = ['#ffffff', '#fef08a', '#e0f2fe', '#fde047', '#fef9c3'];
+      const mainRayCol = rayColors[ch % rayColors.length];
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(rot);
+      for (let i = 0; i < rays; i++) {
+        const a0 = (i / rays) * Math.PI * 2;
+        const a1 = ((i + 0.48) / rays) * Math.PI * 2;
+        ctx.fillStyle = i % 2 === 0 ? mainRayCol : '#f8fafc';
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.arc(0, 0, starR, a0, a1);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // Subtle glowing center badge matching chapter theme (plane / windmill / sun / balloon / crown)
+      ctx.save();
+      ctx.fillStyle = 'rgba(7,11,24,0.82)';
+      ctx.beginPath(); ctx.arc(cx, cy, box * 0.072, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#facc15';
+      ctx.lineWidth = Math.max(2, box * 0.008);
+      ctx.stroke();
+      if (ch === 0 || ch === 1) {
+        // Mini bright biplane icon in center
+        drawBiplane(ctx, cx, cy, box * 0.11, t);
+      } else if (ch === 2) {
+        // Spinning golden windmill blades
+        ctx.save(); ctx.translate(cx, cy); ctx.rotate(t * 2.4);
+        ['#ef4444', '#facc15', '#38bdf8', '#22c55e'].forEach((c, idx) => {
+          ctx.rotate(Math.PI / 2);
+          ctx.fillStyle = c;
+          ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(box * 0.055, -box * 0.015); ctx.lineTo(box * 0.055, box * 0.015); ctx.closePath(); ctx.fill();
+        });
+        ctx.restore();
+      } else if (ch === 3) {
+        // Mini colorful hot-air balloon
+        ctx.fillStyle = '#f43f5e';
+        ctx.beginPath(); ctx.arc(cx, cy - box * 0.01, box * 0.036, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#facc15';
+        ctx.fillRect(cx - box * 0.015, cy + box * 0.032, box * 0.03, box * 0.018);
+      } else {
+        // Mini golden star crown
+        drawStarShape(ctx, cx, cy, box * 0.048, '#facc15');
+        drawStarShape(ctx, cx, cy, box * 0.022, '#ffffff');
+      }
+      ctx.restore();
+    }
+
     function drawThemeEye(ctx, cx, cy, box, t, themeId, eyeSign) {
       const x0 = cx - box / 2, y0 = cy - box / 2;
       const isLeft = eyeSign < 0;
@@ -1292,25 +1733,41 @@
         if (defocus > 0) { ctx.fillStyle = `rgba(15,23,42,${defocus})`; ctx.fillRect(x0, y0, box, box); }
 
       } else if (themeId === 5) {
-        // DAY 5: Rainbow Sky Pilot
-        const swap = Math.floor(t / 15) % 2 === 1;
-        const showRipples = isLeft ? !swap : swap;
-        if (showRipples) {
-          ctx.fillStyle = '#0f172a'; ctx.fillRect(x0, y0, box, box);
-          drawVRRipples(ctx, cx, cy, box, t);
+        // DAY 5 (v4.1 Pure Specialty): Center-Surround Complementary Starburst (Oshi 12/05 Gem)
+        // Strict 1:1 Left/Right eye swap every 30s; shared outer sky fusion anchor frame
+        const ch = Math.min(4, Math.floor(t / 120));
+        ctx.fillStyle = '#070b18';
+        ctx.fillRect(x0, y0, box, box);
+
+        // Shared binocular fusion anchor frame (4 gentle corner cloud stars so both eyes lock cleanly)
+        ctx.save();
+        ctx.strokeStyle = 'rgba(148,163,184,0.22)';
+        ctx.lineWidth = Math.max(1.5, box * 0.005);
+        ctx.beginPath(); ctx.arc(cx, cy, box * 0.47, 0, Math.PI * 2); ctx.stroke();
+        [[-0.41, -0.41], [0.41, -0.41], [-0.41, 0.41], [0.41, 0.41]].forEach(([sx, sy], i) => {
+          ctx.globalAlpha = 0.65 + 0.35 * Math.sin(t * 2.5 + i);
+          drawStarShape(ctx, cx + sx * box, cy + sy * box, box * 0.024, i % 2 === 0 ? '#facc15' : '#38bdf8');
+        });
+        ctx.restore();
+
+        // Strict 1:1 30-second Left/Right Eye Swap
+        const surroundInLeft = (Math.floor(t / 30) % 2 === 0);
+        const showSurround = isLeft ? surroundInLeft : !surroundInLeft;
+
+        if (showSurround) {
+          drawVRPeripheryRings(ctx, cx, cy, box, t, ch);
         } else {
-          ctx.fillStyle = '#0284c7'; ctx.fillRect(x0, y0, box, box);
-          drawVRKaleidoscope(ctx, cx, cy, box, t);
+          drawVRCenterStarburst(ctx, cx, cy, box, t, ch);
         }
-        // Puffy drifting clouds
-        for (let c = 0; c < 3; c++) {
-          const clx = x0 + (((t * 32 + c * box * 0.4) % (box + 80)) - 40);
-          const cly = y0 + box * (0.2 + c * 0.28);
-          ctx.fillStyle = 'rgba(255,255,255,0.88)';
-          ctx.beginPath(); ctx.arc(clx, cly, box * 0.06, 0, Math.PI * 2); ctx.arc(clx + box * 0.06, cly - box * 0.02, box * 0.075, 0, Math.PI * 2); ctx.arc(clx + box * 0.12, cly, box * 0.055, 0, Math.PI * 2); ctx.fill();
+
+        // Ch4 Celebration outer sky sparkles
+        if (ch === 4) {
+          const spCols = ['#facc15', '#38bdf8', '#f472b6', '#4ade80'];
+          for (let k = 0; k < 6; k++) {
+            const ang = t * 0.95 + k * (Math.PI / 3);
+            drawStarShape(ctx, cx + Math.cos(ang) * box * 0.43, cy + Math.sin(ang) * box * 0.43, box * 0.022, spCols[k % 4]);
+          }
         }
-        // Center hero biplane
-        drawBiplane(ctx, cx + Math.sin(t * 0.9) * box * 0.08 + eyeSign * box * 0.016, cy + Math.cos(t * 1.2) * box * 0.06, box * 0.28, t);
 
       } else {
         // DAY 6: Fairy Forest Day & Night (Smooth 5s cross-fade binocular alternation)
@@ -1700,47 +2157,300 @@
       };
 
       if (type === 'bricks') return {
-        padX: 0.5, padW: 0.22, bx: 0.5, by: 0.72, vx: 0.32, vy: -0.45, bricks: [], hintOn: false,
-        loadLevel(lv) {
-          this.padX = 0.5; this.padW = 0.22; this.bx = 0.5; this.by = 0.72;
-          this.vx = (0.28 + lv * 0.03) * (Math.random() < 0.5 ? 1 : -1); this.vy = -(0.42 + lv * 0.03);
-          this.hintOn = false; this.bricks = [];
-          const rows = 2 + Math.min(3, lv), cols = 5;
-          for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) this.bricks.push({ x: 0.1 + c * 0.165, y: 0.12 + r * 0.08, w: 0.145, h: 0.055, alive: true, color: r % 2 === 0 ? '#ef4444' : '#0284c7' });
-          host.setLevelMeta(`砖块阵列`, 65);
+        padX: 0.5, padW: 0.25, basePadW: 0.25, wideTimer: 0, fireTimer: 0,
+        balls: [], bricks: [], powerups: [], particles: [], floats: [],
+        combo: 0, levelIdx: 0, safetyFlash: 0,
+        heroThemes: [
+          { name: '火焰铠甲', pad: '#ef4444', trim: '#fde047', ball: '#fb923c' },
+          { name: '风鹰铠甲', pad: '#0284c7', trim: '#67e8f9', ball: '#38bdf8' },
+          { name: '雪獒铠甲', pad: '#cbd5e1', trim: '#38bdf8', ball: '#e0f2fe' },
+          { name: '黑犀铠甲', pad: '#a855f7', trim: '#facc15', ball: '#e879f9' },
+          { name: '帝皇铠甲', pad: '#eab308', trim: '#fef9c3', ball: '#fde047' }
+        ],
+        FORMATIONS: [
+          { name: '彩虹城墙', rows: ['111111', '222222', '11S111'] },
+          { name: '闪电阶梯', rows: ['11..11', '121121', '.1S21.', '..11..'] },
+          { name: '爱心阵列', rows: ['.11.11.', '121S121', '.12221.', '..111..'] },
+          { name: '风鹰双翼', rows: ['21...12', '121.121', '.11S11.', '..1.1..'] },
+          { name: '金字塔堡', rows: ['...S...', '..212..', '.11211.', '1211121'] },
+          { name: '星光双塔', rows: ['22...22', '11.S.11', '12.1.21', '1111111'] },
+          { name: '钻石晶阵', rows: ['..1S1..', '.12121.', '2112112', '.11111.'] },
+          { name: '笑脸城堡', rows: ['.2...2.', '.1.S.1.', '1.....1', '.12221.'] },
+          { name: '光剑阵列', rows: ['...2...', '..1S1..', '..121..', '1111111'] },
+          { name: '皇冠大阵', rows: ['2..S..2', '21.2.12', '1212121', '1111111'] },
+          { name: '霓虹方阵', rows: ['212S212', '1211121', '2122212', '1111111'] },
+          { name: '帝皇大殿', rows: ['22.S.22', '2122212', '121S121', '2111112'] }
+        ],
+        BRICK_COLS: ['#ef4444', '#f97316', '#facc15', '#22c55e', '#38bdf8', '#a855f7'],
+        spawnBall(x, y, vx, vy) {
+          this.balls.push({ x, y, vx, vy, trail: [] });
         },
-        onHint() { this.hintOn = true; this.padW = 0.34; SoundFX.tone(660, 0.12); },
+        loadLevel(lv) {
+          this.levelIdx = (lv - 1) % this.FORMATIONS.length;
+          const form = this.FORMATIONS[this.levelIdx];
+          this.padX = 0.5;
+          this.basePadW = Math.max(0.20, 0.26 - Math.min(4, lv - 1) * 0.01);
+          this.padW = this.basePadW;
+          this.wideTimer = 0; this.fireTimer = 0;
+          this.combo = 0; this.safetyFlash = 0;
+          this.balls = []; this.powerups = []; this.particles = []; this.floats = [];
+          const spd = 0.44 + Math.min(0.14, (lv - 1) * 0.015);
+          this.spawnBall(0.5, 0.76, (Math.random() < 0.5 ? 1 : -1) * 0.24, -spd);
+
+          this.bricks = [];
+          const rows = form.rows;
+          const cols = rows[0].length;
+          const marginX = 0.07;
+          const cellW = (1 - marginX * 2) / cols;
+          const bw = cellW * 0.88, bh = 0.062;
+          for (let r = 0; r < rows.length; r++) {
+            for (let c = 0; c < cols; c++) {
+              const ch = rows[r][c];
+              if (ch === '.') continue;
+              const isStar = ch === 'S';
+              const hp = ch === '2' ? 2 : 1;
+              this.bricks.push({
+                x: marginX + c * cellW + (cellW - bw) / 2,
+                y: 0.11 + r * 0.078,
+                w: bw, h: bh,
+                hp, maxHp: hp,
+                star: isStar,
+                alive: true,
+                color: isStar ? '#facc15' : this.BRICK_COLS[(r + c) % this.BRICK_COLS.length]
+              });
+            }
+          }
+          const hero = this.heroThemes[this.levelIdx % this.heroThemes.length];
+          host.setLevelMeta(`第${lv}关 · ${hero.name} · ${form.name}`, 75);
+        },
+        onHint() {
+          this.wideTimer = Math.max(this.wideTimer, 12);
+          this.padW = Math.min(0.42, this.basePadW + 0.14);
+          this.floats.push({ x: this.padX, y: 0.80, text: '🛡️ 护盾加宽！', col: '#fde047', life: 1.2 });
+          SoundFX.tone(660, 0.12);
+        },
         onDown(x, y, w) { this.padX = Math.max(this.padW / 2, Math.min(1 - this.padW / 2, x / w)); },
         onMove(x, y, w) { this.padX = Math.max(this.padW / 2, Math.min(1 - this.padW / 2, x / w)); },
         onUp() {},
-        update(dt) {
-          this.bx += this.vx * dt; this.by += this.vy * dt;
-          if (this.bx < 0.04 || this.bx > 0.96) { this.vx *= -1; this.bx = Math.max(0.04, Math.min(0.96, this.bx)); }
-          if (this.by < 0.04) { this.vy = Math.abs(this.vy); }
-          if (this.by > 0.84 && this.by < 0.9 && Math.abs(this.bx - this.padX) < this.padW * 0.58) {
-            this.vy = -Math.abs(this.vy); this.vx += (this.bx - this.padX) * 1.4; SoundFX.tone(440, 0.08);
+        spawnBurst(nx, ny, col) {
+          for (let i = 0; i < 8; i++) {
+            const a = (i / 8) * Math.PI * 2 + Math.random() * 0.4;
+            const sp = 0.18 + Math.random() * 0.22;
+            this.particles.push({ x: nx, y: ny, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0.45, col });
           }
-          if (this.by > 1.02) { this.bx = this.padX; this.by = 0.72; this.vy = -Math.abs(this.vy); SoundFX.wrong(); }
-          let left = 0;
-          this.bricks.forEach(bk => {
-            if (!bk.alive) return;
-            if (this.bx > bk.x && this.bx < bk.x + bk.w && this.by > bk.y && this.by < bk.y + bk.h) {
-              bk.alive = false; this.vy *= -1; host.addStars(2); SoundFX.ok();
+        },
+        update(dt) {
+          if (this.wideTimer > 0) {
+            this.wideTimer = Math.max(0, this.wideTimer - dt);
+            this.padW = this.wideTimer > 0 ? Math.min(0.42, this.basePadW + 0.13) : this.basePadW;
+          }
+          if (this.fireTimer > 0) this.fireTimer = Math.max(0, this.fireTimer - dt);
+          if (this.safetyFlash > 0) this.safetyFlash = Math.max(0, this.safetyFlash - dt);
+
+          const scaleNotes = [523.3, 587.3, 659.3, 784.0, 880.0, 1046.5];
+
+          for (let bi = this.balls.length - 1; bi >= 0; bi--) {
+            const b = this.balls[bi];
+            b.trail.push({ x: b.x, y: b.y });
+            if (b.trail.length > 7) b.trail.shift();
+
+            b.x += b.vx * dt;
+            b.y += b.vy * dt;
+            if (b.x < 0.03 || b.x > 0.97) { b.vx *= -1; b.x = Math.max(0.03, Math.min(0.97, b.x)); SoundFX.tone(360, 0.04); }
+            if (b.y < 0.04) { b.vy = Math.abs(b.vy); b.y = 0.04; SoundFX.tone(420, 0.04); }
+
+            // Paddle collision
+            if (b.vy > 0 && b.y >= 0.83 && b.y <= 0.90 && Math.abs(b.x - this.padX) <= this.padW * 0.56) {
+              b.vy = -Math.abs(b.vy);
+              const offset = (b.x - this.padX) / (this.padW * 0.5);
+              b.vx = Math.max(-0.58, Math.min(0.58, offset * 0.48));
+              this.combo = 0;
+              SoundFX.tone(480, 0.07);
             }
-            if (bk.alive) left++;
-          });
-          if (left === 0) host.clearLevel();
+
+            // Bottom handling: extra balls vanish; last ball gets gentle zero-frustration energy trampoline bounce!
+            if (b.y > 0.98) {
+              if (this.balls.length > 1) {
+                this.balls.splice(bi, 1);
+                continue;
+              } else {
+                b.x = this.padX; b.y = 0.81; b.vy = -Math.abs(b.vy);
+                b.vx = (Math.random() < 0.5 ? 1 : -1) * 0.22;
+                this.combo = 0;
+                this.safetyFlash = 0.65;
+                this.floats.push({ x: this.padX, y: 0.84, text: '⚡ 能量弹回！', col: '#67e8f9', life: 0.9 });
+                SoundFX.tone(330, 0.08);
+              }
+            }
+
+            // Brick collision
+            for (const bk of this.bricks) {
+              if (!bk.alive) continue;
+              if (b.x + 0.018 > bk.x && b.x - 0.018 < bk.x + bk.w && b.y + 0.022 > bk.y && b.y - 0.022 < bk.y + bk.h) {
+                bk.hp--;
+                if (this.fireTimer <= 0) b.vy *= -1;
+                if (bk.hp <= 0) {
+                  bk.alive = false;
+                  this.combo++;
+                  host.addStars(bk.star ? 4 : 2);
+                  this.spawnBurst(bk.x + bk.w / 2, bk.y + bk.h / 2, bk.color);
+                  SoundFX.tone(scaleNotes[Math.min(scaleNotes.length - 1, this.combo - 1)], 0.09);
+                  if (bk.star || Math.random() < 0.14) {
+                    const kinds = ['multi', 'wide', 'fire'];
+                    const kind = bk.star ? 'multi' : kinds[Math.floor(Math.random() * kinds.length)];
+                    this.powerups.push({ x: bk.x + bk.w / 2, y: bk.y + bk.h / 2, kind, vy: 0.26 });
+                  }
+                } else {
+                  SoundFX.tone(420, 0.06);
+                  this.spawnBurst(b.x, b.y, '#fde047');
+                }
+                break;
+              }
+            }
+          }
+
+          // Update falling powerups
+          for (let i = this.powerups.length - 1; i >= 0; i--) {
+            const p = this.powerups[i];
+            p.y += p.vy * dt;
+            if (p.y >= 0.82 && p.y <= 0.92 && Math.abs(p.x - this.padX) <= this.padW * 0.62) {
+              if (p.kind === 'multi') {
+                const ref = this.balls[0] || { x: this.padX, y: 0.78, vy: -0.46 };
+                if (this.balls.length < 5) {
+                  this.spawnBall(ref.x, ref.y, -0.26, -Math.abs(ref.vy));
+                  this.spawnBall(ref.x, ref.y, 0.26, -Math.abs(ref.vy));
+                }
+                this.floats.push({ x: p.x, y: 0.78, text: '✨ 三连能量球！', col: '#fde047', life: 1.2 });
+              } else if (p.kind === 'wide') {
+                this.wideTimer = 12; this.padW = Math.min(0.42, this.basePadW + 0.13);
+                this.floats.push({ x: p.x, y: 0.78, text: '🛡️ 超级宽盾！', col: '#67e8f9', life: 1.2 });
+              } else {
+                this.fireTimer = 8;
+                this.floats.push({ x: p.x, y: 0.78, text: '🔥 穿透火球！', col: '#fb923c', life: 1.2 });
+              }
+              SoundFX.ok();
+              this.powerups.splice(i, 1);
+            } else if (p.y > 1.05) {
+              this.powerups.splice(i, 1);
+            }
+          }
+
+          // Update particles & float labels
+          for (let i = this.particles.length - 1; i >= 0; i--) {
+            const pt = this.particles[i];
+            pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.life -= dt;
+            if (pt.life <= 0) this.particles.splice(i, 1);
+          }
+          for (let i = this.floats.length - 1; i >= 0; i--) {
+            const fl = this.floats[i];
+            fl.y -= dt * 0.08; fl.life -= dt;
+            if (fl.life <= 0) this.floats.splice(i, 1);
+          }
+
+          if (this.bricks.every(bk => !bk.alive)) {
+            host.addStars(8);
+            host.clearLevel();
+          }
         },
         render(ctx, w, h, t) {
-          drawGrating(ctx, w, h, t, Math.floor(t / 7), 0.9);
-          ctx.fillStyle = 'rgba(15,23,42,0.58)'; ctx.fillRect(0, 0, w, h);
+          // 8-mode dynamic clinical grating background
+          drawGrating(ctx, w, h, t, Math.floor(t / 6), 0.92);
+          ctx.fillStyle = 'rgba(7,11,24,0.52)';
+          ctx.fillRect(0, 0, w, h);
+
+          const hero = this.heroThemes[this.levelIdx % this.heroThemes.length];
+
+          // Safety trampoline glow on bottom bounce
+          if (this.safetyFlash > 0) {
+            ctx.fillStyle = `rgba(56,189,248,${this.safetyFlash * 0.45})`;
+            ctx.fillRect(0, h * 0.94, w, h * 0.06);
+          }
+
+          // Render high-contrast bordered bricks
           this.bricks.forEach(bk => {
             if (!bk.alive) return;
-            ctx.fillStyle = bk.color; ctx.fillRect(bk.x * w, bk.y * h, bk.w * w, bk.h * h);
-            ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.strokeRect(bk.x * w, bk.y * h, bk.w * w, bk.h * h);
+            const rx = bk.x * w, ry = bk.y * h, rw = bk.w * w, rh = bk.h * h;
+            ctx.save();
+            ctx.fillStyle = bk.color;
+            ctx.beginPath(); ctx.roundRect(rx, ry, rw, rh, 8); ctx.fill();
+            // Thick dark outer border + inner glossy rim so bricks NEVER vanish into grating
+            ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 4; ctx.stroke();
+            ctx.strokeStyle = bk.hp > 1 ? '#fef08a' : 'rgba(255,255,255,0.75)';
+            ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.roundRect(rx + 2, ry + 2, rw - 4, rh - 4, 6); ctx.stroke();
+            if (bk.star || bk.hp > 1) {
+              ctx.fillStyle = '#0f172a';
+              ctx.font = `900 ${Math.max(12, Math.round(rh * 0.56))}px sans-serif`;
+              ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+              ctx.fillText(bk.star ? '★' : String(bk.hp), rx + rw / 2, ry + rh / 2 + 1);
+            }
+            ctx.restore();
           });
-          ctx.fillStyle = '#fde047'; ctx.fillRect((this.padX - this.padW / 2) * w, h * 0.86, this.padW * w, h * 0.032);
-          ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(this.bx * w, this.by * h, Math.min(w, h) * 0.025, 0, Math.PI * 2); ctx.fill();
+
+          // Render falling powerups
+          this.powerups.forEach(p => {
+            const px = p.x * w, py = p.y * h, pr = Math.min(w, h) * 0.034;
+            ctx.save();
+            ctx.fillStyle = p.kind === 'multi' ? '#facc15' : p.kind === 'wide' ? '#38bdf8' : '#f97316';
+            ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.arc(px, py, pr, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.font = `900 ${Math.round(pr * 1.15)}px sans-serif`;
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText(p.kind === 'multi' ? '✨' : p.kind === 'wide' ? '🛡️' : '🔥', px, py + 1);
+            ctx.restore();
+          });
+
+          // Render Armor Hero Energy Paddle
+          const px = (this.padX - this.padW / 2) * w, py = h * 0.86, pw = this.padW * w, ph = h * 0.04;
+          ctx.save();
+          ctx.fillStyle = hero.pad;
+          ctx.strokeStyle = hero.trim;
+          ctx.lineWidth = 3.5;
+          ctx.beginPath(); ctx.roundRect(px, py, pw, ph, ph / 2); ctx.fill(); ctx.stroke();
+          // Center Armor Crest on paddle
+          ctx.fillStyle = hero.trim;
+          ctx.beginPath(); ctx.arc(this.padX * w, py + ph / 2, ph * 0.34, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+
+          // Render Energy Balls & Trails
+          const br = Math.min(w, h) * 0.024;
+          this.balls.forEach(b => {
+            b.trail.forEach((tp, idx) => {
+              ctx.save();
+              ctx.globalAlpha = ((idx + 1) / b.trail.length) * 0.35;
+              ctx.fillStyle = this.fireTimer > 0 ? '#f97316' : hero.ball;
+              ctx.beginPath(); ctx.arc(tp.x * w, tp.y * h, br * (0.45 + 0.45 * idx / b.trail.length), 0, Math.PI * 2); ctx.fill();
+              ctx.restore();
+            });
+            ctx.save();
+            ctx.fillStyle = this.fireTimer > 0 ? '#fb923c' : '#ffffff';
+            ctx.strokeStyle = this.fireTimer > 0 ? '#fef08a' : hero.trim;
+            ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.arc(b.x * w, b.y * h, br, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.restore();
+          });
+
+          // Render shatter particles
+          this.particles.forEach(pt => {
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, pt.life * 2.2);
+            ctx.fillStyle = pt.col;
+            ctx.beginPath(); ctx.arc(pt.x * w, pt.y * h, 5, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
+          });
+
+          // Render float notifications
+          this.floats.forEach(fl => {
+            ctx.save();
+            ctx.globalAlpha = Math.min(1, fl.life * 1.4);
+            ctx.font = `900 ${Math.max(16, Math.round(Math.min(w, h) * 0.042))}px sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 5;
+            ctx.strokeText(fl.text, fl.x * w, fl.y * h);
+            ctx.fillStyle = fl.col;
+            ctx.fillText(fl.text, fl.x * w, fl.y * h);
+            ctx.restore();
+          });
         }
       };
 
