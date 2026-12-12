@@ -462,7 +462,7 @@
   <script>
     (function () {
       'use strict';
-      const DAY_OBJ = {"day": 6, "code": "day-006", "label": "DAY 006", "tabletTitle": "红蓝斗兽棋对战", "tabletShort": "红蓝斗兽棋", "tabletType": "cards", "tabletTags": ["红蓝分视", "精细辨认", "趣味策略"], "tabletDesc": "在红蓝叠色手牌中辨认象狮虎豹狼狗猫鼠，点击出牌进入中央 VS 区与对手比大小赢取星星。", "tabletHint": "按左侧大小顺序（象最大、鼠最小，鼠可克象），点击下方红蓝手牌出战赢过对手卡牌。", "vrTitle": "童话森林昼夜奇遇", "vrShort": "童话森林", "vrTheme": 6, "vrTags": ["昼夜交替", "中心凹脱抑制", "极光萤火虫"], "vrDesc": "在暖光童话小屋与月光极光森林间平滑交替，看小狐狸与猫头鹰打招呼、萤火虫飞舞，寻找发光萤火虫罐。"};
+      const DAY_OBJ = {"day": 6, "code": "day-006", "label": "DAY 006", "tabletTitle": "铠甲红蓝斗兽棋", "tabletShort": "红蓝斗兽棋", "tabletType": "cards", "tabletTags": ["1:1红蓝互换", "双眼协同", "鼠克大象"], "tabletDesc": "在纯白红蓝分视棋盘上与对手比大小（象>狮>虎>豹>狼>狗>猫>鼠>象），每回合红蓝眼严格1:1互换，带战力点数与智能提示。", "tabletHint": "佩戴左红右蓝眼镜，看清上方对手卡牌，点击下方战力更大（或用鼠克象）的卡牌出战赢取星星！", "vrTitle": "童话森林昼夜奇遇", "vrShort": "童话森林", "vrTheme": 6, "vrTags": ["昼夜彩窗交替", "脱抑制", "45段广播剧"], "vrDesc": "专攻4秒昼夜彩窗马赛克×月光薄雾双眼脱抑制交替，伴随《小狐狸的发光萤火虫罐》45段多角色暖心广播剧，寻找发光萤火虫罐。"};
       
 
       const CAL_KEY = 'vt_anaglyph_cal_v1';
@@ -701,9 +701,10 @@
         notes: [261.6, 329.6, 392.0, 440.0, 523.3, 440.0, 392.0, 329.6]
       },
       6: {
-        name: '童话森林昼夜奇遇', egg: '发光萤火虫罐',
+        name: '童话森林昼夜奇遇', egg: '发光萤火虫罐', forestStory: true,
         chapters: ['清晨暖光童话小屋', '小狐狸探头打招呼', '森林猫头鹰眨眨眼', '极光星空萤火虫舞', '森林灯笼烟花派对'],
-        notes: [293.7, 329.6, 392.0, 440.0, 493.9, 440.0, 392.0, 329.6]
+        notes: [293.7, 329.6, 392.0, 440.0, 493.9, 440.0, 392.0, 329.6],
+        bass: [146.8, 164.8, 196.0, 164.8]
       },
       7: {
         name: '超级奇观周度巡游', egg: '金色超级奖杯',
@@ -764,73 +765,370 @@
       }
     });
 
+    const VR_STORY_BEATS = [
+          {
+                    "at": 1,
+                    "r": "n",
+                    "t": "沙沙沙，树叶在唱歌啦！欢迎走进童话大森林！阳光照在红屋顶的小木屋上，烟囱正冒着圆滚滚的白烟呢。"
+          },
+          {
+                    "at": 14,
+                    "r": "c",
+                    "t": "你好呀小勇士！我是红尾巴小狐狸阿狸！今天我想做一件超级暖心的事，给怕黑的小刺猬准备一罐会发光的萤火虫！"
+          },
+          {
+                    "at": 27,
+                    "r": "n",
+                    "t": "可是童话森林最近中了一个奇妙的昼夜魔法：每过四秒钟，左右眼前的森林就会一会儿彩窗闪烁，一会儿飘起温柔薄雾！"
+          },
+          {
+                    "at": 40,
+                    "r": "h",
+                    "t": "别担心阿狸！风鹰铠甲来陪你啦！小勇士，左右眼轮流看清彩窗后面清晰的童话小屋，这就是最棒的森林脱抑制特训！"
+          },
+          {
+                    "at": 53,
+                    "r": "c",
+                    "t": "哇，你看小屋前面的草地绿油油的！我刚才把透明玻璃罐放在门口石头上，可是大太阳出来，萤火虫都在睡觉呢！"
+          },
+          {
+                    "at": 66,
+                    "r": "n",
+                    "t": "小狐狸阿狸歪着毛茸茸的小脑袋，大尾巴一晃一晃的，正在想办法怎么才能在白天找到爱躲猫猫的萤火虫宝宝。"
+          },
+          {
+                    "at": 79,
+                    "r": "c",
+                    "t": "小勇士，你仔细看看童话小屋的屋顶是什么颜色的呀？如果看清楚了，就大声告诉爸爸妈妈说：红屋顶小屋！"
+          },
+          {
+                    "at": 92,
+                    "r": "h",
+                    "t": "答对啦！每当你看清彩色几何光斑后面的小屋，森林魔法就更听话一分！听说树洞里的猫头鹰爷爷知道萤火虫在哪！"
+          },
+          {
+                    "at": 105,
+                    "r": "c",
+                    "t": "太好啦！我背上透明小玻璃罐，摇摇蓬松大尾巴，跟小勇士一起穿过阳光草地，去找最聪明的森林朋友问路吧！"
+          },
+          {
+                    "at": 120,
+                    "r": "c",
+                    "t": "点亮第一颗森林勋章！嘻嘻，我跳到草地正中央啦！小勇士，你看到我尖尖的橘色小耳朵和毛茸茸的大尾巴了吗？"
+          },
+          {
+                    "at": 133,
+                    "r": "n",
+                    "t": "阿狸就像《小王子》里那只温柔的小狐狸一样，它相信，只要用心去照顾好朋友，森林里每一片树叶都会变得独一无二。"
+          },
+          {
+                    "at": 146,
+                    "r": "c",
+                    "t": "小刺猬平时总是缩成一个小毛球，不敢在天黑后出门玩，如果有了我的萤火虫小夜灯，它今晚就能和大家一起看星星啦！"
+          },
+          {
+                    "at": 159,
+                    "r": "h",
+                    "t": "阿狸真是个重情义的好伙伴！小勇士，你看彩窗马赛克每隔四秒在左右眼轮流亮起，快跟正中央的小狐狸打个招呼吧！"
+          },
+          {
+                    "at": 172,
+                    "r": "c",
+                    "t": "大声喊一句“你好小狐狸”，我就开心得原地转个圈给你看！哇，我听见啦，转圈圈咯，尾巴都甩成小风车啦！"
+          },
+          {
+                    "at": 185,
+                    "r": "n",
+                    "t": "就在这时，高高的橡树枝头上传来一阵慢悠悠的“咕咕”声，几片金黄的落叶飘了下来，差点盖住阿狸的小鼻尖。"
+          },
+          {
+                    "at": 198,
+                    "r": "b",
+                    "t": "咕咕……是谁在树底下笑得这么开心呀？吵得我咕咕爷爷胡子都翘起来啦，快把我的老花镜递过来瞧瞧！"
+          },
+          {
+                    "at": 211,
+                    "r": "c",
+                    "t": "是猫头鹰咕咕爷爷醒啦！小勇士，我们赶紧抬头看看树枝，向见多识广的猫头鹰爷爷打听萤火虫山谷的秘密吧！"
+          },
+          {
+                    "at": 224,
+                    "r": "h",
+                    "t": "风鹰铠甲吹散树梢的薄雾！下一章，圆眼睛的森林猫头鹰爷爷马上要闪亮登场出谜语咯！"
+          },
+          {
+                    "at": 240,
+                    "r": "b",
+                    "t": "点亮第二颗森林勋章！咕咕，大家好呀！我是森林百科全书咕咕爷爷！听说小狐狸和小勇士正在找发光的萤火虫？"
+          },
+          {
+                    "at": 253,
+                    "r": "n",
+                    "t": "胖乎乎的猫头鹰爷爷蹲在发光蘑菇树枝上，一左一右地眨着圆溜溜的大眼睛，肚子上的羽毛像一排整齐的小波浪。"
+          },
+          {
+                    "at": 266,
+                    "r": "c",
+                    "t": "对呀咕咕爷爷！请问萤火虫宝宝白天都藏在哪里睡觉呀？我想轻轻邀请它们今晚借一点星光给小刺猬！"
+          },
+          {
+                    "at": 279,
+                    "r": "b",
+                    "t": "咕咕，这个问题可难不倒我！不过在告诉你们之前，先考考眼力最棒的小勇士：天黑以后，天上亮晶晶眨眼睛的是什么呀？"
+          },
+          {
+                    "at": 292,
+                    "r": "h",
+                    "t": "哈哈，太简单啦！小勇士快大声说出来：是小星星和弯弯的月亮对不对？答对了，咕咕爷爷开心得扑棱了两下翅膀！"
+          },
+          {
+                    "at": 305,
+                    "r": "b",
+                    "t": "真聪明！其实呀，萤火虫就住在森林北边的极光山谷里，只要太阳一落山、绿色极光飘起来，它们就会提着小灯笼出来跳舞！"
+          },
+          {
+                    "at": 318,
+                    "r": "n",
+                    "t": "猫头鹰爷爷说完，又眯起一只眼睛、睁大另一只眼睛，仿佛也在跟小勇士一起练习左右眼轮流看清彩色森林呢。"
+          },
+          {
+                    "at": 331,
+                    "r": "c",
+                    "t": "谢谢咕咕爷爷！快看天空，太阳公公慢慢躲到山后面去啦，温柔的弯月亮升起来了，极光山谷就在前面！"
+          },
+          {
+                    "at": 344,
+                    "r": "h",
+                    "t": "黑金大地铠甲和银白铠甲也悄悄赶来护航啦！准备好迎接童话森林最美的奇观——极光星空萤火虫之舞！"
+          },
+          {
+                    "at": 360,
+                    "r": "h",
+                    "t": "点亮第三颗森林勋章！哇，夜幕降临啦！翡翠绿和梦幻紫的极光丝带在森林夜空轻轻飘荡，数不清的萤火虫醒过来啦！"
+          },
+          {
+                    "at": 373,
+                    "r": "n",
+                    "t": "一颗、两颗、十颗……亮晶晶的金色萤火虫像会飞的小星星，在深蓝色的松树林间一闪一灭地跳起圆舞曲。"
+          },
+          {
+                    "at": 386,
+                    "r": "c",
+                    "t": "太美啦！萤火虫宝宝你们好，我不会把你们关起来的，你们愿意飞进我的小玻璃罐里，陪怕黑的小刺猬聊一会儿天吗？"
+          },
+          {
+                    "at": 399,
+                    "r": "n",
+                    "t": "萤火虫们听见小狐狸这么温柔有礼貌，开心地嗡嗡转着圈，排成一串金色的小火车，主动飞进了阿狸的透明罐子里！"
+          },
+          {
+                    "at": 412,
+                    "r": "h",
+                    "t": "小勇士，彩窗马赛克和月光薄雾还在每四秒温柔交替哦！眼睛盯紧正中央飞舞的萤火虫，跟我数：一、二、三，罐子亮起来啦！"
+          },
+          {
+                    "at": 425,
+                    "r": "c",
+                    "t": "哇塞！我的玻璃罐变成了一盏超级温暖的金黄色小太阳灯！小刺猬从灌木丛里探出圆圆的小鼻子，一点也不怕黑啦！"
+          },
+          {
+                    "at": 438,
+                    "r": "b",
+                    "t": "咕咕！小刺猬开心得把身上的小刺都收得平平整整的，还送给阿狸一颗红彤彤的大苹果呢，真让人感动呀！"
+          },
+          {
+                    "at": 451,
+                    "r": "n",
+                    "t": "整片童话森林都被这盏小小的萤火虫罐点亮了，每棵大树上都挂起了五颜六色的魔法小灯笼，亮得像过节一样。"
+          },
+          {
+                    "at": 464,
+                    "r": "h",
+                    "t": "终极金色帝皇铠甲驾着极光降临童话森林！现在，邀请阿狸、咕咕爷爷、小刺猬和小勇士一起参加森林灯笼烟花派对！"
+          },
+          {
+                    "at": 480,
+                    "r": "h",
+                    "t": "点亮第四颗森林勋章！终极金色帝皇铠甲点亮全部森林魔法灯笼！五彩灯笼和立体烟花在极光夜空里一起绽放啦！"
+          },
+          {
+                    "at": 493,
+                    "r": "c",
+                    "t": "小勇士，谢谢你一路陪我穿过白天的木屋、找到极光下的萤火虫！小刺猬托我告诉你，你是它见过最勇敢的大哥哥！"
+          },
+          {
+                    "at": 506,
+                    "r": "b",
+                    "t": "咕咕，今晚的森林灯笼派对太热闹啦，连我咕咕爷爷都不打瞌睡了，要陪着小勇士一起数天上最亮的大烟花！"
+          },
+          {
+                    "at": 519,
+                    "r": "n",
+                    "t": "小狐狸举起发光萤火虫罐，轻轻打开盖子，萤火虫宝宝们飞上天空，和七彩烟花融在一起，变成一片温柔的金色星海。"
+          },
+          {
+                    "at": 532,
+                    "r": "h",
+                    "t": "小勇士太厉害啦，坚持到了最后三十秒！把眼睛睁得大大的，跟着正中央的灯笼和烟花，感受最舒服的双眼魔法能量！"
+          },
+          {
+                    "at": 546,
+                    "r": "n",
+                    "t": "彩窗光斑像梦境一样柔和流转，小狐狸阿狸坐在红屋顶木屋前，微笑着朝小勇士轻轻挥动着毛茸茸的大尾巴。"
+          },
+          {
+                    "at": 560,
+                    "r": "c",
+                    "t": "小勇士，记住我们和小王子一样的约定哦：每天好好保护明亮的眼睛，就能看见世界上最神奇的风景！明天见啦！"
+          },
+          {
+                    "at": 574,
+                    "r": "h",
+                    "t": "五颗森林勋章全部集齐！童话森林昼夜奇遇大胜利！森林灯笼立体烟花总派对开始，给最棒的小勇士鼓掌！"
+          },
+          {
+                    "at": 588,
+                    "r": "n",
+                    "t": "今天十分钟的童话森林故事圆满完成啦，等画面结束，记得摘下眼镜轻轻眨眨眼、望望远处放松一下，你超级棒！"
+          }
+];
+
     const VRAudio = {
       enabled: true,
       bgmTimer: null,
       step: 0,
       lastChapter: -1,
       lastEggIdx: -1,
-      finaleSpoken: false,
+      lastBeatIdx: -1,
+      lastSpeakAt: 0,
+      preferredVoice: null,
+      voicesReady: false,
+      initVoices() {
+        try {
+          if (!window.speechSynthesis) return;
+          const pick = () => {
+            const voices = window.speechSynthesis.getVoices() || [];
+            const zh = voices.filter(v => /zh|cmn|chinese/i.test(v.lang || '') || /Tingting|Meijia|Xiaoxiao|Yu-shu|Sinji|Chinese|中文/i.test(v.name || ''));
+            if (!zh.length) return;
+            const preferred = zh.find(v => /Tingting|Xiaoxiao|Xiaoyi|Yunjian|Meijia|Enhanced|Premium|Siri/i.test(v.name || ''))
+              || zh.find(v => /zh[-_]CN/i.test(v.lang || ''))
+              || zh[0];
+            this.preferredVoice = preferred || null;
+            this.voicesReady = true;
+          };
+          pick();
+          if (typeof window.speechSynthesis.onvoiceschanged !== 'undefined') {
+            window.speechSynthesis.onvoiceschanged = pick;
+          }
+        } catch (_) {}
+      },
       start(themeId) {
         this.stop();
+        this.initVoices();
         this.step = 0;
         this.lastChapter = -1;
         this.lastEggIdx = -1;
-        this.finaleSpoken = false;
-        const meta = VR_THEME_META[themeId] || VR_THEME_META[1];
+        this.lastBeatIdx = -1;
+        this.lastSpeakAt = 0;
+        const meta = VR_THEME_META[themeId] || VR_THEME_META[6];
+        const isStory = !!meta.forestStory;
+        const intervalMs = isStory ? 460 : 680;
         this.bgmTimer = setInterval(() => {
           if (!this.enabled || !SoundFX.enabled) return;
           const f = meta.notes[this.step % meta.notes.length];
+          const isSpeaking = !!(window.speechSynthesis && window.speechSynthesis.speaking);
+          const duck = isSpeaking ? 0.36 : 1.0;
+          if (isStory) {
+            // Cozy fairy-tale music-box & woodland harp pulse
+            this.playWaveNote(f, 0.36, 0.046 * duck, 'sine');
+            if (this.step % 2 === 0 && meta.bass) {
+              const bf = meta.bass[Math.floor(this.step / 4) % meta.bass.length];
+              this.playWaveNote(bf, 0.42, 0.034 * duck, 'triangle');
+            }
+          } else {
+            this.playSoftNote(f, 0.28, 0.032 * duck);
+          }
           this.step++;
-          this.playSoftNote(f, 0.28, 0.032);
-        }, 680);
+        }, intervalMs);
       },
       stop() {
         if (this.bgmTimer) { clearInterval(this.bgmTimer); this.bgmTimer = null; }
+        this.lastBeatIdx = -1;
+        this.lastSpeakAt = 0;
         try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (_) {}
       },
-      playSoftNote(freq, dur, vol) {
+      playWaveNote(freq, dur, vol, type = 'sine') {
         try {
           SoundFX.ensure();
           if (!SoundFX.ctx) return;
           const now = SoundFX.ctx.currentTime;
           const o = SoundFX.ctx.createOscillator(), g = SoundFX.ctx.createGain();
-          o.type = 'sine'; o.frequency.setValueAtTime(freq, now);
+          o.type = type; o.frequency.setValueAtTime(freq, now);
           g.gain.setValueAtTime(0.0001, now);
-          g.gain.linearRampToValueAtTime(vol, now + 0.03);
+          g.gain.linearRampToValueAtTime(vol, now + 0.025);
           g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
           o.connect(g); g.connect(SoundFX.ctx.destination);
           o.start(now); o.stop(now + dur + 0.02);
         } catch (_) {}
       },
+      playSoftNote(freq, dur, vol) {
+        this.playWaveNote(freq, dur, vol, 'sine');
+      },
       chimeEgg() {
         if (!this.enabled || !SoundFX.enabled) return;
-        [659.3, 784.0, 1046.5].forEach((f, i) => setTimeout(() => this.playSoftNote(f, 0.22, 0.065), i * 80));
+        [659.3, 784.0, 1046.5].forEach((f, i) => setTimeout(() => this.playWaveNote(f, 0.22, 0.068, 'triangle'), i * 75));
       },
       chimeStar() {
         if (!this.enabled || !SoundFX.enabled) return;
-        [523.3, 659.3, 784.0, 1046.5].forEach((f, i) => setTimeout(() => this.playSoftNote(f, 0.3, 0.075), i * 95));
+        [523.3, 659.3, 784.0, 1046.5, 1318.5].forEach((f, i) => setTimeout(() => this.playWaveNote(f, 0.28, 0.075, 'triangle'), i * 85));
       },
-      speak(text) {
+      speak(text, role = 'n') {
         if (!this.enabled || !SoundFX.enabled) return;
         try {
           if (!window.speechSynthesis) return;
           window.speechSynthesis.cancel();
           const u = new SpeechSynthesisUtterance(text);
-          u.lang = 'zh-CN'; u.rate = 1.02; u.pitch = 1.15; u.volume = 0.85;
+          u.lang = 'zh-CN';
+          if (this.preferredVoice) u.voice = this.preferredVoice;
+          const profiles = {
+            n: { rate: 0.96, pitch: 1.10 },
+            c: { rate: 1.02, pitch: 1.24 },
+            h: { rate: 0.97, pitch: 0.95 },
+            b: { rate: 0.90, pitch: 0.84 }
+          };
+          const p = profiles[role] || profiles.n;
+          u.rate = p.rate; u.pitch = p.pitch; u.volume = 0.94;
+          this.lastSpeakAt = Date.now();
           window.speechSynthesis.speak(u);
         } catch (_) {}
       },
       tick(t, themeId) {
-        const meta = VR_THEME_META[themeId] || VR_THEME_META[1];
+        const meta = VR_THEME_META[themeId] || VR_THEME_META[6];
         const ch = Math.min(4, Math.floor(t / 120));
         if (ch !== this.lastChapter) {
           this.lastChapter = ch;
-          if (ch === 0) {
-            this.speak(`欢迎来到${meta.name}！仔细看前面，途中会出现${meta.egg}哦！`);
-          } else {
-            this.chimeStar();
-            this.speak(`太棒了，点亮第${ch}颗大星星！接下来是：${meta.chapters[ch]}！`);
+          if (ch > 0) this.chimeStar();
+          if (!meta.forestStory) {
+            if (ch === 0) {
+              this.speak(`欢迎来到${meta.name}！仔细看前面，途中会出现${meta.egg}哦！`);
+            } else {
+              this.speak(`太棒了，点亮第${ch}颗大星星！接下来是：${meta.chapters[ch]}！`);
+            }
+          }
+        }
+        if (meta.forestStory) {
+          const nextIdx = this.lastBeatIdx + 1;
+          if (nextIdx < VR_STORY_BEATS.length) {
+            const beat = VR_STORY_BEATS[nextIdx];
+            if (t >= beat.at) {
+              const speaking = !!(window.speechSynthesis && window.speechSynthesis.speaking);
+              const sinceLast = Date.now() - this.lastSpeakAt;
+              const overdue = (t - beat.at) >= 4.0;
+              if (!speaking || overdue || sinceLast > 12500) {
+                this.lastBeatIdx = nextIdx;
+                this.speak(beat.t, beat.r || 'n');
+              }
+            }
           }
         }
         const eggCycle = Math.floor((t - 18) / 42);
@@ -838,14 +1136,9 @@
         if (t >= 18 && t < 570 && eggLocal >= 0 && eggLocal < 1.0 && eggCycle !== this.lastEggIdx) {
           this.lastEggIdx = eggCycle;
           this.chimeEgg();
-          if (eggCycle % 2 === 0) {
+          if (!meta.forestStory && eggCycle % 2 === 0) {
             this.speak(`哇，${meta.egg}出现啦！快告诉爸爸妈妈你看到第${eggCycle + 1}个啦！`);
           }
-        }
-        if (t >= 575 && !this.finaleSpoken) {
-          this.finaleSpoken = true;
-          this.chimeStar();
-          this.speak('集齐五颗大星星啦！立体烟花大派对开始！');
         }
       }
     };
@@ -1162,6 +1455,110 @@
     }
 
     /* ---- Theme Eye Renderers (Balanced Dual-Eye Stimulation + Story) ---- */
+    /* ---- DAY 6 Pure Clinical Specialty: Day-Night Stained-Glass Mosaic De-suppression (Oshi 12/12 Gem) ---- */
+    function drawVRMosaicOverlay(ctx, x0, y0, box, t, strength) {
+      // Colorful geometric stained-glass diamond/chevron mosaic shimmer (inspired by Oshi 9611.mp4)
+      if (strength <= 0.02) return;
+      const cols = 6, rows = 6;
+      const cw = box / cols, ch = box / rows;
+      const palette = ['#ef4444', '#f59e0b', '#eab308', '#22c55e', '#06b6d4', '#3b82f6', '#8b5cf6', '#ec4899'];
+      ctx.save();
+      ctx.globalAlpha = strength * 0.28;
+      const shift = Math.floor(t * 0.8);
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const px = x0 + c * cw, py = y0 + r * ch;
+          const col1 = palette[(r * 3 + c + shift) % palette.length];
+          const col2 = palette[(r * 2 + c * 3 + shift + 3) % palette.length];
+          ctx.fillStyle = col1;
+          ctx.beginPath();
+          ctx.moveTo(px + cw / 2, py);
+          ctx.lineTo(px + cw, py + ch / 2);
+          ctx.lineTo(px + cw / 2, py + ch);
+          ctx.lineTo(px, py + ch / 2);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = col2;
+          ctx.beginPath();
+          ctx.moveTo(px, py); ctx.lineTo(px + cw / 2, py); ctx.lineTo(px, py + ch / 2); ctx.closePath();
+          ctx.fill();
+        }
+      }
+      ctx.restore();
+    }
+
+    function drawWoodlandFox(ctx, x, y, sc, t) {
+      ctx.save();
+      ctx.translate(x, y + Math.sin(t * 2.4) * sc * 0.06);
+      // Swishing fluffy tail
+      ctx.save();
+      ctx.rotate(Math.sin(t * 3.2) * 0.16);
+      ctx.fillStyle = '#f97316';
+      ctx.beginPath(); ctx.ellipse(sc * 0.45, sc * 0.18, sc * 0.34, sc * 0.16, -0.35, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fff7ed';
+      ctx.beginPath(); ctx.ellipse(sc * 0.68, sc * 0.10, sc * 0.13, sc * 0.09, -0.35, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+      // Body & white chest
+      ctx.fillStyle = '#ea580c';
+      ctx.beginPath(); ctx.ellipse(0, sc * 0.22, sc * 0.32, sc * 0.28, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fff7ed';
+      ctx.beginPath(); ctx.ellipse(0, sc * 0.25, sc * 0.16, sc * 0.18, 0, 0, Math.PI * 2); ctx.fill();
+      // Ears
+      ctx.fillStyle = '#f97316';
+      ctx.beginPath(); ctx.moveTo(-sc * 0.3, -sc * 0.12); ctx.lineTo(-sc * 0.38, -sc * 0.56); ctx.lineTo(-sc * 0.06, -sc * 0.28); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(sc * 0.3, -sc * 0.12); ctx.lineTo(sc * 0.38, -sc * 0.56); ctx.lineTo(sc * 0.06, -sc * 0.28); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#fef3c7';
+      ctx.beginPath(); ctx.moveTo(-sc * 0.26, -sc * 0.18); ctx.lineTo(-sc * 0.32, -sc * 0.44); ctx.lineTo(-sc * 0.12, -sc * 0.28); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(sc * 0.26, -sc * 0.18); ctx.lineTo(sc * 0.32, -sc * 0.44); ctx.lineTo(sc * 0.12, -sc * 0.28); ctx.closePath(); ctx.fill();
+      // Head & white cheeks
+      ctx.fillStyle = '#f97316';
+      ctx.beginPath(); ctx.arc(0, -sc * 0.12, sc * 0.34, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fff7ed';
+      ctx.beginPath(); ctx.arc(-sc * 0.16, -sc * 0.02, sc * 0.16, 0, Math.PI * 2); ctx.arc(sc * 0.16, -sc * 0.02, sc * 0.16, 0, Math.PI * 2); ctx.fill();
+      // Blinking eyes & cute nose
+      const blink = (t % 3.8) < 0.14;
+      ctx.fillStyle = '#0f172a';
+      if (blink) {
+        ctx.fillRect(-sc * 0.18, -sc * 0.16, sc * 0.1, sc * 0.03);
+        ctx.fillRect(sc * 0.08, -sc * 0.16, sc * 0.1, sc * 0.03);
+      } else {
+        ctx.beginPath(); ctx.arc(-sc * 0.13, -sc * 0.15, sc * 0.055, 0, Math.PI * 2); ctx.arc(sc * 0.13, -sc * 0.15, sc * 0.055, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.arc(-sc * 0.15, -sc * 0.17, sc * 0.02, 0, Math.PI * 2); ctx.arc(sc * 0.11, -sc * 0.17, sc * 0.02, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath(); ctx.arc(0, -sc * 0.02, sc * 0.048, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
+    function drawWiseOwl(ctx, x, y, sc, t) {
+      ctx.save();
+      ctx.translate(x, y + Math.sin(t * 1.8) * sc * 0.04);
+      // Branch
+      ctx.strokeStyle = '#78350f'; ctx.lineWidth = Math.max(4, sc * 0.14); ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(-sc * 0.9, sc * 0.42); ctx.lineTo(sc * 0.9, sc * 0.36); ctx.stroke();
+      // Body & wings
+      ctx.fillStyle = '#92400e';
+      ctx.beginPath(); ctx.ellipse(0, sc * 0.06, sc * 0.38, sc * 0.42, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fef3c7';
+      ctx.beginPath(); ctx.ellipse(0, sc * 0.16, sc * 0.24, sc * 0.26, 0, 0, Math.PI * 2); ctx.fill();
+      // Big golden owl eyes (alternate playful wink!)
+      ctx.fillStyle = '#fde047';
+      ctx.beginPath(); ctx.arc(-sc * 0.15, -sc * 0.1, sc * 0.13, 0, Math.PI * 2); ctx.arc(sc * 0.15, -sc * 0.1, sc * 0.13, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#0f172a';
+      const wink = (t % 3.2) < 0.25;
+      ctx.beginPath(); ctx.arc(-sc * 0.15, -sc * 0.1, sc * 0.065, 0, Math.PI * 2); ctx.fill();
+      if (wink) {
+        ctx.fillRect(sc * 0.08, -sc * 0.11, sc * 0.14, sc * 0.035);
+      } else {
+        ctx.beginPath(); ctx.arc(sc * 0.15, -sc * 0.1, sc * 0.065, 0, Math.PI * 2); ctx.fill();
+      }
+      // Beak
+      ctx.fillStyle = '#f97316';
+      ctx.beginPath(); ctx.moveTo(-sc * 0.06, -sc * 0.01); ctx.lineTo(sc * 0.06, -sc * 0.01); ctx.lineTo(0, sc * 0.09); ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
+
     function drawThemeEye(ctx, cx, cy, box, t, themeId, eyeSign) {
       const x0 = cx - box / 2, y0 = cy - box / 2;
       const isLeft = eyeSign < 0;
@@ -1314,38 +1711,136 @@
         drawBiplane(ctx, cx + Math.sin(t * 0.9) * box * 0.08 + eyeSign * box * 0.016, cy + Math.cos(t * 1.2) * box * 0.06, box * 0.28, t);
 
       } else {
-        // DAY 6: Fairy Forest Day & Night (Smooth 5s cross-fade binocular alternation)
-        const wv = 0.5 + 0.5 * Math.sin((t / 5) * Math.PI);
-        const morph = isLeft ? wv : (1 - wv);
-        const isNight = morph > 0.5;
-        ctx.fillStyle = isNight ? '#0f172a' : '#38bdf8'; ctx.fillRect(x0, y0, box, box);
-        // Aurora ribbon at night / sunbeams at day
-        if (isNight) {
-          ctx.strokeStyle = 'rgba(52,211,153,0.45)'; ctx.lineWidth = box * 0.08;
-          ctx.beginPath(); ctx.moveTo(x0, y0 + box * 0.25); ctx.quadraticCurveTo(cx, y0 + box * (0.12 + 0.08 * Math.sin(t)), x0 + box, y0 + box * 0.22); ctx.stroke();
+        // DAY 6 (v4.2 Pure Specialty): Fairy Forest Day-Night & Stained-Glass Mosaic De-suppression Alternation
+        // Smooth 4-second 1:1 binocular alternation: Vivid + Stained-Glass Mosaic (active eye) vs Gentle Mist (fellow eye)
+        const ch = Math.min(4, Math.floor(t / 120));
+        const isNightChapter = ch >= 3;
+        const cyclePos = (t % 8) / 8; // 0..0.5 Left vivid, 0.5..1.0 Right vivid (4s per eye)
+        const smoothWave = 0.5 + 0.5 * Math.cos(cyclePos * Math.PI * 2); // 1 -> 0 -> 1
+        const activeStrength = isLeft ? smoothWave : (1 - smoothWave);
+        const mistStrength = 1 - activeStrength;
+
+        // Sky backdrop (Warm Fairy Morning for Ch0-Ch2, Starry Aurora Night for Ch3-Ch4)
+        const skyGrad = ctx.createLinearGradient(x0, y0, x0, y0 + box);
+        if (isNightChapter) {
+          skyGrad.addColorStop(0, '#090d24');
+          skyGrad.addColorStop(0.65, '#1e1b4b');
+          skyGrad.addColorStop(1, '#14532d');
+        } else {
+          skyGrad.addColorStop(0, '#0284c7');
+          skyGrad.addColorStop(0.55, '#38bdf8');
+          skyGrad.addColorStop(1, '#86efac');
         }
-        // Sun or Moon
-        ctx.fillStyle = isNight ? '#fef08a' : '#fde047';
-        ctx.beginPath(); ctx.arc(x0 + box * 0.78, y0 + box * 0.2, box * 0.095, 0, Math.PI * 2); ctx.fill();
-        // Meadow & Cottage
-        ctx.fillStyle = isNight ? '#14532d' : '#22c55e'; ctx.fillRect(x0, y0 + box * 0.68, box, box * 0.32);
-        ctx.fillStyle = '#fb923c'; ctx.fillRect(x0 + box * 0.26, y0 + box * 0.44, box * 0.48, box * 0.3);
-        ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.moveTo(x0 + box * 0.2, y0 + box * 0.44); ctx.lineTo(cx, y0 + box * 0.2); ctx.lineTo(x0 + box * 0.8, y0 + box * 0.44); ctx.closePath(); ctx.fill();
-        ctx.fillStyle = '#fef08a'; ctx.fillRect(x0 + box * 0.43, y0 + box * 0.54, box * 0.14, box * 0.2);
-        // Cute peeking woodland fox
-        const fx = x0 + box * 0.22, fy = y0 + box * 0.76 + Math.sin(t * 2.2) * box * 0.02;
-        ctx.fillStyle = '#f97316'; ctx.beginPath(); ctx.arc(fx, fy, box * 0.075, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.moveTo(fx - box * 0.07, fy - box * 0.04); ctx.lineTo(fx - box * 0.09, fy - box * 0.13); ctx.lineTo(fx - box * 0.01, fy - box * 0.07); ctx.fill();
-        ctx.beginPath(); ctx.moveTo(fx + box * 0.07, fy - box * 0.04); ctx.lineTo(fx + box * 0.09, fy - box * 0.13); ctx.lineTo(fx + box * 0.01, fy - box * 0.07); ctx.fill();
-        ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(fx - box * 0.025, fy - box * 0.01, box * 0.015, 0, Math.PI * 2); ctx.arc(fx + box * 0.025, fy - box * 0.01, box * 0.015, 0, Math.PI * 2); ctx.fill();
-        // Drifting fireflies
-        for (let i = 0; i < 12; i++) {
-          const gx = cx + Math.sin(t * 0.9 + i * 1.7) * box * 0.36;
-          const gy = cy + Math.cos(t * 1.1 + i * 2.1) * box * 0.28;
+        ctx.fillStyle = skyGrad;
+        ctx.fillRect(x0, y0, box, box);
+
+        // Night Aurora Ribbons (Ch3-Ch4) or Morning Sunbeams (Ch0-Ch2)
+        if (isNightChapter) {
+          ctx.save();
+          ctx.strokeStyle = 'rgba(52,211,153,0.48)'; ctx.lineWidth = box * 0.075; ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(x0, y0 + box * 0.24);
+          ctx.bezierCurveTo(x0 + box * 0.35, y0 + box * (0.08 + 0.06 * Math.sin(t * 1.1)), x0 + box * 0.65, y0 + box * (0.30 + 0.05 * Math.cos(t * 0.9)), x0 + box, y0 + box * 0.18);
+          ctx.stroke();
+          ctx.strokeStyle = 'rgba(192,132,252,0.38)'; ctx.lineWidth = box * 0.055;
+          ctx.beginPath();
+          ctx.moveTo(x0, y0 + box * 0.34);
+          ctx.quadraticCurveTo(cx, y0 + box * (0.16 + 0.06 * Math.cos(t * 1.3)), x0 + box, y0 + box * 0.28);
+          ctx.stroke();
+          ctx.restore();
+          // Crescent Moon
+          ctx.fillStyle = '#fef08a';
+          ctx.beginPath(); ctx.arc(x0 + box * 0.80, y0 + box * 0.18, box * 0.078, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#0f1333';
+          ctx.beginPath(); ctx.arc(x0 + box * 0.83, y0 + box * 0.16, box * 0.068, 0, Math.PI * 2); ctx.fill();
+        } else {
+          // Warm Morning Sun
+          ctx.fillStyle = '#fde047';
+          ctx.beginPath(); ctx.arc(x0 + box * 0.80, y0 + box * 0.18, box * 0.085, 0, Math.PI * 2); ctx.fill();
+        }
+
+        // Rolling Woodland Meadow
+        ctx.fillStyle = isNightChapter ? '#14532d' : '#22c55e';
+        ctx.beginPath();
+        ctx.ellipse(cx, y0 + box * 0.95, box * 0.68, box * 0.32, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Pine trees silhouettes on sides
+        [0.12, 0.88].forEach((tx, idx) => {
+          const px = x0 + tx * box, py = y0 + box * 0.72;
+          ctx.fillStyle = isNightChapter ? '#064e3b' : '#15803d';
+          ctx.beginPath(); ctx.moveTo(px, py - box * 0.24); ctx.lineTo(px - box * 0.09, py); ctx.lineTo(px + box * 0.09, py); ctx.closePath(); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(px, py - box * 0.34); ctx.lineTo(px - box * 0.07, py - box * 0.12); ctx.lineTo(px + box * 0.07, py - box * 0.12); ctx.closePath(); ctx.fill();
+        });
+
+        // Chapter Centerpiece Hero Storytelling Scene
+        if (ch === 0) {
+          // Red-roof Fairy Cottage with chimney smoke
+          ctx.fillStyle = '#fb923c'; ctx.fillRect(cx - box * 0.20, cy - box * 0.02, box * 0.40, box * 0.28);
+          ctx.fillStyle = '#ef4444';
+          ctx.beginPath(); ctx.moveTo(cx - box * 0.25, cy - box * 0.02); ctx.lineTo(cx, cy - box * 0.24); ctx.lineTo(cx + box * 0.25, cy - box * 0.02); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#fef08a'; ctx.fillRect(cx - box * 0.06, cy + box * 0.08, box * 0.12, box * 0.18);
+          // Chimney puffs
+          for (let s = 0; s < 3; s++) {
+            const p = ((t * 0.5 + s * 0.33) % 1);
+            ctx.fillStyle = `rgba(255,255,255,${(1 - p) * 0.75})`;
+            ctx.beginPath(); ctx.arc(cx + box * 0.14 + Math.sin(t + s) * 6, cy - box * 0.22 - p * box * 0.18, box * (0.025 + p * 0.03), 0, Math.PI * 2); ctx.fill();
+          }
+          drawWoodlandFox(ctx, cx - box * 0.26, cy + box * 0.24, box * 0.16, t);
+        } else if (ch === 1) {
+          // Big friendly Little Fox centered in sunlit meadow
+          drawWoodlandFox(ctx, cx, cy + box * 0.08, box * 0.32, t);
+        } else if (ch === 2) {
+          // Wise Owl Grandpa winking on branch
+          drawWiseOwl(ctx, cx, cy + box * 0.02, box * 0.30, t);
+        } else if (ch === 3) {
+          // Glowing Firefly Jar + Little Fox admiring dancing fireflies
+          ctx.save();
+          ctx.fillStyle = 'rgba(254,240,138,0.28)';
+          ctx.strokeStyle = '#fde047'; ctx.lineWidth = Math.max(3, box * 0.014);
+          ctx.beginPath(); ctx.roundRect(cx - box * 0.13, cy - box * 0.12, box * 0.26, box * 0.32, box * 0.06); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#ea580c'; ctx.fillRect(cx - box * 0.10, cy - box * 0.17, box * 0.20, box * 0.05);
+          // Fireflies inside jar
+          for (let j = 0; j < 6; j++) {
+            const jx = cx + Math.sin(t * 2.4 + j * 1.9) * box * 0.075;
+            const jy = cy + box * 0.04 + Math.cos(t * 2.1 + j * 1.3) * box * 0.095;
+            ctx.fillStyle = '#fef08a';
+            ctx.beginPath(); ctx.arc(jx, jy, box * 0.018, 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.restore();
+          drawWoodlandFox(ctx, cx - box * 0.26, cy + box * 0.22, box * 0.18, t);
+        } else {
+          // Ch4: Forest Rainbow Lantern Festival + Fox & Owl together
+          const lCols = ['#ef4444', '#facc15', '#38bdf8', '#f472b6', '#4ade80'];
+          for (let l = 0; l < 5; l++) {
+            const lx = x0 + box * (0.16 + l * 0.17);
+            const ly = y0 + box * (0.28 + Math.sin(t * 2 + l) * 0.03);
+            ctx.strokeStyle = 'rgba(254,240,138,0.5)'; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(lx, y0 + box * 0.15); ctx.lineTo(lx, ly); ctx.stroke();
+            ctx.fillStyle = lCols[l];
+            ctx.beginPath(); ctx.ellipse(lx, ly + box * 0.04, box * 0.042, box * 0.055, 0, 0, Math.PI * 2); ctx.fill();
+          }
+          drawWoodlandFox(ctx, cx - box * 0.18, cy + box * 0.20, box * 0.20, t);
+          drawWiseOwl(ctx, cx + box * 0.20, cy + box * 0.12, box * 0.18, t);
+        }
+
+        // Drifting golden fireflies across all chapters (brighter at night)
+        const ffCount = isNightChapter ? 16 : 8;
+        for (let i = 0; i < ffCount; i++) {
+          const gx = cx + Math.sin(t * 0.85 + i * 1.7) * box * 0.38;
+          const gy = cy + Math.cos(t * 1.05 + i * 2.1) * box * 0.30;
           ctx.fillStyle = `rgba(254,240,138,${0.4 + 0.6 * Math.abs(Math.sin(t * 3 + i))})`;
           ctx.beginPath(); ctx.arc(gx, gy, box * 0.015, 0, Math.PI * 2); ctx.fill();
         }
-        if (morph > 0.05) { ctx.fillStyle = `rgba(148,163,184,${morph * 0.28})`; ctx.fillRect(x0, y0, box, box); }
+
+        // Active Eye: Stained-Glass Mosaic Shimmer (Oshi 9611.mp4 gem)
+        drawVRMosaicOverlay(ctx, x0, y0, box, t, activeStrength);
+
+        // Resting Eye: Gentle dark-safe dreamy twilight mist veil (de-suppression contrast alternation)
+        if (mistStrength > 0.05) {
+          ctx.fillStyle = `rgba(15,23,42,${mistStrength * 0.56})`;
+          ctx.fillRect(x0, y0, box, box);
+        }
       }
 
       // Easter Egg & Grand 3D Fireworks Finale
@@ -1746,72 +2241,223 @@
       };
 
       if (type === 'cards') return {
-        animals: [{n:'鼠',r:1,e:'🐭'},{n:'猫',r:2,e:'🐱'},{n:'狗',r:3,e:'🐶'},{n:'狼',r:4,e:'🐺'},{n:'豹',r:5,e:'🐆'},{n:'虎',r:6,e:'🐯'},{n:'狮',r:7,e:'🦁'},{n:'象',r:8,e:'🐘'}],
-        hand: [], opp: null, wins: 0, goal: 4, hintIdx: -1, msg: '点击下方一张红蓝卡牌出战', msgT: 0,
-        beats(a, b) { if (a.r === 1 && b.r === 8) return 1; if (a.r === 8 && b.r === 1) return -1; return a.r > b.r ? 1 : a.r < b.r ? -1 : 0; },
+        animals: [
+          { n: '鼠', r: 1, title: '机灵鼠', sub: '可克大象！' },
+          { n: '猫', r: 2, title: '闪电猫', sub: '战力 2' },
+          { n: '狗', r: 3, title: '勇敢狗', sub: '战力 3' },
+          { n: '狼', r: 4, title: '疾风狼', sub: '战力 4' },
+          { n: '豹', r: 5, title: '雷电豹', sub: '战力 5' },
+          { n: '虎', r: 6, title: '火焰虎', sub: '战力 6' },
+          { n: '狮', r: 7, title: '黄金狮', sub: '战力 7' },
+          { n: '象', r: 8, title: '巨力象', sub: '怕小老鼠' }
+        ],
+        hand: [], opp: null, wins: 0, goal: 5, roundIdx: 0, hintIdx: -1,
+        msg: '选一张能赢对手的红蓝卡牌出战！',
+        clash: null, shakeIdx: -1, shakeT: 0, particles: [], levelNum: 1,
+        beats(a, b) {
+          if (a.r === 1 && b.r === 8) return 1;
+          if (a.r === 8 && b.r === 1) return -1;
+          return a.r > b.r ? 1 : a.r < b.r ? -1 : 0;
+        },
         deal() {
           this.opp = this.animals[Math.floor(Math.random() * 8)];
-          this.hand = [0, 1, 2].map(() => this.animals[Math.floor(Math.random() * 8)]);
-          // Guarantee at least one winning card
+          // Build 3 distinct hand cards with at least one guaranteed winner
+          const pool = this.animals.slice().sort(() => Math.random() - 0.5);
+          this.hand = pool.slice(0, 3);
           if (!this.hand.some(c => this.beats(c, this.opp) > 0)) {
-            const win = this.animals.find(c => this.beats(c, this.opp) > 0);
-            this.hand[Math.floor(Math.random() * 3)] = win;
+            const winners = this.animals.filter(c => this.beats(c, this.opp) > 0);
+            this.hand[Math.floor(Math.random() * 3)] = winners[Math.floor(Math.random() * winners.length)];
           }
           this.hintIdx = -1;
         },
-        loadLevel(lv) { this.wins = 0; this.goal = 4; this.msg = '选一张能赢对手的卡牌！'; this.deal(); host.setLevelMeta(`斗兽棋对决`, 50); },
-        onHint() { this.hintIdx = this.hand.findIndex(c => this.beats(c, this.opp) > 0); SoundFX.tone(660, 0.12); },
+        loadLevel(lv) {
+          this.levelNum = lv;
+          this.wins = 0;
+          this.goal = Math.min(7, 4 + Math.floor((lv - 1) / 2));
+          this.clash = null;
+          this.shakeIdx = -1; this.shakeT = 0;
+          this.particles = [];
+          this.msg = '看清上方对手，点击下方能赢它的卡牌！';
+          this.deal();
+          host.setLevelMeta(`第${lv}关 · 红蓝斗兽棋`, 60);
+        },
+        onHint() {
+          this.hintIdx = this.hand.findIndex(c => this.beats(c, this.opp) > 0);
+          SoundFX.tone(660, 0.12);
+        },
         cardRects(w, h) {
-          const cw = Math.min(w * 0.22, 140), ch = Math.min(h * 0.28, 165), gap = cw * 0.18;
-          const startX = (w - (cw * 3 + gap * 2)) / 2, y = h * 0.64;
+          const cw = Math.min(w * 0.25, 165), ch = Math.min(h * 0.29, 175), gap = Math.min(w * 0.04, 28);
+          const startX = (w - (cw * 3 + gap * 2)) / 2, y = h * 0.65;
           return [0, 1, 2].map(i => ({ x: startX + i * (cw + gap), y, w: cw, h: ch }));
         },
         onDown(x, y, w, h) {
+          if (this.clash) return;
           const rects = this.cardRects(w, h);
-          rects.forEach((rc, i) => {
+          for (let i = 0; i < rects.length; i++) {
+            const rc = rects[i];
             if (x >= rc.x && x <= rc.x + rc.w && y >= rc.y && y <= rc.y + rc.h) {
-              const res = this.beats(this.hand[i], this.opp);
+              const pick = this.hand[i];
+              const res = this.beats(pick, this.opp);
               if (res > 0) {
-                this.wins++; host.addStars(4); SoundFX.ok(); this.msg = `🎉 ${this.hand[i].n} 战胜了 ${this.opp.n}！`;
-                if (this.wins >= this.goal) host.clearLevel(); else this.deal();
+                this.wins++;
+                host.addStars(5);
+                SoundFX.ok();
+                const isMouseTrap = (pick.r === 1 && this.opp.r === 8);
+                this.msg = isMouseTrap ? `⚡ 奇兵逆袭！小老鼠战胜了大象！` : `🎉 ${pick.title} 战胜了 ${this.opp.title}！`;
+                this.clash = { pick, opp: this.opp, t: 0, dur: 0.72, won: true };
+                for (let k = 0; k < 12; k++) {
+                  const a = (k / 12) * Math.PI * 2;
+                  this.particles.push({ x: 0.5, y: 0.48, vx: Math.cos(a) * 0.25, vy: Math.sin(a) * 0.25, life: 0.6 });
+                }
               } else if (res === 0) {
-                host.addStars(1); SoundFX.tone(520, 0.12); this.msg = `平局！再选一张试试`; this.deal();
+                host.addStars(1);
+                SoundFX.tone(520, 0.12);
+                this.msg = `🤝 势均力敌打成平手！换一轮再比！`;
+                this.clash = { pick, opp: this.opp, t: 0, dur: 0.55, won: false };
               } else {
-                SoundFX.wrong(); this.msg = `${this.opp.n} 比 ${this.hand[i].n} 大，换一张！`;
+                SoundFX.tone(240, 0.08);
+                this.shakeIdx = i; this.shakeT = 0.35;
+                this.msg = this.opp.r === 8
+                  ? `大象战力最高，只有「鼠」能克制它哦！`
+                  : `${this.opp.n}(${this.opp.r}) 比 ${pick.n}(${pick.r}) 大，再挑一张更大的！`;
+              }
+              return;
+            }
+          }
+        },
+        onMove() {}, onUp() {},
+        update(dt) {
+          if (this.shakeT > 0) this.shakeT = Math.max(0, this.shakeT - dt);
+          for (let i = this.particles.length - 1; i >= 0; i--) {
+            const p = this.particles[i];
+            p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt;
+            if (p.life <= 0) this.particles.splice(i, 1);
+          }
+          if (this.clash) {
+            this.clash.t += dt;
+            if (this.clash.t >= this.clash.dur) {
+              const won = this.clash.won;
+              this.clash = null;
+              this.roundIdx++;
+              if (won && this.wins >= this.goal) {
+                host.clearLevel();
+              } else {
+                this.deal();
               }
             }
-          });
+          }
         },
-        onMove() {}, onUp() {}, update() {},
-        render(ctx, w, h) {
+        drawDichopticCard(ctx, x, y, cw, ch, card, col, label, isHint, t) {
+          ctx.save();
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath(); ctx.roundRect(x, y, cw, ch, 14); ctx.fill();
+          ctx.strokeStyle = col;
+          ctx.lineWidth = isHint ? 7 : 4.5;
+          ctx.stroke();
+
+          // Inner double-frame border for crisp dichoptic visibility
+          ctx.strokeStyle = col;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.roundRect(x + 6, y + 6, cw - 12, ch - 12, 10); ctx.stroke();
+
+          if (isHint) {
+            ctx.strokeStyle = `rgba(245,158,11,${0.55 + 0.45 * Math.sin(t * 8)})`;
+            ctx.lineWidth = 5;
+            ctx.setLineDash([8, 6]);
+            ctx.beginPath(); ctx.roundRect(x - 5, y - 5, cw + 10, ch + 10, 17); ctx.stroke();
+            ctx.setLineDash([]);
+          }
+
+          // Top rank badge in pure calibrated eye color
+          ctx.fillStyle = col;
+          ctx.font = `900 ${Math.round(ch * 0.13)}px sans-serif`;
+          ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+          ctx.fillText(`Lv.${card.r}`, x + 12, y + 10);
+          ctx.textAlign = 'right';
+          ctx.fillText(label, x + cw - 12, y + 10);
+
+          // Big crisp Chinese animal character in pure calibrated eye color
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.font = `900 ${Math.round(ch * 0.42)}px sans-serif`;
+          ctx.fillText(card.n, x + cw / 2, y + ch * 0.47);
+
+          // Power dots row (so a 5yo can also visually compare rank at a glance!)
+          const dotR = Math.max(2.6, Math.min(4.5, cw * 0.03));
+          const dotSpan = (card.r - 1) * (dotR * 2.8);
+          for (let d = 0; d < card.r; d++) {
+            ctx.beginPath();
+            ctx.arc(x + cw / 2 - dotSpan / 2 + d * (dotR * 2.8), y + ch * 0.77, dotR, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Bottom subtitle
+          ctx.font = `800 ${Math.round(ch * 0.115)}px sans-serif`;
+          ctx.fillText(card.sub, x + cw / 2, y + ch * 0.90);
+          ctx.restore();
+        },
+        render(ctx, w, h, t) {
           const cal = getAnaglyphCal();
-          const swap = (this.wins % 2 === 1);
+          // Strict 1:1 Red/Blue eye swap every single round!
+          const swap = (this.roundIdx % 2 === 1);
           const oppCol = swap ? anaglyphBlueColor(cal) : anaglyphRedColor(cal);
           const handCol = swap ? anaglyphRedColor(cal) : anaglyphBlueColor(cal);
-          // True white-background dichoptic card table (Opponent & Player hand split across Red/Blue eyes and swap every round!)
-          ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h);
-          ctx.fillStyle = '#475569'; ctx.font = `700 ${Math.round(Math.min(w, h) * 0.028)}px sans-serif`; ctx.textAlign = 'left';
-          ctx.fillText('象>狮>虎>豹>狼>狗>猫>鼠>象', 16, 28);
-          ctx.fillStyle = '#0f172a'; ctx.font = `800 ${Math.round(Math.min(w, h) * 0.042)}px sans-serif`; ctx.textAlign = 'center';
-          ctx.fillText(this.msg, w * 0.5, h * 0.12);
-          // Opponent card (one eye's calibrated color on pure white)
-          const ow = Math.min(w * 0.24, 150), oh = Math.min(h * 0.29, 165);
-          const ox = w / 2 - ow / 2, oy = h * 0.18;
-          ctx.fillStyle = '#ffffff'; ctx.fillRect(ox, oy, ow, oh);
-          ctx.strokeStyle = oppCol; ctx.lineWidth = 5; ctx.strokeRect(ox, oy, ow, oh);
-          ctx.fillStyle = oppCol;
-          ctx.font = `900 ${Math.round(oh * 0.42)}px sans-serif`; ctx.fillText(this.opp.n, w / 2, oy + oh * 0.46);
-          ctx.font = `800 ${Math.round(oh * 0.16)}px sans-serif`; ctx.fillText(`对手 · 战力 ${this.opp.r}`, w / 2, oy + oh * 0.8);
-          // Player 3 hand cards (the OTHER eye's calibrated color on pure white)
+
+          // Pure calibrated white dichoptic field
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, w, h);
+
+          // Top clinical reminder & rank chain strip (neutral slate gray visible equally to both eyes)
+          const fs = Math.max(12, Math.round(Math.min(w, h) * 0.025));
+          ctx.fillStyle = '#475569';
+          ctx.font = `700 ${fs}px sans-serif`;
+          ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+          ctx.fillText('请佩戴左红右蓝眼镜 · 调高亮度 · 距离 40–60cm', 16, 20);
+          ctx.textAlign = 'right';
+          ctx.fillText(`本关胜场：${this.wins} / ${this.goal}`, w - 16, 20);
+
+          // Visual rank order chain
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#64748b';
+          ctx.font = `800 ${Math.max(13, Math.round(Math.min(w, h) * 0.027))}px sans-serif`;
+          ctx.fillText('大小顺序：象(8) > 狮(7) > 虎(6) > 豹(5) > 狼(4) > 狗(3) > 猫(2) > 鼠(1) > 象(8)', w / 2, h * 0.085);
+
+          // Dynamic status banner
+          ctx.fillStyle = '#0f172a';
+          ctx.font = `900 ${Math.max(15, Math.round(Math.min(w, h) * 0.036))}px sans-serif`;
+          ctx.fillText(this.msg, w / 2, h * 0.145);
+
+          // Opponent Card (top center, one eye's pure calibrated color)
+          const ow = Math.min(w * 0.25, 165), oh = Math.min(h * 0.29, 175);
+          const ox = w / 2 - ow / 2, oy = h * 0.20;
+          this.drawDichopticCard(ctx, ox, oy, ow, oh, this.opp, oppCol, swap ? '蓝眼对手' : '红眼对手', false, t);
+
+          // Center VS badge
+          ctx.save();
+          ctx.fillStyle = '#e2e8f0';
+          ctx.beginPath(); ctx.arc(w / 2, h * 0.56, Math.min(w, h) * 0.042, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#334155';
+          ctx.font = `900 ${Math.round(Math.min(w, h) * 0.034)}px sans-serif`;
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText('VS', w / 2, h * 0.56);
+          ctx.restore();
+
+          // Player 3 Hand Cards (bottom row, the OTHER eye's pure calibrated color)
           this.cardRects(w, h).forEach((rc, i) => {
             const c = this.hand[i];
-            ctx.fillStyle = '#ffffff'; ctx.fillRect(rc.x, rc.y, rc.w, rc.h);
-            ctx.strokeStyle = i === this.hintIdx ? '#f59e0b' : handCol; ctx.lineWidth = i === this.hintIdx ? 7 : 5;
-            ctx.strokeRect(rc.x, rc.y, rc.w, rc.h);
-            ctx.fillStyle = handCol;
-            ctx.font = `900 ${Math.round(rc.h * 0.42)}px sans-serif`; ctx.fillText(c.n, rc.x + rc.w / 2, rc.y + rc.h * 0.46);
-            ctx.font = `800 ${Math.round(rc.h * 0.16)}px sans-serif`; ctx.fillText(`战力 ${c.r}`, rc.x + rc.w / 2, rc.y + rc.h * 0.8);
+            const shakeX = (i === this.shakeIdx && this.shakeT > 0) ? Math.sin(this.shakeT * 45) * 9 : 0;
+            this.drawDichopticCard(ctx, rc.x + shakeX, rc.y, rc.w, rc.h, c, handCol, swap ? '红眼出战' : '蓝眼出战', i === this.hintIdx, t);
           });
+
+          // Clash celebration particles
+          if (this.particles.length) {
+            ctx.save();
+            ctx.fillStyle = handCol;
+            this.particles.forEach(p => {
+              ctx.globalAlpha = Math.max(0, p.life * 1.5);
+              ctx.beginPath(); ctx.arc(p.x * w, p.y * h, 6, 0, Math.PI * 2); ctx.fill();
+            });
+            ctx.restore();
+          }
         }
       };
 
