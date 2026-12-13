@@ -461,7 +461,7 @@
   <script>
     (function () {
       'use strict';
-      const DAY_OBJ = {"day": 7, "code": "day-007", "label": "DAY 007", "tabletTitle": "步步为营光栅迷宫", "tabletShort": "步步为营", "tabletType": "maze", "tabletTags": ["精细追踪", "边界控制", "周度综合"], "tabletDesc": "在动态光栅背景下引导小角色沿高亮安全通道前进收集星星、抵达奖杯，不能走出通道边界。", "tabletHint": "点击通道上下一步的格子（或按住角色沿通道拖动）稳步前进，收集全部星星到达奖杯。", "vrTitle": "超级奇观周度巡游", "vrShort": "奇观大巡游", "vrTheme": 7, "vrTags": ["五大世界", "时空传送门", "盛大烟花"], "vrDesc": "每 2 分钟穿越时空传送门切换太空、深海、恐龙谷、水晶城与云端奇观，寻找金色超级奖杯，最后畅享 3D 烟花派对。"};
+      const DAY_OBJ = {"day": 7, "code": "day-007", "label": "DAY 007", "tabletTitle": "铠甲回路涂鸦迷宫", "tabletShort": "回路涂鸦", "tabletType": "maze", "tabletTags": ["8色光栅", "一滑到底涂色", "15关BFS提示"], "tabletDesc": "吸收奥视《回路涂鸦》精华：在8模式动态光栅背景下上下左右滑动铠甲能量球一滑到底涂满迷宫，全部15关支持最优步箭头提示。", "tabletHint": "在屏幕上向任意方向滑动（或直接点击与球同行/同列的格子），让能量球一滑到底涂满全部通道即可过关！", "vrTitle": "超级奇观周度大巡游", "vrShort": "奇观大巡游", "vrTheme": 7, "vrTags": ["五大机制串联", "全明星重逢", "45段广播剧"], "vrDesc": "每2分钟穿越时空传送门串联太空虫洞、深海3D水晶、魔幻Gabor宝石、云端星芒与童话彩窗森林五大光学机制，伴随45段第一周全明星重逢广播剧与盛大3D烟花。"};
       
 
       const CAL_KEY = 'vt_anaglyph_cal_v1';
@@ -611,43 +611,80 @@
 
     /* ================= SHARED GRATING & DRAWING HELPERS ================= */
     function drawGrating(ctx, w, h, t, modeIdx, freqScale = 1) {
-      const mode = modeIdx % 5;
+      const mode = modeIdx % 8;
       const tierMul = [1.0, 1.0, 1.4, 1.9][getPrecisionTier()] || 1.0;
       const step = Math.max(10, Math.round(Math.min(w, h) / (13 * freqScale * tierMul)));
-      const shift = (t * 28) % (step * 2);
+      const shift = (t * 30) % (step * 2);
       if (mode === 0) {
+        // High-contrast Red-Green vertical grating
         for (let x = -step * 2; x < w + step * 2; x += step) {
           ctx.fillStyle = Math.floor((x + shift) / step) % 2 === 0 ? '#e53935' : '#22c55e';
           ctx.fillRect(x, 0, step + 1, h);
         }
       } else if (mode === 1) {
+        // Tilted dynamic Black-White checkerboard (multi-axis astigmatism stimulation)
         const cell = Math.max(20, Math.round(step * 1.15));
+        const diag = Math.hypot(w, h);
+        ctx.save();
         ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h);
+        ctx.translate(w / 2, h / 2); ctx.rotate(Math.sin(t * 0.25) * 0.26);
         ctx.fillStyle = '#0f172a';
-        const sx = (t * 18) % cell, sy = (t * 10) % cell;
-        for (let y = -cell * 2; y < h + cell * 2; y += cell)
-          for (let x = -cell * 2; x < w + cell * 2; x += cell)
-            if ((Math.floor(x / cell) + Math.floor(y / cell)) % 2 === 0) ctx.fillRect(x + sx, y + sy, cell, cell);
+        const sx = (t * 18) % (cell * 2);
+        for (let y = -diag; y < diag; y += cell)
+          for (let x = -diag; x < diag; x += cell)
+            if ((Math.floor(x / cell) + Math.floor(y / cell)) % 2 === 0) ctx.fillRect(x + sx, y, cell, cell);
+        ctx.restore();
       } else if (mode === 2) {
+        // High-contrast Black-White vertical grating
         for (let x = -step * 2; x < w + step * 2; x += step) {
           ctx.fillStyle = Math.floor((x + shift) / step) % 2 === 0 ? '#0f172a' : '#f8fafc';
           ctx.fillRect(x, 0, step + 1, h);
         }
       } else if (mode === 3) {
-        ctx.save();
-        ctx.fillStyle = '#16a34a'; ctx.fillRect(0, 0, w, h);
-        ctx.fillStyle = '#4338ca';
+        // Tilted Purple-Green checkerboard
+        const cell = Math.max(20, Math.round(step * 1.18));
         const diag = Math.hypot(w, h);
-        ctx.translate(w / 2, h / 2); ctx.rotate(-Math.PI / 6);
+        ctx.save();
+        ctx.fillStyle = '#22c55e'; ctx.fillRect(0, 0, w, h);
+        ctx.translate(w / 2, h / 2); ctx.rotate(-0.34);
+        ctx.fillStyle = '#6d28d9';
+        const sx = (t * 16) % (cell * 2);
+        for (let y = -diag; y < diag; y += cell)
+          for (let x = -diag; x < diag; x += cell)
+            if ((Math.floor(x / cell) + Math.floor(y / cell)) % 2 === 0) ctx.fillRect(x + sx, y, cell, cell);
+        ctx.restore();
+      } else if (mode === 4) {
+        // Diagonal Blue-Yellow grating
+        ctx.save();
+        ctx.fillStyle = '#facc15'; ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = '#1d4ed8';
+        const diag = Math.hypot(w, h);
+        ctx.translate(w / 2, h / 2); ctx.rotate(0.42);
         for (let x = -diag; x < diag; x += step * 2) ctx.fillRect(x + shift, -diag, step, diag * 2);
         ctx.restore();
+      } else if (mode === 5) {
+        // Red-Green checkerboard
+        const cell = Math.max(20, Math.round(step * 1.15));
+        ctx.fillStyle = '#16a34a'; ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = '#dc2626';
+        const sx = (t * 16) % (cell * 2);
+        for (let y = -cell; y < h + cell; y += cell)
+          for (let x = -cell * 2; x < w + cell * 2; x += cell)
+            if ((Math.floor(x / cell) + Math.floor(y / cell)) % 2 === 0) ctx.fillRect(x + sx, y, cell, cell);
+      } else if (mode === 6) {
+        // Purple-Green vertical grating
+        for (let x = -step * 2; x < w + step * 2; x += step) {
+          ctx.fillStyle = Math.floor((x + shift) / step) % 2 === 0 ? '#7c3aed' : '#22c55e';
+          ctx.fillRect(x, 0, step + 1, h);
+        }
       } else {
+        // Blue-Yellow checkerboard
         const cell = Math.max(22, Math.round(step * 1.2));
         ctx.fillStyle = '#facc15'; ctx.fillRect(0, 0, w, h);
         ctx.fillStyle = '#1d4ed8';
-        const sx = (t * 16) % cell;
+        const sx = (t * 16) % (cell * 2);
         for (let y = -cell; y < h + cell; y += cell)
-          for (let x = -cell; x < w + cell; x += cell)
+          for (let x = -cell * 2; x < w + cell * 2; x += cell)
             if ((Math.floor(x / cell) + Math.floor(y / cell)) % 2 === 0) ctx.fillRect(x + sx, y, cell, cell);
       }
     }
@@ -705,9 +742,10 @@
         notes: [293.7, 329.6, 392.0, 440.0, 493.9, 440.0, 392.0, 329.6]
       },
       7: {
-        name: '超级奇观周度巡游', egg: '金色超级奖杯',
-        chapters: ['第一站：太空虫洞', '第二站：深海潜艇', '第三站：恐龙山谷', '第四站：立体水晶城', '终点站：超级烟花总派对'],
-        notes: [261.6, 329.6, 392.0, 523.3, 587.3, 523.3, 392.0, 440.0]
+        name: '超级奇观周度大巡游', egg: '金色超级奖杯', paradeStory: true,
+        chapters: ['第一站：太空虫洞', '第二站：深海立体水晶', '第三站：魔幻水晶城', '第四站：彩虹云端王国', '终点站：童话森林总派对'],
+        notes: [261.6, 329.6, 392.0, 523.3, 440.0, 392.0, 329.6, 293.7],
+        bass: [130.8, 164.8, 196.0, 146.8]
       }
     };
 
@@ -763,73 +801,370 @@
       }
     });
 
+    const VR_STORY_BEATS = [
+          {
+                    "at": 1,
+                    "r": "n",
+                    "t": "滴滴滴！星际传送门启动啦！欢迎来到第一周超级奇观大巡游！今天我们要驾驶时空飞船，一口气重游五大神奇世界！"
+          },
+          {
+                    "at": 14,
+                    "r": "h",
+                    "t": "终极金色帝皇铠甲发布特别任务：收集五色星光通行证，邀请本周认识的所有好朋友，一起去童话森林开周度总派对！"
+          },
+          {
+                    "at": 27,
+                    "r": "n",
+                    "t": "第一站，我们嗖的一声钻进了黑白旋转的太空虫洞！火焰铠甲稳稳护航，眼睛轻轻盯住正中央发光的飞船核心！"
+          },
+          {
+                    "at": 40,
+                    "r": "c",
+                    "t": "阿嚏！哈哈，小勇士你回来啦！我是爱打喷嚏的小星星糖豆！这一周我都好好戴着小围巾，再也没把银河颜色打散啦！"
+          },
+          {
+                    "at": 53,
+                    "r": "h",
+                    "t": "太棒了糖豆！我们是来接你参加周度烟花总派对的！快跳上时空飞船，帮我们点亮第一张火红色的太空星光通行证！"
+          },
+          {
+                    "at": 66,
+                    "r": "n",
+                    "t": "黑白纵深虫洞一圈一圈迎面扑来，外星小飞碟咕噜也开着绿油油的飞碟在旁边挥手，还特意带了一大盒真甜甜圈！"
+          },
+          {
+                    "at": 79,
+                    "r": "c",
+                    "t": "小勇士，你看虫洞正中央的光影护盾稳不稳呀？大声喊一句“太空通行证到手”，咱们立刻准备穿越第一道时空传送门！"
+          },
+          {
+                    "at": 92,
+                    "r": "h",
+                    "t": "第一张火红星光通行证点亮！能量满格！下一站，时空飞船要变身深海潜艇，一头扎进蔚蓝海底找蓝鲸宝宝泡泡咯！"
+          },
+          {
+                    "at": 105,
+                    "r": "n",
+                    "t": "倒数三、二、一！金色传送门在眼前张开，海水扑通一声涌了进来，欢迎进入神奇的立体深海世界！"
+          },
+          {
+                    "at": 120,
+                    "r": "h",
+                    "t": "点亮第一颗周度大星星！第二站深海奇观到达！看，正中央的 3D 海洋水晶正随着十六秒呼吸节奏一近一远地旋转！"
+          },
+          {
+                    "at": 133,
+                    "r": "c",
+                    "t": "啦啦啦，咕噜咕噜！小勇士你好呀，我是蓝鲸宝宝泡泡！我的海底音乐盒天天都在唱歌，连大章鱼嘟嘟都学会打节拍啦！"
+          },
+          {
+                    "at": 146,
+                    "r": "b",
+                    "t": "咚咚锵，咚咚锵！哈哈，我八爪嘟嘟这回没把触手打成蝴蝶结！我还给周度派对准备了八个会发光的大贝壳鼓呢！"
+          },
+          {
+                    "at": 159,
+                    "r": "n",
+                    "t": "哇，仔细看眼前的旋转立体海洋水晶，一会儿慢慢游近变大，一会儿又轻轻游远变小，像一颗真的浮在海水里的宝石！"
+          },
+          {
+                    "at": 172,
+                    "r": "h",
+                    "t": "风鹰铠甲提醒小勇士：眼睛稳稳跟着旋转的立体水晶看，你有没有觉得它浮出画面了呢？大声告诉爸爸妈妈！"
+          },
+          {
+                    "at": 185,
+                    "r": "c",
+                    "t": "泡泡和八爪嘟嘟都坐稳潜艇舱啦！我们把深海蓝色的第二张星光通行证送给小勇士，接下来要去漂浮在云朵上的水晶城！"
+          },
+          {
+                    "at": 198,
+                    "r": "b",
+                    "t": "耶！我八爪嘟嘟还没坐过飞上天的潜艇呢，好期待呀！快看水晶旁边游过去好多五颜六色的小气泡！"
+          },
+          {
+                    "at": 211,
+                    "r": "h",
+                    "t": "第二张深海蓝通行证点亮！潜艇引擎切换成星光飞行模式，哗啦一下冲出海面，直奔云端的魔幻立体水晶城！"
+          },
+          {
+                    "at": 224,
+                    "r": "n",
+                    "t": "金色时空传送门再次亮起，柔和的魔法波纹在夜空里展开，水晶小王子小星已经在城堡阳台上向我们招手啦！"
+          },
+          {
+                    "at": 240,
+                    "r": "c",
+                    "t": "点亮第二颗周度大星星！欢迎回到魔幻水晶城！小勇士，你看，我的星光宝石现在一点也不害怕了，正跳着缩放魔法舞呢！"
+          },
+          {
+                    "at": 253,
+                    "r": "n",
+                    "t": "这一站是正弦波纹与精细彩色宝石的奇幻组合：一只眼看柔和波纹，另一只眼看阶梯缩放的星光宝石，每三十秒公平互换！"
+          },
+          {
+                    "at": 266,
+                    "r": "b",
+                    "t": "咕咕！猫头鹰管家糊涂涂来也！这次我专门请小王子帮我把单片眼镜戴正啦，绝对不会再把宝石看成小花生咯！"
+          },
+          {
+                    "at": 279,
+                    "r": "h",
+                    "t": "哈哈，糊涂涂真棒！小勇士快看正中央的魔法星光宝石，它每十秒就会缩小一号，缩到最小时你依然能看清它的棱角吗？"
+          },
+          {
+                    "at": 292,
+                    "r": "c",
+                    "t": "如果看得清清楚楚，就大声喊一句“星光宝石亮晶晶”，帮我们把第三张紫水晶通行证收进帝皇勋章盒里！"
+          },
+          {
+                    "at": 305,
+                    "r": "n",
+                    "t": "哗啦一声，水晶城的长廊洒下一阵七彩折纸星星，糖豆小星星和水晶小王子一见面就聊得咯咯笑个不停。"
+          },
+          {
+                    "at": 318,
+                    "r": "b",
+                    "t": "咕咕，太热闹啦！听说下一站要去彩虹云端王国接小飞行员团团，咱们赶紧出发，别让大雷云又睡着打呼噜咯！"
+          },
+          {
+                    "at": 331,
+                    "r": "h",
+                    "t": "第三张紫水晶通行证点亮！银白闪电铠甲打开高空加速羽翼，时空飞船冲破星云，直飞暖洋洋的彩虹云端王国！"
+          },
+          {
+                    "at": 344,
+                    "r": "n",
+                    "t": "云朵像软绵绵的棉花糖一样在两旁铺开，一圈圈彩色的同心云环和中央旋转的亮白星芒正迎面转起来啦！"
+          },
+          {
+                    "at": 360,
+                    "r": "h",
+                    "t": "点亮第三颗周度大星星！第四站彩虹云端王国到达！一只眼看彩色同心云环和红十字，另一只眼看正中央旋转的亮白星芒！"
+          },
+          {
+                    "at": 373,
+                    "r": "c",
+                    "t": "突突突，小勇士我来接应啦！我是云端小飞行员团团！自从修好云朵大风车，云端王国每天都挂着两条大彩虹呢！"
+          },
+          {
+                    "at": 386,
+                    "r": "b",
+                    "t": "呼呼，大家好呀，我是大雷云轰隆隆！今天我可是精神抖擞，绝对不打呼噜，还特意背了一大袋棉花糖送给森林小伙伴！"
+          },
+          {
+                    "at": 399,
+                    "r": "n",
+                    "t": "每隔三十秒，左右两只眼睛轮流负责外圈同心云环和中心旋转星芒，就像在云海上跳一支默契十足的双人飞行舞！"
+          },
+          {
+                    "at": 412,
+                    "r": "h",
+                    "t": "小勇士，眼睛稳稳停在画面最中间的星芒和小红十字上，大声喊一句“云端通行证满格”，迎接第四张金光通行证！"
+          },
+          {
+                    "at": 425,
+                    "r": "c",
+                    "t": "耶！第四张彩虹金通行证到手啦！现在飞船上坐满了太空、深海、水晶城和云端的好朋友，最后一站童话森林就在下面！"
+          },
+          {
+                    "at": 438,
+                    "r": "b",
+                    "t": "哇，往下看，翡翠绿的极光已经在童话森林夜空里亮起来啦，小狐狸阿狸一定把五彩灯笼全都挂好等我们呢！"
+          },
+          {
+                    "at": 451,
+                    "r": "h",
+                    "t": "黑金大地铠甲和五位铠甲勇士齐声欢呼！启动最后一次时空降落，向终点站——童话森林周度总派对出发！"
+          },
+          {
+                    "at": 464,
+                    "r": "n",
+                    "t": "时空飞船轻飘飘地降落在铺满萤火虫的森林草地上，所有好朋友排着队欢呼着走下舷梯！"
+          },
+          {
+                    "at": 480,
+                    "r": "c",
+                    "t": "点亮第四颗周度大星星！欢迎来到终点站童话森林！我是小狐狸阿狸，快看我和猫头鹰爷爷挂满整片树林的魔法彩灯！"
+          },
+          {
+                    "at": 493,
+                    "r": "n",
+                    "t": "彩窗马赛克光斑和温柔月光每四秒在左右眼交替流转，把糖豆、泡泡、八爪嘟嘟、小星、团团和阿狸照得亮晶晶的！"
+          },
+          {
+                    "at": 506,
+                    "r": "h",
+                    "t": "五张星光通行证全部集齐！终极金色帝皇铠甲举起超级周度金奖杯！小勇士，这整整一周七天的训练，你每一天都太棒了！"
+          },
+          {
+                    "at": 519,
+                    "r": "b",
+                    "t": "八爪嘟嘟敲起贝壳鼓，轰隆隆放起棉花糖礼炮，糊涂涂和猫头鹰爷爷一起跳起踢踏舞，全宇宙最热闹的派对开始啦！"
+          },
+          {
+                    "at": 532,
+                    "r": "h",
+                    "t": "小勇士坚持到了最后冲刺！最后三十秒，把眼睛睁得大大的，跟着帝皇铠甲和所有好朋友，欣赏最盛大的立体大烟花！"
+          },
+          {
+                    "at": 546,
+                    "r": "n",
+                    "t": "红的、蓝的、金的、紫的立体烟花在极光夜空里一朵接一朵盛开，仿佛在为小勇士一整周的坚持喝彩鼓掌。"
+          },
+          {
+                    "at": 560,
+                    "r": "c",
+                    "t": "小勇士，第一周七大奇观全部通关啦！下一周还有工程车大工地、冰雪极光列车、糖果魔法工厂等七个全新世界等着你哦！"
+          },
+          {
+                    "at": 574,
+                    "r": "h",
+                    "t": "五颗周度大星星全部点亮！超级奇观周度巡游大胜利！第一周超级荣誉金奖杯属于最勇敢的小勇士！"
+          },
+          {
+                    "at": 588,
+                    "r": "n",
+                    "t": "今天十分钟的周度总巡游圆满结束啦，等画面停下，记得摘下眼镜望望远处放松休息，给最棒的自己鼓个掌吧！"
+          }
+];
+
     const VRAudio = {
       enabled: true,
       bgmTimer: null,
       step: 0,
       lastChapter: -1,
       lastEggIdx: -1,
-      finaleSpoken: false,
+      lastBeatIdx: -1,
+      lastSpeakAt: 0,
+      preferredVoice: null,
+      voicesReady: false,
+      initVoices() {
+        try {
+          if (!window.speechSynthesis) return;
+          const pick = () => {
+            const voices = window.speechSynthesis.getVoices() || [];
+            const zh = voices.filter(v => /zh|cmn|chinese/i.test(v.lang || '') || /Tingting|Meijia|Xiaoxiao|Yu-shu|Sinji|Chinese|中文/i.test(v.name || ''));
+            if (!zh.length) return;
+            const preferred = zh.find(v => /Tingting|Xiaoxiao|Xiaoyi|Yunjian|Meijia|Enhanced|Premium|Siri/i.test(v.name || ''))
+              || zh.find(v => /zh[-_]CN/i.test(v.lang || ''))
+              || zh[0];
+            this.preferredVoice = preferred || null;
+            this.voicesReady = true;
+          };
+          pick();
+          if (typeof window.speechSynthesis.onvoiceschanged !== 'undefined') {
+            window.speechSynthesis.onvoiceschanged = pick;
+          }
+        } catch (_) {}
+      },
       start(themeId) {
         this.stop();
+        this.initVoices();
         this.step = 0;
         this.lastChapter = -1;
         this.lastEggIdx = -1;
-        this.finaleSpoken = false;
-        const meta = VR_THEME_META[themeId] || VR_THEME_META[1];
+        this.lastBeatIdx = -1;
+        this.lastSpeakAt = 0;
+        const meta = VR_THEME_META[themeId] || VR_THEME_META[7];
+        const isStory = !!meta.paradeStory;
+        const intervalMs = isStory ? 395 : 680;
         this.bgmTimer = setInterval(() => {
           if (!this.enabled || !SoundFX.enabled) return;
           const f = meta.notes[this.step % meta.notes.length];
+          const isSpeaking = !!(window.speechSynthesis && window.speechSynthesis.speaking);
+          const duck = isSpeaking ? 0.36 : 1.0;
+          if (isStory) {
+            // Grand festival parade march melody
+            this.playWaveNote(f, 0.27, 0.052 * duck, 'triangle');
+            if (this.step % 2 === 0 && meta.bass) {
+              const bf = meta.bass[Math.floor(this.step / 4) % meta.bass.length];
+              this.playWaveNote(bf, 0.34, 0.040 * duck, 'sine');
+            }
+          } else {
+            this.playSoftNote(f, 0.28, 0.032 * duck);
+          }
           this.step++;
-          this.playSoftNote(f, 0.28, 0.032);
-        }, 680);
+        }, intervalMs);
       },
       stop() {
         if (this.bgmTimer) { clearInterval(this.bgmTimer); this.bgmTimer = null; }
+        this.lastBeatIdx = -1;
+        this.lastSpeakAt = 0;
         try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (_) {}
       },
-      playSoftNote(freq, dur, vol) {
+      playWaveNote(freq, dur, vol, type = 'sine') {
         try {
           SoundFX.ensure();
           if (!SoundFX.ctx) return;
           const now = SoundFX.ctx.currentTime;
           const o = SoundFX.ctx.createOscillator(), g = SoundFX.ctx.createGain();
-          o.type = 'sine'; o.frequency.setValueAtTime(freq, now);
+          o.type = type; o.frequency.setValueAtTime(freq, now);
           g.gain.setValueAtTime(0.0001, now);
-          g.gain.linearRampToValueAtTime(vol, now + 0.03);
+          g.gain.linearRampToValueAtTime(vol, now + 0.025);
           g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
           o.connect(g); g.connect(SoundFX.ctx.destination);
           o.start(now); o.stop(now + dur + 0.02);
         } catch (_) {}
       },
+      playSoftNote(freq, dur, vol) {
+        this.playWaveNote(freq, dur, vol, 'sine');
+      },
       chimeEgg() {
         if (!this.enabled || !SoundFX.enabled) return;
-        [659.3, 784.0, 1046.5].forEach((f, i) => setTimeout(() => this.playSoftNote(f, 0.22, 0.065), i * 80));
+        [659.3, 784.0, 1046.5].forEach((f, i) => setTimeout(() => this.playWaveNote(f, 0.22, 0.068, 'triangle'), i * 75));
       },
       chimeStar() {
         if (!this.enabled || !SoundFX.enabled) return;
-        [523.3, 659.3, 784.0, 1046.5].forEach((f, i) => setTimeout(() => this.playSoftNote(f, 0.3, 0.075), i * 95));
+        [523.3, 659.3, 784.0, 1046.5, 1318.5].forEach((f, i) => setTimeout(() => this.playWaveNote(f, 0.28, 0.075, 'triangle'), i * 85));
       },
-      speak(text) {
+      speak(text, role = 'n') {
         if (!this.enabled || !SoundFX.enabled) return;
         try {
           if (!window.speechSynthesis) return;
           window.speechSynthesis.cancel();
           const u = new SpeechSynthesisUtterance(text);
-          u.lang = 'zh-CN'; u.rate = 1.02; u.pitch = 1.15; u.volume = 0.85;
+          u.lang = 'zh-CN';
+          if (this.preferredVoice) u.voice = this.preferredVoice;
+          const profiles = {
+            n: { rate: 0.97, pitch: 1.10 },
+            c: { rate: 1.02, pitch: 1.24 },
+            h: { rate: 0.97, pitch: 0.95 },
+            b: { rate: 0.91, pitch: 0.84 }
+          };
+          const p = profiles[role] || profiles.n;
+          u.rate = p.rate; u.pitch = p.pitch; u.volume = 0.94;
+          this.lastSpeakAt = Date.now();
           window.speechSynthesis.speak(u);
         } catch (_) {}
       },
       tick(t, themeId) {
-        const meta = VR_THEME_META[themeId] || VR_THEME_META[1];
+        const meta = VR_THEME_META[themeId] || VR_THEME_META[7];
         const ch = Math.min(4, Math.floor(t / 120));
         if (ch !== this.lastChapter) {
           this.lastChapter = ch;
-          if (ch === 0) {
-            this.speak(`欢迎来到${meta.name}！仔细看前面，途中会出现${meta.egg}哦！`);
-          } else {
-            this.chimeStar();
-            this.speak(`太棒了，点亮第${ch}颗大星星！接下来是：${meta.chapters[ch]}！`);
+          if (ch > 0) this.chimeStar();
+          if (!meta.paradeStory) {
+            if (ch === 0) {
+              this.speak(`欢迎来到${meta.name}！仔细看前面，途中会出现${meta.egg}哦！`);
+            } else {
+              this.speak(`太棒了，点亮第${ch}颗大星星！接下来是：${meta.chapters[ch]}！`);
+            }
+          }
+        }
+        if (meta.paradeStory) {
+          const nextIdx = this.lastBeatIdx + 1;
+          if (nextIdx < VR_STORY_BEATS.length) {
+            const beat = VR_STORY_BEATS[nextIdx];
+            if (t >= beat.at) {
+              const speaking = !!(window.speechSynthesis && window.speechSynthesis.speaking);
+              const sinceLast = Date.now() - this.lastSpeakAt;
+              const overdue = (t - beat.at) >= 4.0;
+              if (!speaking || overdue || sinceLast > 12500) {
+                this.lastBeatIdx = nextIdx;
+                this.speak(beat.t, beat.r || 'n');
+              }
+            }
           }
         }
         const eggCycle = Math.floor((t - 18) / 42);
@@ -837,14 +1172,9 @@
         if (t >= 18 && t < 570 && eggLocal >= 0 && eggLocal < 1.0 && eggCycle !== this.lastEggIdx) {
           this.lastEggIdx = eggCycle;
           this.chimeEgg();
-          if (eggCycle % 2 === 0) {
+          if (!meta.paradeStory && eggCycle % 2 === 0) {
             this.speak(`哇，${meta.egg}出现啦！快告诉爸爸妈妈你看到第${eggCycle + 1}个啦！`);
           }
-        }
-        if (t >= 575 && !this.finaleSpoken) {
-          this.finaleSpoken = true;
-          this.chimeStar();
-          this.speak('集齐五颗大星星啦！立体烟花大派对开始！');
         }
       }
     };
@@ -1360,6 +1690,197 @@
       ctx.restore();
     }
 
+    /* ---- DAY 7 Week 1 Grand Parade: 5 Flagship Optical Mechanisms (1 per 2-min Chapter) ---- */
+    function drawParade3DCrystal(ctx, cx, cy, box, t, eyeSign) {
+      // Pure 16s dynamic stereopsis zoom breathing + true binocular-disparity rotating 3D octahedron
+      const breath = 0.84 + 0.22 * (0.5 + 0.5 * Math.sin(t * (Math.PI / 8)));
+      const r = box * 0.24 * breath;
+      const disp = eyeSign * breath * box * 0.036;
+      const ry = t * 0.85, rx = t * 0.5;
+      const verts = [[0,1,0],[0,-1,0],[1,0,0],[-1,0,0],[0,0,1],[0,0,-1]].map(([vx, vy, vz]) => {
+        const x1 = vx * Math.cos(ry) - vz * Math.sin(ry), z1 = vx * Math.sin(ry) + vz * Math.cos(ry);
+        return [cx + disp + x1 * r, cy + (vy * Math.cos(rx) - z1 * Math.sin(rx)) * r];
+      });
+      ctx.save();
+      ctx.strokeStyle = '#67e8f9'; ctx.lineWidth = Math.max(2.6, box * 0.013);
+      [[0,2],[0,3],[0,4],[0,5],[1,2],[1,3],[1,4],[1,5],[2,4],[4,3],[3,5],[5,2]].forEach(([a, b]) => {
+        ctx.beginPath(); ctx.moveTo(verts[a][0], verts[a][1]); ctx.lineTo(verts[b][0], verts[b][1]); ctx.stroke();
+      });
+      ctx.fillStyle = '#fde047';
+      ctx.beginPath(); ctx.arc(cx + disp, cy, Math.max(3, box * 0.022 * breath), 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
+    function drawParadeGabor(ctx, cx, cy, radius, t, angleRad) {
+      ctx.save();
+      ctx.beginPath(); ctx.arc(cx, cy, radius, 0, Math.PI * 2); ctx.clip();
+      ctx.translate(cx, cy); ctx.rotate(angleRad);
+      const strips = 48, span = radius * 2.1, stripW = span / strips;
+      const freq = 0.088 * (240 / Math.max(70, radius)), phase = t * 2.1;
+      for (let i = 0; i < strips; i++) {
+        const x = -span / 2 + i * stripW;
+        const lum = Math.round(26 + (0.5 + 0.5 * Math.sin(x * freq + phase)) * 206);
+        ctx.fillStyle = `rgb(${lum},${lum},${Math.min(255, lum + 10)})`;
+        ctx.fillRect(x, -span / 2, stripW + 1.2, span);
+      }
+      ctx.restore();
+      const mask = ctx.createRadialGradient(cx, cy, radius * 0.22, cx, cy, radius);
+      mask.addColorStop(0, 'rgba(7,11,24,0)');
+      mask.addColorStop(0.82, 'rgba(7,11,24,0.72)');
+      mask.addColorStop(1, 'rgba(7,11,24,1)');
+      ctx.fillStyle = mask;
+      ctx.beginPath(); ctx.arc(cx, cy, radius + 2, 0, Math.PI * 2); ctx.fill();
+    }
+
+    function drawParadeGem(ctx, cx, cy, r, t) {
+      ctx.save();
+      ctx.translate(cx, cy + Math.sin(t * 2.2) * r * 0.04);
+      const lw = Math.max(1.8, r * 0.075);
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = lw; ctx.fillStyle = 'rgba(56,189,248,0.16)';
+      ctx.beginPath();
+      ctx.moveTo(0, -r * 0.88); ctx.lineTo(r * 0.72, -r * 0.24); ctx.lineTo(0, r * 0.92); ctx.lineTo(-r * 0.72, -r * 0.24); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = '#facc15'; ctx.lineWidth = lw * 0.82;
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.72, -r * 0.24); ctx.lineTo(r * 0.72, -r * 0.24);
+      ctx.moveTo(-r * 0.34, -r * 0.24); ctx.lineTo(0, -r * 0.88); ctx.lineTo(r * 0.34, -r * 0.24);
+      ctx.moveTo(-r * 0.34, -r * 0.24); ctx.lineTo(0, r * 0.92); ctx.lineTo(r * 0.34, -r * 0.24);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawParadeMosaic(ctx, x0, y0, box, t, strength) {
+      if (strength <= 0.02) return;
+      const cols = 6, rows = 6, cw = box / cols, ch = box / rows;
+      const palette = ['#ef4444', '#f59e0b', '#eab308', '#22c55e', '#06b6d4', '#3b82f6', '#8b5cf6', '#ec4899'];
+      ctx.save(); ctx.globalAlpha = strength * 0.26;
+      const shift = Math.floor(t * 0.8);
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const px = x0 + c * cw, py = y0 + r * ch;
+          ctx.fillStyle = palette[(r * 3 + c + shift) % palette.length];
+          ctx.beginPath();
+          ctx.moveTo(px + cw / 2, py); ctx.lineTo(px + cw, py + ch / 2); ctx.lineTo(px + cw / 2, py + ch); ctx.lineTo(px, py + ch / 2); ctx.closePath();
+          ctx.fill();
+        }
+      }
+      ctx.restore();
+    }
+
+    function drawParadeEye(ctx, cx, cy, box, t, eyeSign) {
+      const isLeft = eyeSign < 0;
+      const x0 = cx - box / 2, y0 = cy - box / 2;
+      const ch = Math.min(4, Math.floor(t / 120));
+      ctx.save();
+      ctx.beginPath(); ctx.roundRect(x0, y0, box, box, 18); ctx.clip();
+
+      if (ch === 0) {
+        // Stop 1 (0-120s): Space Wormhole — Foveal Depth Fixation
+        ctx.fillStyle = '#070b18'; ctx.fillRect(x0, y0, box, box);
+        drawVRWormhole(ctx, cx, cy, box, t);
+        // Hero rocket centered with subtle stereo depth
+        drawRocket(ctx, cx + eyeSign * box * 0.015, cy + Math.sin(t * 2.2) * box * 0.03, box * 0.24, t);
+        drawUFO(ctx, cx + Math.cos(t * 0.9) * box * 0.28, cy - box * 0.22 + Math.sin(t * 1.5) * box * 0.04, box * 0.14, t);
+      } else if (ch === 1) {
+        // Stop 2 (120-240s): Deep Sea 3D Crystal — Dynamic 16s Stereopsis Zoom
+        const grad = ctx.createLinearGradient(x0, y0, x0, y0 + box);
+        grad.addColorStop(0, '#041c32'); grad.addColorStop(1, '#0b3954');
+        ctx.fillStyle = grad; ctx.fillRect(x0, y0, box, box);
+        // 3-depth-layer bubbles
+        for (let b = 0; b < 10; b++) {
+          const depth = (b % 3) + 1;
+          const bx = x0 + ((b * 97 + t * 12 * depth) % box) + eyeSign * depth * 3;
+          const by = y0 + box - ((t * (18 + depth * 12) + b * 63) % (box + 30));
+          ctx.strokeStyle = 'rgba(186,230,253,0.45)'; ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.arc(bx, by, box * 0.012 * depth, 0, Math.PI * 2); ctx.stroke();
+        }
+        drawJellyfish(ctx, cx - box * 0.28, cy - box * 0.16, box * 0.16, t, '#f472b6');
+        drawJellyfish(ctx, cx + box * 0.28, cy + box * 0.18, box * 0.15, t + 1.4, '#38bdf8');
+        drawParade3DCrystal(ctx, cx, cy, box, t, eyeSign);
+      } else if (ch === 2) {
+        // Stop 3 (240-360s): Magic Crystal Castle — Sinusoidal Gabor x Step-Zooming Gem (30s 1:1 swap)
+        ctx.fillStyle = '#070b18'; ctx.fillRect(x0, y0, box, box);
+        ctx.strokeStyle = 'rgba(148,163,184,0.22)'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(cx, cy, box * 0.44, 0, Math.PI * 2); ctx.stroke();
+        const steps = [1.0, 0.72, 0.48, 0.28, 0.72, 1.0];
+        const stepScale = steps[Math.floor(t / 10) % steps.length];
+        const gaborLeft = (Math.floor(t / 30) % 2 === 0);
+        if (isLeft ? gaborLeft : !gaborLeft) {
+          drawParadeGabor(ctx, cx, cy, box * (0.14 + 0.24 * stepScale), t, (Math.floor(t / 15) % 4) * (Math.PI / 4));
+          ctx.fillStyle = 'rgba(250,204,21,0.75)';
+          ctx.beginPath(); ctx.arc(cx, cy, Math.max(2.2, box * 0.009), 0, Math.PI * 2); ctx.fill();
+        } else {
+          drawParadeGem(ctx, cx, cy, box * (0.10 + 0.22 * stepScale), t);
+        }
+      } else if (ch === 3) {
+        // Stop 4 (360-480s): Rainbow Cloud Kingdom — Center Starburst x Periphery Cloud Rings (30s 1:1 swap)
+        ctx.fillStyle = '#070b18'; ctx.fillRect(x0, y0, box, box);
+        const surrLeft = (Math.floor(t / 30) % 2 === 0);
+        if (isLeft ? surrLeft : !surrLeft) {
+          const maxR = box * 0.45, hole = box * 0.20, cnt = 8, rw = (maxR - hole) / cnt, ph = (t * 1.4) % 2;
+          ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, maxR, 0, Math.PI * 2); ctx.clip();
+          for (let i = cnt + 1; i >= 0; i--) {
+            const r = hole + (i + (ph % 1)) * rw;
+            if (r <= hole) continue;
+            ctx.fillStyle = ((i + Math.floor(ph)) % 2 === 0) ? '#facc15' : '#1d4ed8';
+            ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.restore();
+          ctx.fillStyle = '#070b18'; ctx.beginPath(); ctx.arc(cx, cy, hole, 0, Math.PI * 2); ctx.fill();
+          const cr = box * 0.055;
+          ctx.strokeStyle = '#ef4444'; ctx.lineWidth = Math.max(2.6, box * 0.012); ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(cx - cr, cy); ctx.lineTo(cx + cr, cy); ctx.moveTo(cx, cy - cr); ctx.lineTo(cx, cy + cr); ctx.stroke();
+        } else {
+          const sr = box * 0.21;
+          ctx.save(); ctx.translate(cx, cy); ctx.rotate(t * 1.15);
+          for (let i = 0; i < 16; i++) {
+            ctx.fillStyle = i % 2 === 0 ? '#fef08a' : '#ffffff';
+            ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, sr, (i / 16) * Math.PI * 2, ((i + 0.48) / 16) * Math.PI * 2); ctx.closePath(); ctx.fill();
+          }
+          ctx.restore();
+          ctx.fillStyle = 'rgba(7,11,24,0.82)'; ctx.beginPath(); ctx.arc(cx, cy, box * 0.072, 0, Math.PI * 2); ctx.fill();
+          drawBiplane(ctx, cx, cy, box * 0.11, t);
+        }
+      } else {
+        // Stop 5 (480-600s): Fairy Forest Grand Finale — 4s Stained-Glass Mosaic De-suppression + 3D Fireworks
+        const cyclePos = (t % 8) / 8;
+        const smoothW = 0.5 + 0.5 * Math.cos(cyclePos * Math.PI * 2);
+        const activeStr = isLeft ? smoothW : (1 - smoothW);
+        const mistStr = 1 - activeStr;
+
+        const sg = ctx.createLinearGradient(x0, y0, x0, y0 + box);
+        sg.addColorStop(0, '#090d24'); sg.addColorStop(0.65, '#1e1b4b'); sg.addColorStop(1, '#14532d');
+        ctx.fillStyle = sg; ctx.fillRect(x0, y0, box, box);
+        // Aurora ribbon
+        ctx.strokeStyle = 'rgba(52,211,153,0.48)'; ctx.lineWidth = box * 0.07; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(x0, y0 + box * 0.24); ctx.quadraticCurveTo(cx, y0 + box * (0.10 + 0.06 * Math.sin(t)), x0 + box, y0 + box * 0.20); ctx.stroke();
+        // Meadow + Lanterns
+        ctx.fillStyle = '#14532d'; ctx.beginPath(); ctx.ellipse(cx, y0 + box * 0.95, box * 0.68, box * 0.32, 0, 0, Math.PI * 2); ctx.fill();
+        const lCols = ['#ef4444', '#facc15', '#38bdf8', '#f472b6', '#4ade80'];
+        for (let l = 0; l < 5; l++) {
+          const lx = x0 + box * (0.16 + l * 0.17), ly = y0 + box * (0.30 + Math.sin(t * 2 + l) * 0.03);
+          ctx.fillStyle = lCols[l]; ctx.beginPath(); ctx.ellipse(lx, ly, box * 0.04, box * 0.052, 0, 0, Math.PI * 2); ctx.fill();
+        }
+        // Center Golden Grand Trophy
+        drawStarShape(ctx, cx, cy + box * 0.06, box * 0.16, '#facc15');
+        drawStarShape(ctx, cx, cy + box * 0.06, box * 0.08, '#ffffff');
+        drawParadeMosaic(ctx, x0, y0, box, t, activeStr);
+        if (mistStr > 0.05) { ctx.fillStyle = `rgba(15,23,42,${mistStr * 0.52})`; ctx.fillRect(x0, y0, box, box); }
+        draw3DFireworks(ctx, cx, cy, box, t, eyeSign);
+      }
+
+      // Portal swirl transition sparkle at chapter boundaries (120s, 240s, 360s, 480s)
+      const chLocal = t % 120;
+      if (t > 5 && chLocal < 3.5) {
+        ctx.save(); ctx.globalAlpha = 1 - chLocal / 3.5;
+        draw3DFireworks(ctx, cx, cy, box * 0.88, t * 1.5, eyeSign);
+        ctx.restore();
+      }
+      drawEasterEgg(ctx, cx, cy, box, t, 7, eyeSign);
+      ctx.restore();
+    }
+
     function renderVRFrame(ctx, w, h, t, totalSec, themeId) {
       const halfW = w / 2, lcx = halfW / 2, rcx = halfW + halfW / 2, cy = h * 0.54;
       const box = Math.min(halfW * 0.82, h * 0.78);
@@ -1370,8 +1891,13 @@
       ctx.fillStyle = '#020617';
       ctx.fillRect(0, 0, w, h);
 
-      drawThemeEye(ctx, lcx, cy, box, t, effTheme, -1);
-      drawThemeEye(ctx, rcx, cy, box, t, effTheme, 1);
+      if (themeId === 7) {
+        drawParadeEye(ctx, lcx, cy, box, t, -1);
+        drawParadeEye(ctx, rcx, cy, box, t, 1);
+      } else {
+        drawThemeEye(ctx, lcx, cy, box, t, effTheme, -1);
+        drawThemeEye(ctx, rcx, cy, box, t, effTheme, 1);
+      }
 
       // Center divider line (thickened for clear VR septum alignment)
       const divW = Math.max(8, Math.round(w * 0.008));
@@ -1814,57 +2340,259 @@
         }
       };
 
-      // Day 7: 'maze' — 步步为营光栅迷宫
+      // Day 7: 'maze' — 《铠甲回路涂鸦迷宫》(Absorbing 12/08 Oshi 《回路涂鸦》 Roller-Splat Gem!)
       return {
-        path: [], posIdx: 0, hintOn: false,
+        rows: 5, cols: 5, walls: [], painted: [], totalCorridors: 0, paintedCount: 0,
+        br: 0, bc: 0, slideAnim: null, hintDir: null, particles: [], dragStart: null, levelIdx: 0,
+        heroThemes: [
+          { name: '火焰铠甲', paint: '#ef4444', glow: '#fde047', ball: '#f97316' },
+          { name: '风鹰铠甲', paint: '#0284c7', glow: '#67e8f9', ball: '#38bdf8' },
+          { name: '雪獒铠甲', paint: '#6366f1', glow: '#c7d2fe', ball: '#e0f2fe' },
+          { name: '黑犀铠甲', paint: '#9333ea', glow: '#facc15', ball: '#c084fc' },
+          { name: '帝皇铠甲', paint: '#eab308', glow: '#fef9c3', ball: '#fde047' }
+        ],
+        // 15 clean, 100%-BFS-verified Roller-Splat mazes ('#' = wall, '.' = corridor, 'S' = start)
+        MAZES: [
+          { name: '星光入门道', map: ['S....', '####.', '.....', '.####', '.....'] },
+          { name: '火焰回字湾', map: ['S....', '.###.', '.###.', '.###.', '.....'] },
+          { name: '风鹰双折道', map: ['S####', '.#..#', '.#.##', '.#...', '.....'] },
+          { name: '水晶阶梯阵', map: ['S....', '.####', '....#', '###.#', '....#'] },
+          { name: '彩虹中庭路', map: ['S....', '####.', '..##.', '.###.', '.....'] },
+          { name: '闪电绕柱阵', map: ['S...#', '.#..#', '....#', '.#.##', '...##'] },
+          { name: '深海双岛湾', map: ['S..#.', '##.#.', '.....', '.....', '.####'] },
+          { name: '恐龙山谷道', map: ['S#...', '...#.', '...#.', '...##', '..###'] },
+          { name: '铠甲十字廊', map: ['S....#', '####.#', '......', '.#.#.#', '##....'] },
+          { name: '极光双环路', map: ['S#..##', '....##', '..####', '......', '#.....'] },
+          { name: '云端穿梭阵', map: ['S..#..', '.##...', '.##...', '.####.', '......'] },
+          { name: '宝石宫殿道', map: ['S....#', '.###.#', '......', '#.###.', '#.....'] },
+          { name: '星芒大回路', map: ['S.....', '..#...', '..#.##', '..#..#', '##...#'] },
+          { name: '森林迷踪阵', map: ['S.....', '....#.', '#...##', '#.....', '#..###'] },
+          { name: '帝皇总巡游', map: ['S#####', '..#..#', '#.#..#', '......', '..#...', '..#...'] }
+        ],
+        DIRS: { U: [-1, 0], D: [1, 0], L: [0, -1], R: [0, 1] },
         loadLevel(lv) {
-          this.posIdx = 0; this.hintOn = false;
-          // Generate clean non-overlapping winding path on 6x5 grid
-          const presets = [
-            [[0,0],[1,0],[2,0],[2,1],[2,2],[3,2],[4,2],[4,3],[5,3]],
-            [[0,4],[0,3],[0,2],[1,2],[2,2],[2,1],[3,1],[4,1],[4,2],[4,3],[5,3]],
-            [[0,0],[0,1],[1,1],[2,1],[2,0],[3,0],[4,0],[4,1],[4,2],[3,2],[3,3],[4,3],[5,3]]
-          ];
-          this.path = presets[(lv - 1) % presets.length];
-          host.setLevelMeta(`步步为营`, 45);
+          this.levelIdx = (lv - 1) % this.MAZES.length;
+          const spec = this.MAZES[this.levelIdx];
+          this.rows = spec.map.length;
+          this.cols = spec.map[0].length;
+          this.walls = [];
+          this.painted = [];
+          this.totalCorridors = 0;
+          this.paintedCount = 0;
+          for (let r = 0; r < this.rows; r++) {
+            this.walls[r] = [];
+            this.painted[r] = [];
+            for (let c = 0; c < this.cols; c++) {
+              const ch = spec.map[r][c];
+              const isWall = ch === '#';
+              this.walls[r][c] = isWall;
+              this.painted[r][c] = false;
+              if (!isWall) this.totalCorridors++;
+              if (ch === 'S') { this.br = r; this.bc = c; }
+            }
+          }
+          this.painted[this.br][this.bc] = true;
+          this.paintedCount = 1;
+          this.slideAnim = null;
+          this.hintDir = null;
+          this.particles = [];
+          this.dragStart = null;
+          const hero = this.heroThemes[this.levelIdx % this.heroThemes.length];
+          host.setLevelMeta(`第${lv}关 · ${hero.name} · ${spec.name}`, 70);
         },
-        onHint() { this.hintOn = true; SoundFX.tone(660, 0.12); },
-        gridBox(w, h) { const cell = Math.min((w * 0.84) / 6, (h * 0.76) / 5); return { x: (w - cell * 6) / 2, y: (h - cell * 5) / 2, cell }; },
+        slideTarget(r, c, dir) {
+          const [dr, dc] = this.DIRS[dir];
+          let nr = r, nc = c;
+          const trail = [];
+          while (true) {
+            const tr = nr + dr, tc = nc + dc;
+            if (tr < 0 || tr >= this.rows || tc < 0 || tc >= this.cols || this.walls[tr][tc]) break;
+            nr = tr; nc = tc;
+            trail.push([nr, nc]);
+          }
+          return { nr, nc, trail };
+        },
+        solveNextDir() {
+          // Exact BFS over (r, c, paintedBitmask) to find shortest swipe sequence to 100% painted
+          const idxMap = [];
+          let id = 0;
+          for (let r = 0; r < this.rows; r++) {
+            idxMap[r] = [];
+            for (let c = 0; c < this.cols; c++) idxMap[r][c] = this.walls[r][c] ? -1 : id++;
+          }
+          const fullMask = (1n << BigInt(this.totalCorridors)) - 1n;
+          let initMask = 0n;
+          for (let r = 0; r < this.rows; r++)
+            for (let c = 0; c < this.cols; c++)
+              if (!this.walls[r][c] && this.painted[r][c]) initMask |= (1n << BigInt(idxMap[r][c]));
+          if (initMask === fullMask) return null;
+
+          const queue = [{ r: this.br, c: this.bc, m: initMask, first: null, d: 0 }];
+          const seen = new Set([`${this.br},${this.bc},${initMask}`]);
+          const dirKeys = ['R', 'D', 'L', 'U'];
+          let expanded = 0;
+          while (queue.length && expanded < 4500) {
+            const cur = queue.shift();
+            expanded++;
+            if (cur.d >= 14) continue;
+            for (const dk of dirKeys) {
+              const { nr, nc, trail } = this.slideTarget(cur.r, cur.c, dk);
+              if (!trail.length) continue;
+              let nm = cur.m;
+              for (const [tr, tc] of trail) nm |= (1n << BigInt(idxMap[tr][tc]));
+              const first = cur.first || dk;
+              if (nm === fullMask) return first;
+              const key = `${nr},${nc},${nm}`;
+              if (!seen.has(key)) {
+                seen.add(key);
+                queue.push({ r: nr, c: nc, m: nm, first, d: cur.d + 1 });
+              }
+            }
+          }
+          // Fallback: any direction that paints at least 1 unpainted cell
+          for (const dk of dirKeys) {
+            const { trail } = this.slideTarget(this.br, this.bc, dk);
+            if (trail.some(([tr, tc]) => !this.painted[tr][tc])) return dk;
+          }
+          return null;
+        },
+        triggerSlide(dir) {
+          if (this.slideAnim) return;
+          const { nr, nc, trail } = this.slideTarget(this.br, this.bc, dir);
+          if (!trail.length) { SoundFX.tone(240, 0.05); return; }
+          this.hintDir = null;
+          this.slideAnim = { fromR: this.br, fromC: this.bc, toR: nr, toC: nc, trail, p: 0 };
+          SoundFX.ok();
+        },
+        onHint() {
+          this.hintDir = this.solveNextDir();
+          SoundFX.tone(660, 0.12);
+        },
+        gridBox(w, h) {
+          const cell = Math.min((w * 0.80) / this.cols, (h * 0.76) / this.rows);
+          const gw = cell * this.cols, gh = cell * this.rows;
+          return { x: (w - gw) / 2, y: (h - gh) / 2 + h * 0.02, cell, gw, gh };
+        },
         onDown(x, y, w, h) {
-          const g = this.gridBox(w, h), c = Math.floor((x - g.x) / g.cell), r = Math.floor((y - g.y) / g.cell);
-          const next = this.path[this.posIdx + 1];
-          if (next && next[0] === c && next[1] === r) {
-            this.posIdx++; host.addStars(2); SoundFX.ok();
-            if (this.posIdx === this.path.length - 1) host.clearLevel();
-          } else { SoundFX.wrong(); }
-        },
-        onMove(x, y, w, h) {
-          const g = this.gridBox(w, h), c = Math.floor((x - g.x) / g.cell), r = Math.floor((y - g.y) / g.cell);
-          const next = this.path[this.posIdx + 1];
-          if (next && next[0] === c && next[1] === r) {
-            this.posIdx++; host.addStars(2); SoundFX.ok();
-            if (this.posIdx === this.path.length - 1) host.clearLevel();
+          this.dragStart = { x, y };
+          const g = this.gridBox(w, h);
+          const c = Math.floor((x - g.x) / g.cell), r = Math.floor((y - g.y) / g.cell);
+          // Allow instant tap-to-slide if tapping in the same row/col as the ball
+          if (r >= 0 && r < this.rows && c >= 0 && c < this.cols && !(r === this.br && c === this.bc)) {
+            if (r === this.br) { this.triggerSlide(c > this.bc ? 'R' : 'L'); this.dragStart = null; }
+            else if (c === this.bc) { this.triggerSlide(r > this.br ? 'D' : 'U'); this.dragStart = null; }
           }
         },
-        onUp() {}, update() {},
-        render(ctx, w, h, t) {
-          drawGrating(ctx, w, h, t, Math.floor(t / 6), 1.0);
-          const g = this.gridBox(w, h);
-          this.path.forEach(([c, r], idx) => {
-            const tx = g.x + c * g.cell, ty = g.y + r * g.cell;
-            ctx.fillStyle = idx <= this.posIdx ? '#0ea5a0' : (this.hintOn && idx <= this.posIdx + 2 ? '#f59e0b' : '#334155');
-            ctx.fillRect(tx + 3, ty + 3, g.cell - 6, g.cell - 6);
-            ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.strokeRect(tx + 3, ty + 3, g.cell - 6, g.cell - 6);
-            if (idx === this.path.length - 1) {
-              ctx.font = `900 ${Math.round(g.cell * 0.5)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-              ctx.fillText('🏆', tx + g.cell / 2, ty + g.cell / 2);
-            } else if (idx > this.posIdx) {
-              ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(tx + g.cell / 2, ty + g.cell / 2, g.cell * 0.14, 0, Math.PI * 2); ctx.fill();
+        onMove(x, y) {
+          if (!this.dragStart || this.slideAnim) return;
+          const dx = x - this.dragStart.x, dy = y - this.dragStart.y;
+          if (Math.hypot(dx, dy) >= 24) {
+            const dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'R' : 'L') : (dy > 0 ? 'D' : 'U');
+            this.dragStart = null;
+            this.triggerSlide(dir);
+          }
+        },
+        onUp() { this.dragStart = null; },
+        update(dt) {
+          if (this.slideAnim) {
+            this.slideAnim.p = Math.min(1, this.slideAnim.p + dt * 7.5);
+            const stepsDone = Math.floor(this.slideAnim.p * this.slideAnim.trail.length);
+            for (let i = 0; i < stepsDone; i++) {
+              const [tr, tc] = this.slideAnim.trail[i];
+              if (!this.painted[tr][tc]) {
+                this.painted[tr][tc] = true;
+                this.paintedCount++;
+                host.addStars(1);
+              }
             }
-          });
-          const [pc, pr] = this.path[this.posIdx];
-          ctx.font = `900 ${Math.round(g.cell * 0.56)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-          ctx.fillText('🥕', g.x + (pc + 0.5) * g.cell, g.y + (pr + 0.5) * g.cell);
+            if (this.slideAnim.p >= 1) {
+              this.br = this.slideAnim.toR;
+              this.bc = this.slideAnim.toC;
+              this.slideAnim = null;
+              if (this.paintedCount >= this.totalCorridors) {
+                host.addStars(8);
+                SoundFX.tone(880, 0.14);
+                host.clearLevel();
+              }
+            }
+          }
+          for (let i = this.particles.length - 1; i >= 0; i--) {
+            const pt = this.particles[i];
+            pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.life -= dt;
+            if (pt.life <= 0) this.particles.splice(i, 1);
+          }
+        },
+        render(ctx, w, h, t) {
+          // 8-mode dynamic clinical grating background
+          drawGrating(ctx, w, h, t, Math.floor(t / 6), 0.92);
+          ctx.fillStyle = 'rgba(7,11,24,0.56)';
+          ctx.fillRect(0, 0, w, h);
+
+          const hero = this.heroThemes[this.levelIdx % this.heroThemes.length];
+          const g = this.gridBox(w, h);
+
+          // Progress banner at top
+          ctx.fillStyle = '#fef08a';
+          ctx.font = `900 ${Math.max(14, Math.round(Math.min(w, h) * 0.032))}px sans-serif`;
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(`滑动涂满全部通道：${this.paintedCount} / ${this.totalCorridors}`, w / 2, Math.max(22, g.y - 24));
+
+          // Maze outer crystal frame
+          ctx.save();
+          ctx.fillStyle = 'rgba(15,23,42,0.92)';
+          ctx.strokeStyle = hero.glow; ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.roundRect(g.x - 10, g.y - 10, g.gw + 20, g.gh + 20, 16); ctx.fill(); ctx.stroke();
+          ctx.restore();
+
+          // Render walls & painted/unpainted corridors
+          for (let r = 0; r < this.rows; r++) {
+            for (let c = 0; c < this.cols; c++) {
+              const tx = g.x + c * g.cell, ty = g.y + r * g.cell;
+              if (this.walls[r][c]) {
+                ctx.fillStyle = '#334155';
+                ctx.beginPath(); ctx.roundRect(tx + 3, ty + 3, g.cell - 6, g.cell - 6, 9); ctx.fill();
+                ctx.strokeStyle = 'rgba(148,163,184,0.45)'; ctx.lineWidth = 2; ctx.stroke();
+              } else if (this.painted[r][c]) {
+                ctx.fillStyle = hero.paint;
+                ctx.beginPath(); ctx.roundRect(tx + 2, ty + 2, g.cell - 4, g.cell - 4, 8); ctx.fill();
+                ctx.strokeStyle = hero.glow; ctx.lineWidth = 2; ctx.stroke();
+              } else {
+                ctx.fillStyle = '#0f172a';
+                ctx.beginPath(); ctx.roundRect(tx + 3, ty + 3, g.cell - 6, g.cell - 6, 8); ctx.fill();
+                ctx.strokeStyle = 'rgba(148,163,184,0.22)'; ctx.lineWidth = 1.5; ctx.stroke();
+                ctx.fillStyle = 'rgba(253,224,71,0.35)';
+                ctx.beginPath(); ctx.arc(tx + g.cell / 2, ty + g.cell / 2, g.cell * 0.09, 0, Math.PI * 2); ctx.fill();
+              }
+            }
+          }
+
+          // Render Armor Paint Ball (smoothly sliding if slideAnim active)
+          let drawR = this.br, drawC = this.bc;
+          if (this.slideAnim) {
+            const p = this.slideAnim.p, ease = p * (2 - p);
+            drawR = this.slideAnim.fromR + (this.slideAnim.toR - this.slideAnim.fromR) * ease;
+            drawC = this.slideAnim.fromC + (this.slideAnim.toC - this.slideAnim.fromC) * ease;
+          }
+          const bx = g.x + (drawC + 0.5) * g.cell, by = g.y + (drawR + 0.5) * g.cell;
+          ctx.save();
+          ctx.shadowColor = hero.glow; ctx.shadowBlur = 14;
+          ctx.fillStyle = hero.ball;
+          ctx.beginPath(); ctx.arc(bx, by, g.cell * 0.30, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3; ctx.stroke();
+          ctx.restore();
+
+          // Render BFS optimal next-swipe Hint Arrow around the ball
+          if (this.hintDir && !this.slideAnim) {
+            const [dr, dc] = this.DIRS[this.hintDir];
+            const ax = bx + dc * g.cell * 0.65, ay = by + dr * g.cell * 0.65;
+            const arrowMap = { U: '⬆️', D: '⬇️', L: '⬅️', R: '➡️' };
+            ctx.save();
+            ctx.globalAlpha = 0.65 + 0.35 * Math.sin(t * 8);
+            ctx.font = `900 ${Math.round(g.cell * 0.52)}px sans-serif`;
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText(arrowMap[this.hintDir], ax, ay);
+            ctx.restore();
+          }
         }
       };
     }
