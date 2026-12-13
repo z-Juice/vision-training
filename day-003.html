@@ -462,7 +462,7 @@
   <script>
     (function () {
       'use strict';
-      const DAY_OBJ = {"day": 3, "code": "day-003", "label": "DAY 003", "tabletTitle": "点球世界杯", "tabletShort": "点球世界杯", "tabletType": "penalty", "tabletTags": ["红蓝分视", "动态瞄准", "手眼配合"], "tabletDesc": "在红蓝分视球门中交替完成射门与守门挑战：瞄准游走光圈起脚射门，预判虚线落点飞身扑救。", "tabletHint": "射门时等黄色瞄准圈进入理想位置点击屏幕起脚；守门时点击球门内的黄色虚线圈完成扑救。", "vrTitle": "恐龙谷小火车", "vrShort": "恐龙小火车", "vrTheme": 3, "vrTags": ["旋涡隧道", "恐龙剧场", "脱抑制交替"], "vrDesc": "坐着奇幻小火车穿过旋转光栅隧道进入恐龙谷，看长颈龙眨眼、小火山喷彩泡，寻找彩虹恐龙蛋彩蛋。"};
+      const DAY_OBJ = {"day": 3, "code": "day-003", "label": "DAY 003", "tabletTitle": "点球世界杯", "tabletShort": "点球世界杯", "tabletType": "penalty", "tabletTags": ["红蓝分视", "动态瞄准", "手眼配合"], "tabletDesc": "在红蓝分视球门中交替完成射门与守门挑战：瞄准游走光圈起脚射门，预判虚线落点飞身扑救。", "tabletHint": "射门时直接点击球门里会移动的靶心（避开火焰/疾风铠甲门将）起脚射门；守门时点击球门内的虚线落点圈完成扑救。", "vrTitle": "恐龙谷小火车", "vrShort": "恐龙小火车", "vrTheme": 3, "vrTags": ["旋涡隧道", "恐龙剧场", "脱抑制交替"], "vrDesc": "坐着奇幻小火车穿过旋转光栅隧道进入恐龙谷，看长颈龙眨眼、小火山喷彩泡，寻找彩虹恐龙蛋彩蛋。"};
       
 
       const CAL_KEY = 'vt_anaglyph_cal_v1';
@@ -2069,37 +2069,56 @@
       };
 
       if (type === 'penalty') return {
-        mode: 'shoot', score: 0, goal: 4, combo: 0, swapEye: false,
-        aimX: 0.5, aimY: 0.40, aimT: 0, saveX: 0.65, saveY: 0.38,
-        kpX: 0.5, kickAnim: null, particles: [], floats: [], feedback: '', fbT: 0, slowHint: false,
+        mode: 'shoot', score: 0, goal: 4, combo: 0, swapEye: true,
+        aimX: 0.5, aimY: 0.39, aimT: 0, saveX: 0.65, saveY: 0.38,
+        kpX: 0.5, kpDive: 0, kickAnim: null, particles: [], floats: [],
+        feedback: '', fbT: 0, nudgeT: 0, nudgeTxt: '', slowHint: false,
         rounds: ['1/32 铠甲热身赛', '1/16 强对决', '1/8 淘汰赛', '1/4 晋级赛', '世界杯半决赛', '🏆 铠甲总决赛'],
         loadLevel(lv) {
-          this.score = 0; this.goal = 4; this.combo = 0; this.mode = 'shoot'; this.swapEye = (lv % 2 === 0);
-          this.slowHint = false; this.fbT = 0; this.kickAnim = null; this.particles = []; this.floats = [];
+          this.score = 0; this.goal = 4; this.combo = 0; this.mode = 'shoot'; this.swapEye = (lv % 2 === 1);
+          this.slowHint = false; this.fbT = 0; this.nudgeT = 0; this.nudgeTxt = '';
+          this.kpDive = 0; this.kickAnim = null; this.particles = []; this.floats = [];
           host.setLevelMeta(`${this.rounds[(lv - 1) % this.rounds.length]} (${this.score}/${this.goal})`, 55);
         },
         onHint() { this.slowHint = true; SoundFX.tone(660, 0.12); },
         spawnFX(nx, ny, col, txt) {
-          for (let i = 0; i < 16; i++) {
+          for (let i = 0; i < 18; i++) {
             const a = Math.random() * Math.PI * 2, sp = 0.12 + Math.random() * 0.28;
-            this.particles.push({ x: nx, y: ny, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 0.06, r: 4 + Math.random() * 4, col, life: 0.55, maxLife: 0.55 });
+            this.particles.push({ x: nx, y: ny, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 0.06, r: 4 + Math.random() * 4.5, col, life: 0.58, maxLife: 0.58 });
           }
-          if (txt) this.floats.push({ x: nx, y: ny - 0.05, txt, life: 0.85, maxLife: 0.85 });
+          if (txt) this.floats.push({ x: nx, y: ny - 0.05, txt, life: 0.9, maxLife: 0.9 });
         },
         onDown(x, y, w, h) {
           if (this.fbT > 0 || this.kickAnim) return;
           const tier = getPrecisionTier();
           if (this.mode === 'shoot') {
-            const inGoal = this.aimX > 0.21 && this.aimX < 0.79 && this.aimY > 0.20 && this.aimY < 0.57;
-            const hitKeeper = Math.abs(this.aimX - this.kpX) < (tier === 3 ? 0.07 : 0.055);
+            // Must tap directly on the moving target reticle (blocks blind-tapping the bottom soccer ball!)
+            const dist = Math.hypot(x - this.aimX * w, y - this.aimY * h);
+            const okR = Math.min(w, h) * (this.slowHint ? 0.17 : tier === 3 ? 0.12 : tier === 2 ? 0.135 : 0.15);
+            if (dist > okR) {
+              this.nudgeT = 0.95;
+              this.nudgeTxt = '点球门里会跑的靶心哦！';
+              SoundFX.tone(360, 0.08, 'sine', 0.09);
+              return;
+            }
+            const inGoal = this.aimX > 0.19 && this.aimX < 0.81 && this.aimY > 0.19 && this.aimY < 0.58;
+            const hitKeeper = Math.abs(this.aimX - this.kpX) < (tier === 3 ? 0.072 : 0.058);
             const scored = inGoal && !hitKeeper;
-            this.kickAnim = { sx: 0.5, sy: 0.83, tx: this.aimX, ty: this.aimY, p: 0, scored, kind: 'shoot' };
+            this.kpDive = this.aimX > this.kpX ? 1 : -1;
+            this.kickAnim = { sx: 0.5, sy: 0.84, tx: this.aimX, ty: this.aimY, p: 0, scored, kind: 'shoot' };
             SoundFX.tone(scored ? 660 : 320, 0.12);
           } else {
             const dist = Math.hypot(x - this.saveX * w, y - this.saveY * h);
-            const okR = Math.min(w, h) * (this.slowHint ? 0.16 : tier === 3 ? 0.105 : tier === 2 ? 0.12 : 0.135);
+            const okR = Math.min(w, h) * (this.slowHint ? 0.17 : tier === 3 ? 0.115 : tier === 2 ? 0.13 : 0.145);
+            if (dist > okR * 1.45 && y > h * 0.68) {
+              this.nudgeT = 0.9;
+              this.nudgeTxt = '点球门里的虚线落点圈扑救！';
+              SoundFX.tone(360, 0.08, 'sine', 0.09);
+              return;
+            }
             const saved = dist <= okR;
-            this.kickAnim = { sx: 0.5, sy: 0.24, tx: this.saveX, ty: this.saveY, p: 0, scored: saved, kind: 'save' };
+            this.kpDive = this.saveX > this.kpX ? 1 : -1;
+            this.kickAnim = { sx: 0.5, sy: 0.84, tx: this.saveX, ty: this.saveY, p: 0, scored: saved, kind: 'save' };
             SoundFX.tone(saved ? 740 : 280, 0.12);
           }
         },
@@ -2107,33 +2126,35 @@
         update(dt) {
           const tier = getPrecisionTier();
           if (this.fbT > 0) this.fbT = Math.max(0, this.fbT - dt);
-          const spd = (this.slowHint ? 0.72 : 1.25 + host.level * 0.12 + (tier - 1) * 0.16);
+          if (this.nudgeT > 0) this.nudgeT = Math.max(0, this.nudgeT - dt);
+          const spd = (this.slowHint ? 0.58 : 0.88 + Math.min(6, host.level) * 0.08 + (tier - 1) * 0.12);
           this.aimT += dt * spd;
           if (!this.kickAnim) {
-            this.aimX = 0.5 + Math.sin(this.aimT) * 0.27;
-            this.aimY = 0.39 + Math.cos(this.aimT * 1.35) * 0.12;
+            this.aimX = 0.5 + Math.sin(this.aimT) * 0.25;
+            this.aimY = 0.38 + Math.cos(this.aimT * 1.28) * 0.11;
+            this.kpX = 0.5 + Math.sin(this.aimT * 0.68 + 1.2) * 0.17;
+            this.kpDive *= Math.max(0, 1 - dt * 5);
           }
-          this.kpX = 0.5 + Math.sin(this.aimT * 0.72 + 1.1) * 0.18;
           if (this.kickAnim) {
-            this.kickAnim.p += dt * 3.4;
+            this.kickAnim.p += dt * 3.2;
             if (this.kickAnim.p >= 1) {
               const ka = this.kickAnim; this.kickAnim = null;
               if (ka.scored) {
                 this.score++; this.combo++; host.addStars(4); SoundFX.ok();
-                const msg = ka.kind === 'shoot' ? (this.combo >= 2 ? `🔥 ${this.combo}连进 +4⭐` : '⚽ 超级进球 +4⭐') : '🧤 神勇扑救 +4⭐';
+                const msg = ka.kind === 'shoot' ? (this.combo >= 2 ? `🔥 ${this.combo}连进 +4⭐` : '⚽ 超级进球 +4⭐') : '🧤 铠甲神扑 +4⭐';
                 this.feedback = msg; this.spawnFX(ka.tx, ka.ty, '#f59e0b', msg);
                 host.setLevelMeta(`${this.rounds[(host.level - 1) % this.rounds.length]} (${this.score}/${this.goal})`, 55);
               } else {
                 this.combo = 0; SoundFX.wrong();
-                this.feedback = ka.kind === 'shoot' ? '被门将扑出啦，再来一脚！' : '差一点点，下一球扑住它！';
+                this.feedback = ka.kind === 'shoot' ? '被铠甲门将挡住啦，再来一脚！' : '差一点点，下次点准落点圈！';
               }
-              this.fbT = 0.72;
-              this.swapEye = !this.swapEye; // 1:1 balanced binocular alternation every turn!
+              this.fbT = 0.78;
+              this.swapEye = !this.swapEye; // Strict 1:1 balanced binocular alternation every turn!
               if (this.score >= this.goal) { host.clearLevel(); return; }
               if (ka.kind === 'shoot') {
                 this.mode = 'save';
                 this.saveX = 0.26 + Math.random() * 0.48;
-                this.saveY = 0.29 + Math.random() * 0.22;
+                this.saveY = 0.29 + Math.random() * 0.20;
               } else {
                 this.mode = 'shoot';
               }
@@ -2148,70 +2169,333 @@
             if (f.life <= 0) this.floats.splice(i, 1);
           }
         },
+        // Pure single-channel dichoptic Armor Hero Goalkeeper (Zero opposite-eye color bleed!)
+        drawArmorKeeper(ctx, cx, cy, scale, col, isFlame, t, dive) {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(dive * 0.16);
+          const s = scale;
+          const bob = Math.sin(t * 5.2) * s * 0.04;
+          const armWave = Math.sin(t * 6.5) * s * 0.14;
+          ctx.translate(0, bob);
+
+          // 1. Back aura: Flame cape (Red Flame Armor) vs Twin Wind Wings (Blue Wind Armor)
+          ctx.save();
+          ctx.globalAlpha = 0.24;
+          ctx.fillStyle = col;
+          if (isFlame) {
+            ctx.beginPath();
+            ctx.moveTo(-s * 0.65, -s * 0.2);
+            ctx.quadraticCurveTo(-s * 1.15, s * 0.45, -s * 0.85, s * 1.25);
+            ctx.lineTo(-s * 0.35, s * 0.98);
+            ctx.lineTo(0, s * 1.32);
+            ctx.lineTo(s * 0.35, s * 0.98);
+            ctx.lineTo(s * 0.85, s * 1.25);
+            ctx.quadraticCurveTo(s * 1.15, s * 0.45, s * 0.65, -s * 0.2);
+            ctx.closePath(); ctx.fill();
+          } else {
+            // Swept aerodynamic eagle wings
+            for (const dir of [-1, 1]) {
+              ctx.beginPath();
+              ctx.moveTo(dir * s * 0.35, -s * 0.15);
+              ctx.quadraticCurveTo(dir * s * 1.45, -s * 0.72, dir * s * 1.65, -s * 0.12);
+              ctx.lineTo(dir * s * 1.25, s * 0.18);
+              ctx.lineTo(dir * s * 1.42, s * 0.42);
+              ctx.lineTo(dir * s * 0.45, s * 0.38);
+              ctx.closePath(); ctx.fill();
+            }
+          }
+          ctx.restore();
+
+          // 2. Armored Legs & Greaves
+          ctx.fillStyle = col;
+          for (const dir of [-1, 1]) {
+            ctx.beginPath();
+            ctx.roundRect(dir * s * 0.24 - s * 0.16, s * 0.56, s * 0.32, s * 0.72, s * 0.1);
+            ctx.fill();
+            // White knee armor chevron cutout
+            ctx.strokeStyle = '#ffffff'; ctx.lineWidth = Math.max(2, s * 0.06);
+            ctx.beginPath();
+            ctx.moveTo(dir * s * 0.24 - s * 0.1, s * 0.88);
+            ctx.lineTo(dir * s * 0.24, s * 0.97);
+            ctx.lineTo(dir * s * 0.24 + s * 0.1, s * 0.88);
+            ctx.stroke();
+          }
+
+          // 3. Heroic Torso & Chest Plate
+          ctx.fillStyle = col;
+          ctx.beginPath();
+          ctx.moveTo(-s * 0.56, -s * 0.18);
+          ctx.lineTo(s * 0.56, -s * 0.18);
+          ctx.lineTo(s * 0.38, s * 0.62);
+          ctx.lineTo(-s * 0.38, s * 0.62);
+          ctx.closePath(); ctx.fill();
+
+          // White negative-space armor segmentation + Chest Core
+          ctx.strokeStyle = '#ffffff'; ctx.lineWidth = Math.max(2, s * 0.065);
+          ctx.beginPath();
+          ctx.moveTo(-s * 0.44, s * 0.04); ctx.lineTo(0, s * 0.24); ctx.lineTo(s * 0.44, s * 0.04);
+          ctx.moveTo(-s * 0.36, s * 0.44); ctx.lineTo(s * 0.36, s * 0.44);
+          ctx.stroke();
+          ctx.fillStyle = '#ffffff';
+          if (isFlame) {
+            // Hexagonal Flame Dragon Core
+            ctx.beginPath();
+            for (let i = 0; i < 6; i++) {
+              const a = i * Math.PI / 3 - Math.PI / 6;
+              const px = Math.cos(a) * s * 0.18, py = s * 0.12 + Math.sin(a) * s * 0.18;
+              if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+            }
+            ctx.closePath(); ctx.fill();
+            ctx.fillStyle = col;
+            ctx.beginPath(); ctx.arc(0, s * 0.12, s * 0.075, 0, Math.PI * 2); ctx.fill();
+          } else {
+            // Diamond Wind Eagle Core
+            ctx.beginPath();
+            ctx.moveTo(0, -s * 0.08); ctx.lineTo(s * 0.18, s * 0.12);
+            ctx.lineTo(0, s * 0.32); ctx.lineTo(-s * 0.18, s * 0.12);
+            ctx.closePath(); ctx.fill();
+            ctx.fillStyle = col;
+            ctx.beginPath(); ctx.arc(0, s * 0.12, s * 0.07, 0, Math.PI * 2); ctx.fill();
+          }
+
+          // 4. Sculpted Shoulder Pauldrons
+          ctx.fillStyle = col;
+          for (const dir of [-1, 1]) {
+            ctx.beginPath();
+            if (isFlame) {
+              ctx.moveTo(dir * s * 0.42, -s * 0.24);
+              ctx.lineTo(dir * s * 0.92, -s * 0.38);
+              ctx.lineTo(dir * s * 0.84, s * 0.04);
+              ctx.lineTo(dir * s * 0.48, s * 0.08);
+            } else {
+              ctx.moveTo(dir * s * 0.42, -s * 0.22);
+              ctx.lineTo(dir * s * 1.02, -s * 0.48);
+              ctx.lineTo(dir * s * 0.86, -s * 0.04);
+              ctx.lineTo(dir * s * 0.46, s * 0.06);
+            }
+            ctx.closePath(); ctx.fill();
+            ctx.strokeStyle = '#ffffff'; ctx.lineWidth = Math.max(1.8, s * 0.05); ctx.stroke();
+          }
+
+          // 5. Dynamic Arms & Big Energy Goalkeeper Gloves
+          ctx.strokeStyle = col; ctx.lineWidth = Math.max(5, s * 0.22); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+          for (const dir of [-1, 1]) {
+            const ex = dir * s * 0.88, ey = s * 0.12 + (dir === -1 ? armWave : -armWave) * 0.4;
+            const hx = dir * s * 1.24, hy = -s * 0.34 + (dir === -1 ? armWave : -armWave);
+            ctx.beginPath(); ctx.moveTo(dir * s * 0.56, -s * 0.06); ctx.lineTo(ex, ey); ctx.lineTo(hx, hy); ctx.stroke();
+            // Energy glove palm
+            ctx.fillStyle = col;
+            ctx.beginPath(); ctx.arc(hx, hy, s * 0.21, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = '#ffffff'; ctx.lineWidth = Math.max(2, s * 0.06);
+            ctx.beginPath(); ctx.arc(hx, hy, s * 0.11, 0, Math.PI * 2); ctx.stroke();
+          }
+
+          // 6. Heroic Armor Helmet & Crest
+          ctx.fillStyle = col;
+          ctx.beginPath();
+          ctx.arc(0, -s * 0.58, s * 0.40, 0, Math.PI * 2);
+          ctx.fill();
+          // Helmet Crest: 3-Prong Flame Crown vs Twin Eagle Wings
+          if (isFlame) {
+            ctx.beginPath();
+            ctx.moveTo(-s * 0.34, -s * 0.80);
+            ctx.lineTo(-s * 0.44, -s * 1.24);
+            ctx.lineTo(-s * 0.14, -s * 0.96);
+            ctx.lineTo(0, -s * 1.38);
+            ctx.lineTo(s * 0.14, -s * 0.96);
+            ctx.lineTo(s * 0.44, -s * 1.24);
+            ctx.lineTo(s * 0.34, -s * 0.80);
+            ctx.closePath(); ctx.fill();
+          } else {
+            // Swept Eagle Crest
+            ctx.beginPath();
+            ctx.moveTo(0, -s * 0.92);
+            ctx.lineTo(-s * 0.62, -s * 1.26);
+            ctx.lineTo(-s * 0.32, -s * 0.78);
+            ctx.lineTo(0, -s * 1.18);
+            ctx.lineTo(s * 0.32, -s * 0.78);
+            ctx.lineTo(s * 0.62, -s * 1.26);
+            ctx.closePath(); ctx.fill();
+          }
+          // Glowing White V-Visor Eyes (Negative Space)
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.moveTo(-s * 0.28, -s * 0.62);
+          ctx.lineTo(-s * 0.04, -s * 0.54);
+          ctx.lineTo(-s * 0.22, -s * 0.48);
+          ctx.closePath(); ctx.fill();
+          ctx.beginPath();
+          ctx.moveTo(s * 0.28, -s * 0.62);
+          ctx.lineTo(s * 0.04, -s * 0.54);
+          ctx.lineTo(s * 0.22, -s * 0.48);
+          ctx.closePath(); ctx.fill();
+          // Chin guard line
+          ctx.strokeStyle = '#ffffff'; ctx.lineWidth = Math.max(1.8, s * 0.05);
+          ctx.beginPath(); ctx.moveTo(-s * 0.16, -s * 0.34); ctx.lineTo(0, -s * 0.28); ctx.lineTo(s * 0.16, -s * 0.34); ctx.stroke();
+
+          ctx.restore();
+        },
+        drawSoccerBall(ctx, bx, by, br, col, spin) {
+          ctx.save();
+          ctx.translate(bx, by);
+          ctx.rotate(spin);
+          ctx.fillStyle = col;
+          ctx.beginPath(); ctx.arc(0, 0, br, 0, Math.PI * 2); ctx.fill();
+          // Crisp white negative-space soccer pentagon & panel seams
+          ctx.strokeStyle = '#ffffff'; ctx.lineWidth = Math.max(2, br * 0.11);
+          ctx.beginPath(); ctx.arc(0, 0, br * 0.94, 0, Math.PI * 2); ctx.stroke();
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          for (let i = 0; i < 5; i++) {
+            const a = i * (Math.PI * 2 / 5) - Math.PI / 2;
+            const px = Math.cos(a) * br * 0.38, py = Math.sin(a) * br * 0.38;
+            if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.closePath(); ctx.fill();
+          for (let i = 0; i < 5; i++) {
+            const a = i * (Math.PI * 2 / 5) - Math.PI / 2;
+            ctx.beginPath();
+            ctx.moveTo(Math.cos(a) * br * 0.36, Math.sin(a) * br * 0.36);
+            ctx.lineTo(Math.cos(a) * br * 0.92, Math.sin(a) * br * 0.92);
+            ctx.stroke();
+          }
+          ctx.restore();
+        },
         render(ctx, w, h, t) {
           const cal = getAnaglyphCal();
           const colR = anaglyphRedColor(cal), colB = anaglyphBlueColor(cal);
-          // 1:1 alternating dichoptic layers: Goal+Keeper vs Aim+Ball swap red/blue every shot!
-          const goalCol = this.swapEye ? colR : colB;
-          const actCol = this.swapEye ? colB : colR;
-          // Pure calibrated white dichoptic field + neutral gray pitch anchor (seen by both eyes)
+          // Strict 1:1 alternating dichoptic layers:
+          // swapEye=true  -> Red Flame Armor Goalie + Goal (colR) vs Blue Energy Target + Ball (colB)
+          // swapEye=false -> Blue Wind Armor Goalie + Goal (colB) vs Red Energy Target + Ball (colR)
+          const isFlameKeeper = this.swapEye;
+          const goalCol = isFlameKeeper ? colR : colB;
+          const actCol = isFlameKeeper ? colB : colR;
+
+          // Pure calibrated white dichoptic field + subtle neutral gray stadium lines (binocular anchor)
           ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h);
           ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 2.5;
-          ctx.beginPath(); ctx.moveTo(0, h * 0.58); ctx.lineTo(w, h * 0.58); ctx.stroke();
-          ctx.strokeRect(w * 0.14, h * 0.58, w * 0.72, h * 0.22);
-          ctx.beginPath(); ctx.arc(w * 0.5, h * 0.80, Math.min(w, h) * 0.11, 0, Math.PI); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(0, h * 0.59); ctx.lineTo(w, h * 0.59); ctx.stroke();
+          ctx.strokeRect(w * 0.13, h * 0.59, w * 0.74, h * 0.24);
+          ctx.beginPath(); ctx.arc(w * 0.5, h * 0.83, Math.min(w, h) * 0.10, Math.PI, 0); ctx.stroke();
+          // Penalty spot marker
+          ctx.fillStyle = '#cbd5e1';
+          ctx.beginPath(); ctx.arc(w * 0.5, h * 0.84, 5, 0, Math.PI * 2); ctx.fill();
 
-          // Goal frame & net in Eye Layer A
-          const gx = w * 0.18, gy = h * 0.19, gw = w * 0.64, gh = h * 0.39;
-          ctx.strokeStyle = goalCol; ctx.lineWidth = 7; ctx.strokeRect(gx, gy, gw, gh);
-          ctx.lineWidth = 1.6;
-          for (let x = gx + 28; x < gx + gw; x += 28) { ctx.beginPath(); ctx.moveTo(x, gy); ctx.lineTo(x, gy + gh); ctx.stroke(); }
-          for (let y = gy + 26; y < gy + gh; y += 26) { ctx.beginPath(); ctx.moveTo(gx, y); ctx.lineTo(gx + gw, y); ctx.stroke(); }
+          // 3D Perspective Stadium Goal & Net in Eye Layer A
+          const gx = w * 0.17, gy = h * 0.19, gw = w * 0.66, gh = h * 0.40;
+          const insetX = gw * 0.055, insetY = gh * 0.10;
+          ctx.save();
+          // Back net mesh
+          ctx.strokeStyle = goalCol; ctx.globalAlpha = 0.42; ctx.lineWidth = 1.6;
+          for (let x = gx + insetX; x <= gx + gw - insetX; x += Math.max(22, gw / 14)) {
+            ctx.beginPath(); ctx.moveTo(x, gy + insetY); ctx.lineTo(x, gy + gh); ctx.stroke();
+          }
+          for (let y = gy + insetY; y <= gy + gh; y += Math.max(20, gh / 7)) {
+            ctx.beginPath(); ctx.moveTo(gx + insetX, y); ctx.lineTo(gx + gw - insetX, y); ctx.stroke();
+          }
+          // Perspective top & side net lines
+          ctx.beginPath();
+          ctx.moveTo(gx, gy); ctx.lineTo(gx + insetX, gy + insetY);
+          ctx.moveTo(gx + gw, gy); ctx.lineTo(gx + gw - insetX, gy + insetY);
+          ctx.moveTo(gx, gy + gh); ctx.lineTo(gx + insetX, gy + gh);
+          ctx.moveTo(gx + gw, gy + gh); ctx.lineTo(gx + gw - insetX, gy + gh);
+          ctx.strokeRect(gx + insetX, gy + insetY, gw - insetX * 2, gh - insetY);
+          ctx.stroke();
+          // Bold front goal posts & crossbar
+          ctx.globalAlpha = 1; ctx.lineWidth = 8; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(gx, gy + gh); ctx.lineTo(gx, gy); ctx.lineTo(gx + gw, gy); ctx.lineTo(gx + gw, gy + gh);
+          ctx.stroke();
+          ctx.restore();
 
-          // Mechanical Goalie in Eye Layer A (waves arms!)
-          const kx = this.kpX * w, ky = gy + gh * 0.44, kr = Math.min(w, h) * 0.042;
-          ctx.fillStyle = goalCol; ctx.strokeStyle = goalCol; ctx.lineWidth = Math.max(4, kr * 0.28); ctx.lineCap = 'round';
-          ctx.beginPath(); ctx.arc(kx, ky, kr, 0, Math.PI * 2); ctx.fill();
-          ctx.fillRect(kx - kr * 0.72, ky + kr * 0.9, kr * 1.44, gh * 0.38);
-          const wave = Math.sin(t * 7) * kr * 0.4;
-          ctx.beginPath(); ctx.moveTo(kx - kr * 0.7, ky + kr * 1.2); ctx.lineTo(kx - kr * 1.7, ky + kr * 0.5 + wave); ctx.stroke();
-          ctx.beginPath(); ctx.moveTo(kx + kr * 0.7, ky + kr * 1.2); ctx.lineTo(kx + kr * 1.7, ky + kr * 0.5 - wave); ctx.stroke();
+          // Heroic Red Flame Armor or Blue Wind Armor Goalkeeper in Eye Layer A!
+          const kx = this.kpX * w, ky = gy + gh * 0.55;
+          const kScale = Math.min(w, h) * 0.115;
+          this.drawArmorKeeper(ctx, kx, ky, kScale, goalCol, isFlameKeeper, t, this.kpDive);
 
           // Neutral top clinical & gameplay banner (visible to both eyes)
-          ctx.fillStyle = '#334155'; ctx.font = `800 ${Math.round(Math.min(w, h) * 0.042)}px sans-serif`; ctx.textAlign = 'center';
-          const topTxt = this.fbT > 0 ? this.feedback : (this.mode === 'shoot' ? '⚽ 铠甲射门 · 避开门将点击屏幕起脚' : '🧤 铠甲扑救 · 点击虚线圈飞身接球');
-          ctx.fillText(topTxt, w * 0.5, h * 0.095);
-          ctx.fillStyle = '#64748b'; ctx.font = `700 ${Math.max(12, Math.round(Math.min(w, h) * 0.026))}px sans-serif`;
-          ctx.fillText('请佩戴左红右蓝眼镜 · 调高屏幕亮度 · 距离 40–60cm', w * 0.5, h * 0.145);
+          ctx.fillStyle = '#1e293b'; ctx.font = `800 ${Math.round(Math.min(w, h) * 0.041)}px sans-serif`; ctx.textAlign = 'center';
+          const keeperLabel = isFlameKeeper ? '🔥 火焰铠甲守门' : '🦅 疾风铠甲守门';
+          const targetColorTxt = isFlameKeeper ? '蓝靶' : '红靶';
+          const topTxt = this.fbT > 0 ? this.feedback
+            : this.nudgeT > 0 ? `👆 ${this.nudgeTxt}`
+            : (this.mode === 'shoot' ? `${keeperLabel} · 点中移动${targetColorTxt}射门！` : `🧤 飞身扑救 · 点中虚线落点圈！`);
+          ctx.fillText(topTxt, w * 0.5, h * 0.088);
+          ctx.fillStyle = '#64748b'; ctx.font = `700 ${Math.max(12, Math.round(Math.min(w, h) * 0.025))}px sans-serif`;
+          ctx.fillText('佩戴左红右蓝眼镜 · 调高屏幕亮度 · 距离 40–60cm', w * 0.5, h * 0.138);
 
-          const szScale = getPrecisionTier() === 3 ? 0.8 : getPrecisionTier() === 2 ? 0.9 : 1.0;
+          // Target Reticle (Shoot) or Save Zone (Save) in Eye Layer B
+          const szScale = getPrecisionTier() === 3 ? 0.82 : getPrecisionTier() === 2 ? 0.92 : 1.04;
           if (this.mode === 'shoot') {
-            // Aiming crosshair in Eye Layer B
-            const ax = this.aimX * w, ay = this.aimY * h, ar = Math.min(w, h) * 0.062 * szScale;
+            const ax = this.aimX * w, ay = this.aimY * h, ar = Math.min(w, h) * 0.068 * szScale;
+            ctx.save();
+            ctx.translate(ax, ay);
+            // Attention ripple if user accidentally tapped the bottom soccer ball
+            if (this.nudgeT > 0) {
+              ctx.save();
+              ctx.globalAlpha = Math.min(0.85, this.nudgeT);
+              ctx.strokeStyle = actCol; ctx.lineWidth = 4;
+              ctx.beginPath(); ctx.arc(0, 0, ar * (1.25 + (1 - this.nudgeT) * 0.55), 0, Math.PI * 2); ctx.stroke();
+              ctx.restore();
+            }
+            // Rotating Armor Lock-On Ring
             ctx.strokeStyle = actCol; ctx.lineWidth = 6;
-            ctx.beginPath(); ctx.arc(ax, ay, ar, 0, Math.PI * 2); ctx.stroke();
-            ctx.beginPath(); ctx.moveTo(ax - ar * 0.55, ay); ctx.lineTo(ax + ar * 0.55, ay);
-            ctx.moveTo(ax, ay - ar * 0.55); ctx.lineTo(ax, ay + ar * 0.55); ctx.stroke();
+            ctx.save();
+            ctx.rotate(t * 2.4);
+            for (let i = 0; i < 4; i++) {
+              ctx.beginPath();
+              ctx.arc(0, 0, ar, i * Math.PI / 2 + 0.22, (i + 1) * Math.PI / 2 - 0.22);
+              ctx.stroke();
+            }
+            ctx.restore();
+            // Inner crosshair & bullseye
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.moveTo(-ar * 0.65, 0); ctx.lineTo(-ar * 0.22, 0);
+            ctx.moveTo(ar * 0.22, 0); ctx.lineTo(ar * 0.65, 0);
+            ctx.moveTo(0, -ar * 0.65); ctx.lineTo(0, -ar * 0.22);
+            ctx.moveTo(0, ar * 0.22); ctx.lineTo(0, ar * 0.65);
+            ctx.stroke();
+            ctx.fillStyle = actCol;
+            ctx.beginPath(); ctx.arc(0, 0, ar * 0.18, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
           } else {
-            // Dashed save target circle in Eye Layer B
-            const sx = this.saveX * w, sy = this.saveY * h, sr = Math.min(w, h) * (this.slowHint ? 0.115 : 0.088) * szScale;
-            ctx.save(); ctx.setLineDash([11, 7]); ctx.strokeStyle = actCol; ctx.lineWidth = 6.5;
-            ctx.beginPath(); ctx.arc(sx, sy, sr, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+            const sx = this.saveX * w, sy = this.saveY * h, sr = Math.min(w, h) * (this.slowHint ? 0.115 : 0.090) * szScale;
+            ctx.save();
+            ctx.translate(sx, sy);
+            ctx.strokeStyle = actCol; ctx.lineWidth = 6.5;
+            ctx.setLineDash([12, 8]);
+            ctx.beginPath(); ctx.arc(0, 0, sr, 0, Math.PI * 2); ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.globalAlpha = 0.2; ctx.fillStyle = actCol;
+            ctx.beginPath(); ctx.arc(0, 0, sr * 0.72, 0, Math.PI * 2); ctx.fill();
+            ctx.globalAlpha = 1; ctx.fillStyle = actCol;
+            ctx.beginPath(); ctx.arc(0, 0, sr * 0.16, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
           }
 
-          // Football (at penalty spot or flying in parabola!)
-          let bx = w * 0.5, by = h * 0.83, br = Math.min(w, h) * 0.056;
+          // Energy Soccer Ball (with flight trail when kicked!)
+          let bx = w * 0.5, by = h * 0.84, br = Math.min(w, h) * 0.056, spin = t * 1.4;
           if (this.kickAnim) {
             const p = this.kickAnim.p;
             bx = (this.kickAnim.sx + (this.kickAnim.tx - this.kickAnim.sx) * p) * w;
             by = (this.kickAnim.sy + (this.kickAnim.ty - this.kickAnim.sy) * p - Math.sin(p * Math.PI) * 0.12) * h;
-            br *= (1 - p * 0.35);
+            br *= (1 - p * 0.36);
+            spin = t * 16;
+            // Energy trail dots in actCol
+            for (let k = 1; k <= 4; k++) {
+              const tp = Math.max(0, p - k * 0.06);
+              const tx = (this.kickAnim.sx + (this.kickAnim.tx - this.kickAnim.sx) * tp) * w;
+              const ty = (this.kickAnim.sy + (this.kickAnim.ty - this.kickAnim.sy) * tp - Math.sin(tp * Math.PI) * 0.12) * h;
+              ctx.save(); ctx.globalAlpha = (5 - k) * 0.12; ctx.fillStyle = actCol;
+              ctx.beginPath(); ctx.arc(tx, ty, br * (1 - k * 0.15), 0, Math.PI * 2); ctx.fill();
+              ctx.restore();
+            }
           }
-          ctx.fillStyle = actCol;
-          ctx.beginPath(); ctx.arc(bx, by, br, 0, Math.PI * 2); ctx.fill();
-          ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.5; ctx.stroke();
+          this.drawSoccerBall(ctx, bx, by, br, actCol, spin);
 
-          // Particles & Floating Texts (neutral dark/gold)
+          // Particles & Floating Texts
           this.particles.forEach(p => {
             ctx.save(); ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
             ctx.fillStyle = actCol; ctx.beginPath(); ctx.arc(p.x * w, p.y * h, p.r, 0, Math.PI * 2); ctx.fill();
