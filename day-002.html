@@ -3019,5 +3019,63 @@
     })();
   </script>
 
+
+  <script>
+    /* VT_AUTO_DATE_SYNC_V1 */
+    (function () {
+      'use strict';
+      const PAGE_DAY = 2;
+      const TOTAL_DAYS = 7;
+      const START_DATE_KEY = 'vt_start_date_v1';
+      const DEFAULT_START_DATE = '2026-12-13';
+      const isManual = new URLSearchParams(location.search).get('manual') === '1';
+
+      function getLocalDateStr(d) {
+        const now = d || new Date();
+        return now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+      }
+      function getExpectedDay() {
+        let startStr = DEFAULT_START_DATE;
+        try {
+          const v = localStorage.getItem(START_DATE_KEY);
+          if (v && /^\d{4}-\d{2}-\d{2}$/.test(v)) startStr = v;
+        } catch (_) {}
+        const [sy, sm, sd] = startStr.split('-').map(Number);
+        const now = new Date();
+        const startMid = new Date(sy, sm - 1, sd);
+        const todayMid = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        const diffDays = Math.floor((todayMid - startMid) / 86400000);
+        const logicalDay = Math.max(1, diffDays + 1);
+        return ((logicalDay - 1) % TOTAL_DAYS) + 1;
+      }
+
+      const LOADED_DATE = getLocalDateStr();
+      let redirecting = false;
+      function verifyDayMatchesToday() {
+        if (isManual || redirecting) return;
+        const todayStr = getLocalDateStr();
+        const expectedDay = getExpectedDay();
+        if (todayStr !== LOADED_DATE || expectedDay !== PAGE_DAY) {
+          redirecting = true;
+          const targetCode = 'day-' + String(expectedDay).padStart(3, '0');
+          location.replace('./' + targetCode + '.html?d=' + todayStr + '&t=' + Date.now());
+        }
+      }
+
+      verifyDayMatchesToday();
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) verifyDayMatchesToday(); });
+      window.addEventListener('pageshow', () => verifyDayMatchesToday());
+      window.addEventListener('focus', () => verifyDayMatchesToday());
+      setInterval(verifyDayMatchesToday, 60000);
+
+      if ('serviceWorker' in navigator) {
+        let swReloaded = false;
+        navigator.serviceWorker.addEventListener('controllerchange', () => {
+          if (!swReloaded) { swReloaded = true; location.reload(); }
+        });
+      }
+    })();
+  </script>
+
 </body>
 </html>

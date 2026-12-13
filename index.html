@@ -3,16 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#0ea5a0" />
-
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" href="./icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
-  <title>视力训练主站 · Day 1–Day 7</title>
+  <title>视力训练 · 今日课程</title>
   <style>
     :root {
       --bg: #f4f7fb;
@@ -21,10 +19,9 @@
       --muted: #5a6a82;
       --teal: #0ea5a0;
       --indigo: #4f46e5;
-      --amber: #f59e0b;
       --border: #dde6f0;
-      --radius: 20px;
-      --shadow: 0 12px 32px rgba(22, 34, 53, 0.08);
+      --radius: 24px;
+      --shadow: 0 16px 40px rgba(22, 34, 53, 0.09);
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
     html, body {
@@ -32,236 +29,256 @@
       background: var(--bg); color: var(--ink);
       font-family: "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
     }
-    .screen { position: fixed; inset: 0; display: none; flex-direction: column; width: 100%; height: 100%; overflow: hidden; }
-    .screen.active { display: flex; }
-
-    /* HOME & HUB */
     .scroll-screen {
-      background: radial-gradient(circle at 12% 12%, #dff8f5 0%, transparent 42%),
-                  radial-gradient(circle at 88% 15%, #e4e8ff 0%, transparent 45%),
+      position: fixed; inset: 0; overflow-y: auto; display: flex; flex-direction: column;
+      background: radial-gradient(circle at 15% 15%, #daf7f4 0%, transparent 45%),
+                  radial-gradient(circle at 85% 18%, #e4e7ff 0%, transparent 48%),
                   var(--bg);
-      overflow-y: auto;
     }
-    .wrap { width: 100%; max-width: 1040px; margin: 0 auto; padding: 18px 18px 32px; display: flex; flex-direction: column; gap: 18px; }
-    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .wrap {
+      width: 100%; max-width: 680px; min-height: 100%; margin: 0 auto;
+      padding: max(20px, env(safe-area-inset-top)) 18px max(22px, env(safe-area-inset-bottom));
+      display: flex; flex-direction: column; justify-content: space-between; gap: 18px;
+    }
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
     .brand { display: flex; align-items: center; gap: 10px; }
     .badge {
       background: linear-gradient(135deg, #0ea5a0, #0284c7); color: #fff;
       font-weight: 800; font-size: 13px; letter-spacing: 0.04em;
-      padding: 6px 13px; border-radius: 999px; box-shadow: 0 6px 16px rgba(14,165,160,0.24);
+      padding: 6px 13px; border-radius: 999px; box-shadow: 0 6px 16px rgba(14,165,160,0.22);
     }
-    .title { font-size: clamp(20px, 3vw, 25px); font-weight: 800; margin: 0; letter-spacing: -0.01em; }
-    .topbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .title { font-size: clamp(20px, 3.2vw, 24px); font-weight: 800; margin: 0; }
     .pill-btn {
-      display: inline-flex; align-items: center; gap: 6px;
-      border: 1px solid var(--border); background: var(--surface); color: var(--ink);
-      font-size: 13px; font-weight: 700; padding: 8px 13px; border-radius: 999px;
-      cursor: pointer; text-decoration: none; transition: background 0.15s, transform 0.12s;
+      display: inline-flex; align-items: center; gap: 5px;
+      border: 1px solid var(--border); background: rgba(255,255,255,0.88); color: var(--muted);
+      font-size: 12.5px; font-weight: 700; padding: 7px 12px; border-radius: 999px;
+      cursor: pointer; text-decoration: none;
     }
-    .pill-btn:hover { background: #eef4fa; }
     .pill-btn:active { transform: scale(0.97); }
 
-    /* WEEK STRIP */
-    .week-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
-    .day-card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
-      padding: 15px; box-shadow: 0 6px 20px rgba(22,34,53,0.06);
-      display: flex; flex-direction: column; gap: 10px; cursor: pointer;
-      text-decoration: none; color: inherit; transition: transform 0.18s, box-shadow 0.18s, border-color 0.18s;
+    /* TODAY HERO CARD */
+    .today-stage {
+      flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 14px;
     }
-    .day-card:hover { transform: translateY(-2px); box-shadow: 0 14px 28px rgba(22,34,53,0.11); border-color: #93c5fd; }
-    .day-card-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-    .day-num { font-size: 12px; font-weight: 800; color: #0284c7; background: #e0f2fe; padding: 3px 9px; border-radius: 999px; }
-    .day-status { font-size: 11px; font-weight: 700; color: #64748b; background: #f1f5f9; padding: 3px 8px; border-radius: 999px; }
-    .day-status.done { color: #047857; background: #d1fae5; }
-    .day-card h3 { margin: 0; font-size: 16px; font-weight: 800; }
-    .day-sub { font-size: 12.5px; color: var(--muted); line-height: 1.45; }
-
-    /* TWO-CARD DAY LAUNCHER */
-    .cards-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
-    @media (max-width: 720px) { .cards-grid { grid-template-columns: 1fr; } }
-    .mode-card {
+    .today-card {
       background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
-      box-shadow: var(--shadow); padding: 16px; display: flex; flex-direction: column; gap: 12px;
+      box-shadow: var(--shadow); padding: clamp(20px, 4vw, 30px);
+      display: flex; flex-direction: column; gap: 18px;
     }
-    .card-preview {
-      position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 14px;
-      overflow: hidden; background: #0f172a; border: 1px solid rgba(22,34,53,0.08);
+    .today-meta {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
     }
-    .card-preview canvas { width: 100%; height: 100%; display: block; }
-    .card-tag {
-      position: absolute; top: 10px; left: 10px; background: rgba(15,23,42,0.78); color: #fff;
-      font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+    .date-pill {
+      font-size: 13.5px; font-weight: 800; color: #0369a1; background: #e0f2fe;
+      padding: 6px 13px; border-radius: 999px;
     }
-    .card-duration {
-      position: absolute; top: 10px; right: 10px; background: rgba(255,255,255,0.92); color: var(--ink);
-      font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+    .progress-pill {
+      font-size: 13px; font-weight: 800; color: #475569; background: #f1f5f9;
+      padding: 6px 12px; border-radius: 999px;
     }
-    .card-title { margin: 0; font-size: 18px; font-weight: 800; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .done-pill { font-size: 12px; font-weight: 700; color: #047857; background: #d1fae5; padding: 3px 9px; border-radius: 999px; display: none; }
-    .done-pill.show { display: inline-block; }
-    .card-desc { margin: 0; font-size: 13.5px; line-height: 1.55; color: var(--muted); flex: 1; }
-    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-    .chip { font-size: 12px; font-weight: 600; color: #334155; background: #eef3f9; padding: 4px 9px; border-radius: 8px; }
-    .primary-btn {
-      width: 100%; border: none; border-radius: 14px; padding: 13px 16px;
-      font-size: 15.5px; font-weight: 800; color: #fff; cursor: pointer;
+    .progress-pill.done { color: #047857; background: #d1fae5; }
+    .today-title {
+      margin: 0; font-size: clamp(24px, 5vw, 32px); font-weight: 900; line-height: 1.25;
+      letter-spacing: -0.02em; color: var(--ink);
+    }
+    .today-sub {
+      margin: -8px 0 0; font-size: 14.5px; color: var(--muted); line-height: 1.5;
+    }
+    .step-list {
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .step-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 16px;
+      padding: 13px 15px;
+    }
+    .step-left { display: flex; align-items: center; gap: 11px; min-width: 0; }
+    .step-icon {
+      width: 40px; height: 40px; border-radius: 12px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center; font-size: 20px;
+    }
+    .step-icon.tablet { background: #e0f2fe; }
+    .step-icon.vr { background: #ede9fe; }
+    .step-info { min-width: 0; }
+    .step-label { font-size: 12px; font-weight: 700; color: var(--muted); }
+    .step-name { font-size: 15.5px; font-weight: 800; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .step-tag {
+      flex-shrink: 0; font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 999px;
+      color: #64748b; background: #e2e8f0;
+    }
+    .step-tag.done { color: #047857; background: #d1fae5; }
+
+    .start-btn {
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      width: 100%; border: none; border-radius: 18px; padding: 17px 20px;
+      font-size: 19px; font-weight: 900; color: #fff; text-decoration: none; cursor: pointer;
+      background: linear-gradient(135deg, #0ea5a0 0%, #0284c7 52%, #4f46e5 100%);
+      box-shadow: 0 12px 26px rgba(2, 132, 199, 0.28);
       transition: transform 0.14s, filter 0.14s;
     }
-    .primary-btn:hover { filter: brightness(1.06); }
-    .primary-btn:active { transform: scale(0.985); }
-    .btn-tablet { background: linear-gradient(135deg, #0ea5a0, #0284c7); box-shadow: 0 8px 18px rgba(2,132,199,0.24); }
-    .btn-vr { background: linear-gradient(135deg, #4f46e5, #7c3aed); box-shadow: 0 8px 18px rgba(79,70,229,0.24); }
-    .note { text-align: center; font-size: 13px; color: var(--muted); margin: 2px 0 0; }
+    .start-btn:hover { filter: brightness(1.05); }
+    .start-btn:active { transform: scale(0.985); }
 
-    /* TABLET STAGE */
-    #tablet-screen { background: #111827; }
-    .hud-bar {
-      position: relative; z-index: 20; height: 56px; padding: 0 10px;
-      background: rgba(15,23,42,0.9); backdrop-filter: blur(8px);
-      display: flex; align-items: center; justify-content: space-between; gap: 6px;
-      color: #fff; border-bottom: 1px solid rgba(255,255,255,0.12); flex-shrink: 0;
-      transition: height 0.2s, opacity 0.2s;
+    /* UNOBTRUSIVE PARENT FOOTER */
+    .parent-footer {
+      display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap;
+      padding-top: 6px;
     }
-    #tablet-screen.immersive .hud-bar { display: none; }
-    .immersive-restore {
-      position: fixed; top: 10px; right: 10px; z-index: 35; display: none;
-      border: 1px solid rgba(255,255,255,0.3); background: rgba(15,23,42,0.75); color: #fff;
-      padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer;
+    .quiet-link {
+      background: transparent; border: none; color: #94a3b8; font-size: 12px; font-weight: 600;
+      padding: 6px 10px; border-radius: 8px; cursor: pointer;
     }
-    #tablet-screen.immersive .immersive-restore { display: inline-flex; align-items: center; gap: 5px; }
-    .hud-group { display: flex; align-items: center; gap: 6px; min-width: 0; }
-    .hud-btn {
-      border: none; background: rgba(255,255,255,0.14); color: #fff;
-      height: 36px; padding: 0 11px; border-radius: 10px; font-size: 12.5px; font-weight: 700;
-      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 4px; white-space: nowrap;
-    }
-    .hud-btn:hover { background: rgba(255,255,255,0.24); }
-    .hud-btn.accent { background: #f59e0b; color: #111827; }
-    .hud-stat {
-      display: inline-flex; align-items: center; gap: 4px; background: rgba(255,255,255,0.12);
-      padding: 6px 10px; border-radius: 10px; font-size: 12.5px; font-weight: 700; white-space: nowrap;
-    }
-    .hud-timer {
-      font-size: 19px; font-weight: 800; font-variant-numeric: tabular-nums;
-      padding: 4px 12px; border-radius: 10px;
-      background: rgba(14,165,160,0.28); border: 1px solid rgba(94,234,212,0.35); color: #ccfbf1;
-    }
-    .stage { position: relative; flex: 1; width: 100%; min-height: 0; overflow: hidden; }
-    #tablet-canvas { width: 100%; height: 100%; display: block; touch-action: none; }
-    .level-banner {
-      position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%) scale(0.9);
-      z-index: 25; background: rgba(15,23,42,0.92); color: #fff; padding: 18px 30px;
-      border-radius: 20px; border: 2px solid #fbbf24; text-align: center; pointer-events: none;
-      opacity: 0; transition: opacity 0.25s, transform 0.25s; box-shadow: 0 20px 50px rgba(0,0,0,0.45);
-    }
-    .level-banner.show { opacity: 1; transform: translate(-50%,-50%) scale(1); }
-    .level-banner .big { font-size: 26px; font-weight: 900; color: #fde047; margin-bottom: 4px; }
-    .level-banner .sub { font-size: 15px; font-weight: 700; color: #f8fafc; }
+    .quiet-link:hover { color: #64748b; background: rgba(148,163,184,0.12); }
 
-    /* VR STAGE */
-    #vr-screen { background: #000; }
-    #vr-canvas { width: 100%; height: 100%; display: block; }
-    .vr-corner { position: fixed; top: 12px; right: 12px; z-index: 30; display: flex; gap: 8px; }
-    .vr-pill {
-      border: 1px solid rgba(255,255,255,0.28); background: rgba(15,23,42,0.72); color: #fff;
-      height: 36px; padding: 0 13px; border-radius: 999px; font-size: 13px; font-weight: 700; cursor: pointer;
-    }
-    .vr-pill.close { background: rgba(14,165,160,0.9); }
-
-    /* MODALS */
+    /* MODALS & DRAWER */
     .modal-backdrop {
-      position: fixed; inset: 0; z-index: 40; background: rgba(15,23,42,0.74);
-      backdrop-filter: blur(5px); display: none; align-items: center; justify-content: center; padding: 16px;
+      position: fixed; inset: 0; z-index: 60; background: rgba(15, 23, 42, 0.52);
+      display: none; align-items: center; justify-content: center; padding: 16px;
+      backdrop-filter: blur(4px);
     }
     .modal-backdrop.open { display: flex; }
     .modal-card {
-      width: 100%; max-width: 470px; background: #fff; color: var(--ink);
-      border-radius: 22px; padding: 20px; box-shadow: 0 24px 60px rgba(0,0,0,0.35);
-      display: flex; flex-direction: column; gap: 13px; text-align: center;
+      width: 100%; max-width: 560px; max-height: 86vh; overflow-y: auto;
+      background: #fff; border-radius: 22px; padding: 20px; box-shadow: 0 24px 60px rgba(15,23,42,0.28);
+      display: flex; flex-direction: column; gap: 14px;
     }
-    .modal-title { margin: 0; font-size: 20px; font-weight: 800; }
-    .modal-text { margin: 0; font-size: 13.5px; line-height: 1.6; color: var(--muted); }
-    .demo-box { width: 100%; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; border: 2px solid #e2e8f0; background: #0f172a; }
-    .demo-box canvas { width: 100%; height: 100%; display: block; }
-    .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .stat-box { background: #f1f5f9; border-radius: 12px; padding: 10px 6px; }
-    .stat-box .num { font-size: 21px; font-weight: 900; }
-    .stat-box .lbl { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
-    .modal-actions { display: flex; gap: 10px; margin-top: 2px; }
-    .secondary-btn {
-      flex: 1; border: 1px solid var(--border); background: #f8fafc; color: var(--ink);
-      border-radius: 14px; padding: 12px 14px; font-size: 14.5px; font-weight: 700; cursor: pointer;
+    .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .modal-title { margin: 0; font-size: 18px; font-weight: 800; }
+    .close-btn {
+      border: none; background: #f1f5f9; color: #334155; width: 32px; height: 32px;
+      border-radius: 999px; font-size: 16px; font-weight: 800; cursor: pointer;
     }
-    .modal-actions .primary-btn { flex: 1.25; }
-    @media (max-width: 640px) {
-      .hud-btn { padding: 0 8px; font-size: 12px; height: 33px; }
-      .hud-stat { padding: 5px 7px; font-size: 12px; }
-      .hud-timer { font-size: 15.5px; padding: 4px 8px; }
-      .hide-xs { display: none; }
+    .modal-text { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.5; }
+    .parent-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .tool-btn {
+      border: 1px solid var(--border); background: #f8fafc; color: var(--ink);
+      font-size: 13px; font-weight: 700; padding: 8px 12px; border-radius: 12px; cursor: pointer;
     }
-    html, body { width: 100%; height: 100vh; height: 100lvh; min-height: 100%; background: var(--bg); }
-    html.dark-stage, html.dark-stage body { background: #020617; }
-    .screen { position: fixed; inset: 0; width: 100%; height: 100vh; height: 100lvh; }
-    .wrap {
-      padding-left: max(16px, env(safe-area-inset-left));
-      padding-right: max(16px, env(safe-area-inset-right));
-      padding-top: max(14px, env(safe-area-inset-top));
-      padding-bottom: max(24px, env(safe-area-inset-bottom));
+    .tool-btn.cal-done { border-color: #6ee7b7; background: #ecfdf5; color: #047857; }
+    .date-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px 12px;
+      font-size: 12.5px; color: var(--muted);
     }
-    .hud-bar {
-      height: calc(54px + env(safe-area-inset-top));
-      padding-top: env(safe-area-inset-top);
-      padding-left: max(10px, env(safe-area-inset-left));
-      padding-right: max(10px, env(safe-area-inset-right));
+    .date-row input[type="date"] {
+      border: 1px solid #cbd5e1; border-radius: 8px; padding: 4px 8px; font-size: 13px; color: var(--ink);
+      background: #fff;
     }
-    .vr-corner, .immersive-restore {
-      top: max(10px, env(safe-area-inset-top));
-      right: max(12px, env(safe-area-inset-right));
+    .week-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+    .day-card {
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 14px;
+      padding: 12px; display: flex; flex-direction: column; gap: 6px;
+      text-decoration: none; color: inherit;
     }
+    .day-card.is-today { border-color: #0284c7; background: #f0f9ff; }
+    .day-card-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .day-num { font-size: 11.5px; font-weight: 800; color: #0284c7; background: #e0f2fe; padding: 2px 8px; border-radius: 999px; }
+    .day-status { font-size: 11px; font-weight: 700; color: #64748b; background: #e2e8f0; padding: 2px 7px; border-radius: 999px; }
+    .day-status.done { color: #047857; background: #d1fae5; }
+    .day-card h4 { margin: 0; font-size: 14.5px; font-weight: 800; }
+    .day-sub { font-size: 12px; color: var(--muted); line-height: 1.4; }
+
+    /* CALIBRATION MODAL */
+    .cal-stage { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 12px; }
+    .cal-item { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
+    .cal-label { font-size: 11.5px; color: var(--muted); }
+    .cal-sliders { display: flex; flex-direction: column; gap: 10px; }
+    .cal-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 13px; font-weight: 700; }
+    .cal-row input { flex: 1; }
+    .modal-actions { display: flex; gap: 10px; }
+    .secondary-btn { flex: 1; border: 1px solid var(--border); background: #f1f5f9; color: var(--ink); border-radius: 12px; padding: 11px; font-size: 14px; font-weight: 700; cursor: pointer; }
+    .primary-btn { flex: 1; border: none; background: linear-gradient(135deg, #0ea5a0, #0284c7); color: #fff; border-radius: 12px; padding: 11px; font-size: 14px; font-weight: 800; cursor: pointer; }
+
     .ptr-indicator {
-      position: fixed; top: max(8px, env(safe-area-inset-top)); left: 50%;
-      transform: translate(-50%, -64px); z-index: 60;
-      padding: 6px 14px; border-radius: 999px;
-      background: rgba(15,23,42,0.88); color: #fff;
-      font-size: 12.5px; font-weight: 700; box-shadow: 0 8px 20px rgba(0,0,0,0.22);
-      transition: transform 0.16s ease, opacity 0.16s ease; opacity: 0; pointer-events: none;
+      position: fixed; top: 0; left: 50%; transform: translate(-50%, -48px); z-index: 90;
+      background: rgba(15, 23, 42, 0.85); color: #fff; font-size: 12.5px; font-weight: 700;
+      padding: 6px 14px; border-radius: 999px; opacity: 0; pointer-events: none; transition: opacity 0.15s;
     }
     .ptr-indicator.visible { opacity: 1; }
     .ptr-indicator.ready { background: #0ea5a0; }
-    .cal-stage {
-      width: 100%; background: #ffffff; border: 2px solid #cbd5e1; border-radius: 14px;
-      padding: 14px 10px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: center;
-    }
-    .cal-item { display: flex; flex-direction: column; align-items: center; gap: 6px; }
-    .cal-label { font-size: 11.5px; font-weight: 700; color: #475569; }
-    .cal-sliders { display: flex; flex-direction: column; gap: 8px; text-align: left; }
-    .cal-row { display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 700; color: #334155; }
-    .cal-row input[type="range"] { flex: 1; accent-color: #0ea5a0; }
-    .pill-btn.cal-done { border-color: #10b981; color: #047857; background: #ecfdf5; }
-</style>
+  </style>
 </head>
 <body>
-  <section class="screen scroll-screen active">
+  <section id="hub-screen" class="scroll-screen active">
     <div class="wrap">
-      <header class="topbar">
+      <div class="topbar">
         <div class="brand">
-          <span class="badge">WEEK 1 · DAY 1–7</span>
-          <h1 class="title">视力训练主站</h1>
+          <span class="badge">今日训练</span>
+          <h1 class="title">视力训练</h1>
         </div>
-        <div class="topbar-actions">
-          <button id="tier-btn" class="pill-btn" type="button">🎯 精细度：基础</button>
-          <button id="cal-open-btn" class="pill-btn" type="button">🔴🔵 红蓝校准</button>
-          <button id="fs-btn" class="pill-btn" type="button"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg> 全屏显示</button>
+        <button id="fs-btn" class="pill-btn" type="button">⛶ 全屏</button>
+      </div>
+
+      <div class="today-stage">
+        <div class="today-card">
+          <div class="today-meta">
+            <span id="today-date-pill" class="date-pill">加载中…</span>
+            <span id="today-progress-pill" class="progress-pill">待开始</span>
+          </div>
+          <h2 id="today-title" class="today-title">今日训练准备中…</h2>
+          <p id="today-sub" class="today-sub">平板互动 10 分钟 → 离屏休息 10 分钟 → VR 立体剧场 10 分钟</p>
+          <div class="step-list">
+            <div class="step-row">
+              <div class="step-left">
+                <div class="step-icon tablet">🎮</div>
+                <div class="step-info">
+                  <div class="step-label">第 1 步 · 平板互动（10 分钟）</div>
+                  <div id="today-tablet-name" class="step-name">—</div>
+                </div>
+              </div>
+              <span id="today-tablet-tag" class="step-tag">待完成</span>
+            </div>
+            <div class="step-row">
+              <div class="step-left">
+                <div class="step-icon vr">🥽</div>
+                <div class="step-info">
+                  <div class="step-label">第 2 步 · VR 剧场（10 分钟）</div>
+                  <div id="today-vr-name" class="step-name">—</div>
+                </div>
+              </div>
+              <span id="today-vr-tag" class="step-tag">待完成</span>
+            </div>
+          </div>
+          <a id="today-start-btn" class="start-btn" href="./day-001.html">🚀 开始今日训练</a>
         </div>
-      </header>
-      <div id="pages-week-grid" class="week-grid"></div>
-      <p class="note">提示：在 iPad / 手机浏览器中点「添加到主屏幕」后打开，可彻底隐藏地址栏全屏训练。</p>
+      </div>
+
+      <div class="parent-footer">
+        <button id="parent-drawer-btn" class="quiet-link" type="button">家长选课与设置 ▾</button>
+      </div>
     </div>
   </section>
+
+  <!-- UNOBTRUSIVE PARENT DRAWER (ALL DAYS + CALIBRATION + START DATE) -->
+  <div id="parent-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 class="modal-title">家长选课与设置</h3>
+        <button id="parent-close-btn" class="close-btn" type="button">✕</button>
+      </div>
+      <div class="parent-tools">
+        <button id="cal-open-btn" class="tool-btn" type="button">🔴🔵 红蓝校准</button>
+        <button id="tier-btn" class="tool-btn" type="button">🎯 精细度：基础</button>
+        <button id="manual-refresh-btn" class="tool-btn" type="button">↻ 立即刷新</button>
+      </div>
+      <div class="date-row">
+        <span>第 1 天起始日期（用于每日自动切课）</span>
+        <input id="start-date-input" type="date" />
+      </div>
+      <p class="modal-text">以下为全部课程列表（点击任意一天可手动进入，不会触发自动跳转）：</p>
+      <div id="pages-week-grid" class="week-grid"></div>
+    </div>
+  </div>
+
+  <!-- ANAGLYPH CALIBRATION MODAL -->
   <div id="anaglyph-cal-modal" class="modal-backdrop">
     <div class="modal-card">
-      <h3 class="modal-title">🔴🔵 红蓝眼镜防漏光校准</h3>
+      <div class="modal-head">
+        <h3 class="modal-title">🔴🔵 红蓝眼镜防漏光校准</h3>
+        <button id="cal-close-btn" class="close-btn" type="button">✕</button>
+      </div>
       <p class="modal-text">适配<strong>左红右蓝</strong>眼镜（请先关闭设备护眼模式/原彩显示）。家长戴上眼镜<strong>轮流闭一只眼</strong>，拖动滑块让对应图案刚好融入白底消失即可。</p>
       <div class="cal-stage">
         <div class="cal-item">
@@ -279,10 +296,11 @@
       </div>
       <div class="modal-actions">
         <button id="cal-reset-btn" class="secondary-btn" type="button">恢复默认</button>
-        <button id="cal-save-btn" class="primary-btn btn-tablet" type="button">保存生效</button>
+        <button id="cal-save-btn" class="primary-btn" type="button">保存生效</button>
       </div>
     </div>
   </div>
+
   <script>
     (function () {
       'use strict';
@@ -290,7 +308,52 @@
       const CAL_KEY = 'vt_anaglyph_cal_v1';
       const TIER_KEY = 'vt_precision_tier_v1';
       const STREAK_KEY = 'vt_auto_streak_v1';
+      const START_DATE_KEY = 'vt_start_date_v1';
+      const DEFAULT_START_DATE = '2026-12-13';
       const TIER_NAMES = { 1: '基础', 2: '进阶', 3: '精细' };
+      const DAYS = [{"day": 1, "code": "day-001", "label": "DAY 001", "tabletTitle": "光栅铅笔画 · 点阵连线", "tabletShort": "光栅铅笔画", "tabletType": "dots", "tabletTags": ["精细刺激", "手眼协调", "自动升难度"], "tabletDesc": "在动态切换的高对比度光栅与棋盘格背景下，对照左侧图形连接右侧蓝点，完成一关自动升级。", "tabletHint": "按住右侧蓝点拖向相邻蓝点（或依次点击两点），连出与左侧相同的图形。", "vrTitle": "太空虫洞大冒险", "vrShort": "太空虫洞", "vrTheme": 1, "vrTags": ["纵深光栅", "太空剧场", "找彩蛋+烟花"], "vrDesc": "驾驶飞船穿越黑白纵深虫洞与旋转星环，偶遇发光星球与外星飞碟，寻找金色小火箭彩蛋，集齐 5 颗星触发 3D 烟花。"}, {"day": 2, "code": "day-002", "label": "DAY 002", "tabletTitle": "光栅接躲大球", "tabletShort": "光栅接躲大球", "tabletType": "catch", "tabletTags": ["精细刺激", "动态追视", "快速反应"], "tabletDesc": "在高速切换的多彩光栅背景下，用左右按键控制小人接住弹跳彩球、避开红球，满星自动升级。", "tabletHint": "点击屏幕左右方向键（或直接左右拖动）移动底部小人，接住绿色/蓝色弹跳大球，避开红色闪电球。", "vrTitle": "深海潜艇寻宝记", "vrShort": "深海潜艇", "vrTheme": 2, "vrTags": ["噪声波纹", "海底剧场", "均衡互换"], "vrDesc": "乘小潜艇穿过深海光栅水波，看发光水母起舞、蓝鲸游过、宝箱冒出珍珠，寻找发光小金鱼彩蛋，集星放烟花。"}, {"day": 3, "code": "day-003", "label": "DAY 003", "tabletTitle": "点球世界杯", "tabletShort": "点球世界杯", "tabletType": "penalty", "tabletTags": ["红蓝分视", "动态瞄准", "手眼配合"], "tabletDesc": "在红蓝分视球门中交替完成射门与守门挑战：瞄准游走光圈起脚射门，预判虚线落点飞身扑救。", "tabletHint": "射门时等黄色瞄准圈进入理想位置点击屏幕起脚；守门时点击球门内的黄色虚线圈完成扑救。", "vrTitle": "恐龙谷小火车", "vrShort": "恐龙小火车", "vrTheme": 3, "vrTags": ["旋涡隧道", "恐龙剧场", "脱抑制交替"], "vrDesc": "坐着奇幻小火车穿过旋转光栅隧道进入恐龙谷，看长颈龙眨眼、小火山喷彩泡，寻找彩虹恐龙蛋彩蛋。"}, {"day": 4, "code": "day-004", "label": "DAY 004", "tabletTitle": "铠甲水晶管道拼图", "tabletShort": "水晶管道", "tabletType": "pipes", "tabletTags": ["8色光栅", "空间推理", "20关零死局"], "tabletDesc": "在8模式动态光栅背景下，滑移水晶管道接通铠甲能源轨道，开局金光预演路线，智能提示每一步。", "tabletHint": "观察开局金光路线，点击空位旁边的管道方块滑入空位；拼通后铠甲能量球自动沿轨道冲向奖杯。", "vrTitle": "魔幻立体水晶城", "vrShort": "立体水晶城", "vrTheme": 4, "vrTags": ["正弦Gabor", "视标阶梯缩放", "45段广播剧"], "vrDesc": "专攻正弦Gabor波纹与彩色精细视标阶梯缩放（每30秒双眼1:1互换），伴随《水晶小王子》45段多角色有声故事，寻找金色魔法钥匙。"}, {"day": 5, "code": "day-005", "label": "DAY 005", "tabletTitle": "铠甲能量打砖块", "tabletShort": "能量打砖块", "tabletType": "bricks", "tabletTags": ["8色光栅", "三连能量球", "12关阵型"], "tabletDesc": "在8模式动态光栅背景下滑动铠甲护盾接球消砖，收集三连球、宽盾与穿透火球道具，底部安全弹回零挫败。", "tabletHint": "手指左右滑动控制底部铠甲护盾接住能量球，撞碎全部高对比度砖块，接住掉落的✨🛡️🔥道具更过瘾！", "vrTitle": "彩虹云端飞行员", "vrShort": "云端飞行员", "vrTheme": 5, "vrTags": ["中心周边互补", "星芒云环", "45段广播剧"], "vrDesc": "专攻中心旋转星芒×周边同心云环互补刺激（每30秒双眼1:1互换），伴随《谁吹跑了云朵风车》45段广播剧寻找金色皇冠云。"}, {"day": 6, "code": "day-006", "label": "DAY 006", "tabletTitle": "铠甲红蓝斗兽棋", "tabletShort": "红蓝斗兽棋", "tabletType": "cards", "tabletTags": ["1:1红蓝互换", "双眼协同", "鼠克大象"], "tabletDesc": "在纯白红蓝分视棋盘上与对手比大小（象>狮>虎>豹>狼>狗>猫>鼠>象），每回合红蓝眼严格1:1互换，带战力点数与智能提示。", "tabletHint": "佩戴左红右蓝眼镜，看清上方对手卡牌，点击下方战力更大（或用鼠克象）的卡牌出战赢取星星！", "vrTitle": "童话森林昼夜奇遇", "vrShort": "童话森林", "vrTheme": 6, "vrTags": ["昼夜彩窗交替", "脱抑制", "45段广播剧"], "vrDesc": "专攻4秒昼夜彩窗马赛克×月光薄雾双眼脱抑制交替，伴随《小狐狸的发光萤火虫罐》45段多角色暖心广播剧，寻找发光萤火虫罐。"}, {"day": 7, "code": "day-007", "label": "DAY 007", "tabletTitle": "铠甲回路涂鸦迷宫", "tabletShort": "回路涂鸦", "tabletType": "maze", "tabletTags": ["8色光栅", "一滑到底涂色", "15关BFS提示"], "tabletDesc": "吸收奥视《回路涂鸦》精华：在8模式动态光栅背景下上下左右滑动铠甲能量球一滑到底涂满迷宫，全部15关支持最优步箭头提示。", "tabletHint": "在屏幕上向任意方向滑动（或直接点击与球同行/同列的格子），让能量球一滑到底涂满全部通道即可过关！", "vrTitle": "超级奇观周度大巡游", "vrShort": "奇观大巡游", "vrTheme": 7, "vrTags": ["五大机制串联", "全明星重逢", "45段广播剧"], "vrDesc": "每2分钟穿越时空传送门串联太空虫洞、深海3D水晶、魔幻Gabor宝石、云端星芒与童话彩窗森林五大光学机制，伴随45段第一周全明星重逢广播剧与盛大3D烟花。"}];
+
+      function getLocalDateStr(d) {
+        const now = d || new Date();
+        const y = now.getFullYear();
+        const m = String(now.getMonth() + 1).padStart(2, '0');
+        const day = String(now.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+      function getStartDateStr() {
+        try {
+          const v = localStorage.getItem(START_DATE_KEY);
+          if (v && /^\d{4}-\d{2}-\d{2}$/.test(v)) return v;
+        } catch (_) {}
+        return DEFAULT_START_DATE;
+      }
+      function getTodaySchedule() {
+        const now = new Date();
+        const todayStr = getLocalDateStr(now);
+        const startStr = getStartDateStr();
+        const [sy, sm, sd] = startStr.split('-').map(Number);
+        const startMid = new Date(sy, sm - 1, sd);
+        const todayMid = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        const diffDays = Math.floor((todayMid - startMid) / 86400000);
+        const logicalDay = Math.max(1, diffDays + 1);
+        const dayObj = DAYS[(logicalDay - 1) % DAYS.length];
+        return { todayStr, startStr, logicalDay, dayObj };
+      }
+
+      const RENDERED = getTodaySchedule();
+      let reloading = false;
+      function checkDateAndAutoRefresh() {
+        if (reloading) return;
+        const latest = getTodaySchedule();
+        if (latest.todayStr !== RENDERED.todayStr || latest.dayObj.day !== RENDERED.dayObj.day) {
+          reloading = true;
+          location.replace(location.pathname + '?d=' + latest.todayStr + '&t=' + Date.now());
+        }
+      }
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) checkDateAndAutoRefresh(); });
+      window.addEventListener('pageshow', () => checkDateAndAutoRefresh());
+      window.addEventListener('focus', () => checkDateAndAutoRefresh());
+      setInterval(checkDateAndAutoRefresh, 60000);
 
       function getAnaglyphCal() {
         try {
@@ -330,82 +393,142 @@
           cBtn.textContent = cal.calibrated ? '🔴🔵 已校准' : '🔴🔵 红蓝校准';
         }
       }
-      function bindCalAndTierUI() {
-        refreshCalAndTierButtons();
-        const tBtn = document.getElementById('tier-btn');
-        if (tBtn) {
-          tBtn.addEventListener('click', () => {
-            const next = (getPrecisionTier() % 3) + 1;
-            setPrecisionTier(next);
-            try { localStorage.setItem(STREAK_KEY, '0'); } catch (_) {}
-            refreshCalAndTierButtons();
-          });
-        }
-        const modal = document.getElementById('anaglyph-cal-modal');
-        const rIn = document.getElementById('cal-r-range');
-        const bIn = document.getElementById('cal-b-range');
-        const rShape = document.getElementById('cal-red-shape');
-        const bShape = document.getElementById('cal-blue-shape');
-        function syncPreview() {
-          const tmp = { rLift: parseInt(rIn.value, 10), bLift: parseInt(bIn.value, 10) };
-          if (rShape) rShape.setAttribute('fill', anaglyphRedColor(tmp));
-          if (bShape) bShape.setAttribute('fill', anaglyphBlueColor(tmp));
-        }
-        document.getElementById('cal-open-btn')?.addEventListener('click', () => {
-          const cal = getAnaglyphCal();
-          rIn.value = String(cal.rLift);
-          bIn.value = String(cal.bLift);
-          syncPreview();
-          modal.classList.add('open');
-        });
-        rIn?.addEventListener('input', syncPreview);
-        bIn?.addEventListener('input', syncPreview);
-        document.getElementById('cal-reset-btn')?.addEventListener('click', () => {
-          rIn.value = '35'; bIn.value = '30'; syncPreview();
-        });
-        document.getElementById('cal-save-btn')?.addEventListener('click', () => {
-          try {
-            localStorage.setItem(CAL_KEY, JSON.stringify({
-              rLift: parseInt(rIn.value, 10),
-              bLift: parseInt(bIn.value, 10),
-              calibrated: true
-            }));
-          } catch (_) {}
-          refreshCalAndTierButtons();
-          modal.classList.remove('open');
-        });
-      }
 
-      bindCalAndTierUI();
-      const DAYS = [{"day": 1, "code": "day-001", "label": "DAY 001", "tabletTitle": "光栅铅笔画 · 点阵连线", "tabletShort": "光栅铅笔画", "tabletType": "dots", "tabletTags": ["精细刺激", "手眼协调", "自动升难度"], "tabletDesc": "在动态切换的高对比度光栅与棋盘格背景下，对照左侧图形连接右侧蓝点，完成一关自动升级。", "tabletHint": "按住右侧蓝点拖向相邻蓝点（或依次点击两点），连出与左侧相同的图形。", "vrTitle": "太空虫洞大冒险", "vrShort": "太空虫洞", "vrTheme": 1, "vrTags": ["纵深光栅", "太空剧场", "找彩蛋+烟花"], "vrDesc": "驾驶飞船穿越黑白纵深虫洞与旋转星环，偶遇发光星球与外星飞碟，寻找金色小火箭彩蛋，集齐 5 颗星触发 3D 烟花。"}, {"day": 2, "code": "day-002", "label": "DAY 002", "tabletTitle": "光栅接躲大球", "tabletShort": "光栅接躲大球", "tabletType": "catch", "tabletTags": ["精细刺激", "动态追视", "快速反应"], "tabletDesc": "在高速切换的多彩光栅背景下，用左右按键控制小人接住弹跳彩球、避开红球，满星自动升级。", "tabletHint": "点击屏幕左右方向键（或直接左右拖动）移动底部小人，接住绿色/蓝色弹跳大球，避开红色闪电球。", "vrTitle": "深海潜艇寻宝记", "vrShort": "深海潜艇", "vrTheme": 2, "vrTags": ["噪声波纹", "海底剧场", "均衡互换"], "vrDesc": "乘小潜艇穿过深海光栅水波，看发光水母起舞、蓝鲸游过、宝箱冒出珍珠，寻找发光小金鱼彩蛋，集星放烟花。"}, {"day": 3, "code": "day-003", "label": "DAY 003", "tabletTitle": "点球世界杯", "tabletShort": "点球世界杯", "tabletType": "penalty", "tabletTags": ["红蓝分视", "动态瞄准", "手眼配合"], "tabletDesc": "在红蓝分视球门中交替完成射门与守门挑战：瞄准游走光圈起脚射门，预判虚线落点飞身扑救。", "tabletHint": "射门时等黄色瞄准圈进入理想位置点击屏幕起脚；守门时点击球门内的黄色虚线圈完成扑救。", "vrTitle": "恐龙谷小火车", "vrShort": "恐龙小火车", "vrTheme": 3, "vrTags": ["旋涡隧道", "恐龙剧场", "脱抑制交替"], "vrDesc": "坐着奇幻小火车穿过旋转光栅隧道进入恐龙谷，看长颈龙眨眼、小火山喷彩泡，寻找彩虹恐龙蛋彩蛋。"}, {"day": 4, "code": "day-004", "label": "DAY 004", "tabletTitle": "铠甲水晶管道拼图", "tabletShort": "水晶管道", "tabletType": "pipes", "tabletTags": ["8色光栅", "空间推理", "20关零死局"], "tabletDesc": "在8模式动态光栅背景下，滑移水晶管道接通铠甲能源轨道，开局金光预演路线，智能提示每一步。", "tabletHint": "观察开局金光路线，点击空位旁边的管道方块滑入空位；拼通后铠甲能量球自动沿轨道冲向奖杯。", "vrTitle": "魔幻立体水晶城", "vrShort": "立体水晶城", "vrTheme": 4, "vrTags": ["正弦Gabor", "视标阶梯缩放", "45段广播剧"], "vrDesc": "专攻正弦Gabor波纹与彩色精细视标阶梯缩放（每30秒双眼1:1互换），伴随《水晶小王子》45段多角色有声故事，寻找金色魔法钥匙。"}, {"day": 5, "code": "day-005", "label": "DAY 005", "tabletTitle": "铠甲能量打砖块", "tabletShort": "能量打砖块", "tabletType": "bricks", "tabletTags": ["8色光栅", "三连能量球", "12关阵型"], "tabletDesc": "在8模式动态光栅背景下滑动铠甲护盾接球消砖，收集三连球、宽盾与穿透火球道具，底部安全弹回零挫败。", "tabletHint": "手指左右滑动控制底部铠甲护盾接住能量球，撞碎全部高对比度砖块，接住掉落的✨🛡️🔥道具更过瘾！", "vrTitle": "彩虹云端飞行员", "vrShort": "云端飞行员", "vrTheme": 5, "vrTags": ["中心周边互补", "星芒云环", "45段广播剧"], "vrDesc": "专攻中心旋转星芒×周边同心云环互补刺激（每30秒双眼1:1互换），伴随《谁吹跑了云朵风车》45段广播剧寻找金色皇冠云。"}, {"day": 6, "code": "day-006", "label": "DAY 006", "tabletTitle": "铠甲红蓝斗兽棋", "tabletShort": "红蓝斗兽棋", "tabletType": "cards", "tabletTags": ["1:1红蓝互换", "双眼协同", "鼠克大象"], "tabletDesc": "在纯白红蓝分视棋盘上与对手比大小（象>狮>虎>豹>狼>狗>猫>鼠>象），每回合红蓝眼严格1:1互换，带战力点数与智能提示。", "tabletHint": "佩戴左红右蓝眼镜，看清上方对手卡牌，点击下方战力更大（或用鼠克象）的卡牌出战赢取星星！", "vrTitle": "童话森林昼夜奇遇", "vrShort": "童话森林", "vrTheme": 6, "vrTags": ["昼夜彩窗交替", "脱抑制", "45段广播剧"], "vrDesc": "专攻4秒昼夜彩窗马赛克×月光薄雾双眼脱抑制交替，伴随《小狐狸的发光萤火虫罐》45段多角色暖心广播剧，寻找发光萤火虫罐。"}, {"day": 7, "code": "day-007", "label": "DAY 007", "tabletTitle": "铠甲回路涂鸦迷宫", "tabletShort": "回路涂鸦", "tabletType": "maze", "tabletTags": ["8色光栅", "一滑到底涂色", "15关BFS提示"], "tabletDesc": "吸收奥视《回路涂鸦》精华：在8模式动态光栅背景下上下左右滑动铠甲能量球一滑到底涂满迷宫，全部15关支持最优步箭头提示。", "tabletHint": "在屏幕上向任意方向滑动（或直接点击与球同行/同列的格子），让能量球一滑到底涂满全部通道即可过关！", "vrTitle": "超级奇观周度大巡游", "vrShort": "奇观大巡游", "vrTheme": 7, "vrTags": ["五大机制串联", "全明星重逢", "45段广播剧"], "vrDesc": "每2分钟穿越时空传送门串联太空虫洞、深海3D水晶、魔幻Gabor宝石、云端星芒与童话彩窗森林五大光学机制，伴随45段第一周全明星重逢广播剧与盛大3D烟花。"}];
-      let prog = {};
-      try { prog = JSON.parse(localStorage.getItem('vision_training_progress_v1') || '{}'); } catch (e) {}
-      const grid = document.getElementById('pages-week-grid');
-      DAYS.forEach(d => {
+      function renderUI() {
+        let prog = {};
+        try { prog = JSON.parse(localStorage.getItem('vision_training_progress_v1') || '{}'); } catch (_) {}
+        const info = getTodaySchedule();
+        const d = info.dayObj;
         const st = prog[d.day] || {};
         const cnt = (st.tablet ? 1 : 0) + (st.vr ? 1 : 0);
-        const a = document.createElement('a');
-        a.className = 'day-card';
-        a.href = './' + d.code + '.html';
-        a.innerHTML = `
-          <div class="day-card-top">
-            <span class="day-num">${d.label}</span>
-            <span class="day-status ${cnt === 2 ? 'done' : ''}">${cnt === 2 ? '已完成' : cnt === 1 ? '完成 1/2' : '待开始'}</span>
-          </div>
-          <h3>${d.tabletShort} + ${d.vrShort}</h3>
-          <div class="day-sub">平板：${d.tabletTitle}<br/>VR：${d.vrTitle}</div>
-        `;
-        grid.appendChild(a);
+        const [yy, mm, dd] = info.todayStr.split('-');
+
+        document.title = `今日训练 · ${d.label} · ${d.tabletShort}`;
+        document.getElementById('today-date-pill').textContent = `${Number(mm)}月${Number(dd)}日 · 第 ${info.logicalDay} 天（${d.label}）`;
+        const pPill = document.getElementById('today-progress-pill');
+        pPill.className = 'progress-pill' + (cnt === 2 ? ' done' : '');
+        pPill.textContent = cnt === 2 ? '今日已完成 🎉' : cnt === 1 ? '已完成 1/2' : '今日待开始';
+        document.getElementById('today-title').textContent = `${d.tabletShort} + ${d.vrShort}`;
+        document.getElementById('today-tablet-name').textContent = d.tabletTitle;
+        document.getElementById('today-vr-name').textContent = d.vrTitle;
+
+        const tTag = document.getElementById('today-tablet-tag');
+        tTag.className = 'step-tag' + (st.tablet ? ' done' : '');
+        tTag.textContent = st.tablet ? '已完成 ✓' : '待完成';
+        const vTag = document.getElementById('today-vr-tag');
+        vTag.className = 'step-tag' + (st.vr ? ' done' : '');
+        vTag.textContent = st.vr ? '已完成 ✓' : '待完成';
+
+        const startBtn = document.getElementById('today-start-btn');
+        startBtn.href = './' + d.code + '.html?d=' + info.todayStr;
+        startBtn.textContent = cnt === 2 ? '✨ 再练一次今日课程' : cnt === 1 ? '🚀 继续今日训练' : '🚀 开始今日训练';
+
+        // Populate hidden parent drawer day list
+        const grid = document.getElementById('pages-week-grid');
+        grid.innerHTML = '';
+        DAYS.forEach(item => {
+          const ist = prog[item.day] || {};
+          const icnt = (ist.tablet ? 1 : 0) + (ist.vr ? 1 : 0);
+          const a = document.createElement('a');
+          a.className = 'day-card' + (item.day === d.day ? ' is-today' : '');
+          a.href = './' + item.code + '.html?manual=1';
+          a.innerHTML = `
+            <div class="day-card-top">
+              <span class="day-num">${item.label}${item.day === d.day ? ' · 今日' : ''}</span>
+              <span class="day-status ${icnt === 2 ? 'done' : ''}">${icnt === 2 ? '已完成' : icnt === 1 ? '1/2' : '待开始'}</span>
+            </div>
+            <h4>${item.tabletShort} + ${item.vrShort}</h4>
+            <div class="day-sub">平板：${item.tabletTitle}<br/>VR：${item.vrTitle}</div>
+          `;
+          grid.appendChild(a);
+        });
+
+        const dateInput = document.getElementById('start-date-input');
+        if (dateInput) dateInput.value = info.startStr;
+      }
+
+      // Bind parent drawer & calibration
+      const parentModal = document.getElementById('parent-modal');
+      document.getElementById('parent-drawer-btn')?.addEventListener('click', () => {
+        renderUI();
+        parentModal.classList.add('open');
       });
-      document.getElementById('fs-btn').addEventListener('click', () => {
+      document.getElementById('parent-close-btn')?.addEventListener('click', () => parentModal.classList.remove('open'));
+      parentModal?.addEventListener('click', (e) => { if (e.target === parentModal) parentModal.classList.remove('open'); });
+      document.getElementById('manual-refresh-btn')?.addEventListener('click', () => {
+        location.replace(location.pathname + '?v=' + Date.now());
+      });
+      document.getElementById('start-date-input')?.addEventListener('change', (e) => {
+        const val = e.target.value;
+        if (val && /^\d{4}-\d{2}-\d{2}$/.test(val)) {
+          try { localStorage.setItem(START_DATE_KEY, val); } catch (_) {}
+          renderUI();
+        }
+      });
+
+      refreshCalAndTierButtons();
+      document.getElementById('tier-btn')?.addEventListener('click', () => {
+        const next = (getPrecisionTier() % 3) + 1;
+        setPrecisionTier(next);
+        try { localStorage.setItem(STREAK_KEY, '0'); } catch (_) {}
+        refreshCalAndTierButtons();
+      });
+
+      const calModal = document.getElementById('anaglyph-cal-modal');
+      const rIn = document.getElementById('cal-r-range');
+      const bIn = document.getElementById('cal-b-range');
+      const rShape = document.getElementById('cal-red-shape');
+      const bShape = document.getElementById('cal-blue-shape');
+      function syncPreview() {
+        const tmp = { rLift: parseInt(rIn.value, 10), bLift: parseInt(bIn.value, 10) };
+        if (rShape) rShape.setAttribute('fill', anaglyphRedColor(tmp));
+        if (bShape) bShape.setAttribute('fill', anaglyphBlueColor(tmp));
+      }
+      document.getElementById('cal-open-btn')?.addEventListener('click', () => {
+        const cal = getAnaglyphCal();
+        rIn.value = String(cal.rLift);
+        bIn.value = String(cal.bLift);
+        syncPreview();
+        calModal.classList.add('open');
+      });
+      document.getElementById('cal-close-btn')?.addEventListener('click', () => calModal.classList.remove('open'));
+      rIn?.addEventListener('input', syncPreview);
+      bIn?.addEventListener('input', syncPreview);
+      document.getElementById('cal-reset-btn')?.addEventListener('click', () => { rIn.value = '35'; bIn.value = '30'; syncPreview(); });
+      document.getElementById('cal-save-btn')?.addEventListener('click', () => {
+        try {
+          localStorage.setItem(CAL_KEY, JSON.stringify({
+            rLift: parseInt(rIn.value, 10), bLift: parseInt(bIn.value, 10), calibrated: true
+          }));
+        } catch (_) {}
+        refreshCalAndTierButtons();
+        calModal.classList.remove('open');
+      });
+
+      document.getElementById('fs-btn')?.addEventListener('click', () => {
         try {
           if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
           else document.exitFullscreen?.().catch(() => {});
-        } catch (e) {}
+        } catch (_) {}
       });
+
+      renderUI();
     })();
   </script>
-  <script>if ('serviceWorker' in navigator) { window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {})); }</script>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').then((reg) => {
+          try { reg.update(); } catch (_) {}
+        }).catch(() => {});
+        let swReloaded = false;
+        navigator.serviceWorker.addEventListener('controllerchange', () => {
+          if (!swReloaded) { swReloaded = true; location.reload(); }
+        });
+      });
+    }
+  </script>
 
   <script>
     (function () {
@@ -453,6 +576,5 @@
       window.addEventListener('touchcancel', endPull, { passive: true });
     })();
   </script>
-
 </body>
 </html>
