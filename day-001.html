@@ -1999,12 +1999,20 @@
         },
         onDown(x, y, w, h) {
           this.px = x; this.py = y;
+          this.dragConnected = false;
           const idx = this.hit(x, y, w, h);
           if (idx !== -1) {
             if (this.selIdx !== -1 && this.selIdx !== idx) {
-              if (this.tryConnect(this.selIdx, idx, w, h)) { this.selIdx = idx; this.startIdx = idx; this.dragging = true; }
-              else { this.selIdx = -1; this.dragging = false; }
-            } else { this.dragging = true; this.startIdx = idx; this.selIdx = idx; SoundFX.tone(440, 0.06, 'sine', 0.06); }
+              if (this.tryConnect(this.selIdx, idx, w, h)) {
+                this.dragConnected = true;
+                this.selIdx = -1; this.startIdx = idx; this.dragging = true;
+              } else {
+                this.selIdx = idx; this.startIdx = idx; this.dragging = true;
+              }
+            } else {
+              this.dragging = true; this.startIdx = idx; this.selIdx = idx;
+              SoundFX.tone(440, 0.06, 'sine', 0.06);
+            }
           } else { this.selIdx = -1; this.dragging = false; }
         },
         onMove(x, y, w, h) {
@@ -2013,10 +2021,14 @@
           const idx = this.hit(x, y, w, h);
           this.hoverIdx = (idx !== -1 && idx !== this.startIdx) ? idx : -1;
           if (idx !== -1 && idx !== this.startIdx && this.tryConnect(this.startIdx, idx, w, h)) {
+            this.dragConnected = true;
             this.startIdx = idx; this.selIdx = idx; this.hoverIdx = -1;
           }
         },
-        onUp() { this.dragging = false; this.startIdx = -1; this.hoverIdx = -1; },
+        onUp() {
+          if (this.dragConnected) this.selIdx = -1;
+          this.dragging = false; this.startIdx = -1; this.hoverIdx = -1; this.dragConnected = false;
+        },
         update(dt) {
           if (this.celebrateT > 0) this.celebrateT = Math.max(0, this.celebrateT - dt);
           if (this.wrongFlash) { this.wrongFlash.t -= dt; if (this.wrongFlash.t <= 0) this.wrongFlash = null; }
