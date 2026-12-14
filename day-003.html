@@ -3443,36 +3443,50 @@
 
 
   <script>
-    /* VT_RB_GLASSES_VOICE_V1 */
+    /* VT_RB_GLASSES_VOICE_V2 */
     (function () {
-      let tipAudio = null;
+      const tipAudio = document.createElement('audio');
+      tipAudio.setAttribute('playsinline', '');
+      tipAudio.setAttribute('webkit-playsinline', '');
+      tipAudio.preload = 'auto';
+      tipAudio.src = './audio/rb_glasses_tip.mp3';
+      try { tipAudio.load(); } catch (_) {}
+
+      let lastPlayMs = 0;
       function playTip() {
+        const now = Date.now();
+        if (now - lastPlayMs < 450) return;
+        lastPlayMs = now;
         try {
-          if (navigator.audioSession && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback';
+          if (navigator.audioSession && navigator.audioSession.type !== 'playback') {
+            navigator.audioSession.type = 'playback';
+          }
         } catch (_) {}
         try {
-          if (!tipAudio) {
-            tipAudio = document.createElement('audio');
-            tipAudio.setAttribute('playsinline', '');
-            tipAudio.setAttribute('webkit-playsinline', '');
-            tipAudio.preload = 'auto';
-            tipAudio.src = './audio/rb_glasses_tip.mp3';
+          if (typeof SoundFX !== 'undefined' && SoundFX && typeof SoundFX.unlock === 'function') {
+            SoundFX.unlock();
           }
-          tipAudio.pause();
-          tipAudio.currentTime = 0;
+        } catch (_) {}
+        try { tipAudio.pause(); } catch (_) {}
+        try { if (tipAudio.readyState > 0) tipAudio.currentTime = 0; } catch (_) {}
+        try {
+          tipAudio.muted = false;
           tipAudio.volume = 1.0;
           const p = tipAudio.play();
           if (p && p.catch) p.catch(() => {});
         } catch (_) {}
       }
       function stopTip() {
-        try { if (tipAudio) { tipAudio.pause(); tipAudio.currentTime = 0; } } catch (_) {}
+        try { tipAudio.pause(); } catch (_) {}
+        try { if (tipAudio.readyState > 0) tipAudio.currentTime = 0; } catch (_) {}
       }
+      document.getElementById('tablet-mode-card')?.addEventListener('click', playTip);
       document.getElementById('enter-tablet-btn')?.addEventListener('click', playTip);
       document.getElementById('demo-start-btn')?.addEventListener('click', stopTip);
       document.getElementById('demo-back-btn')?.addEventListener('click', stopTip);
       document.querySelectorAll('.rb-glasses-alert').forEach(el => {
         el.style.cursor = 'pointer';
+        el.setAttribute('title', '点击重听语音提醒');
         el.addEventListener('click', playTip);
       });
     })();

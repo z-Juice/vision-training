@@ -602,25 +602,40 @@
   </script>
 
   <script>
-    /* VT_RB_GLASSES_VOICE_V1 */
+    /* VT_RB_GLASSES_VOICE_V2 */
     (function () {
-      let tipAudio = null;
+      const tipAudio = document.createElement('audio');
+      tipAudio.setAttribute('playsinline', '');
+      tipAudio.setAttribute('webkit-playsinline', '');
+      tipAudio.preload = 'auto';
+      tipAudio.src = './audio/rb_glasses_tip.mp3';
+      try { tipAudio.load(); } catch (_) {}
+
+      let lastPlayMs = 0;
       function playTip() {
-        try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (_) {}
+        const now = Date.now();
+        if (now - lastPlayMs < 450) return;
+        lastPlayMs = now;
         try {
-          if (!tipAudio) {
-            tipAudio = document.createElement('audio');
-            tipAudio.setAttribute('playsinline', '');
-            tipAudio.setAttribute('webkit-playsinline', '');
-            tipAudio.preload = 'auto';
-            tipAudio.src = './audio/rb_glasses_tip.mp3';
+          if (navigator.audioSession && navigator.audioSession.type !== 'playback') {
+            navigator.audioSession.type = 'playback';
           }
-          tipAudio.pause(); tipAudio.currentTime = 0; tipAudio.volume = 1.0;
-          const p = tipAudio.play(); if (p && p.catch) p.catch(() => {});
+        } catch (_) {}
+        try { tipAudio.pause(); } catch (_) {}
+        try { if (tipAudio.readyState > 0) tipAudio.currentTime = 0; } catch (_) {}
+        try {
+          tipAudio.muted = false;
+          tipAudio.volume = 1.0;
+          const p = tipAudio.play();
+          if (p && p.catch) p.catch(() => {});
         } catch (_) {}
       }
       const el = document.getElementById('today-rb-alert');
-      if (el) { el.style.cursor = 'pointer'; el.addEventListener('click', playTip); }
+      if (el) {
+        el.style.cursor = 'pointer';
+        el.setAttribute('title', '点击试听语音提醒');
+        el.addEventListener('click', playTip);
+      }
     })();
   </script>
 
