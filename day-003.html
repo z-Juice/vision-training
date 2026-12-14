@@ -2212,56 +2212,106 @@
       };
 
       if (type === 'penalty') return {
-        mode: 'shoot', score: 0, goal: 4, combo: 0, swapEye: true,
-        aimX: 0.5, aimY: 0.39, aimT: 0, saveX: 0.65, saveY: 0.38,
-        kpX: 0.5, kpDive: 0, kickAnim: null, particles: [], floats: [],
+        mode: 'shoot', score: 0, goal: 4, combo: 0, ultReady: false, swapEye: true,
+        aimX: 0.5, aimY: 0.39, aimT: 0,
+        saveX: 0.65, saveY: 0.38, saveTimer: 0, saveDur: 2.8,
+        kpX: 0.5, kpBaseX: 0.5, kpDiveX: 0, kpDive: 0,
+        kickAnim: null, reboundAnim: null,
+        netRippleT: 0, netHitX: 0.5, netHitY: 0.38,
+        shakeT: 0, speedLineT: 0, crowdCheerT: 0,
+        shockwaves: [], particles: [], floats: [],
         feedback: '', fbT: 0, nudgeT: 0, nudgeTxt: '', slowHint: false,
         rounds: ['1/32 铠甲热身赛', '1/16 强对决', '1/8 淘汰赛', '1/4 晋级赛', '世界杯半决赛', '🏆 铠甲总决赛'],
         loadLevel(lv) {
-          this.score = 0; this.goal = 4; this.combo = 0; this.mode = 'shoot'; this.swapEye = (lv % 2 === 1);
+          this.score = 0; this.goal = 4; this.combo = 0; this.ultReady = false;
+          this.mode = 'shoot'; this.swapEye = (lv % 2 === 1);
           this.slowHint = false; this.fbT = 0; this.nudgeT = 0; this.nudgeTxt = '';
-          this.kpDive = 0; this.kickAnim = null; this.particles = []; this.floats = [];
-          host.setLevelMeta(`${this.rounds[(lv - 1) % this.rounds.length]} (${this.score}/${this.goal})`, 55);
+          this.kpDive = 0; this.kpDiveX = 0; this.kickAnim = null; this.reboundAnim = null;
+          this.netRippleT = 0; this.shakeT = 0; this.speedLineT = 0; this.crowdCheerT = 0;
+          this.shockwaves = []; this.particles = []; this.floats = [];
+          this.saveTimer = 0;
+          host.setLevelMeta(`${this.rounds[(lv - 1) % this.rounds.length]} (${this.score}/${this.goal})`, 60);
         },
         onHint() { this.slowHint = true; SoundFX.tone(660, 0.12); },
-        spawnFX(nx, ny, col, txt) {
-          for (let i = 0; i < 18; i++) {
-            const a = Math.random() * Math.PI * 2, sp = 0.12 + Math.random() * 0.28;
-            this.particles.push({ x: nx, y: ny, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 0.06, r: 4 + Math.random() * 4.5, col, life: 0.58, maxLife: 0.58 });
+        spawnFX(nx, ny, txt, big) {
+          const count = big ? 28 : 18;
+          for (let i = 0; i < count; i++) {
+            const a = Math.random() * Math.PI * 2;
+            const sp = (big ? 0.18 : 0.12) + Math.random() * (big ? 0.36 : 0.25);
+            this.particles.push({
+              x: nx, y: ny, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 0.08,
+              r: (big ? 5.5 : 4) + Math.random() * 4.5,
+              star: i % 3 === 0,
+              life: big ? 0.72 : 0.56, maxLife: big ? 0.72 : 0.56
+            });
           }
-          if (txt) this.floats.push({ x: nx, y: ny - 0.05, txt, life: 0.9, maxLife: 0.9 });
+          this.shockwaves.push({ x: nx, y: ny, p: 0, maxR: big ? 0.22 : 0.14 });
+          if (txt) this.floats.push({ x: nx, y: Math.max(0.22, ny - 0.05), txt, life: 1.05, maxLife: 1.05 });
+        },
+        startSaveTurn() {
+          const tier = getPrecisionTier();
+          this.mode = 'save';
+          this.saveX = 0.25 + Math.random() * 0.50;
+          this.saveY = 0.28 + Math.random() * 0.21;
+          this.saveDur = this.slowHint ? 3.8 : (tier === 3 ? 2.45 : tier === 2 ? 2.8 : 3.2);
+          this.saveTimer = this.saveDur;
         },
         onDown(x, y, w, h) {
-          if (this.fbT > 0 || this.kickAnim) return;
+          if (this.fbT > 0 || this.kickAnim || this.reboundAnim) return;
           const tier = getPrecisionTier();
           if (this.mode === 'shoot') {
             // Must tap directly on the moving target reticle (blocks blind-tapping the bottom soccer ball!)
             const dist = Math.hypot(x - this.aimX * w, y - this.aimY * h);
-            const okR = Math.min(w, h) * (this.slowHint ? 0.17 : tier === 3 ? 0.12 : tier === 2 ? 0.135 : 0.15);
+            const okR = Math.min(w, h) * (this.slowHint ? 0.175 : tier === 3 ? 0.125 : tier === 2 ? 0.14 : 0.155);
             if (dist > okR) {
               this.nudgeT = 0.95;
-              this.nudgeTxt = '点球门里会跑的靶心哦！';
+              this.nudgeTxt = '点球门里会跑的靶心射门哦！';
               SoundFX.tone(360, 0.08, 'sine', 0.09);
               return;
             }
-            const inGoal = this.aimX > 0.19 && this.aimX < 0.81 && this.aimY > 0.19 && this.aimY < 0.58;
-            const hitKeeper = Math.abs(this.aimX - this.kpX) < (tier === 3 ? 0.072 : 0.058);
+            const isUlt = this.ultReady;
+            const inGoal = this.aimX > 0.185 && this.aimX < 0.815 && this.aimY > 0.19 && this.aimY < 0.58;
+            // Ultimate shot narrows keeper block radius so it feels truly unstoppable!
+            const blockTol = isUlt ? 0.036 : (tier === 3 ? 0.068 : 0.056);
+            const hitKeeper = Math.abs(this.aimX - this.kpX) < blockTol;
             const scored = inGoal && !hitKeeper;
-            this.kpDive = this.aimX > this.kpX ? 1 : -1;
-            this.kickAnim = { sx: 0.5, sy: 0.84, tx: this.aimX, ty: this.aimY, p: 0, scored, kind: 'shoot' };
-            SoundFX.tone(scored ? 660 : 320, 0.12);
+            const isCorner = scored && (this.aimX < 0.30 || this.aimX > 0.70) && this.aimY < 0.36;
+            const diveDir = this.aimX >= this.kpX ? 1 : -1;
+            const diveTargetX = scored
+              ? Math.max(0.24, Math.min(0.76, this.kpX + diveDir * 0.13))
+              : this.aimX;
+            this.kpDive = diveDir;
+            this.kickAnim = {
+              sx: 0.5, sy: 0.84, tx: this.aimX, ty: this.aimY,
+              p: 0, scored, isUlt, isCorner, kind: 'shoot',
+              kpStartX: this.kpX, kpEndX: diveTargetX
+            };
+            if (isUlt) {
+              SoundFX.tone(520, 0.08, 'triangle', 0.16);
+              setTimeout(() => SoundFX.tone(880, 0.14, 'triangle', 0.16), 70);
+            } else {
+              SoundFX.tone(scored ? 660 : 340, 0.12);
+            }
           } else {
             const dist = Math.hypot(x - this.saveX * w, y - this.saveY * h);
-            const okR = Math.min(w, h) * (this.slowHint ? 0.17 : tier === 3 ? 0.115 : tier === 2 ? 0.13 : 0.145);
+            const okR = Math.min(w, h) * (this.slowHint ? 0.18 : tier === 3 ? 0.125 : tier === 2 ? 0.14 : 0.155);
             if (dist > okR * 1.45 && y > h * 0.68) {
               this.nudgeT = 0.9;
-              this.nudgeTxt = '点球门里的虚线落点圈扑救！';
+              this.nudgeTxt = '快点球门里的落点圈扑救！';
               SoundFX.tone(360, 0.08, 'sine', 0.09);
               return;
             }
             const saved = dist <= okR;
-            this.kpDive = this.saveX > this.kpX ? 1 : -1;
-            this.kickAnim = { sx: 0.5, sy: 0.84, tx: this.saveX, ty: this.saveY, p: 0, scored: saved, kind: 'save' };
+            const diveDir = this.saveX >= this.kpX ? 1 : -1;
+            this.kpDive = diveDir;
+            const prog = Math.max(0.15, Math.min(0.92, 1 - this.saveTimer / Math.max(0.1, this.saveDur)));
+            const curBx = 0.5 + (this.saveX - 0.5) * prog;
+            const curBy = 0.84 + (this.saveY - 0.84) * prog;
+            this.kickAnim = {
+              sx: curBx, sy: curBy, tx: this.saveX, ty: this.saveY,
+              p: 0, scored: saved, isUlt: false, isCorner: false, kind: 'save',
+              kpStartX: this.kpX, kpEndX: saved ? this.saveX : Math.max(0.24, Math.min(0.76, this.kpX + diveDir * 0.1))
+            };
             SoundFX.tone(saved ? 740 : 280, 0.12);
           }
         },
@@ -2270,45 +2320,127 @@
           const tier = getPrecisionTier();
           if (this.fbT > 0) this.fbT = Math.max(0, this.fbT - dt);
           if (this.nudgeT > 0) this.nudgeT = Math.max(0, this.nudgeT - dt);
-          const spd = (this.slowHint ? 0.58 : 0.88 + Math.min(6, host.level) * 0.08 + (tier - 1) * 0.12);
+          if (this.netRippleT > 0) this.netRippleT = Math.max(0, this.netRippleT - dt);
+          if (this.shakeT > 0) this.shakeT = Math.max(0, this.shakeT - dt);
+          if (this.speedLineT > 0) this.speedLineT = Math.max(0, this.speedLineT - dt);
+          if (this.crowdCheerT > 0) this.crowdCheerT = Math.max(0, this.crowdCheerT - dt);
+
+          const spd = (this.slowHint ? 0.58 : 0.86 + Math.min(6, host.level) * 0.075 + (tier - 1) * 0.11);
           this.aimT += dt * spd;
-          if (!this.kickAnim) {
-            this.aimX = 0.5 + Math.sin(this.aimT) * 0.25;
-            this.aimY = 0.38 + Math.cos(this.aimT * 1.28) * 0.11;
-            this.kpX = 0.5 + Math.sin(this.aimT * 0.68 + 1.2) * 0.17;
-            this.kpDive *= Math.max(0, 1 - dt * 5);
+
+          if (!this.kickAnim && !this.reboundAnim) {
+            if (this.mode === 'shoot') {
+              const lv = host.level || 1;
+              this.aimX = 0.5 + Math.sin(this.aimT) * 0.26;
+              this.aimY = 0.375 + Math.cos(this.aimT * (lv >= 4 ? 1.48 : 1.24)) * 0.115;
+              this.kpX = 0.5 + Math.sin(this.aimT * 0.72 + 1.1) * 0.17;
+              this.kpDive *= Math.max(0, 1 - dt * 6);
+            } else {
+              // Live incoming shot countdown in save mode!
+              this.kpX = 0.5 + Math.sin(this.aimT * 0.55) * 0.08;
+              this.kpDive *= Math.max(0, 1 - dt * 6);
+              if (this.fbT <= 0 && this.saveTimer > 0) {
+                this.saveTimer -= dt;
+                if (this.saveTimer <= 0) {
+                  // Ball flew into the net before tap
+                  this.combo = 0; this.ultReady = false;
+                  this.netRippleT = 0.7; this.netHitX = this.saveX; this.netHitY = this.saveY;
+                  SoundFX.wrong();
+                  this.feedback = '球飞进啦，下次早点点落点圈扑救！';
+                  this.fbT = 0.9;
+                  this.swapEye = !this.swapEye;
+                  this.mode = 'shoot';
+                }
+              }
+            }
           }
+
           if (this.kickAnim) {
-            this.kickAnim.p += dt * 3.2;
+            const kSpeed = this.kickAnim.isUlt ? 3.8 : 3.2;
+            this.kickAnim.p += dt * kSpeed;
+            const ep = Math.min(1, this.kickAnim.p);
+            const easeOut = 1 - Math.pow(1 - ep, 3);
+            this.kpX = this.kickAnim.kpStartX + (this.kickAnim.kpEndX - this.kickAnim.kpStartX) * easeOut;
+
             if (this.kickAnim.p >= 1) {
               const ka = this.kickAnim; this.kickAnim = null;
               if (ka.scored) {
-                this.score++; this.combo++; host.addStars(4); SoundFX.ok();
-                const msg = ka.kind === 'shoot' ? (this.combo >= 2 ? `🔥 ${this.combo}连进 +4⭐` : '⚽ 超级进球 +4⭐') : '🧤 铠甲神扑 +4⭐';
-                this.feedback = msg; this.spawnFX(ka.tx, ka.ty, '#f59e0b', msg);
-                host.setLevelMeta(`${this.rounds[(host.level - 1) % this.rounds.length]} (${this.score}/${this.goal})`, 55);
+                this.score++; this.combo++;
+                const bonusStars = (ka.isUlt || ka.isCorner) ? 6 : 4;
+                host.addStars(bonusStars);
+                SoundFX.ok();
+                this.shakeT = ka.isUlt ? 0.34 : 0.20;
+                this.crowdCheerT = 1.35;
+                if (ka.kind === 'shoot') {
+                  this.netRippleT = 0.95; this.netHitX = ka.tx; this.netHitY = ka.ty;
+                  if (ka.isUlt) this.speedLineT = 0.72;
+                  const msg = ka.isUlt
+                    ? `⚡ 铠甲必杀破门 +${bonusStars}⭐`
+                    : ka.isCorner
+                    ? `🎯 死角世界波 +${bonusStars}⭐`
+                    : (this.combo >= 2 ? `🔥 ${this.combo}连进 +${bonusStars}⭐` : `⚽ 超级进球 +${bonusStars}⭐`);
+                  this.feedback = msg;
+                  this.spawnFX(ka.tx, ka.ty, msg, ka.isUlt || ka.isCorner);
+                } else {
+                  this.speedLineT = 0.45;
+                  this.reboundAnim = {
+                    x: ka.tx, y: ka.ty,
+                    vx: (ka.tx < 0.5 ? -0.42 : 0.42), vy: -0.22,
+                    p: 0
+                  };
+                  const msg = this.combo >= 2 ? `🧤 铠甲连扑 +${bonusStars}⭐` : `🧤 飞身神扑 +${bonusStars}⭐`;
+                  this.feedback = msg;
+                  this.spawnFX(ka.tx, ka.ty, msg, true);
+                }
+                this.ultReady = (!ka.isUlt && this.combo >= 2);
+                host.setLevelMeta(`${this.rounds[(host.level - 1) % this.rounds.length]} (${this.score}/${this.goal})`, 60);
               } else {
-                this.combo = 0; SoundFX.wrong();
-                this.feedback = ka.kind === 'shoot' ? '被铠甲门将挡住啦，再来一脚！' : '差一点点，下次点准落点圈！';
+                this.combo = 0; this.ultReady = false;
+                SoundFX.wrong();
+                this.shakeT = 0.16;
+                if (ka.kind === 'shoot') {
+                  // Ball deflects off keeper gloves!
+                  this.reboundAnim = {
+                    x: ka.tx, y: ka.ty,
+                    vx: (ka.tx >= this.kpX ? 0.35 : -0.35), vy: 0.26,
+                    p: 0
+                  };
+                  this.feedback = '被铠甲门将挡出啦，瞄准空当再来！';
+                } else {
+                  this.netRippleT = 0.75; this.netHitX = ka.tx; this.netHitY = ka.ty;
+                  this.feedback = '差一点点，下次点准落点圈！';
+                }
               }
-              this.fbT = 0.78;
+              this.fbT = 0.85;
               this.swapEye = !this.swapEye; // Strict 1:1 balanced binocular alternation every turn!
               if (this.score >= this.goal) { host.clearLevel(); return; }
               if (ka.kind === 'shoot') {
-                this.mode = 'save';
-                this.saveX = 0.26 + Math.random() * 0.48;
-                this.saveY = 0.29 + Math.random() * 0.20;
+                this.startSaveTurn();
               } else {
                 this.mode = 'shoot';
               }
             }
           }
+
+          if (this.reboundAnim) {
+            this.reboundAnim.p += dt * 2.4;
+            this.reboundAnim.x += this.reboundAnim.vx * dt;
+            this.reboundAnim.y += this.reboundAnim.vy * dt;
+            this.reboundAnim.vy += 0.65 * dt;
+            if (this.reboundAnim.p >= 1) this.reboundAnim = null;
+          }
+
+          for (let i = this.shockwaves.length - 1; i >= 0; i--) {
+            this.shockwaves[i].p += dt * 2.6;
+            if (this.shockwaves[i].p >= 1) this.shockwaves.splice(i, 1);
+          }
           for (let i = this.particles.length - 1; i >= 0; i--) {
-            const p = this.particles[i]; p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt;
+            const p = this.particles[i];
+            p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 0.35 * dt; p.life -= dt;
             if (p.life <= 0) this.particles.splice(i, 1);
           }
           for (let i = this.floats.length - 1; i >= 0; i--) {
-            const f = this.floats[i]; f.y -= dt * 0.08; f.life -= dt;
+            const f = this.floats[i]; f.y -= dt * 0.075; f.life -= dt;
             if (f.life <= 0) this.floats.splice(i, 1);
           }
         },
@@ -2316,11 +2448,20 @@
         drawArmorKeeper(ctx, cx, cy, scale, col, isFlame, t, dive) {
           ctx.save();
           ctx.translate(cx, cy);
-          ctx.rotate(dive * 0.16);
+          // True dynamic horizontal diving tilt + slight stretch
+          const tilt = Math.max(-0.55, Math.min(0.55, dive * 0.48));
+          ctx.rotate(tilt);
           const s = scale;
           const bob = Math.sin(t * 5.2) * s * 0.04;
           const armWave = Math.sin(t * 6.5) * s * 0.14;
           ctx.translate(0, bob);
+
+          // Ground shadow ellipse (pure neutral light gray, binocular anchor)
+          ctx.save();
+          ctx.rotate(-tilt);
+          ctx.fillStyle = '#e2e8f0';
+          ctx.beginPath(); ctx.ellipse(0, s * 1.28, s * 0.72, s * 0.14, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
 
           // 1. Back aura: Flame cape (Red Flame Armor) vs Twin Wind Wings (Blue Wind Armor)
           ctx.save();
@@ -2329,21 +2470,20 @@
           if (isFlame) {
             ctx.beginPath();
             ctx.moveTo(-s * 0.65, -s * 0.2);
-            ctx.quadraticCurveTo(-s * 1.15, s * 0.45, -s * 0.85, s * 1.25);
+            ctx.quadraticCurveTo(-s * 1.18, s * 0.45, -s * 0.88, s * 1.25);
             ctx.lineTo(-s * 0.35, s * 0.98);
-            ctx.lineTo(0, s * 1.32);
+            ctx.lineTo(0, s * 1.34);
             ctx.lineTo(s * 0.35, s * 0.98);
-            ctx.lineTo(s * 0.85, s * 1.25);
-            ctx.quadraticCurveTo(s * 1.15, s * 0.45, s * 0.65, -s * 0.2);
+            ctx.lineTo(s * 0.88, s * 1.25);
+            ctx.quadraticCurveTo(s * 1.18, s * 0.45, s * 0.65, -s * 0.2);
             ctx.closePath(); ctx.fill();
           } else {
-            // Swept aerodynamic eagle wings
             for (const dir of [-1, 1]) {
               ctx.beginPath();
               ctx.moveTo(dir * s * 0.35, -s * 0.15);
-              ctx.quadraticCurveTo(dir * s * 1.45, -s * 0.72, dir * s * 1.65, -s * 0.12);
+              ctx.quadraticCurveTo(dir * s * 1.48, -s * 0.72, dir * s * 1.68, -s * 0.12);
               ctx.lineTo(dir * s * 1.25, s * 0.18);
-              ctx.lineTo(dir * s * 1.42, s * 0.42);
+              ctx.lineTo(dir * s * 1.44, s * 0.42);
               ctx.lineTo(dir * s * 0.45, s * 0.38);
               ctx.closePath(); ctx.fill();
             }
@@ -2356,7 +2496,6 @@
             ctx.beginPath();
             ctx.roundRect(dir * s * 0.24 - s * 0.16, s * 0.56, s * 0.32, s * 0.72, s * 0.1);
             ctx.fill();
-            // White knee armor chevron cutout
             ctx.strokeStyle = '#ffffff'; ctx.lineWidth = Math.max(2, s * 0.06);
             ctx.beginPath();
             ctx.moveTo(dir * s * 0.24 - s * 0.1, s * 0.88);
@@ -2374,7 +2513,6 @@
           ctx.lineTo(-s * 0.38, s * 0.62);
           ctx.closePath(); ctx.fill();
 
-          // White negative-space armor segmentation + Chest Core
           ctx.strokeStyle = '#ffffff'; ctx.lineWidth = Math.max(2, s * 0.065);
           ctx.beginPath();
           ctx.moveTo(-s * 0.44, s * 0.04); ctx.lineTo(0, s * 0.24); ctx.lineTo(s * 0.44, s * 0.04);
@@ -2382,7 +2520,6 @@
           ctx.stroke();
           ctx.fillStyle = '#ffffff';
           if (isFlame) {
-            // Hexagonal Flame Dragon Core
             ctx.beginPath();
             for (let i = 0; i < 6; i++) {
               const a = i * Math.PI / 3 - Math.PI / 6;
@@ -2393,7 +2530,6 @@
             ctx.fillStyle = col;
             ctx.beginPath(); ctx.arc(0, s * 0.12, s * 0.075, 0, Math.PI * 2); ctx.fill();
           } else {
-            // Diamond Wind Eagle Core
             ctx.beginPath();
             ctx.moveTo(0, -s * 0.08); ctx.lineTo(s * 0.18, s * 0.12);
             ctx.lineTo(0, s * 0.32); ctx.lineTo(-s * 0.18, s * 0.12);
@@ -2421,15 +2557,15 @@
             ctx.strokeStyle = '#ffffff'; ctx.lineWidth = Math.max(1.8, s * 0.05); ctx.stroke();
           }
 
-          // 5. Dynamic Arms & Big Energy Goalkeeper Gloves
+          // 5. Dynamic Arms & Big Energy Goalkeeper Gloves (stretch further in dive direction!)
           ctx.strokeStyle = col; ctx.lineWidth = Math.max(5, s * 0.22); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
           for (const dir of [-1, 1]) {
-            const ex = dir * s * 0.88, ey = s * 0.12 + (dir === -1 ? armWave : -armWave) * 0.4;
-            const hx = dir * s * 1.24, hy = -s * 0.34 + (dir === -1 ? armWave : -armWave);
+            const reach = (dir * dive > 0.15) ? 1.28 : 1.0;
+            const ex = dir * s * 0.88 * reach, ey = s * 0.12 + (dir === -1 ? armWave : -armWave) * 0.4;
+            const hx = dir * s * 1.24 * reach, hy = -s * 0.34 + (dir === -1 ? armWave : -armWave);
             ctx.beginPath(); ctx.moveTo(dir * s * 0.56, -s * 0.06); ctx.lineTo(ex, ey); ctx.lineTo(hx, hy); ctx.stroke();
-            // Energy glove palm
             ctx.fillStyle = col;
-            ctx.beginPath(); ctx.arc(hx, hy, s * 0.21, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(hx, hy, s * 0.22, 0, Math.PI * 2); ctx.fill();
             ctx.strokeStyle = '#ffffff'; ctx.lineWidth = Math.max(2, s * 0.06);
             ctx.beginPath(); ctx.arc(hx, hy, s * 0.11, 0, Math.PI * 2); ctx.stroke();
           }
@@ -2439,7 +2575,6 @@
           ctx.beginPath();
           ctx.arc(0, -s * 0.58, s * 0.40, 0, Math.PI * 2);
           ctx.fill();
-          // Helmet Crest: 3-Prong Flame Crown vs Twin Eagle Wings
           if (isFlame) {
             ctx.beginPath();
             ctx.moveTo(-s * 0.34, -s * 0.80);
@@ -2451,7 +2586,6 @@
             ctx.lineTo(s * 0.34, -s * 0.80);
             ctx.closePath(); ctx.fill();
           } else {
-            // Swept Eagle Crest
             ctx.beginPath();
             ctx.moveTo(0, -s * 0.92);
             ctx.lineTo(-s * 0.62, -s * 1.26);
@@ -2461,31 +2595,36 @@
             ctx.lineTo(s * 0.62, -s * 1.26);
             ctx.closePath(); ctx.fill();
           }
-          // Glowing White V-Visor Eyes (Negative Space)
           ctx.fillStyle = '#ffffff';
           ctx.beginPath();
-          ctx.moveTo(-s * 0.28, -s * 0.62);
-          ctx.lineTo(-s * 0.04, -s * 0.54);
-          ctx.lineTo(-s * 0.22, -s * 0.48);
+          ctx.moveTo(-s * 0.28, -s * 0.62); ctx.lineTo(-s * 0.04, -s * 0.54); ctx.lineTo(-s * 0.22, -s * 0.48);
           ctx.closePath(); ctx.fill();
           ctx.beginPath();
-          ctx.moveTo(s * 0.28, -s * 0.62);
-          ctx.lineTo(s * 0.04, -s * 0.54);
-          ctx.lineTo(s * 0.22, -s * 0.48);
+          ctx.moveTo(s * 0.28, -s * 0.62); ctx.lineTo(s * 0.04, -s * 0.54); ctx.lineTo(s * 0.22, -s * 0.48);
           ctx.closePath(); ctx.fill();
-          // Chin guard line
           ctx.strokeStyle = '#ffffff'; ctx.lineWidth = Math.max(1.8, s * 0.05);
           ctx.beginPath(); ctx.moveTo(-s * 0.16, -s * 0.34); ctx.lineTo(0, -s * 0.28); ctx.lineTo(s * 0.16, -s * 0.34); ctx.stroke();
 
           ctx.restore();
         },
-        drawSoccerBall(ctx, bx, by, br, col, spin) {
+        drawSoccerBall(ctx, bx, by, br, col, spin, isUlt) {
           ctx.save();
           ctx.translate(bx, by);
+          // Ultimate glowing pulsing energy aura (pure single-channel actCol!)
+          if (isUlt) {
+            ctx.save();
+            ctx.globalAlpha = 0.22 + Math.sin(spin * 2) * 0.08;
+            ctx.fillStyle = col;
+            ctx.beginPath(); ctx.arc(0, 0, br * 1.48, 0, Math.PI * 2); ctx.fill();
+            ctx.globalAlpha = 0.55;
+            ctx.strokeStyle = col; ctx.lineWidth = 3;
+            ctx.setLineDash([7, 5]);
+            ctx.beginPath(); ctx.arc(0, 0, br * 1.28, 0, Math.PI * 2); ctx.stroke();
+            ctx.restore();
+          }
           ctx.rotate(spin);
           ctx.fillStyle = col;
           ctx.beginPath(); ctx.arc(0, 0, br, 0, Math.PI * 2); ctx.fill();
-          // Crisp white negative-space soccer pentagon & panel seams
           ctx.strokeStyle = '#ffffff'; ctx.lineWidth = Math.max(2, br * 0.11);
           ctx.beginPath(); ctx.arc(0, 0, br * 0.94, 0, Math.PI * 2); ctx.stroke();
           ctx.fillStyle = '#ffffff';
@@ -2505,6 +2644,170 @@
           }
           ctx.restore();
         },
+        drawStadiumBackdrop(ctx, w, h, t) {
+          // Pure calibrated white dichoptic base + strictly neutral grayscale manga-tech stadium (zero color bleed!)
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, w, h);
+
+          // 1. Subtle stadium floodlight beams (neutral #f1f5f9)
+          ctx.save();
+          ctx.fillStyle = '#f1f5f9';
+          ctx.beginPath();
+          ctx.moveTo(w * 0.04, 0); ctx.lineTo(w * 0.12, 0);
+          ctx.lineTo(w * 0.44, h * 0.59); ctx.lineTo(w * 0.20, h * 0.59);
+          ctx.closePath(); ctx.fill();
+          ctx.beginPath();
+          ctx.moveTo(w * 0.96, 0); ctx.lineTo(w * 0.88, 0);
+          ctx.lineTo(w * 0.56, h * 0.59); ctx.lineTo(w * 0.80, h * 0.59);
+          ctx.closePath(); ctx.fill();
+
+          // Floodlight lamp heads
+          ctx.fillStyle = '#cbd5e1';
+          ctx.beginPath(); ctx.roundRect(w * 0.03, h * 0.02, w * 0.07, h * 0.032, 4); ctx.fill();
+          ctx.beginPath(); ctx.roundRect(w * 0.90, h * 0.02, w * 0.07, h * 0.032, 4); ctx.fill();
+          ctx.restore();
+
+          // 2. Curved Stadium Stands & Cheering Crowd Silhouettes behind touchline
+          const horizonY = h * 0.59;
+          ctx.save();
+          ctx.fillStyle = '#f8fafc';
+          ctx.fillRect(0, h * 0.42, w, horizonY - h * 0.42);
+          ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(0, h * 0.42); ctx.lineTo(w, h * 0.42);
+          ctx.moveTo(0, h * 0.49); ctx.lineTo(w, h * 0.49);
+          ctx.moveTo(0, h * 0.55); ctx.lineTo(w, h * 0.55);
+          ctx.stroke();
+
+          // Tiny neutral crowd heads along the stands (jump when cheering!)
+          const cheerBounce = this.crowdCheerT > 0 ? Math.abs(Math.sin(t * 18)) * 6 : 0;
+          ctx.fillStyle = '#e2e8f0';
+          const step = Math.max(16, w / 34);
+          for (let x = step * 0.5; x < w; x += step) {
+            if (x > w * 0.16 && x < w * 0.84) continue; // Keep behind-goal clean for crystal-clear dichoptic target!
+            const phase = (x * 0.13) % 3.14;
+            const hop = this.crowdCheerT > 0 ? Math.abs(Math.sin(t * 16 + phase)) * 7 : Math.sin(t * 2 + phase) * 1;
+            ctx.beginPath(); ctx.arc(x, h * 0.465 - hop, 4.2, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(x + step * 0.4, h * 0.525 - hop * 0.8, 4.5, 0, Math.PI * 2); ctx.fill();
+          }
+
+          // Stadium LED Advertising Board strip on left & right wings
+          ctx.fillStyle = '#f1f5f9';
+          ctx.fillRect(0, horizonY - 12, w * 0.165, 12);
+          ctx.fillRect(w * 0.835, horizonY - 12, w * 0.165, 12);
+          ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1.5;
+          ctx.strokeRect(0, horizonY - 12, w * 0.165, 12);
+          ctx.strokeRect(w * 0.835, horizonY - 12, w * 0.165, 12);
+          ctx.restore();
+
+          // 3. Perspective Pitch Stripes (ultra-light #f8fafc alternating with #ffffff)
+          ctx.save();
+          ctx.fillStyle = '#f8fafc';
+          const bands = [
+            [0.59, 0.65],
+            [0.72, 0.79],
+            [0.87, 0.96]
+          ];
+          for (const [y1, y2] of bands) {
+            ctx.fillRect(0, h * y1, w, h * (y2 - y1));
+          }
+          // Subtle perspective radial pitch mowing lines
+          ctx.strokeStyle = '#f1f5f9'; ctx.lineWidth = 2;
+          for (let i = -3; i <= 3; i++) {
+            ctx.beginPath();
+            ctx.moveTo(w * (0.5 + i * 0.10), horizonY);
+            ctx.lineTo(w * (0.5 + i * 0.24), h);
+            ctx.stroke();
+          }
+
+          // Crisp Penalty Box, 6-Yard Box, Penalty Arc & Penalty Spot (Binocular Anchor Lines)
+          ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 2.6;
+          ctx.beginPath(); ctx.moveTo(0, horizonY); ctx.lineTo(w, horizonY); ctx.stroke();
+          // Outer penalty box (trapezoid perspective!)
+          ctx.beginPath();
+          ctx.moveTo(w * 0.14, horizonY);
+          ctx.lineTo(w * 0.06, h * 0.85);
+          ctx.lineTo(w * 0.94, h * 0.85);
+          ctx.lineTo(w * 0.86, horizonY);
+          ctx.stroke();
+          // Inner 6-yard box
+          ctx.beginPath();
+          ctx.moveTo(w * 0.26, horizonY);
+          ctx.lineTo(w * 0.22, h * 0.71);
+          ctx.lineTo(w * 0.78, h * 0.71);
+          ctx.lineTo(w * 0.74, horizonY);
+          ctx.stroke();
+          // Penalty arc
+          ctx.beginPath();
+          ctx.arc(w * 0.5, h * 0.85, Math.min(w, h) * 0.11, 0, Math.PI);
+          ctx.stroke();
+          // Penalty spot
+          ctx.fillStyle = '#94a3b8';
+          ctx.beginPath(); ctx.ellipse(w * 0.5, h * 0.84, 7, 3.5, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        },
+        drawScoreboardHUD(ctx, w, h, isFlameKeeper, actCol) {
+          // Sleek neutral grayscale HUD bar at top (visible to both eyes)
+          const padX = Math.max(14, w * 0.04);
+          const pillW = Math.min(w - padX * 2, 560);
+          const pillX = (w - pillW) * 0.5;
+          const pillY = h * 0.022;
+          const pillH = Math.max(46, h * 0.095);
+
+          ctx.save();
+          ctx.fillStyle = '#f8fafc';
+          ctx.strokeStyle = '#cbd5e1';
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.roundRect(pillX, pillY, pillW, pillH, 14); ctx.fill(); ctx.stroke();
+
+          // Top main status line
+          const keeperLabel = isFlameKeeper ? '🔥 火焰铠甲守门' : '🦅 疾风铠甲守门';
+          const targetColorTxt = isFlameKeeper ? '蓝靶' : '红靶';
+          const topTxt = this.fbT > 0 ? this.feedback
+            : this.nudgeT > 0 ? `👆 ${this.nudgeTxt}`
+            : this.mode === 'shoot'
+              ? (this.ultReady ? `⚡ 必杀就绪！点中${targetColorTxt}轰出必杀球！` : `${keeperLabel} · 点中移动${targetColorTxt}射门`)
+              : `🧤 来球啦！快点球门里的落点圈扑救！`;
+
+          ctx.fillStyle = '#0f172a';
+          ctx.font = `800 ${Math.max(14, Math.round(Math.min(w, h) * 0.036))}px sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.fillText(topTxt, w * 0.5, pillY + pillH * 0.44);
+
+          // Bottom sub-row: Score dots (left) + Ultimate charge meter (right)
+          const subY = pillY + pillH * 0.78;
+          const dotR = Math.max(4.5, pillH * 0.09);
+          const leftStartX = pillX + 18;
+          ctx.font = `700 ${Math.max(11, Math.round(pillH * 0.22))}px sans-serif`;
+          ctx.textAlign = 'left';
+          ctx.fillStyle = '#475569';
+          ctx.fillText('进球', leftStartX, subY + 4);
+          for (let i = 0; i < this.goal; i++) {
+            const dx = leftStartX + 36 + i * (dotR * 2.9);
+            ctx.beginPath(); ctx.arc(dx, subY, dotR, 0, Math.PI * 2);
+            if (i < this.score) {
+              ctx.fillStyle = '#0f172a'; ctx.fill();
+            } else {
+              ctx.fillStyle = '#e2e8f0'; ctx.fill();
+              ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.5; ctx.stroke();
+            }
+          }
+
+          // Right side: Ultimate charge indicator
+          const ultBarW = Math.min(90, pillW * 0.22);
+          const ultBarX = pillX + pillW - ultBarW - 16;
+          const ultFill = this.ultReady ? 1 : Math.min(1, this.combo / 2);
+          ctx.textAlign = 'right';
+          ctx.fillStyle = this.ultReady ? '#0f172a' : '#64748b';
+          ctx.fillText(this.ultReady ? '⚡必杀MAX' : '必杀蓄力', ultBarX - 8, subY + 4);
+          ctx.fillStyle = '#e2e8f0';
+          ctx.beginPath(); ctx.roundRect(ultBarX, subY - 5, ultBarW, 10, 5); ctx.fill();
+          if (ultFill > 0) {
+            ctx.fillStyle = '#334155';
+            ctx.beginPath(); ctx.roundRect(ultBarX, subY - 5, ultBarW * ultFill, 10, 5); ctx.fill();
+          }
+          ctx.restore();
+        },
         render(ctx, w, h, t) {
           const cal = getAnaglyphCal();
           const colR = anaglyphRedColor(cal), colB = anaglyphBlueColor(cal);
@@ -2515,29 +2818,55 @@
           const goalCol = isFlameKeeper ? colR : colB;
           const actCol = isFlameKeeper ? colB : colR;
 
-          // Pure calibrated white dichoptic field + subtle neutral gray stadium lines (binocular anchor)
-          ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h);
-          ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 2.5;
-          ctx.beginPath(); ctx.moveTo(0, h * 0.59); ctx.lineTo(w, h * 0.59); ctx.stroke();
-          ctx.strokeRect(w * 0.13, h * 0.59, w * 0.74, h * 0.24);
-          ctx.beginPath(); ctx.arc(w * 0.5, h * 0.83, Math.min(w, h) * 0.10, Math.PI, 0); ctx.stroke();
-          // Penalty spot marker
-          ctx.fillStyle = '#cbd5e1';
-          ctx.beginPath(); ctx.arc(w * 0.5, h * 0.84, 5, 0, Math.PI * 2); ctx.fill();
+          ctx.save();
+          // Crisp micro screen-shake on big impacts
+          if (this.shakeT > 0) {
+            const mag = this.shakeT * 18;
+            ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
+          }
 
-          // 3D Perspective Stadium Goal & Net in Eye Layer A
+          // 1. Manga-Tech Neutral Grayscale Stadium Backdrop (Zero color bleed!)
+          this.drawStadiumBackdrop(ctx, w, h, t);
+
+          // 2. 3D Perspective Stadium Goal & Elastic Rippling Net in Eye Layer A (goalCol)
           const gx = w * 0.17, gy = h * 0.19, gw = w * 0.66, gh = h * 0.40;
           const insetX = gw * 0.055, insetY = gh * 0.10;
+          const rippleAmp = this.netRippleT > 0 ? Math.sin(this.netRippleT * 28) * this.netRippleT * 14 : 0;
+          const hitPx = this.netHitX * w, hitPy = this.netHitY * h;
+
           ctx.save();
-          // Back net mesh
-          ctx.strokeStyle = goalCol; ctx.globalAlpha = 0.42; ctx.lineWidth = 1.6;
-          for (let x = gx + insetX; x <= gx + gw - insetX; x += Math.max(22, gw / 14)) {
-            ctx.beginPath(); ctx.moveTo(x, gy + insetY); ctx.lineTo(x, gy + gh); ctx.stroke();
+          ctx.strokeStyle = goalCol; ctx.globalAlpha = 0.44; ctx.lineWidth = 1.7;
+          // Vertical net strands with elastic bulge near hit point
+          const vStep = Math.max(22, gw / 14);
+          for (let x = gx + insetX; x <= gx + gw - insetX; x += vStep) {
+            ctx.beginPath();
+            for (let s = 0; s <= 6; s++) {
+              const py = gy + insetY + (gh - insetY) * (s / 6);
+              let dx = 0;
+              if (rippleAmp !== 0) {
+                const d = Math.hypot(x - hitPx, py - hitPy);
+                dx = Math.exp(-d / (gw * 0.25)) * rippleAmp;
+              }
+              if (s === 0) ctx.moveTo(x + dx, py); else ctx.lineTo(x + dx, py);
+            }
+            ctx.stroke();
           }
-          for (let y = gy + insetY; y <= gy + gh; y += Math.max(20, gh / 7)) {
-            ctx.beginPath(); ctx.moveTo(gx + insetX, y); ctx.lineTo(gx + gw - insetX, y); ctx.stroke();
+          // Horizontal net strands with elastic bulge
+          const hStep = Math.max(20, gh / 7);
+          for (let y = gy + insetY; y <= gy + gh; y += hStep) {
+            ctx.beginPath();
+            for (let s = 0; s <= 10; s++) {
+              const px = gx + insetX + (gw - insetX * 2) * (s / 10);
+              let dy = 0;
+              if (rippleAmp !== 0) {
+                const d = Math.hypot(px - hitPx, y - hitPy);
+                dy = Math.exp(-d / (gw * 0.25)) * rippleAmp * 0.85;
+              }
+              if (s === 0) ctx.moveTo(px, y + dy); else ctx.lineTo(px, y + dy);
+            }
+            ctx.stroke();
           }
-          // Perspective top & side net lines
+          // Perspective side & top depth lines
           ctx.beginPath();
           ctx.moveTo(gx, gy); ctx.lineTo(gx + insetX, gy + insetY);
           ctx.moveTo(gx + gw, gy); ctx.lineTo(gx + gw - insetX, gy + insetY);
@@ -2545,36 +2874,43 @@
           ctx.moveTo(gx + gw, gy + gh); ctx.lineTo(gx + gw - insetX, gy + gh);
           ctx.strokeRect(gx + insetX, gy + insetY, gw - insetX * 2, gh - insetY);
           ctx.stroke();
-          // Bold front goal posts & crossbar
-          ctx.globalAlpha = 1; ctx.lineWidth = 8; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+
+          // Bold front goal posts & crossbar with subtle inner highlight
+          ctx.globalAlpha = 1; ctx.lineWidth = 9; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
           ctx.beginPath();
           ctx.moveTo(gx, gy + gh); ctx.lineTo(gx, gy); ctx.lineTo(gx + gw, gy); ctx.lineTo(gx + gw, gy + gh);
           ctx.stroke();
+          ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(gx, gy + gh - 3); ctx.lineTo(gx, gy); ctx.lineTo(gx + gw, gy); ctx.lineTo(gx + gw, gy + gh - 3);
+          ctx.stroke();
           ctx.restore();
 
-          // Heroic Red Flame Armor or Blue Wind Armor Goalkeeper in Eye Layer A!
-          const kx = this.kpX * w, ky = gy + gh * 0.55;
-          const kScale = Math.min(w, h) * 0.115;
+          // Subtle Top-Corner Bonus Indicators from Round 2+ (in goalCol so both eyes must coordinate!)
+          if ((host.level || 1) >= 2 && this.mode === 'shoot') {
+            ctx.save();
+            ctx.strokeStyle = goalCol; ctx.globalAlpha = 0.28 + Math.sin(t * 4) * 0.1; ctx.lineWidth = 2.5;
+            ctx.setLineDash([5, 4]);
+            const cr = Math.min(w, h) * 0.048;
+            ctx.beginPath(); ctx.arc(gx + insetX + cr * 1.15, gy + insetY + cr * 1.15, cr, 0, Math.PI * 2); ctx.stroke();
+            ctx.beginPath(); ctx.arc(gx + gw - insetX - cr * 1.15, gy + insetY + cr * 1.15, cr, 0, Math.PI * 2); ctx.stroke();
+            ctx.restore();
+          }
+
+          // 3. Heroic Red Flame Armor or Blue Wind Armor Goalkeeper in Eye Layer A (goalCol)
+          const kx = this.kpX * w, ky = gy + gh * 0.56;
+          const kScale = Math.min(w, h) * 0.118;
           this.drawArmorKeeper(ctx, kx, ky, kScale, goalCol, isFlameKeeper, t, this.kpDive);
 
-          // Neutral top clinical & gameplay banner (visible to both eyes)
-          ctx.fillStyle = '#1e293b'; ctx.font = `800 ${Math.round(Math.min(w, h) * 0.041)}px sans-serif`; ctx.textAlign = 'center';
-          const keeperLabel = isFlameKeeper ? '🔥 火焰铠甲守门' : '🦅 疾风铠甲守门';
-          const targetColorTxt = isFlameKeeper ? '蓝靶' : '红靶';
-          const topTxt = this.fbT > 0 ? this.feedback
-            : this.nudgeT > 0 ? `👆 ${this.nudgeTxt}`
-            : (this.mode === 'shoot' ? `${keeperLabel} · 点中移动${targetColorTxt}射门！` : `🧤 飞身扑救 · 点中虚线落点圈！`);
-          ctx.fillText(topTxt, w * 0.5, h * 0.088);
-          ctx.fillStyle = '#64748b'; ctx.font = `700 ${Math.max(12, Math.round(Math.min(w, h) * 0.025))}px sans-serif`;
-          ctx.fillText('佩戴左红右蓝眼镜 · 调高屏幕亮度 · 距离 40–60cm', w * 0.5, h * 0.138);
+          // 4. Scoreboard HUD (neutral grayscale)
+          this.drawScoreboardHUD(ctx, w, h, isFlameKeeper, actCol);
 
-          // Target Reticle (Shoot) or Save Zone (Save) in Eye Layer B
-          const szScale = getPrecisionTier() === 3 ? 0.82 : getPrecisionTier() === 2 ? 0.92 : 1.04;
+          // 5. Target Reticle (Shoot) or Live-Incoming Save Zone (Save) in Eye Layer B (actCol)
+          const szScale = getPrecisionTier() === 3 ? 0.84 : getPrecisionTier() === 2 ? 0.93 : 1.04;
           if (this.mode === 'shoot') {
             const ax = this.aimX * w, ay = this.aimY * h, ar = Math.min(w, h) * 0.068 * szScale;
             ctx.save();
             ctx.translate(ax, ay);
-            // Attention ripple if user accidentally tapped the bottom soccer ball
             if (this.nudgeT > 0) {
               ctx.save();
               ctx.globalAlpha = Math.min(0.85, this.nudgeT);
@@ -2583,9 +2919,9 @@
               ctx.restore();
             }
             // Rotating Armor Lock-On Ring
-            ctx.strokeStyle = actCol; ctx.lineWidth = 6;
+            ctx.strokeStyle = actCol; ctx.lineWidth = this.ultReady ? 7.5 : 6;
             ctx.save();
-            ctx.rotate(t * 2.4);
+            ctx.rotate(t * (this.ultReady ? 4.2 : 2.4));
             for (let i = 0; i < 4; i++) {
               ctx.beginPath();
               ctx.arc(0, 0, ar, i * Math.PI / 2 + 0.22, (i + 1) * Math.PI / 2 - 0.22);
@@ -2604,52 +2940,129 @@
             ctx.beginPath(); ctx.arc(0, 0, ar * 0.18, 0, Math.PI * 2); ctx.fill();
             ctx.restore();
           } else {
-            const sx = this.saveX * w, sy = this.saveY * h, sr = Math.min(w, h) * (this.slowHint ? 0.115 : 0.090) * szScale;
+            // Dynamic Save Zone with shrinking countdown ring!
+            const sx = this.saveX * w, sy = this.saveY * h;
+            const sr = Math.min(w, h) * (this.slowHint ? 0.115 : 0.092) * szScale;
+            const ratio = Math.max(0, Math.min(1, this.saveTimer / Math.max(0.1, this.saveDur)));
             ctx.save();
             ctx.translate(sx, sy);
+            // Outer closing timing ring
+            if (!this.kickAnim && this.fbT <= 0) {
+              ctx.save();
+              ctx.globalAlpha = 0.42;
+              ctx.strokeStyle = actCol; ctx.lineWidth = 3.5;
+              ctx.beginPath(); ctx.arc(0, 0, sr * (1 + ratio * 0.85), 0, Math.PI * 2); ctx.stroke();
+              ctx.restore();
+            }
             ctx.strokeStyle = actCol; ctx.lineWidth = 6.5;
             ctx.setLineDash([12, 8]);
             ctx.beginPath(); ctx.arc(0, 0, sr, 0, Math.PI * 2); ctx.stroke();
             ctx.setLineDash([]);
             ctx.globalAlpha = 0.2; ctx.fillStyle = actCol;
             ctx.beginPath(); ctx.arc(0, 0, sr * 0.72, 0, Math.PI * 2); ctx.fill();
+            // Glove icon / bullseye inside save ring
             ctx.globalAlpha = 1; ctx.fillStyle = actCol;
-            ctx.beginPath(); ctx.arc(0, 0, sr * 0.16, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(0, 0, sr * 0.18, 0, Math.PI * 2); ctx.fill();
             ctx.restore();
           }
 
-          // Energy Soccer Ball (with flight trail when kicked!)
+          // 6. Energy Soccer Ball (Shoot, Live-Incoming Save, Kick Flight, or Rebound Deflection!)
           let bx = w * 0.5, by = h * 0.84, br = Math.min(w, h) * 0.056, spin = t * 1.4;
+          let drawBall = true;
+          let ballUlt = (this.mode === 'shoot' && this.ultReady);
+
           if (this.kickAnim) {
             const p = this.kickAnim.p;
             bx = (this.kickAnim.sx + (this.kickAnim.tx - this.kickAnim.sx) * p) * w;
-            by = (this.kickAnim.sy + (this.kickAnim.ty - this.kickAnim.sy) * p - Math.sin(p * Math.PI) * 0.12) * h;
+            by = (this.kickAnim.sy + (this.kickAnim.ty - this.kickAnim.sy) * p - Math.sin(p * Math.PI) * 0.13) * h;
             br *= (1 - p * 0.36);
-            spin = t * 16;
-            // Energy trail dots in actCol
-            for (let k = 1; k <= 4; k++) {
-              const tp = Math.max(0, p - k * 0.06);
+            spin = t * 18;
+            ballUlt = !!this.kickAnim.isUlt;
+            const trailN = ballUlt ? 7 : 4;
+            for (let k = 1; k <= trailN; k++) {
+              const tp = Math.max(0, p - k * 0.05);
               const tx = (this.kickAnim.sx + (this.kickAnim.tx - this.kickAnim.sx) * tp) * w;
-              const ty = (this.kickAnim.sy + (this.kickAnim.ty - this.kickAnim.sy) * tp - Math.sin(tp * Math.PI) * 0.12) * h;
-              ctx.save(); ctx.globalAlpha = (5 - k) * 0.12; ctx.fillStyle = actCol;
-              ctx.beginPath(); ctx.arc(tx, ty, br * (1 - k * 0.15), 0, Math.PI * 2); ctx.fill();
+              const ty = (this.kickAnim.sy + (this.kickAnim.ty - this.kickAnim.sy) * tp - Math.sin(tp * Math.PI) * 0.13) * h;
+              ctx.save(); ctx.globalAlpha = ((trailN + 1 - k) / (trailN + 1)) * (ballUlt ? 0.45 : 0.32);
+              ctx.fillStyle = actCol;
+              ctx.beginPath(); ctx.arc(tx, ty, br * (1 - k * 0.1), 0, Math.PI * 2); ctx.fill();
               ctx.restore();
             }
+          } else if (this.reboundAnim) {
+            bx = this.reboundAnim.x * w;
+            by = this.reboundAnim.y * h;
+            br *= 0.68;
+            spin = t * 22;
+            ballUlt = false;
+          } else if (this.mode === 'save' && this.fbT <= 0) {
+            // Live incoming ball flying toward the save ring!
+            const prog = Math.max(0, Math.min(1, 1 - this.saveTimer / Math.max(0.1, this.saveDur)));
+            const easeIn = prog * prog * 0.55 + prog * 0.45;
+            bx = (0.5 + (this.saveX - 0.5) * easeIn) * w;
+            by = (0.86 + (this.saveY - 0.86) * easeIn - Math.sin(easeIn * Math.PI) * 0.08) * h;
+            br *= (1.05 - easeIn * 0.38);
+            spin = t * 12;
+            ballUlt = false;
+          } else if (this.fbT > 0) {
+            drawBall = false;
           }
-          this.drawSoccerBall(ctx, bx, by, br, actCol, spin);
 
-          // Particles & Floating Texts
+          if (drawBall) {
+            // Subtle ball shadow on pitch when grounded
+            if (!this.kickAnim && !this.reboundAnim && this.mode === 'shoot') {
+              ctx.fillStyle = '#cbd5e1';
+              ctx.beginPath(); ctx.ellipse(bx, by + br * 0.92, br * 0.85, br * 0.24, 0, 0, Math.PI * 2); ctx.fill();
+            }
+            this.drawSoccerBall(ctx, bx, by, br, actCol, spin, ballUlt);
+          }
+
+          // 7. Shockwaves, Particles & Manga Speed Lines (strictly actCol / neutral grayscale!)
+          this.shockwaves.forEach(sw => {
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, (1 - sw.p) * 0.65);
+            ctx.strokeStyle = actCol; ctx.lineWidth = 5 * (1 - sw.p * 0.6);
+            ctx.beginPath(); ctx.arc(sw.x * w, sw.y * h, sw.p * Math.min(w, h) * sw.maxR, 0, Math.PI * 2); ctx.stroke();
+            ctx.restore();
+          });
+
+          if (this.speedLineT > 0) {
+            ctx.save();
+            ctx.globalAlpha = Math.min(0.35, this.speedLineT * 0.55);
+            ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2.5;
+            const cx = w * 0.5, cy = h * 0.42;
+            for (let i = 0; i < 20; i++) {
+              const a = (i / 20) * Math.PI * 2 + t * 0.8;
+              const r1 = Math.max(w, h) * 0.36;
+              const r2 = Math.max(w, h) * 0.68;
+              ctx.beginPath();
+              ctx.moveTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1);
+              ctx.lineTo(cx + Math.cos(a) * r2, cy + Math.sin(a) * r2);
+              ctx.stroke();
+            }
+            ctx.restore();
+          }
+
           this.particles.forEach(p => {
-            ctx.save(); ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
-            ctx.fillStyle = actCol; ctx.beginPath(); ctx.arc(p.x * w, p.y * h, p.r, 0, Math.PI * 2); ctx.fill();
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+            ctx.fillStyle = actCol;
+            ctx.beginPath(); ctx.arc(p.x * w, p.y * h, p.r, 0, Math.PI * 2); ctx.fill();
             ctx.restore();
           });
+
           this.floats.forEach(f => {
-            ctx.save(); ctx.globalAlpha = Math.max(0, f.life / f.maxLife);
-            ctx.font = `900 ${Math.max(16, Math.round(Math.min(w, h) * 0.044))}px sans-serif`;
-            ctx.textAlign = 'center'; ctx.fillStyle = '#0f172a'; ctx.fillText(f.txt, f.x * w, f.y * h);
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, f.life / f.maxLife);
+            ctx.font = `900 ${Math.max(17, Math.round(Math.min(w, h) * 0.044))}px sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.lineWidth = 4; ctx.strokeStyle = '#ffffff';
+            ctx.strokeText(f.txt, f.x * w, f.y * h);
+            ctx.fillStyle = '#0f172a';
+            ctx.fillText(f.txt, f.x * w, f.y * h);
             ctx.restore();
           });
+
+          ctx.restore();
         }
       };
 
