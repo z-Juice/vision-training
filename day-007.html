@@ -558,14 +558,58 @@
 
     /* ================= AUDIO SYNTHESIS ================= */
     const SoundFX = {
-      ctx: null, enabled: true,
+      ctx: null, enabled: true, unlocked: false, _unlockAudio: null,
+      unlock() {
+        // 1. Force iOS 17+ WebKit into 'playback' audio session (plays even with mute switch ON, like video apps)
+        try {
+          if (navigator.audioSession && navigator.audioSession.type !== 'playback') {
+            navigator.audioSession.type = 'playback';
+          }
+        } catch (_) {}
+        // 2. Play tiny unmuted silent WAV <audio> on user gesture (forces iOS 14-18 Safari & PWA into Playback category)
+        try {
+          if (!this._unlockAudio) {
+            const a = document.createElement('audio');
+            a.setAttribute('playsinline', '');
+            a.setAttribute('webkit-playsinline', '');
+            a.muted = false;
+            a.volume = 0.01;
+            a.src = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+            this._unlockAudio = a;
+          }
+          const p = this._unlockAudio.play();
+          if (p && p.catch) p.catch(() => {});
+        } catch (_) {}
+        // 3. Create/resume Web AudioContext + 1-sample silent buffer wake-up
+        const ctx = this.ensure();
+        if (ctx) {
+          try {
+            const buf = ctx.createBuffer(1, 1, 22050);
+            const src = ctx.createBufferSource();
+            src.buffer = buf;
+            src.connect(ctx.destination);
+            src.start(0);
+          } catch (_) {}
+        }
+        // 4. Synchronously unlock iOS speechSynthesis inside user gesture
+        try {
+          if (!this.unlocked && window.speechSynthesis) {
+            const u = new SpeechSynthesisUtterance(' ');
+            u.lang = 'zh-CN'; u.volume = 0; u.rate = 2;
+            window.speechSynthesis.speak(u);
+          }
+        } catch (_) {}
+        this.unlocked = true;
+      },
       ensure() {
         if (!this.enabled) return null;
         if (!this.ctx) {
           const AC = window.AudioContext || window.webkitAudioContext;
           if (AC) this.ctx = new AC();
         }
-        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+        if (this.ctx && (this.ctx.state === 'suspended' || this.ctx.state === 'interrupted')) {
+          this.ctx.resume().catch(() => {});
+        }
         return this.ctx;
       },
       tone(freq, dur, type = 'sine', vol = 0.13, delay = 0) {
@@ -587,6 +631,8 @@
     };
 
     /* ================= STORAGE ================= */
+    window.addEventListener('touchstart', () => SoundFX.unlock(), { once: true, passive: true });
+      window.addEventListener('pointerdown', () => SoundFX.unlock(), { once: true, passive: true });
     const STORE_KEY = 'vision_training_progress_v1';
     function loadProgress() {
       try { return JSON.parse(localStorage.getItem(STORE_KEY) || '{}'); } catch (e) { return {}; }
@@ -761,16 +807,19 @@
       async acquire() {
         this.active = true;
         // Layer 1: Native W3C Screen Wake Lock API (Android Chrome, iOS Safari 16.4+, PWA)
+        let hasNativeLock = false;
         try {
           if ('wakeLock' in navigator && navigator.wakeLock && navigator.wakeLock.request) {
             if (this.sentinel) { try { await this.sentinel.release(); } catch (_) {} }
             this.sentinel = await navigator.wakeLock.request('screen');
+            hasNativeLock = !!this.sentinel;
             this.sentinel.addEventListener('release', () => {
               this.sentinel = null;
             });
           }
         } catch (_) {}
-        // Layer 2: Silent inline looping video fallback (older iOS / standalone PWA / strict OEM ROMs)
+        if (hasNativeLock) return;
+        // Layer 2: Silent inline looping video fallback (ONLY when native wakeLock unavailable, avoiding iOS audio session hijack)
         try {
           if (!this.video) {
             const v = document.createElement('video');
@@ -1125,20 +1174,31 @@
         if (!this.enabled || !SoundFX.enabled) return;
         try {
           if (!window.speechSynthesis) return;
-          window.speechSynthesis.cancel();
-          const u = new SpeechSynthesisUtterance(text);
-          u.lang = 'zh-CN';
-          if (this.preferredVoice) u.voice = this.preferredVoice;
-          const profiles = {
-            n: { rate: 0.97, pitch: 1.10 },
-            c: { rate: 1.02, pitch: 1.24 },
-            h: { rate: 0.97, pitch: 0.95 },
-            b: { rate: 0.91, pitch: 0.84 }
+          if (this._speakTimer) { clearTimeout(this._speakTimer); this._speakTimer = null; }
+          const doSpeak = () => {
+            try {
+              const u = new SpeechSynthesisUtterance(text);
+              u.lang = 'zh-CN';
+              if (this.preferredVoice) u.voice = this.preferredVoice;
+              const profiles = {
+                n: { rate: 0.97, pitch: 1.10 },
+                c: { rate: 1.02, pitch: 1.24 },
+                h: { rate: 0.97, pitch: 0.95 },
+                b: { rate: 0.92, pitch: 0.84 }
+              };
+              const p = profiles[role] || profiles.n;
+              u.rate = p.rate; u.pitch = p.pitch; u.volume = 0.96;
+              this._currentUtt = u;
+              this.lastSpeakAt = Date.now();
+              window.speechSynthesis.speak(u);
+            } catch (_) {}
           };
-          const p = profiles[role] || profiles.n;
-          u.rate = p.rate; u.pitch = p.pitch; u.volume = 0.94;
-          this.lastSpeakAt = Date.now();
-          window.speechSynthesis.speak(u);
+          if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+            window.speechSynthesis.cancel();
+            this._speakTimer = setTimeout(doSpeak, 60);
+          } else {
+            doSpeak();
+          }
         } catch (_) {}
       },
       tick(t, themeId) {
@@ -2759,7 +2819,7 @@
       },
 
       startTabletPlay() {
-        SoundFX.ensure();
+        SoundFX.unlock();
         if (this.demoRaf) cancelAnimationFrame(this.demoRaf);
         document.getElementById('tablet-demo-modal').classList.remove('open');
         document.getElementById('tablet-pause-modal').classList.remove('open');
@@ -2882,7 +2942,7 @@
         document.getElementById('vr-intro-modal').classList.add('open');
       },
       startVRPlay() {
-        SoundFX.ensure(); enterFullscreenSafe(); ScreenKeepAwake.acquire();
+        SoundFX.unlock(); enterFullscreenSafe(); ScreenKeepAwake.acquire();
         document.getElementById('vr-intro-modal').classList.remove('open');
         document.getElementById('vr-finish-modal').classList.remove('open');
         this.vRun = true; this.vPause = false; this.vLast = performance.now(); this.resizeVR();
