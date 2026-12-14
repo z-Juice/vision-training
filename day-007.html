@@ -591,12 +591,10 @@
             src.start(0);
           } catch (_) {}
         }
-        // 4. Synchronously unlock iOS speechSynthesis inside user gesture
+        // 4. Wake iOS speechSynthesis queue without cancelling/blocking upcoming Beat 0
         try {
-          if (!this.unlocked && window.speechSynthesis) {
-            const u = new SpeechSynthesisUtterance(' ');
-            u.lang = 'zh-CN'; u.volume = 0; u.rate = 2;
-            window.speechSynthesis.speak(u);
+          if (window.speechSynthesis && window.speechSynthesis.paused) {
+            window.speechSynthesis.resume();
           }
         } catch (_) {}
         this.unlocked = true;
@@ -1091,14 +1089,25 @@
       lastSpeakAt: 0,
       preferredVoice: null,
       voicesReady: false,
+      isIOS() {
+        const ua = navigator.userAgent || '';
+        return /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      },
       initVoices() {
         try {
           if (!window.speechSynthesis) return;
+          // On iOS Safari/PWA, explicitly setting u.voice (esp. Siri/Enhanced voices) often causes silent TTS failure.
+          // Leaving u.voice unset and using u.lang='zh-CN' guarantees reliable system Chinese speech on all iOS versions.
+          if (this.isIOS()) {
+            this.preferredVoice = null;
+            this.voicesReady = true;
+            return;
+          }
           const pick = () => {
             const voices = window.speechSynthesis.getVoices() || [];
             const zh = voices.filter(v => /zh|cmn|chinese/i.test(v.lang || '') || /Tingting|Meijia|Xiaoxiao|Yu-shu|Sinji|Chinese|中文/i.test(v.name || ''));
             if (!zh.length) return;
-            const preferred = zh.find(v => /Tingting|Xiaoxiao|Xiaoyi|Yunjian|Meijia|Enhanced|Premium|Siri/i.test(v.name || ''))
+            const preferred = zh.find(v => v.localService && /Tingting|Xiaoxiao|Xiaoyi|Yunjian|Meijia/i.test(v.name || ''))
               || zh.find(v => /zh[-_]CN/i.test(v.lang || ''))
               || zh[0];
             this.preferredVoice = preferred || null;
@@ -1138,12 +1147,18 @@
           }
           this.step++;
         }, intervalMs);
+        // Synchronously speak Beat 0 inside the user click gesture (critical for iOS Safari & PWA TTS unlock!)
+        if (typeof VR_STORY_BEATS !== 'undefined' && VR_STORY_BEATS.length > 0) {
+          this.lastBeatIdx = 0;
+          const b0 = VR_STORY_BEATS[0];
+          this.speak(b0.t, b0.r || 'n');
+        }
       },
       stop() {
         if (this.bgmTimer) { clearInterval(this.bgmTimer); this.bgmTimer = null; }
         this.lastBeatIdx = -1;
         this.lastSpeakAt = 0;
-        try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (_) {}
+        try { if (window.speechSynthesis && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) window.speechSynthesis.cancel(); } catch (_) {}
       },
       playWaveNote(freq, dur, vol, type = 'sine') {
         try {
@@ -1177,9 +1192,10 @@
           if (this._speakTimer) { clearTimeout(this._speakTimer); this._speakTimer = null; }
           const doSpeak = () => {
             try {
+              if (window.speechSynthesis.paused) window.speechSynthesis.resume();
               const u = new SpeechSynthesisUtterance(text);
               u.lang = 'zh-CN';
-              if (this.preferredVoice) u.voice = this.preferredVoice;
+              if (this.preferredVoice && !this.isIOS()) u.voice = this.preferredVoice;
               const profiles = {
                 n: { rate: 0.97, pitch: 1.10 },
                 c: { rate: 1.02, pitch: 1.24 },
