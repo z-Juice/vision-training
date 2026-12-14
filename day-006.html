@@ -3143,5 +3143,42 @@
     })();
   </script>
 
+
+  <script>
+    /* VT_RB_GLASSES_VOICE_V1 */
+    (function () {
+      let tipAudio = null;
+      function playTip() {
+        try {
+          if (navigator.audioSession && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback';
+        } catch (_) {}
+        try {
+          if (!tipAudio) {
+            tipAudio = document.createElement('audio');
+            tipAudio.setAttribute('playsinline', '');
+            tipAudio.setAttribute('webkit-playsinline', '');
+            tipAudio.preload = 'auto';
+            tipAudio.src = './audio/rb_glasses_tip.mp3';
+          }
+          tipAudio.pause();
+          tipAudio.currentTime = 0;
+          tipAudio.volume = 1.0;
+          const p = tipAudio.play();
+          if (p && p.catch) p.catch(() => {});
+        } catch (_) {}
+      }
+      function stopTip() {
+        try { if (tipAudio) { tipAudio.pause(); tipAudio.currentTime = 0; } } catch (_) {}
+      }
+      document.getElementById('enter-tablet-btn')?.addEventListener('click', playTip);
+      document.getElementById('demo-start-btn')?.addEventListener('click', stopTip);
+      document.getElementById('demo-back-btn')?.addEventListener('click', stopTip);
+      document.querySelectorAll('.rb-glasses-alert').forEach(el => {
+        el.style.cursor = 'pointer';
+        el.addEventListener('click', playTip);
+      });
+    })();
+  </script>
+
 </body>
 </html>
