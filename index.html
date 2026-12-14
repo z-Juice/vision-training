@@ -198,6 +198,17 @@
     }
     .ptr-indicator.visible { opacity: 1; }
     .ptr-indicator.ready { background: #0ea5a0; }
+
+    .rb-glasses-alert {
+      display: flex; align-items: center; gap: 12px;
+      background: linear-gradient(135deg, #fef2f2 0%, #fff7ed 48%, #eff6ff 100%);
+      border: 2px solid #f87171; border-right-color: #38bdf8; border-bottom-color: #38bdf8;
+      border-radius: 16px; padding: 12px 14px;
+      box-shadow: 0 6px 18px rgba(239, 68, 68, 0.12);
+    }
+    .rb-glasses-text { display: flex; flex-direction: column; gap: 2px; text-align: left; }
+    .rb-glasses-title { font-size: 15px; font-weight: 900; color: #b91c1c; }
+    .rb-glasses-sub { font-size: 12.5px; font-weight: 700; color: #1e3a8a; }
   </style>
 </head>
 <body>
@@ -239,6 +250,13 @@
                 </div>
               </div>
               <span id="today-vr-tag" class="step-tag">待完成</span>
+            </div>
+          </div>
+          <div id="today-rb-alert" class="rb-glasses-alert" style="display:none">
+            <svg width="56" height="24" viewBox="0 0 112 48" aria-hidden="true" style="flex-shrink:0"><rect x="4" y="6" width="44" height="34" rx="10" fill="#ef4444" stroke="#1e293b" stroke-width="5"/><rect x="64" y="6" width="44" height="34" rx="10" fill="#0ea5e9" stroke="#1e293b" stroke-width="5"/><path d="M48 20 Q56 13 64 20" fill="none" stroke="#1e293b" stroke-width="5" stroke-linecap="round"/></svg>
+            <div class="rb-glasses-text">
+              <div class="rb-glasses-title">今天平板环节请戴红蓝眼镜！</div>
+              <div class="rb-glasses-sub">🔴 左眼红片 · 🔵 右眼蓝片 · 屏幕亮度调高</div>
             </div>
           </div>
           <a id="today-start-btn" class="start-btn" href="./day-001.html">🚀 开始今日训练</a>
@@ -412,7 +430,10 @@
         pPill.className = 'progress-pill' + (cnt === 2 ? ' done' : '');
         pPill.textContent = cnt === 2 ? '今日已完成 🎉' : cnt === 1 ? '已完成 1/2' : '今日待开始';
         document.getElementById('today-title').textContent = `${d.tabletShort} + ${d.vrShort}`;
-        document.getElementById('today-tablet-name').textContent = d.tabletTitle;
+        const needRB = (d.tabletTags || []).some(t => t.includes('红蓝')) || ['penalty', 'cards'].includes(d.tabletType);
+        const rbAlert = document.getElementById('today-rb-alert');
+        if (rbAlert) rbAlert.style.display = needRB ? 'flex' : 'none';
+        document.getElementById('today-tablet-name').textContent = d.tabletTitle + (needRB ? '（需戴红蓝眼镜）' : '');
         document.getElementById('today-vr-name').textContent = d.vrTitle;
 
         const tTag = document.getElementById('today-tablet-tag');

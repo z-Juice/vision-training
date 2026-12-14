@@ -1,4 +1,4 @@
-// vision-training-v4.7
+// vision-training-v4.7.1
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', (e) => {
