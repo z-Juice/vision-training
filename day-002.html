@@ -1090,6 +1090,45 @@
       lastSpeakAt: 0,
       preferredVoice: null,
       voicesReady: false,
+      studioTracks: [
+        './audio/day002_ch1.mp3',
+        './audio/day002_ch2.mp3',
+        './audio/day002_ch3.mp3',
+        './audio/day002_ch4.mp3',
+        './audio/day002_ch5.mp3'
+      ],
+      storyAudio: null,
+      useFallbackTTS: false,
+      ensureStoryAudio() {
+        if (!this.storyAudio) {
+          const a = document.createElement('audio');
+          a.setAttribute('playsinline', '');
+          a.setAttribute('webkit-playsinline', '');
+          a.preload = 'auto';
+          a.volume = 1.0;
+          a.addEventListener('error', () => { this.useFallbackTTS = true; });
+          this.storyAudio = a;
+        }
+        return this.storyAudio;
+      },
+      playStudioChapter(chIdx) {
+        if (!this.enabled || !SoundFX.enabled || this.useFallbackTTS) return false;
+        const src = this.studioTracks[chIdx];
+        if (!src) return false;
+        try {
+          const a = this.ensureStoryAudio();
+          a.pause();
+          a.src = src;
+          a.currentTime = 0;
+          a.volume = 1.0;
+          const p = a.play();
+          if (p && p.catch) p.catch(() => { this.useFallbackTTS = true; });
+          return true;
+        } catch (_) {
+          this.useFallbackTTS = true;
+          return false;
+        }
+      },
       isIOS() {
         const ua = navigator.userAgent || '';
         return /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -1134,8 +1173,9 @@
         this.bgmTimer = setInterval(() => {
           if (!this.enabled || !SoundFX.enabled) return;
           const f = meta.notes[this.step % meta.notes.length];
-          const isSpeaking = !!(window.speechSynthesis && window.speechSynthesis.speaking);
-          const duck = isSpeaking ? 0.38 : 1.0;
+          const mp3Playing = !!(this.storyAudio && !this.storyAudio.paused && !this.storyAudio.ended);
+          const isSpeaking = mp3Playing || !!(window.speechSynthesis && window.speechSynthesis.speaking);
+          const duck = mp3Playing ? 0.22 : (isSpeaking ? 0.38 : 1.0);
           if (isStory) {
             this.playWaveNote(f, 0.26, 0.052 * duck, 'triangle');
             if (this.step % 2 === 0 && meta.bass) {
@@ -1147,17 +1187,22 @@
           }
           this.step++;
         }, intervalMs);
-        // Synchronously speak Beat 0 inside the user click gesture (critical for iOS Safari & PWA TTS unlock!)
-        if (typeof VR_STORY_BEATS !== 'undefined' && VR_STORY_BEATS.length > 0) {
-          this.lastBeatIdx = 0;
-          const b0 = VR_STORY_BEATS[0];
-          this.speak(b0.t, b0.r || 'n');
+        this.useFallbackTTS = false;
+        this.lastChapter = 0;
+        // Synchronously start Chapter 1 studio MP3 inside the user click gesture (works 100% on iOS Safari & PWA!)
+        if (!this.playStudioChapter(0)) {
+          if (typeof VR_STORY_BEATS !== 'undefined' && VR_STORY_BEATS.length > 0) {
+            this.lastBeatIdx = 0;
+            const b0 = VR_STORY_BEATS[0];
+            this.speak(b0.t, b0.r || 'n');
+          }
         }
       },
       stop() {
         if (this.bgmTimer) { clearInterval(this.bgmTimer); this.bgmTimer = null; }
         this.lastBeatIdx = -1;
         this.lastSpeakAt = 0;
+        try { if (this.storyAudio) { this.storyAudio.pause(); this.storyAudio.currentTime = 0; } } catch (_) {}
         try { if (window.speechSynthesis && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) window.speechSynthesis.cancel(); } catch (_) {}
       },
       playWaveNote(freq, dur, vol, type = 'sine') {
@@ -1229,6 +1274,9 @@
         if (ch !== this.lastChapter) {
           this.lastChapter = ch;
           if (ch > 0) this.chimeStar();
+          if (!this.useFallbackTTS) {
+            this.playStudioChapter(ch);
+          }
           if (!meta.seaHeroStory) {
             if (ch === 0) {
               this.speak(`欢迎来到${meta.name}！仔细看前面，途中会出现${meta.egg}哦！`);
@@ -1237,7 +1285,7 @@
             }
           }
         }
-        if (meta.seaHeroStory) {
+        if (meta.seaHeroStory && this.useFallbackTTS) {
           const nextIdx = this.lastBeatIdx + 1;
           if (nextIdx < VR_STORY_BEATS.length) {
             const beat = VR_STORY_BEATS[nextIdx];
