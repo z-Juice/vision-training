@@ -1068,15 +1068,10 @@
       lastSpeakAt: 0,
       preferredVoice: null,
       voicesReady: false,
-      studioTracks: [
-        './audio/day003_ch1.mp3',
-        './audio/day003_ch2.mp3',
-        './audio/day003_ch3.mp3',
-        './audio/day003_ch4.mp3',
-        './audio/day003_ch5.mp3'
-      ],
+      studioFullTrack: './audio/day003_full.mp3',
       storyAudio: null,
       useFallbackTTS: false,
+      lastWatchdogMs: 0,
       ensureStoryAudio() {
         if (!this.storyAudio) {
           const a = document.createElement('audio');
@@ -1084,26 +1079,33 @@
           a.setAttribute('webkit-playsinline', '');
           a.preload = 'auto';
           a.volume = 1.0;
-          a.addEventListener('error', () => { this.useFallbackTTS = true; });
+          a.src = this.studioFullTrack;
+          a.addEventListener('error', () => {
+            if (a.error && a.error.code === 4) this.useFallbackTTS = true;
+          });
+          try { a.load(); } catch (_) {}
           this.storyAudio = a;
         }
         return this.storyAudio;
       },
-      playStudioChapter(chIdx) {
+      playStudioFull() {
         if (!this.enabled || !SoundFX.enabled || this.useFallbackTTS) return false;
-        const src = this.studioTracks[chIdx];
-        if (!src) return false;
+        try {
+          if (navigator.audioSession && navigator.audioSession.type !== 'playback') {
+            navigator.audioSession.type = 'playback';
+          }
+        } catch (_) {}
         try {
           const a = this.ensureStoryAudio();
-          a.pause();
-          a.src = src;
-          a.currentTime = 0;
+          if (!a.src || !a.src.includes('day003_full.mp3')) a.src = this.studioFullTrack;
+          try { a.pause(); } catch (_) {}
+          try { if (a.readyState > 0) a.currentTime = 0; } catch (_) {}
+          a.muted = false;
           a.volume = 1.0;
           const p = a.play();
-          if (p && p.catch) p.catch(() => { this.useFallbackTTS = true; });
+          if (p && p.catch) p.catch(() => {});
           return true;
         } catch (_) {
-          this.useFallbackTTS = true;
           return false;
         }
       },
@@ -1167,7 +1169,7 @@
         }, intervalMs);
         this.useFallbackTTS = false;
         this.lastChapter = 0;
-        if (!this.playStudioChapter(0)) {
+        if (!this.playStudioFull()) {
           if (typeof VR_STORY_BEATS !== 'undefined' && VR_STORY_BEATS.length > 0) {
             this.lastBeatIdx = 0;
             const b0 = VR_STORY_BEATS[0];
@@ -1179,7 +1181,7 @@
         if (this.bgmTimer) { clearInterval(this.bgmTimer); this.bgmTimer = null; }
         this.lastBeatIdx = -1;
         this.lastSpeakAt = 0;
-        try { if (this.storyAudio) { this.storyAudio.pause(); this.storyAudio.currentTime = 0; } } catch (_) {}
+        try { if (this.storyAudio) { this.storyAudio.pause(); if (this.storyAudio.readyState > 0) this.storyAudio.currentTime = 0; } } catch (_) {}
         try { if (window.speechSynthesis && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) window.speechSynthesis.cancel(); } catch (_) {}
       },
       playWaveNote(freq, dur, vol, type = 'sine') {
@@ -1251,15 +1253,20 @@
         if (ch !== this.lastChapter) {
           this.lastChapter = ch;
           if (ch > 0) this.chimeStar();
-          if (!this.useFallbackTTS) {
-            this.playStudioChapter(ch);
-          }
+          // Single continuous 10-min MP3 stays playing seamlessly across chapters (zero iOS src-switch autoplay blocks!)
           if (!meta.dinoHeroStory) {
             if (ch === 0) {
               this.speak(`欢迎来到${meta.name}！仔细看前面，途中会出现${meta.egg}哦！`);
             } else {
               this.speak(`太棒了，点亮第${ch}颗大星星！接下来是：${meta.chapters[ch]}！`);
             }
+          }
+        }
+        if (meta.dinoHeroStory && !this.useFallbackTTS && this.storyAudio && this.storyAudio.paused && !this.storyAudio.ended && t > 2 && t < 570) {
+          const nowMs = Date.now();
+          if (nowMs - this.lastWatchdogMs > 3000) {
+            this.lastWatchdogMs = nowMs;
+            try { const p = this.storyAudio.play(); if (p && p.catch) p.catch(() => {}); } catch (_) {}
           }
         }
         if (meta.dinoHeroStory && this.useFallbackTTS) {
