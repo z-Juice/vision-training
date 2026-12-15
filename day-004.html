@@ -461,7 +461,7 @@
   <script>
     (function () {
       'use strict';
-      const DAY_OBJ = {"day": 4, "code": "day-004", "label": "DAY 004", "tabletTitle": "铠甲水晶管道拼图", "tabletShort": "水晶管道", "tabletType": "pipes", "tabletTags": ["8色光栅", "空间推理", "20关零死局"], "tabletDesc": "在8模式动态光栅背景下，滑移水晶管道接通铠甲能源轨道，开局金光预演路线，智能提示每一步。", "tabletHint": "观察开局金光路线，点击空位旁边的管道方块滑入空位；拼通后铠甲能量球自动沿轨道冲向奖杯。", "vrTitle": "魔幻立体水晶城", "vrShort": "立体水晶城", "vrTheme": 4, "vrTags": ["正弦Gabor", "视标阶梯缩放", "45段广播剧"], "vrDesc": "专攻正弦Gabor波纹与彩色精细视标阶梯缩放（每30秒双眼1:1互换），伴随《水晶小王子》45段多角色有声故事，寻找金色魔法钥匙。"};
+      const DAY_OBJ = {"day": 4, "code": "day-004", "label": "DAY 004", "tabletTitle": "铠甲水晶管道拼图", "tabletShort": "水晶管道", "tabletType": "pipes", "tabletTags": ["8色光栅", "空间推理", "20关零死局"], "tabletDesc": "在8模式动态光栅背景下，滑移水晶管道接通铠甲能源轨道，开局金光预演路线，智能提示每一步。", "tabletHint": "观察开局金光路线，点击空位旁边的管道方块滑入空位；拼通后铠甲能量球自动沿轨道冲向奖杯。", "vrTitle": "魔幻立体水晶城", "vrShort": "立体水晶城", "vrTheme": 4, "vrTags": ["正弦Gabor", "视标阶梯缩放", "真人广播剧"], "vrDesc": "专攻正弦Gabor波纹与彩色精细视标阶梯缩放（每30秒双眼1:1互换），伴随《水晶小王子》10分钟真人双角色广播剧，寻找金色魔法钥匙。"};
       
 
       const CAL_KEY = 'vt_anaglyph_cal_v1';
@@ -1089,6 +1089,47 @@
       lastSpeakAt: 0,
       preferredVoice: null,
       voicesReady: false,
+      studioFullTrack: './audio/day004_full.mp3',
+      storyAudio: null,
+      useFallbackTTS: false,
+      lastWatchdogMs: 0,
+      ensureStoryAudio() {
+        if (!this.storyAudio) {
+          const a = document.createElement('audio');
+          a.setAttribute('playsinline', '');
+          a.setAttribute('webkit-playsinline', '');
+          a.preload = 'auto';
+          a.volume = 1.0;
+          a.src = this.studioFullTrack;
+          a.addEventListener('error', () => {
+            if (a.error && a.error.code === 4) this.useFallbackTTS = true;
+          });
+          try { a.load(); } catch (_) {}
+          this.storyAudio = a;
+        }
+        return this.storyAudio;
+      },
+      playStudioFull() {
+        if (!this.enabled || !SoundFX.enabled || this.useFallbackTTS) return false;
+        try {
+          if (navigator.audioSession && navigator.audioSession.type !== 'playback') {
+            navigator.audioSession.type = 'playback';
+          }
+        } catch (_) {}
+        try {
+          const a = this.ensureStoryAudio();
+          if (!a.src || !a.src.includes('day004_full.mp3')) a.src = this.studioFullTrack;
+          try { a.pause(); } catch (_) {}
+          try { if (a.readyState > 0) a.currentTime = 0; } catch (_) {}
+          a.muted = false;
+          a.volume = 1.0;
+          const p = a.play();
+          if (p && p.catch) p.catch(() => {});
+          return true;
+        } catch (_) {
+          return false;
+        }
+      },
       isIOS() {
         const ua = navigator.userAgent || '';
         return /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -1133,8 +1174,9 @@
         this.bgmTimer = setInterval(() => {
           if (!this.enabled || !SoundFX.enabled) return;
           const f = meta.notes[this.step % meta.notes.length];
-          const isSpeaking = !!(window.speechSynthesis && window.speechSynthesis.speaking);
-          const duck = isSpeaking ? 0.36 : 1.0;
+          const mp3Playing = !!(this.storyAudio && !this.storyAudio.paused && !this.storyAudio.ended);
+          const isSpeaking = mp3Playing || !!(window.speechSynthesis && window.speechSynthesis.speaking);
+          const duck = mp3Playing ? 0.22 : (isSpeaking ? 0.36 : 1.0);
           if (isStory) {
             // Magical crystal celesta / music-box arpeggio
             this.playWaveNote(f, 0.32, 0.048 * duck, 'sine');
@@ -1147,17 +1189,22 @@
           }
           this.step++;
         }, intervalMs);
-        // Synchronously speak Beat 0 inside the user click gesture (critical for iOS Safari & PWA TTS unlock!)
-        if (typeof VR_STORY_BEATS !== 'undefined' && VR_STORY_BEATS.length > 0) {
-          this.lastBeatIdx = 0;
-          const b0 = VR_STORY_BEATS[0];
-          this.speak(b0.t, b0.r || 'n');
+        this.useFallbackTTS = false;
+        this.lastChapter = 0;
+        // Synchronously start single continuous 10-min studio MP3 inside user click gesture (zero iOS src-switch blocks!)
+        if (!this.playStudioFull()) {
+          if (typeof VR_STORY_BEATS !== 'undefined' && VR_STORY_BEATS.length > 0) {
+            this.lastBeatIdx = 0;
+            const b0 = VR_STORY_BEATS[0];
+            this.speak(b0.t, b0.r || 'n');
+          }
         }
       },
       stop() {
         if (this.bgmTimer) { clearInterval(this.bgmTimer); this.bgmTimer = null; }
         this.lastBeatIdx = -1;
         this.lastSpeakAt = 0;
+        try { if (this.storyAudio) { this.storyAudio.pause(); if (this.storyAudio.readyState > 0) this.storyAudio.currentTime = 0; } } catch (_) {}
         try { if (window.speechSynthesis && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) window.speechSynthesis.cancel(); } catch (_) {}
       },
       playWaveNote(freq, dur, vol, type = 'sine') {
@@ -1237,7 +1284,14 @@
             }
           }
         }
-        if (meta.crystalStory) {
+        if (meta.crystalStory && !this.useFallbackTTS && this.storyAudio && this.storyAudio.paused && !this.storyAudio.ended && t > 2 && t < 570) {
+          const nowMs = Date.now();
+          if (nowMs - this.lastWatchdogMs > 3000) {
+            this.lastWatchdogMs = nowMs;
+            try { const p = this.storyAudio.play(); if (p && p.catch) p.catch(() => {}); } catch (_) {}
+          }
+        }
+        if (meta.crystalStory && this.useFallbackTTS) {
           const nextIdx = this.lastBeatIdx + 1;
           if (nextIdx < VR_STORY_BEATS.length) {
             const beat = VR_STORY_BEATS[nextIdx];
@@ -2242,15 +2296,16 @@
 
       if (type === 'pipes') return {
         grid: [], emptyIdx: 0, solMove: -1, previewT: 2.6, rolling: false, rollT: 0, path: [],
-        slideAnim: null, particles: [], levelIdx: 0, movesMade: 0, targetMoves: 1,
+        slideAnim: null, dragState: null, particles: [], shockwaves: [], floats: [],
+        levelIdx: 0, movesMade: 0, targetMoves: 1, poweredCount: 1,
+        nudgeT: 0, nudgeTxt: '', celebrateT: 0,
         heroThemes: [
-          { name: '火焰铠甲', main: '#ef4444', glow: '#fde047', pipe: '#dc2626', accent: '#f97316' },
-          { name: '风鹰铠甲', main: '#0284c7', glow: '#67e8f9', pipe: '#2563eb', accent: '#38bdf8' },
-          { name: '雪獒铠甲', main: '#e2e8f0', glow: '#38bdf8', pipe: '#6366f1', accent: '#a5b4fc' },
-          { name: '黑犀铠甲', main: '#f59e0b', glow: '#fef08a', pipe: '#9333ea', accent: '#c084fc' },
-          { name: '帝皇铠甲', main: '#eab308', glow: '#fef9c3', pipe: '#d97706', accent: '#fbbf24' }
+          { name: '火焰铠甲', main: '#ef4444', glow: '#fde047', pipe: '#dc2626', accent: '#f97316', tileTop: '#7f1d1d', tileBot: '#450a0a' },
+          { name: '风鹰铠甲', main: '#0284c7', glow: '#67e8f9', pipe: '#2563eb', accent: '#38bdf8', tileTop: '#0c4a6e', tileBot: '#082f49' },
+          { name: '雪獒铠甲', main: '#6366f1', glow: '#a5f3fc', pipe: '#4f46e5', accent: '#818cf8', tileTop: '#312e81', tileBot: '#1e1b4b' },
+          { name: '黑犀铠甲', main: '#9333ea', glow: '#fef08a', pipe: '#7e22ce', accent: '#c084fc', tileTop: '#581c87', tileBot: '#3b0764' },
+          { name: '帝皇铠甲', main: '#eab308', glow: '#fef9c3', pipe: '#d97706', accent: '#fbbf24', tileTop: '#713f12', tileBot: '#422006' }
         ],
-        // Pipe connection openings per tile code
         OPEN: {
           'V': ['U', 'D'], 'H': ['L', 'R'],
           'TR': ['U', 'R'], 'TL': ['U', 'L'], 'BR': ['D', 'R'], 'BL': ['D', 'L'],
@@ -2261,17 +2316,6 @@
         OPP: { U: 'D', D: 'U', L: 'R', R: 'L' },
         DIRS: { U: [-1, 0], D: [1, 0], L: [0, -1], R: [0, 1] },
         isFixed(tp) { return tp.startsWith('S') || tp.startsWith('E'); },
-        // 10 distinct solved 4x4 topologies (each with 1 empty slot ''), scrambled by exact valid reverse-moves
-        TEMPLATES: [
-          { // T0: Classic Left-Down L-path
-            solved: ['SD','B','B','B', 'V','B','','B', 'V','B','B','B', 'TR','H','H','EL'],
-            empty: 6,
-            scrambles: {
-              1: [10, 14], // wait - use direct adjacent sequences from empty!
-            }
-          }
-        ],
-        // Clean pre-built 10 topologies with explicit adjacent reverse-slide step lists from solved emptyIdx
         LEVEL_SPECS: [
           // 1-move warmups (Lv 1-2)
           { name: '水晶入门 L道', grid: ['SD','B','B','B', 'V','B','B','B', 'V','','B','B', 'TR','H','H','EL'], empty: 9, rev: [13] },
@@ -2327,8 +2371,33 @@
           }
           return null;
         },
+        findPoweredSet(g) {
+          const grid = g || this.grid;
+          const sIdx = grid.findIndex(tp => tp.startsWith('S'));
+          const powered = new Set();
+          if (sIdx < 0) return powered;
+          let cur = sIdx, prevDir = null;
+          powered.add(cur);
+          for (let step = 0; step < 18; step++) {
+            const tp = grid[cur];
+            if (tp.startsWith('E')) break;
+            const outs = (this.OPEN[tp] || []).filter(d => d !== prevDir);
+            if (!outs.length) break;
+            const dir = outs[0];
+            const [dr, dc] = this.DIRS[dir];
+            const nr = Math.floor(cur / 4) + dr, nc = (cur % 4) + dc;
+            if (nr < 0 || nr > 3 || nc < 0 || nc > 3) break;
+            const nIdx = nr * 4 + nc;
+            if (powered.has(nIdx)) break;
+            const need = this.OPP[dir];
+            if (!(this.OPEN[grid[nIdx]] || []).includes(need)) break;
+            powered.add(nIdx);
+            cur = nIdx;
+            prevDir = need;
+          }
+          return powered;
+        },
         solveNextMove() {
-          // Exact BFS shortest path to any connected solved state (max depth 7, <1ms)
           const startKey = this.grid.join(',');
           const queue = [{ g: this.grid.slice(), e: this.emptyIdx, first: -1, d: 0 }];
           const seen = new Set([startKey]);
@@ -2360,7 +2429,6 @@
           this.grid = spec.grid.slice();
           this.emptyIdx = spec.empty;
           this.path = this.findConnectedPath(this.grid) || [[0,0],[3,3]];
-          // Apply deterministic valid reverse-slide moves from solved state
           for (const tileIdx of spec.rev) {
             const r1 = Math.floor(tileIdx / 4), c1 = tileIdx % 4;
             const r2 = Math.floor(this.emptyIdx / 4), c2 = this.emptyIdx % 4;
@@ -2373,11 +2441,18 @@
           this.previewT = 2.6;
           this.rolling = false;
           this.rollT = 0;
+          this.celebrateT = 0;
           this.solMove = -1;
           this.slideAnim = null;
+          this.dragState = null;
           this.particles = [];
+          this.shockwaves = [];
+          this.floats = [];
+          this.nudgeT = 0;
+          this.nudgeTxt = '';
           this.movesMade = 0;
           this.targetMoves = spec.rev.length;
+          this.poweredCount = this.findPoweredSet().size;
           const hero = this.heroThemes[this.levelIdx % this.heroThemes.length];
           host.setLevelMeta(`第${lv}关 · ${hero.name} · ${spec.name}`, 65);
         },
@@ -2385,75 +2460,149 @@
           const mv = this.solveNextMove();
           if (mv >= 0) {
             this.solMove = mv;
-            this.previewT = Math.max(this.previewT, 1.4);
+            this.previewT = Math.max(this.previewT, 1.8);
             SoundFX.tone(660, 0.12);
           }
         },
         box(w, h) {
-          const s = Math.min(w * 0.84, h * 0.78);
-          return { x: (w - s) / 2, y: (h - s) / 2 + h * 0.02, s, cell: s / 4 };
+          const s = Math.min(w * 0.84, h * 0.72);
+          return { x: (w - s) / 2, y: (h - s) / 2 + h * 0.045, s, cell: s / 4 };
+        },
+        trySlideTile(idx, b) {
+          const tp = this.grid[idx];
+          if (!tp || this.isFixed(tp)) return false;
+          const r = Math.floor(idx / 4), c = idx % 4;
+          const er = Math.floor(this.emptyIdx / 4), ec = this.emptyIdx % 4;
+          if (Math.abs(r - er) + Math.abs(c - ec) !== 1) return false;
+          const toIdx = this.emptyIdx;
+          this.grid[toIdx] = tp;
+          this.grid[idx] = '';
+          this.emptyIdx = idx;
+          this.solMove = -1;
+          this.movesMade++;
+          this.slideAnim = { idx: toIdx, fromR: r, fromC: c, toR: er, toC: ec, p: 0 };
+
+          const newPowered = this.findPoweredSet().size;
+          const hero = this.heroThemes[this.levelIdx % this.heroThemes.length];
+          if (newPowered > this.poweredCount) {
+            // Instant rising crystal chime + energy burst when extending the live circuit!
+            SoundFX.tone(587 + Math.min(6, newPowered) * 55, 0.12, 'triangle', 0.15);
+            if (b) {
+              const px = b.x + (ec + 0.5) * b.cell, py = b.y + (er + 0.5) * b.cell;
+              for (let k = 0; k < 10; k++) {
+                const a = Math.random() * Math.PI * 2, sp = 40 + Math.random() * 85;
+                this.particles.push({ x: px, y: py, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0.45, col: hero.glow });
+              }
+            }
+          } else {
+            SoundFX.ok();
+          }
+          this.poweredCount = newPowered;
+
+          const solvedPath = this.findConnectedPath();
+          if (solvedPath) {
+            this.path = solvedPath;
+            this.rolling = true;
+            this.rollT = 0;
+            this.previewT = 0;
+            this.celebrateT = 0;
+            SoundFX.tone(784, 0.11, 'triangle', 0.16);
+            setTimeout(() => SoundFX.tone(1046.5, 0.16, 'triangle', 0.16), 90);
+          }
+          return true;
         },
         onDown(x, y, w, h) {
-          if (this.rolling) return;
+          if (this.rolling || this.celebrateT > 0) return;
           const b = this.box(w, h);
           const c = Math.floor((x - b.x) / b.cell), r = Math.floor((y - b.y) / b.cell);
           if (c < 0 || c > 3 || r < 0 || r > 3) return;
           const idx = r * 4 + c;
           const tp = this.grid[idx];
-          if (!tp || this.isFixed(tp)) return;
+          if (!tp) return;
+          if (this.isFixed(tp)) {
+            this.nudgeT = 0.95;
+            this.nudgeTxt = '起点和奖杯是固定的，移动旁边的方块哦！';
+            SoundFX.tone(280, 0.07, 'sine', 0.08);
+            return;
+          }
           const er = Math.floor(this.emptyIdx / 4), ec = this.emptyIdx % 4;
           if (Math.abs(r - er) + Math.abs(c - ec) === 1) {
-            const toIdx = this.emptyIdx;
-            this.grid[toIdx] = tp;
-            this.grid[idx] = '';
-            this.emptyIdx = idx;
-            this.solMove = -1;
-            this.movesMade++;
-            this.slideAnim = { idx: toIdx, fromR: r, fromC: c, toR: er, toC: ec, p: 0 };
-            SoundFX.ok();
-            const solvedPath = this.findConnectedPath();
-            if (solvedPath) {
-              this.path = solvedPath;
-              this.rolling = true;
-              this.rollT = 0;
-              this.previewT = 0;
-              SoundFX.tone(880, 0.14);
-            }
+            // Track drag so both swipe-to-slide and instant tap-to-slide feel effortless
+            this.dragState = { idx, startX: x, startY: y, er, ec, r, c, moved: false, b };
           } else {
-            SoundFX.tone(240, 0.06);
+            this.nudgeT = 0.95;
+            this.nudgeTxt = '点或滑紧挨着空位的方块哦！';
+            SoundFX.tone(250, 0.06, 'sine', 0.08);
           }
         },
-        onMove() {}, onUp() {},
+        onMove(x, y) {
+          if (!this.dragState || this.dragState.moved || this.rolling) return;
+          const d = this.dragState;
+          const dx = x - d.startX, dy = y - d.startY;
+          const needDx = d.ec - d.c, needDy = d.er - d.r;
+          const proj = dx * needDx + dy * needDy;
+          if (proj > 16) {
+            d.moved = true;
+            this.trySlideTile(d.idx, d.b);
+          }
+        },
+        onUp() {
+          if (!this.dragState) return;
+          const d = this.dragState;
+          this.dragState = null;
+          if (!d.moved && !this.rolling) {
+            this.trySlideTile(d.idx, d.b);
+          }
+        },
         update(dt) {
           if (this.previewT > 0) this.previewT = Math.max(0, this.previewT - dt);
+          if (this.nudgeT > 0) this.nudgeT = Math.max(0, this.nudgeT - dt);
           if (this.slideAnim) {
-            this.slideAnim.p = Math.min(1, this.slideAnim.p + dt * 8.5);
+            this.slideAnim.p = Math.min(1, this.slideAnim.p + dt * 9.5);
             if (this.slideAnim.p >= 1) this.slideAnim = null;
           }
           if (this.rolling) {
-            this.rollT += dt * 2.8;
+            this.rollT += dt * 3.1;
             if (this.rollT >= this.path.length - 1) {
               this.rolling = false;
+              this.celebrateT = 0.55;
+              const endCell = this.path[this.path.length - 1];
+              this.shockwaves.push({ r: endCell[0], c: endCell[1], p: 0 });
+              this.floats.push({ r: endCell[0], c: endCell[1], txt: '⚡ 能量贯通 +10⭐', life: 0.95, maxLife: 0.95 });
               host.addStars(10);
-              host.clearLevel();
+              SoundFX.ok();
             }
+          } else if (this.celebrateT > 0) {
+            this.celebrateT -= dt;
+            if (this.celebrateT <= 0) {
+              host.clearLevel();
+              return;
+            }
+          }
+          for (let i = this.shockwaves.length - 1; i >= 0; i--) {
+            this.shockwaves[i].p += dt * 2.4;
+            if (this.shockwaves[i].p >= 1) this.shockwaves.splice(i, 1);
           }
           for (let i = this.particles.length - 1; i >= 0; i--) {
             const pt = this.particles[i];
             pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.life -= dt;
             if (pt.life <= 0) this.particles.splice(i, 1);
           }
+          for (let i = this.floats.length - 1; i >= 0; i--) {
+            this.floats[i].life -= dt;
+            if (this.floats[i].life <= 0) this.floats.splice(i, 1);
+          }
         },
-        drawPipeGroove(ctx, tp, tx, ty, cell, strokeCol, glowCol) {
+        drawPipeGroove(ctx, tp, tx, ty, cell, strokeCol, glowCol, powered, t) {
           const cx = tx + cell / 2, cy = ty + cell / 2;
           const outs = this.OPEN[tp] || [];
           if (!outs.length) return;
           ctx.save();
           ctx.lineCap = 'round';
           ctx.lineJoin = 'round';
-          // Outer crystal pipe wall
+          // Outer recessed crystal channel
           ctx.strokeStyle = strokeCol;
-          ctx.lineWidth = cell * 0.34;
+          ctx.lineWidth = cell * 0.36;
           ctx.beginPath();
           if (outs.length === 2) {
             const p1 = this.edgePt(outs[0], tx, ty, cell), p2 = this.edgePt(outs[1], tx, ty, cell);
@@ -2464,10 +2613,26 @@
             ctx.moveTo(cx, cy); ctx.lineTo(p1[0], p1[1]);
           }
           ctx.stroke();
+
           // Inner glowing energy rail
+          if (powered) {
+            ctx.shadowColor = glowCol;
+            ctx.shadowBlur = 12;
+          }
           ctx.strokeStyle = glowCol;
-          ctx.lineWidth = cell * 0.13;
+          ctx.lineWidth = cell * (powered ? 0.16 : 0.11);
           ctx.stroke();
+
+          // Animated flowing energy pulses on live-powered circuit tiles!
+          if (powered) {
+            ctx.shadowBlur = 0;
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = cell * 0.065;
+            ctx.setLineDash([cell * 0.14, cell * 0.22]);
+            ctx.lineDashOffset = -t * 48;
+            ctx.stroke();
+            ctx.setLineDash([]);
+          }
           ctx.restore();
         },
         edgePt(dir, tx, ty, cell) {
@@ -2480,15 +2645,39 @@
         render(ctx, w, h, t) {
           // 8-mode dynamic clinical grating background for continuous fine-stimulation
           drawGrating(ctx, w, h, t, Math.floor(t / 7), 0.92);
-          ctx.fillStyle = 'rgba(7,11,24,0.62)';
+          ctx.fillStyle = 'rgba(7,11,24,0.58)';
           ctx.fillRect(0, 0, w, h);
 
           const hero = this.heroThemes[this.levelIdx % this.heroThemes.length];
           const b = this.box(w, h);
+          const poweredSet = this.findPoweredSet();
+          const er = Math.floor(this.emptyIdx / 4), ec = this.emptyIdx % 4;
+
+          // Top Sleek Crystal HUD Pill
+          ctx.save();
+          const hudW = Math.min(w * 0.9, b.s + 24);
+          const hudH = Math.max(34, Math.min(46, b.y - 18));
+          const hudX = (w - hudW) / 2;
+          const hudY = Math.max(8, b.y - hudH - 14);
+          ctx.fillStyle = 'rgba(15,23,42,0.86)';
+          ctx.strokeStyle = this.nudgeT > 0 ? '#fde047' : 'rgba(148,163,184,0.45)';
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.roundRect(hudX, hudY, hudW, hudH, 12); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = this.nudgeT > 0 ? '#fde047' : '#f8fafc';
+          ctx.font = `800 ${Math.max(13, Math.round(hudH * 0.42))}px sans-serif`;
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          const hudMsg = this.nudgeT > 0
+            ? `👆 ${this.nudgeTxt}`
+            : this.rolling
+            ? `⚡ ${hero.name}能量全速冲刺！`
+            : `已走 ${this.movesMade} 步 · 点击或滑动空位旁的水晶块接通轨道`;
+          ctx.fillText(hudMsg, w * 0.5, hudY + hudH * 0.5);
+          ctx.restore();
 
           // Crystal board outer glowing frame
           ctx.save();
-          ctx.fillStyle = 'rgba(15,23,42,0.88)';
+          ctx.shadowColor = hero.glow; ctx.shadowBlur = 18;
+          ctx.fillStyle = 'rgba(15,23,42,0.90)';
           ctx.strokeStyle = hero.glow;
           ctx.lineWidth = 4;
           ctx.beginPath();
@@ -2496,21 +2685,40 @@
           ctx.fill(); ctx.stroke();
           ctx.restore();
 
-          // Render 4x4 crystal tiles
+          // Render 4x4 3D crystal tiles
           for (let i = 0; i < 16; i++) {
             const r = Math.floor(i / 4), c = i % 4;
             const tp = this.grid[i];
             let tx = b.x + c * b.cell, ty = b.y + r * b.cell;
             if (tp === '') {
-              ctx.fillStyle = 'rgba(2,6,23,0.82)';
+              // Recessed crystal empty slot with subtle neighbor direction indicators
+              ctx.save();
+              ctx.fillStyle = 'rgba(2,6,23,0.85)';
               ctx.beginPath();
-              ctx.roundRect(tx + 4, ty + 4, b.cell - 8, b.cell - 8, 10);
+              ctx.roundRect(tx + 4, ty + 4, b.cell - 8, b.cell - 8, 11);
               ctx.fill();
-              ctx.strokeStyle = 'rgba(148,163,184,0.28)';
+              ctx.strokeStyle = 'rgba(253,224,71,0.32)';
               ctx.lineWidth = 2;
-              ctx.setLineDash([5, 5]);
+              ctx.setLineDash([6, 5]);
               ctx.stroke();
               ctx.setLineDash([]);
+              // Draw tiny inward pulse triangles from movable neighbors
+              const pulse = 0.35 + 0.3 * Math.sin(t * 4.5);
+              ctx.fillStyle = `rgba(253,224,71,${pulse})`;
+              const cx = tx + b.cell / 2, cy = ty + b.cell / 2, off = b.cell * 0.34, sz = b.cell * 0.08;
+              for (const [dr, dc] of [[-1,0],[1,0],[0,-1],[0,1]]) {
+                const nr = r + dr, nc = c + dc;
+                if (nr < 0 || nr > 3 || nc < 0 || nc > 3) continue;
+                const ntp = this.grid[nr * 4 + nc];
+                if (!ntp || this.isFixed(ntp)) continue;
+                ctx.beginPath();
+                if (dr === -1) { ctx.moveTo(cx, cy - off + sz); ctx.lineTo(cx - sz, cy - off - sz * 0.5); ctx.lineTo(cx + sz, cy - off - sz * 0.5); }
+                else if (dr === 1) { ctx.moveTo(cx, cy + off - sz); ctx.lineTo(cx - sz, cy + off + sz * 0.5); ctx.lineTo(cx + sz, cy + off + sz * 0.5); }
+                else if (dc === -1) { ctx.moveTo(cx - off + sz, cy); ctx.lineTo(cx - off - sz * 0.5, cy - sz); ctx.lineTo(cx - off - sz * 0.5, cy + sz); }
+                else { ctx.moveTo(cx + off - sz, cy); ctx.lineTo(cx + off + sz * 0.5, cy - sz); ctx.lineTo(cx + off + sz * 0.5, cy + sz); }
+                ctx.closePath(); ctx.fill();
+              }
+              ctx.restore();
               continue;
             }
             if (this.slideAnim && this.slideAnim.idx === i) {
@@ -2521,19 +2729,58 @@
             }
             const fixed = this.isFixed(tp);
             const isBlock = tp === 'B';
+            const isPowered = poweredSet.has(i);
+            const isMovable = !fixed && (Math.abs(r - er) + Math.abs(c - ec) === 1);
+
             ctx.save();
-            ctx.fillStyle = fixed ? '#1e1b4b' : isBlock ? '#334155' : '#4c1d95';
+            // 3D Crystal Gradient Body
+            const grad = ctx.createLinearGradient(tx, ty, tx, ty + b.cell);
+            if (fixed) {
+              grad.addColorStop(0, '#312e81'); grad.addColorStop(1, '#1e1b4b');
+            } else if (isBlock) {
+              grad.addColorStop(0, '#475569'); grad.addColorStop(1, '#1e293b');
+            } else if (isPowered) {
+              grad.addColorStop(0, hero.tileTop); grad.addColorStop(1, hero.tileBot);
+            } else {
+              grad.addColorStop(0, '#5b21b6'); grad.addColorStop(1, '#3b0764');
+            }
+            ctx.fillStyle = grad;
             ctx.beginPath();
-            ctx.roundRect(tx + 3, ty + 3, b.cell - 6, b.cell - 6, 11);
+            ctx.roundRect(tx + 3, ty + 3, b.cell - 6, b.cell - 6, 12);
             ctx.fill();
-            // Top crystal highlight bevel
-            ctx.strokeStyle = fixed ? '#facc15' : isBlock ? 'rgba(148,163,184,0.45)' : 'rgba(196,181,253,0.75)';
-            ctx.lineWidth = fixed ? 3 : 2;
+
+            // Specular crystal top sheen
+            ctx.fillStyle = 'rgba(255,255,255,0.09)';
+            ctx.beginPath();
+            ctx.roundRect(tx + 6, ty + 6, b.cell - 12, (b.cell - 12) * 0.36, 8);
+            ctx.fill();
+
+            // Border bevel (movable neighbor gets subtle warm shimmer!)
+            ctx.strokeStyle = fixed
+              ? '#facc15'
+              : isPowered
+              ? hero.glow
+              : isMovable
+              ? `rgba(253,224,71,${0.48 + 0.25 * Math.sin(t * 5)})`
+              : isBlock
+              ? 'rgba(148,163,184,0.38)'
+              : 'rgba(196,181,253,0.62)';
+            ctx.lineWidth = (fixed || isPowered) ? 3 : isMovable ? 2.6 : 1.8;
+            ctx.beginPath();
+            ctx.roundRect(tx + 3, ty + 3, b.cell - 6, b.cell - 6, 12);
             ctx.stroke();
 
+            // Corner gold rivets on fixed Start / Trophy tiles
+            if (fixed) {
+              ctx.fillStyle = '#fde047';
+              for (const [rx, ry] of [[tx+10, ty+10], [tx+b.cell-10, ty+10], [tx+10, ty+b.cell-10], [tx+b.cell-10, ty+b.cell-10]]) {
+                ctx.beginPath(); ctx.arc(rx, ry, 2.5, 0, Math.PI * 2); ctx.fill();
+              }
+            }
+
             if (isBlock) {
-              // Subtle crystal stone pattern
-              ctx.strokeStyle = 'rgba(148,163,184,0.22)';
+              // Faceted crystal stone diamond
+              ctx.strokeStyle = 'rgba(148,163,184,0.28)';
               ctx.lineWidth = 2;
               ctx.beginPath();
               ctx.moveTo(tx + b.cell * 0.3, ty + b.cell * 0.5);
@@ -2543,23 +2790,23 @@
               ctx.closePath();
               ctx.stroke();
             } else {
-              const railGlow = this.rolling ? hero.glow : 'rgba(232,121,249,0.78)';
-              this.drawPipeGroove(ctx, tp, tx, ty, b.cell, '#0f172a', railGlow);
+              const railGlow = (this.rolling || isPowered) ? hero.glow : 'rgba(232,121,249,0.72)';
+              this.drawPipeGroove(ctx, tp, tx, ty, b.cell, '#0f172a', railGlow, isPowered || this.rolling, t);
             }
 
             const cx = tx + b.cell / 2, cy = ty + b.cell / 2;
             if (tp.startsWith('S')) {
               ctx.fillStyle = hero.main;
-              ctx.beginPath(); ctx.arc(cx, cy, b.cell * 0.24, 0, Math.PI * 2); ctx.fill();
+              ctx.beginPath(); ctx.arc(cx, cy, b.cell * 0.25, 0, Math.PI * 2); ctx.fill();
               ctx.strokeStyle = hero.glow; ctx.lineWidth = 3; ctx.stroke();
               ctx.fillStyle = '#ffffff';
-              ctx.font = `900 ${Math.round(b.cell * 0.24)}px sans-serif`;
+              ctx.font = `900 ${Math.round(b.cell * 0.25)}px sans-serif`;
               ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
               ctx.fillText('⚡', cx, cy);
             } else if (tp.startsWith('E')) {
-              ctx.fillStyle = 'rgba(250,204,21,0.22)';
-              ctx.beginPath(); ctx.arc(cx, cy, b.cell * 0.28, 0, Math.PI * 2); ctx.fill();
-              ctx.font = `900 ${Math.round(b.cell * 0.4)}px sans-serif`;
+              ctx.fillStyle = isPowered ? 'rgba(250,204,21,0.42)' : 'rgba(250,204,21,0.20)';
+              ctx.beginPath(); ctx.arc(cx, cy, b.cell * 0.29, 0, Math.PI * 2); ctx.fill();
+              ctx.font = `900 ${Math.round(b.cell * 0.42)}px sans-serif`;
               ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
               ctx.fillText('🏆', cx, cy);
             }
@@ -2572,11 +2819,9 @@
               ctx.beginPath();
               ctx.roundRect(tx + 5, ty + 5, b.cell - 10, b.cell - 10, 10);
               ctx.stroke();
-              // Draw direction arrow toward empty slot
-              const er = Math.floor(this.emptyIdx / 4), ec = this.emptyIdx % 4;
               const dx = ec - c, dy = er - r;
               ctx.fillStyle = '#fde047';
-              ctx.font = `900 ${Math.round(b.cell * 0.34)}px sans-serif`;
+              ctx.font = `900 ${Math.round(b.cell * 0.36)}px sans-serif`;
               ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
               const arrow = dx > 0 ? '➡️' : dx < 0 ? '⬅️' : dy > 0 ? '⬇️' : '⬆️';
               ctx.fillText(arrow, cx, cy);
@@ -2608,29 +2853,55 @@
             const [r1, c1] = this.path[seg], [r2, c2] = this.path[seg + 1];
             const bx = b.x + (c1 + (c2 - c1) * frac + 0.5) * b.cell;
             const by = b.y + (r1 + (r2 - r1) * frac + 0.5) * b.cell;
-            if (Math.random() < 0.65) {
+            if (Math.random() < 0.78) {
               this.particles.push({
                 x: bx, y: by,
-                vx: (Math.random() - 0.5) * 90, vy: (Math.random() - 0.5) * 90,
-                life: 0.42, col: Math.random() < 0.5 ? hero.glow : hero.accent
+                vx: (Math.random() - 0.5) * 110, vy: (Math.random() - 0.5) * 110,
+                life: 0.48, col: Math.random() < 0.5 ? hero.glow : hero.accent
               });
             }
             ctx.save();
-            ctx.shadowColor = hero.glow; ctx.shadowBlur = 16;
+            ctx.shadowColor = hero.glow; ctx.shadowBlur = 20;
             ctx.fillStyle = hero.main;
-            ctx.beginPath(); ctx.arc(bx, by, b.cell * 0.22, 0, Math.PI * 2); ctx.fill();
-            ctx.strokeStyle = hero.glow; ctx.lineWidth = 3; ctx.stroke();
+            ctx.beginPath(); ctx.arc(bx, by, b.cell * 0.23, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = hero.glow; ctx.lineWidth = 3.5; ctx.stroke();
             ctx.fillStyle = '#ffffff';
-            ctx.beginPath(); ctx.arc(bx - b.cell * 0.06, by - b.cell * 0.06, b.cell * 0.06, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(bx - b.cell * 0.06, by - b.cell * 0.06, b.cell * 0.065, 0, Math.PI * 2); ctx.fill();
             ctx.restore();
           }
+
+          // Celebratory Trophy Shockwaves
+          this.shockwaves.forEach(sw => {
+            const sx = b.x + (sw.c + 0.5) * b.cell, sy = b.y + (sw.r + 0.5) * b.cell;
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, 1 - sw.p);
+            ctx.strokeStyle = hero.glow;
+            ctx.lineWidth = 6 * (1 - sw.p * 0.5);
+            ctx.beginPath(); ctx.arc(sx, sy, b.cell * (0.25 + sw.p * 1.15), 0, Math.PI * 2); ctx.stroke();
+            ctx.restore();
+          });
 
           // Render spark particles
           this.particles.forEach(pt => {
             ctx.save();
-            ctx.globalAlpha = Math.max(0, pt.life * 2.2);
+            ctx.globalAlpha = Math.max(0, pt.life * 2.1);
             ctx.fillStyle = pt.col;
             ctx.beginPath(); ctx.arc(pt.x, pt.y, 4.5, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
+          });
+
+          // Floating completion text
+          this.floats.forEach(f => {
+            const fx = b.x + (f.c + 0.5) * b.cell;
+            const fy = b.y + (f.r + 0.5) * b.cell - (1 - f.life / f.maxLife) * 38;
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, f.life / f.maxLife);
+            ctx.font = `900 ${Math.max(18, Math.round(b.cell * 0.28))}px sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.lineWidth = 4; ctx.strokeStyle = '#0f172a';
+            ctx.strokeText(f.txt, fx, fy);
+            ctx.fillStyle = '#fde047';
+            ctx.fillText(f.txt, fx, fy);
             ctx.restore();
           });
         }
