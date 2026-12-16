@@ -559,15 +559,15 @@
     /* ================= AUDIO SYNTHESIS ================= */
     const SoundFX = {
       ctx: null, enabled: true, unlocked: false, _unlockAudio: null,
-      unlock() {
+      unlock(skipHtmlAudio = false) {
         // 1. Force iOS 17+ WebKit into 'playback' audio session (plays even with mute switch ON, like video apps)
         try {
           if (navigator.audioSession && navigator.audioSession.type !== 'playback') {
             navigator.audioSession.type = 'playback';
           }
         } catch (_) {}
-        // 2. Play tiny unmuted silent WAV <audio> on user gesture (forces iOS 14-18 Safari & PWA into Playback category)
-        try {
+        // 2. Play tiny unmuted silent WAV <audio> on user gesture (skipped when VR studio MP3 plays immediately on same click!)
+        if (!skipHtmlAudio) try {
           if (!this._unlockAudio) {
             const a = document.createElement('audio');
             a.setAttribute('playsinline', '');
@@ -1101,11 +1101,12 @@
           a.setAttribute('webkit-playsinline', '');
           a.preload = 'auto';
           a.volume = 1.0;
+          a.style.display = 'none';
           a.src = this.studioFullTrack;
           a.addEventListener('error', () => {
             if (a.error && a.error.code === 4) this.useFallbackTTS = true;
           });
-          try { a.load(); } catch (_) {}
+          try { if (document.body) document.body.appendChild(a); } catch (_) {}
           this.storyAudio = a;
         }
         return this.storyAudio;
@@ -1120,12 +1121,21 @@
         try {
           const a = this.ensureStoryAudio();
           if (!a.src || !a.src.includes('day002_full.mp3')) a.src = this.studioFullTrack;
-          try { a.pause(); } catch (_) {}
-          try { if (a.readyState > 0) a.currentTime = 0; } catch (_) {}
+          if (!a.paused) { try { a.pause(); } catch (_) {} }
+          try { if (a.readyState > 0 && a.currentTime > 0.1) a.currentTime = 0; } catch (_) {}
           a.muted = false;
           a.volume = 1.0;
           const p = a.play();
-          if (p && p.catch) p.catch(() => {});
+          if (p && p.catch) p.catch(() => {
+            const onReady = () => {
+              a.removeEventListener('canplay', onReady);
+              if (this.bgmTimer && a.paused) {
+                const p2 = a.play();
+                if (p2 && p2.catch) p2.catch(() => {});
+              }
+            };
+            a.addEventListener('canplay', onReady, { once: true });
+          });
           return true;
         } catch (_) {
           return false;
@@ -2962,6 +2972,7 @@
 
       /* ---- VR FLOW ---- */
       openVRIntro() {
+        try { VRAudio.ensureStoryAudio(); } catch (_) {}
         this.vElapsed = 0; this.vRun = false; this.vPause = true;
         this.showScreen('vr'); this.resizeVR();
         const meta = VR_THEME_META[this.currentDay.vrTheme] || VR_THEME_META[1];
@@ -2971,7 +2982,7 @@
         document.getElementById('vr-intro-modal').classList.add('open');
       },
       startVRPlay() {
-        SoundFX.unlock(); enterFullscreenSafe(); ScreenKeepAwake.acquire();
+        SoundFX.unlock(true); enterFullscreenSafe(); ScreenKeepAwake.acquire();
         document.getElementById('vr-intro-modal').classList.remove('open');
         document.getElementById('vr-finish-modal').classList.remove('open');
         this.vRun = true; this.vPause = false; this.vLast = performance.now(); this.resizeVR();
