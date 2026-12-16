@@ -461,7 +461,7 @@
   <script>
     (function () {
       'use strict';
-      const DAY_OBJ = {"day": 5, "code": "day-005", "label": "DAY 005", "tabletTitle": "铠甲能量打砖块", "tabletShort": "能量打砖块", "tabletType": "bricks", "tabletTags": ["8色光栅", "三连能量球", "12关阵型"], "tabletDesc": "在8模式动态光栅背景下滑动铠甲护盾接球消砖，收集三连球、宽盾与穿透火球道具，底部安全弹回零挫败。", "tabletHint": "手指左右滑动控制底部铠甲护盾接住能量球，撞碎全部高对比度砖块，接住掉落的✨🛡️🔥道具更过瘾！", "vrTitle": "彩虹云端飞行员", "vrShort": "云端飞行员", "vrTheme": 5, "vrTags": ["中心周边互补", "星芒云环", "45段广播剧"], "vrDesc": "专攻中心旋转星芒×周边同心云环互补刺激（每30秒双眼1:1互换），伴随《谁吹跑了云朵风车》45段广播剧寻找金色皇冠云。"};
+      const DAY_OBJ = {"day": 5, "code": "day-005", "label": "DAY 005", "tabletTitle": "铠甲能量打砖块", "tabletShort": "能量打砖块", "tabletType": "bricks", "tabletTags": ["8色光栅", "三连能量球", "12关阵型"], "tabletDesc": "在8模式动态光栅背景下滑动铠甲护盾接球消砖，收集三连球、宽盾、穿透火球与铠甲双激光道具，底部安全弹回零挫败。", "tabletHint": "手指左右滑动控制底部铠甲护盾接住能量球，撞碎全部高对比度砖块，接住掉落的✨🛡️🔥道具更过瘾！", "vrTitle": "彩虹云端飞行员", "vrShort": "云端飞行员", "vrTheme": 5, "vrTags": ["中心周边互补", "星芒云环", "真人广播剧"], "vrDesc": "专攻中心旋转星芒×周边同心云环互补刺激（每30秒双眼1:1互换），伴随《谁吹跑了云朵风车》10分钟真人双角色广播剧寻找金色皇冠云。"};
       
 
       const CAL_KEY = 'vt_anaglyph_cal_v1';
@@ -559,15 +559,15 @@
     /* ================= AUDIO SYNTHESIS ================= */
     const SoundFX = {
       ctx: null, enabled: true, unlocked: false, _unlockAudio: null,
-      unlock() {
+      unlock(skipHtmlAudio = false) {
         // 1. Force iOS 17+ WebKit into 'playback' audio session (plays even with mute switch ON, like video apps)
         try {
           if (navigator.audioSession && navigator.audioSession.type !== 'playback') {
             navigator.audioSession.type = 'playback';
           }
         } catch (_) {}
-        // 2. Play tiny unmuted silent WAV <audio> on user gesture (forces iOS 14-18 Safari & PWA into Playback category)
-        try {
+        // 2. Play tiny unmuted silent WAV <audio> on user gesture (skipped when VR studio MP3 plays immediately on same click!)
+        if (!skipHtmlAudio) try {
           if (!this._unlockAudio) {
             const a = document.createElement('audio');
             a.setAttribute('playsinline', '');
@@ -1089,6 +1089,57 @@
       lastSpeakAt: 0,
       preferredVoice: null,
       voicesReady: false,
+      studioFullTrack: './audio/day005_full.mp3',
+      storyAudio: null,
+      useFallbackTTS: false,
+      lastWatchdogMs: 0,
+      ensureStoryAudio() {
+        if (!this.storyAudio) {
+          const a = document.createElement('audio');
+          a.setAttribute('playsinline', '');
+          a.setAttribute('webkit-playsinline', '');
+          a.preload = 'auto';
+          a.volume = 1.0;
+          a.style.display = 'none';
+          a.src = this.studioFullTrack;
+          a.addEventListener('error', () => {
+            if (a.error && a.error.code === 4) this.useFallbackTTS = true;
+          });
+          try { if (document.body) document.body.appendChild(a); } catch (_) {}
+          this.storyAudio = a;
+        }
+        return this.storyAudio;
+      },
+      playStudioFull() {
+        if (!this.enabled || !SoundFX.enabled || this.useFallbackTTS) return false;
+        try {
+          if (navigator.audioSession && navigator.audioSession.type !== 'playback') {
+            navigator.audioSession.type = 'playback';
+          }
+        } catch (_) {}
+        try {
+          const a = this.ensureStoryAudio();
+          if (!a.src || !a.src.includes('day005_full.mp3')) a.src = this.studioFullTrack;
+          if (!a.paused) { try { a.pause(); } catch (_) {} }
+          try { if (a.readyState > 0 && a.currentTime > 0.1) a.currentTime = 0; } catch (_) {}
+          a.muted = false;
+          a.volume = 1.0;
+          const p = a.play();
+          if (p && p.catch) p.catch(() => {
+            const onReady = () => {
+              a.removeEventListener('canplay', onReady);
+              if (this.bgmTimer && a.paused) {
+                const p2 = a.play();
+                if (p2 && p2.catch) p2.catch(() => {});
+              }
+            };
+            a.addEventListener('canplay', onReady, { once: true });
+          });
+          return true;
+        } catch (_) {
+          return false;
+        }
+      },
       isIOS() {
         const ua = navigator.userAgent || '';
         return /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -1133,8 +1184,9 @@
         this.bgmTimer = setInterval(() => {
           if (!this.enabled || !SoundFX.enabled) return;
           const f = meta.notes[this.step % meta.notes.length];
-          const isSpeaking = !!(window.speechSynthesis && window.speechSynthesis.speaking);
-          const duck = isSpeaking ? 0.36 : 1.0;
+          const mp3Playing = !!(this.storyAudio && !this.storyAudio.paused && !this.storyAudio.ended);
+          const isSpeaking = mp3Playing || !!(window.speechSynthesis && window.speechSynthesis.speaking);
+          const duck = mp3Playing ? 0.22 : (isSpeaking ? 0.36 : 1.0);
           if (isStory) {
             // Bright uplifting sky-glider synth melody
             this.playWaveNote(f, 0.27, 0.050 * duck, 'triangle');
@@ -1147,17 +1199,21 @@
           }
           this.step++;
         }, intervalMs);
-        // Synchronously speak Beat 0 inside the user click gesture (critical for iOS Safari & PWA TTS unlock!)
-        if (typeof VR_STORY_BEATS !== 'undefined' && VR_STORY_BEATS.length > 0) {
-          this.lastBeatIdx = 0;
-          const b0 = VR_STORY_BEATS[0];
-          this.speak(b0.t, b0.r || 'n');
+        this.useFallbackTTS = false;
+        this.lastChapter = 0;
+        if (!this.playStudioFull()) {
+          if (typeof VR_STORY_BEATS !== 'undefined' && VR_STORY_BEATS.length > 0) {
+            this.lastBeatIdx = 0;
+            const b0 = VR_STORY_BEATS[0];
+            this.speak(b0.t, b0.r || 'n');
+          }
         }
       },
       stop() {
         if (this.bgmTimer) { clearInterval(this.bgmTimer); this.bgmTimer = null; }
         this.lastBeatIdx = -1;
         this.lastSpeakAt = 0;
+        try { if (this.storyAudio) { this.storyAudio.pause(); if (this.storyAudio.readyState > 0) this.storyAudio.currentTime = 0; } } catch (_) {}
         try { if (window.speechSynthesis && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) window.speechSynthesis.cancel(); } catch (_) {}
       },
       playWaveNote(freq, dur, vol, type = 'sine') {
@@ -1237,7 +1293,14 @@
             }
           }
         }
-        if (meta.skyPilotStory) {
+        if (meta.skyPilotStory && !this.useFallbackTTS && this.storyAudio && this.storyAudio.paused && !this.storyAudio.ended && t > 2 && t < 570) {
+          const nowMs = Date.now();
+          if (nowMs - this.lastWatchdogMs > 3000) {
+            this.lastWatchdogMs = nowMs;
+            try { const p = this.storyAudio.play(); if (p && p.catch) p.catch(() => {}); } catch (_) {}
+          }
+        }
+        if (meta.skyPilotStory && this.useFallbackTTS) {
           const nextIdx = this.lastBeatIdx + 1;
           if (nextIdx < VR_STORY_BEATS.length) {
             const beat = VR_STORY_BEATS[nextIdx];
@@ -2242,15 +2305,15 @@
       };
 
       if (type === 'bricks') return {
-        padX: 0.5, padW: 0.25, basePadW: 0.25, wideTimer: 0, fireTimer: 0,
-        balls: [], bricks: [], powerups: [], particles: [], floats: [],
-        combo: 0, levelIdx: 0, safetyFlash: 0,
+        padX: 0.5, padW: 0.25, basePadW: 0.25, wideTimer: 0, fireTimer: 0, laserTimer: 0, laserCD: 0,
+        balls: [], bricks: [], powerups: [], lasers: [], particles: [], shockwaves: [], floats: [],
+        combo: 0, maxCombo: 0, totalBricks: 1, levelIdx: 0, safetyFlash: 0, shakeT: 0, clearDelay: 0, levelCleared: false,
         heroThemes: [
-          { name: '火焰铠甲', pad: '#ef4444', trim: '#fde047', ball: '#fb923c' },
-          { name: '风鹰铠甲', pad: '#0284c7', trim: '#67e8f9', ball: '#38bdf8' },
-          { name: '雪獒铠甲', pad: '#cbd5e1', trim: '#38bdf8', ball: '#e0f2fe' },
-          { name: '黑犀铠甲', pad: '#a855f7', trim: '#facc15', ball: '#e879f9' },
-          { name: '帝皇铠甲', pad: '#eab308', trim: '#fef9c3', ball: '#fde047' }
+          { name: '火焰铠甲', pad: '#ef4444', padDark: '#991b1b', trim: '#fde047', ball: '#fb923c', laser: '#fde047' },
+          { name: '风鹰铠甲', pad: '#0284c7', padDark: '#075985', trim: '#67e8f9', ball: '#38bdf8', laser: '#67e8f9' },
+          { name: '雪獒铠甲', pad: '#6366f1', padDark: '#3730a3', trim: '#a5f3fc', ball: '#e0f2fe', laser: '#a5f3fc' },
+          { name: '黑犀铠甲', pad: '#a855f7', padDark: '#6b21a8', trim: '#facc15', ball: '#e879f9', laser: '#facc15' },
+          { name: '帝皇铠甲', pad: '#eab308', padDark: '#a16207', trim: '#fef9c3', ball: '#fde047', laser: '#fef08a' }
         ],
         FORMATIONS: [
           { name: '彩虹城墙', rows: ['111111', '222222', '11S111'] },
@@ -2274,20 +2337,20 @@
           this.levelIdx = (lv - 1) % this.FORMATIONS.length;
           const form = this.FORMATIONS[this.levelIdx];
           this.padX = 0.5;
-          this.basePadW = Math.max(0.20, 0.26 - Math.min(4, lv - 1) * 0.01);
+          this.basePadW = Math.max(0.21, 0.27 - Math.min(4, lv - 1) * 0.01);
           this.padW = this.basePadW;
-          this.wideTimer = 0; this.fireTimer = 0;
-          this.combo = 0; this.safetyFlash = 0;
-          this.balls = []; this.powerups = []; this.particles = []; this.floats = [];
-          const spd = 0.44 + Math.min(0.14, (lv - 1) * 0.015);
+          this.wideTimer = 0; this.fireTimer = 0; this.laserTimer = 0; this.laserCD = 0;
+          this.combo = 0; this.maxCombo = 0; this.safetyFlash = 0; this.shakeT = 0; this.clearDelay = 0; this.levelCleared = false;
+          this.balls = []; this.powerups = []; this.lasers = []; this.particles = []; this.shockwaves = []; this.floats = [];
+          const spd = 0.45 + Math.min(0.14, (lv - 1) * 0.015);
           this.spawnBall(0.5, 0.76, (Math.random() < 0.5 ? 1 : -1) * 0.24, -spd);
 
           this.bricks = [];
           const rows = form.rows;
           const cols = rows[0].length;
-          const marginX = 0.07;
+          const marginX = 0.065;
           const cellW = (1 - marginX * 2) / cols;
-          const bw = cellW * 0.88, bh = 0.062;
+          const bw = cellW * 0.89, bh = 0.062;
           for (let r = 0; r < rows.length; r++) {
             for (let c = 0; c < cols; c++) {
               const ch = rows[r][c];
@@ -2296,32 +2359,66 @@
               const hp = ch === '2' ? 2 : 1;
               this.bricks.push({
                 x: marginX + c * cellW + (cellW - bw) / 2,
-                y: 0.11 + r * 0.078,
+                y: 0.13 + r * 0.076,
                 w: bw, h: bh,
-                hp, maxHp: hp,
+                hp, maxHp: hp, hitFlash: 0,
                 star: isStar,
                 alive: true,
                 color: isStar ? '#facc15' : this.BRICK_COLS[(r + c) % this.BRICK_COLS.length]
               });
             }
           }
+          this.totalBricks = Math.max(1, this.bricks.length);
           const hero = this.heroThemes[this.levelIdx % this.heroThemes.length];
           host.setLevelMeta(`第${lv}关 · ${hero.name} · ${form.name}`, 75);
         },
         onHint() {
           this.wideTimer = Math.max(this.wideTimer, 12);
+          this.laserTimer = Math.max(this.laserTimer, 6);
           this.padW = Math.min(0.42, this.basePadW + 0.14);
-          this.floats.push({ x: this.padX, y: 0.80, text: '🛡️ 护盾加宽！', col: '#fde047', life: 1.2 });
+          this.floats.push({ x: this.padX, y: 0.78, text: '🛡️ 宽盾 + 双激光支援！', col: '#fde047', life: 1.3 });
           SoundFX.tone(660, 0.12);
         },
         onDown(x, y, w) { this.padX = Math.max(this.padW / 2, Math.min(1 - this.padW / 2, x / w)); },
         onMove(x, y, w) { this.padX = Math.max(this.padW / 2, Math.min(1 - this.padW / 2, x / w)); },
         onUp() {},
-        spawnBurst(nx, ny, col) {
-          for (let i = 0; i < 8; i++) {
-            const a = (i / 8) * Math.PI * 2 + Math.random() * 0.4;
-            const sp = 0.18 + Math.random() * 0.22;
-            this.particles.push({ x: nx, y: ny, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0.45, col });
+        spawnBurst(nx, ny, col, big) {
+          const n = big ? 16 : 9;
+          for (let i = 0; i < n; i++) {
+            const a = (i / n) * Math.PI * 2 + Math.random() * 0.45;
+            const sp = (big ? 0.24 : 0.17) + Math.random() * 0.24;
+            this.particles.push({
+              x: nx, y: ny, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 0.05,
+              life: big ? 0.58 : 0.44, maxLife: big ? 0.58 : 0.44,
+              col, rect: i % 2 === 0, sz: big ? 6.5 : 5
+            });
+          }
+          if (big) this.shockwaves.push({ x: nx, y: ny, p: 0, col });
+        },
+        hitBrick(bk, fromLaser) {
+          const scaleNotes = [523.3, 587.3, 659.3, 784.0, 880.0, 1046.5];
+          bk.hp--;
+          bk.hitFlash = 0.18;
+          if (bk.hp <= 0) {
+            bk.alive = false;
+            this.combo++;
+            if (this.combo > this.maxCombo) this.maxCombo = this.combo;
+            const bonus = bk.star ? 4 : (this.combo >= 5 ? 3 : 2);
+            host.addStars(bonus);
+            this.spawnBurst(bk.x + bk.w / 2, bk.y + bk.h / 2, bk.color, bk.star || this.combo >= 5);
+            if (bk.star || this.fireTimer > 0) this.shakeT = Math.max(this.shakeT, 0.14);
+            SoundFX.tone(scaleNotes[Math.min(scaleNotes.length - 1, this.combo - 1)], 0.085, 'triangle', 0.13);
+            if (this.combo > 0 && this.combo % 5 === 0) {
+              this.floats.push({ x: bk.x + bk.w / 2, y: bk.y, text: `🔥 ${this.combo}连击！`, col: '#fde047', life: 1.0 });
+            }
+            if (bk.star || (!fromLaser && Math.random() < 0.17)) {
+              const kinds = ['multi', 'wide', 'fire', 'laser'];
+              const kind = bk.star ? (Math.random() < 0.65 ? 'multi' : 'laser') : kinds[Math.floor(Math.random() * kinds.length)];
+              this.powerups.push({ x: bk.x + bk.w / 2, y: bk.y + bk.h / 2, kind, vy: 0.25 });
+            }
+          } else {
+            SoundFX.tone(420, 0.06, 'sine', 0.11);
+            this.spawnBurst(bk.x + bk.w / 2, bk.y + bk.h / 2, '#fde047', false);
           }
         },
         update(dt) {
@@ -2331,24 +2428,55 @@
           }
           if (this.fireTimer > 0) this.fireTimer = Math.max(0, this.fireTimer - dt);
           if (this.safetyFlash > 0) this.safetyFlash = Math.max(0, this.safetyFlash - dt);
+          if (this.shakeT > 0) this.shakeT = Math.max(0, this.shakeT - dt);
 
-          const scaleNotes = [523.3, 587.3, 659.3, 784.0, 880.0, 1046.5];
+          for (const bk of this.bricks) {
+            if (bk.hitFlash > 0) bk.hitFlash = Math.max(0, bk.hitFlash - dt);
+          }
+
+          // Twin Armor Laser Cannons auto-fire!
+          if (this.laserTimer > 0 && this.clearDelay <= 0) {
+            this.laserTimer = Math.max(0, this.laserTimer - dt);
+            this.laserCD -= dt;
+            if (this.laserCD <= 0) {
+              this.laserCD = 0.44;
+              const off = this.padW * 0.38;
+              this.lasers.push({ x: this.padX - off, y: 0.85, vy: -1.15 });
+              this.lasers.push({ x: this.padX + off, y: 0.85, vy: -1.15 });
+              SoundFX.tone(920, 0.04, 'triangle', 0.06);
+            }
+          }
+
+          // Update lasers
+          for (let li = this.lasers.length - 1; li >= 0; li--) {
+            const lz = this.lasers[li];
+            lz.y += lz.vy * dt;
+            if (lz.y < 0.06) { this.lasers.splice(li, 1); continue; }
+            for (const bk of this.bricks) {
+              if (!bk.alive) continue;
+              if (lz.x >= bk.x && lz.x <= bk.x + bk.w && lz.y >= bk.y && lz.y <= bk.y + bk.h) {
+                this.hitBrick(bk, true);
+                this.lasers.splice(li, 1);
+                break;
+              }
+            }
+          }
 
           for (let bi = this.balls.length - 1; bi >= 0; bi--) {
             const b = this.balls[bi];
             b.trail.push({ x: b.x, y: b.y });
-            if (b.trail.length > 7) b.trail.shift();
+            if (b.trail.length > 8) b.trail.shift();
 
             b.x += b.vx * dt;
             b.y += b.vy * dt;
-            if (b.x < 0.03 || b.x > 0.97) { b.vx *= -1; b.x = Math.max(0.03, Math.min(0.97, b.x)); SoundFX.tone(360, 0.04); }
-            if (b.y < 0.04) { b.vy = Math.abs(b.vy); b.y = 0.04; SoundFX.tone(420, 0.04); }
+            if (b.x < 0.025 || b.x > 0.975) { b.vx *= -1; b.x = Math.max(0.025, Math.min(0.975, b.x)); SoundFX.tone(360, 0.04); }
+            if (b.y < 0.095) { b.vy = Math.abs(b.vy); b.y = 0.095; SoundFX.tone(420, 0.04); }
 
             // Paddle collision
             if (b.vy > 0 && b.y >= 0.83 && b.y <= 0.90 && Math.abs(b.x - this.padX) <= this.padW * 0.56) {
-              b.vy = -Math.abs(b.vy);
+              b.vy = -Math.max(0.38, Math.abs(b.vy));
               const offset = (b.x - this.padX) / (this.padW * 0.5);
-              b.vx = Math.max(-0.58, Math.min(0.58, offset * 0.48));
+              b.vx = Math.max(-0.56, Math.min(0.56, offset * 0.48));
               this.combo = 0;
               SoundFX.tone(480, 0.07);
             }
@@ -2359,36 +2487,32 @@
                 this.balls.splice(bi, 1);
                 continue;
               } else {
-                b.x = this.padX; b.y = 0.81; b.vy = -Math.abs(b.vy);
+                b.x = this.padX; b.y = 0.81; b.vy = -Math.max(0.42, Math.abs(b.vy));
                 b.vx = (Math.random() < 0.5 ? 1 : -1) * 0.22;
                 this.combo = 0;
-                this.safetyFlash = 0.65;
-                this.floats.push({ x: this.padX, y: 0.84, text: '⚡ 能量弹回！', col: '#67e8f9', life: 0.9 });
+                this.safetyFlash = 0.72;
+                this.floats.push({ x: this.padX, y: 0.83, text: '⚡ 能量护盾弹回！', col: '#67e8f9', life: 0.9 });
                 SoundFX.tone(330, 0.08);
               }
             }
 
-            // Brick collision
+            // Accurate AABB side vs top/bottom brick collision + anti-horizontal-loop clamp
+            const rx = 0.018, ry = 0.022;
             for (const bk of this.bricks) {
               if (!bk.alive) continue;
-              if (b.x + 0.018 > bk.x && b.x - 0.018 < bk.x + bk.w && b.y + 0.022 > bk.y && b.y - 0.022 < bk.y + bk.h) {
-                bk.hp--;
-                if (this.fireTimer <= 0) b.vy *= -1;
-                if (bk.hp <= 0) {
-                  bk.alive = false;
-                  this.combo++;
-                  host.addStars(bk.star ? 4 : 2);
-                  this.spawnBurst(bk.x + bk.w / 2, bk.y + bk.h / 2, bk.color);
-                  SoundFX.tone(scaleNotes[Math.min(scaleNotes.length - 1, this.combo - 1)], 0.09);
-                  if (bk.star || Math.random() < 0.14) {
-                    const kinds = ['multi', 'wide', 'fire'];
-                    const kind = bk.star ? 'multi' : kinds[Math.floor(Math.random() * kinds.length)];
-                    this.powerups.push({ x: bk.x + bk.w / 2, y: bk.y + bk.h / 2, kind, vy: 0.26 });
-                  }
-                } else {
-                  SoundFX.tone(420, 0.06);
-                  this.spawnBurst(b.x, b.y, '#fde047');
+              if (b.x + rx > bk.x && b.x - rx < bk.x + bk.w && b.y + ry > bk.y && b.y - ry < bk.y + bk.h) {
+                if (this.fireTimer <= 0) {
+                  const overlapL = (b.x + rx) - bk.x;
+                  const overlapR = (bk.x + bk.w) - (b.x - rx);
+                  const overlapT = (b.y + ry) - bk.y;
+                  const overlapB = (bk.y + bk.h) - (b.y - ry);
+                  const minX = Math.min(overlapL, overlapR);
+                  const minY = Math.min(overlapT, overlapB);
+                  if (minX < minY) b.vx *= -1;
+                  else b.vy *= -1;
+                  if (Math.abs(b.vy) < 0.28) b.vy = (b.vy >= 0 ? 1 : -1) * 0.28;
                 }
+                this.hitBrick(bk, false);
                 break;
               }
             }
@@ -2398,21 +2522,25 @@
           for (let i = this.powerups.length - 1; i >= 0; i--) {
             const p = this.powerups[i];
             p.y += p.vy * dt;
-            if (p.y >= 0.82 && p.y <= 0.92 && Math.abs(p.x - this.padX) <= this.padW * 0.62) {
+            if (p.y >= 0.82 && p.y <= 0.92 && Math.abs(p.x - this.padX) <= this.padW * 0.64) {
               if (p.kind === 'multi') {
                 const ref = this.balls[0] || { x: this.padX, y: 0.78, vy: -0.46 };
                 if (this.balls.length < 5) {
                   this.spawnBall(ref.x, ref.y, -0.26, -Math.abs(ref.vy));
                   this.spawnBall(ref.x, ref.y, 0.26, -Math.abs(ref.vy));
                 }
-                this.floats.push({ x: p.x, y: 0.78, text: '✨ 三连能量球！', col: '#fde047', life: 1.2 });
+                this.floats.push({ x: p.x, y: 0.77, text: '✨ 三连能量球！', col: '#fde047', life: 1.25 });
               } else if (p.kind === 'wide') {
                 this.wideTimer = 12; this.padW = Math.min(0.42, this.basePadW + 0.13);
-                this.floats.push({ x: p.x, y: 0.78, text: '🛡️ 超级宽盾！', col: '#67e8f9', life: 1.2 });
+                this.floats.push({ x: p.x, y: 0.77, text: '🛡️ 超级宽盾！', col: '#67e8f9', life: 1.25 });
+              } else if (p.kind === 'laser') {
+                this.laserTimer = 7.5; this.laserCD = 0.05;
+                this.floats.push({ x: p.x, y: 0.77, text: '⚡ 铠甲双激光！', col: '#fef08a', life: 1.25 });
               } else {
                 this.fireTimer = 8;
-                this.floats.push({ x: p.x, y: 0.78, text: '🔥 穿透火球！', col: '#fb923c', life: 1.2 });
+                this.floats.push({ x: p.x, y: 0.77, text: '🔥 穿透火球！', col: '#fb923c', life: 1.25 });
               }
+              this.shockwaves.push({ x: this.padX, y: 0.86, p: 0, col: '#fde047' });
               SoundFX.ok();
               this.powerups.splice(i, 1);
             } else if (p.y > 1.05) {
@@ -2420,21 +2548,33 @@
             }
           }
 
-          // Update particles & float labels
+          for (let i = this.shockwaves.length - 1; i >= 0; i--) {
+            this.shockwaves[i].p += dt * 2.6;
+            if (this.shockwaves[i].p >= 1) this.shockwaves.splice(i, 1);
+          }
           for (let i = this.particles.length - 1; i >= 0; i--) {
             const pt = this.particles[i];
-            pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.life -= dt;
+            pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.vy += 0.35 * dt; pt.life -= dt;
             if (pt.life <= 0) this.particles.splice(i, 1);
           }
           for (let i = this.floats.length - 1; i >= 0; i--) {
             const fl = this.floats[i];
-            fl.y -= dt * 0.08; fl.life -= dt;
+            fl.y -= dt * 0.075; fl.life -= dt;
             if (fl.life <= 0) this.floats.splice(i, 1);
           }
 
-          if (this.bricks.every(bk => !bk.alive)) {
+          if (this.clearDelay > 0) {
+            this.clearDelay -= dt;
+            if (this.clearDelay <= 0 && !this.levelCleared) {
+              this.levelCleared = true;
+              host.clearLevel();
+              return;
+            }
+          } else if (!this.levelCleared && this.bricks.every(bk => !bk.alive)) {
+            this.clearDelay = 0.55;
             host.addStars(8);
-            host.clearLevel();
+            this.floats.push({ x: 0.5, y: 0.45, text: '🏆 阵型全清 +8⭐', col: '#fde047', life: 1.1 });
+            SoundFX.ok();
           }
         },
         render(ctx, w, h, t) {
@@ -2445,24 +2585,83 @@
 
           const hero = this.heroThemes[this.levelIdx % this.heroThemes.length];
 
-          // Safety trampoline glow on bottom bounce
-          if (this.safetyFlash > 0) {
-            ctx.fillStyle = `rgba(56,189,248,${this.safetyFlash * 0.45})`;
-            ctx.fillRect(0, h * 0.94, w, h * 0.06);
+          ctx.save();
+          if (this.shakeT > 0) {
+            const mag = this.shakeT * 26;
+            ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
           }
 
-          // Render high-contrast bordered bricks
+          // Top Sleek HUD Pill (brick progress + active buffs + combo)
+          const aliveCnt = this.bricks.reduce((s, bk) => s + (bk.alive ? 1 : 0), 0);
+          const clearedRatio = 1 - aliveCnt / this.totalBricks;
+          ctx.save();
+          const hudW = Math.min(w * 0.90, 560), hudH = Math.max(32, h * 0.064);
+          const hudX = (w - hudW) / 2, hudY = h * 0.016;
+          ctx.fillStyle = 'rgba(15,23,42,0.86)';
+          ctx.strokeStyle = 'rgba(148,163,184,0.45)'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.roundRect(hudX, hudY, hudW, hudH, 12); ctx.fill(); ctx.stroke();
+
+          // Progress bar inside HUD
+          const barX = hudX + 14, barY = hudY + hudH * 0.30, barW = Math.min(140, hudW * 0.28), barH = hudH * 0.40;
+          ctx.fillStyle = 'rgba(255,255,255,0.14)';
+          ctx.beginPath(); ctx.roundRect(barX, barY, barW, barH, barH / 2); ctx.fill();
+          ctx.fillStyle = hero.trim;
+          ctx.beginPath(); ctx.roundRect(barX, barY, Math.max(barH, barW * clearedRatio), barH, barH / 2); ctx.fill();
+
+          ctx.fillStyle = '#f8fafc';
+          ctx.font = `800 ${Math.max(12, Math.round(hudH * 0.38))}px sans-serif`;
+          ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+          ctx.fillText(`余 ${aliveCnt} 砖`, barX + barW + 10, hudY + hudH * 0.52);
+
+          // Right side: active buff chips or combo
+          const buffs = [];
+          if (this.wideTimer > 0) buffs.push(`🛡️${Math.ceil(this.wideTimer)}s`);
+          if (this.fireTimer > 0) buffs.push(`🔥${Math.ceil(this.fireTimer)}s`);
+          if (this.laserTimer > 0) buffs.push(`⚡${Math.ceil(this.laserTimer)}s`);
+          ctx.textAlign = 'right';
+          ctx.fillStyle = buffs.length ? '#fde047' : '#cbd5e1';
+          const rightTxt = buffs.length ? buffs.join(' ') : (this.combo >= 2 ? `🔥 ${this.combo}连击` : '滑动底部护盾接球');
+          ctx.fillText(rightTxt, hudX + hudW - 14, hudY + hudH * 0.52);
+          ctx.restore();
+
+          // Safety trampoline electric arc glow on bottom bounce
+          if (this.safetyFlash > 0) {
+            ctx.save();
+            ctx.fillStyle = `rgba(56,189,248,${this.safetyFlash * 0.35})`;
+            ctx.fillRect(0, h * 0.935, w, h * 0.065);
+            ctx.strokeStyle = `rgba(103,232,249,${this.safetyFlash})`;
+            ctx.lineWidth = 4;
+            ctx.beginPath(); ctx.moveTo(0, h * 0.94); ctx.lineTo(w, h * 0.94); ctx.stroke();
+            ctx.restore();
+          }
+
+          // Render 3D glossy armored bricks with cracks on chipped 2-HP bricks
           this.bricks.forEach(bk => {
             if (!bk.alive) return;
             const rx = bk.x * w, ry = bk.y * h, rw = bk.w * w, rh = bk.h * h;
             ctx.save();
-            ctx.fillStyle = bk.color;
+            ctx.fillStyle = bk.hitFlash > 0 ? '#ffffff' : bk.color;
             ctx.beginPath(); ctx.roundRect(rx, ry, rw, rh, 8); ctx.fill();
-            // Thick dark outer border + inner glossy rim so bricks NEVER vanish into grating
-            ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 4; ctx.stroke();
-            ctx.strokeStyle = bk.hp > 1 ? '#fef08a' : 'rgba(255,255,255,0.75)';
+            // Top glossy bevel highlight
+            ctx.fillStyle = 'rgba(255,255,255,0.28)';
+            ctx.beginPath(); ctx.roundRect(rx + 4, ry + 3, rw - 8, rh * 0.36, 5); ctx.fill();
+            // Thick dark outer border + inner rim so bricks NEVER vanish into grating
+            ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 4;
+            ctx.beginPath(); ctx.roundRect(rx, ry, rw, rh, 8); ctx.stroke();
+            ctx.strokeStyle = bk.hp > 1 ? '#fef08a' : 'rgba(255,255,255,0.72)';
             ctx.lineWidth = 2;
             ctx.beginPath(); ctx.roundRect(rx + 2, ry + 2, rw - 4, rh - 4, 6); ctx.stroke();
+
+            // Damage fracture lines when a 2-HP armored brick has been cracked!
+            if (bk.maxHp > 1 && bk.hp === 1) {
+              ctx.strokeStyle = 'rgba(15,23,42,0.85)'; ctx.lineWidth = 2.2;
+              ctx.beginPath();
+              ctx.moveTo(rx + rw * 0.25, ry + 3);
+              ctx.lineTo(rx + rw * 0.44, ry + rh * 0.48);
+              ctx.lineTo(rx + rw * 0.36, ry + rh * 0.72);
+              ctx.lineTo(rx + rw * 0.58, ry + rh - 3);
+              ctx.stroke();
+            }
             if (bk.star || bk.hp > 1) {
               ctx.fillStyle = '#0f172a';
               ctx.font = `900 ${Math.max(12, Math.round(rh * 0.56))}px sans-serif`;
@@ -2472,42 +2671,77 @@
             ctx.restore();
           });
 
-          // Render falling powerups
-          this.powerups.forEach(p => {
-            const px = p.x * w, py = p.y * h, pr = Math.min(w, h) * 0.034;
+          // Render Laser Bolts
+          this.lasers.forEach(lz => {
             ctx.save();
-            ctx.fillStyle = p.kind === 'multi' ? '#facc15' : p.kind === 'wide' ? '#38bdf8' : '#f97316';
+            ctx.shadowColor = hero.laser; ctx.shadowBlur = 10;
+            ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+            ctx.beginPath(); ctx.moveTo(lz.x * w, lz.y * h); ctx.lineTo(lz.x * w, (lz.y + 0.045) * h); ctx.stroke();
+            ctx.strokeStyle = hero.laser; ctx.lineWidth = 2.5;
+            ctx.stroke();
+            ctx.restore();
+          });
+
+          // Render falling powerups with pulsing halo
+          this.powerups.forEach(p => {
+            const px = p.x * w, py = p.y * h, pr = Math.min(w, h) * 0.036;
+            const pCol = p.kind === 'multi' ? '#facc15' : p.kind === 'wide' ? '#38bdf8' : p.kind === 'laser' ? '#a855f7' : '#f97316';
+            ctx.save();
+            ctx.shadowColor = pCol; ctx.shadowBlur = 12;
+            ctx.fillStyle = pCol;
             ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3;
             ctx.beginPath(); ctx.arc(px, py, pr, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
             ctx.font = `900 ${Math.round(pr * 1.15)}px sans-serif`;
             ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-            ctx.fillText(p.kind === 'multi' ? '✨' : p.kind === 'wide' ? '🛡️' : '🔥', px, py + 1);
+            ctx.fillText(p.kind === 'multi' ? '✨' : p.kind === 'wide' ? '🛡️' : p.kind === 'laser' ? '⚡' : '🔥', px, py + 1);
             ctx.restore();
           });
 
-          // Render Armor Hero Energy Paddle
-          const px = (this.padX - this.padW / 2) * w, py = h * 0.86, pw = this.padW * w, ph = h * 0.04;
+          // Render 3D Armor Hero Energy Paddle (+ twin laser cannons when laserTimer > 0!)
+          const px = (this.padX - this.padW / 2) * w, py = h * 0.86, pw = this.padW * w, ph = h * 0.042;
           ctx.save();
-          ctx.fillStyle = hero.pad;
+          // Subtle thruster glow underneath
+          ctx.fillStyle = hero.trim; ctx.globalAlpha = 0.28 + Math.sin(t * 14) * 0.1;
+          ctx.beginPath(); ctx.ellipse(this.padX * w, py + ph + 4, pw * 0.36, 5, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.globalAlpha = 1;
+
+          // Twin laser turret barrels when active
+          if (this.laserTimer > 0) {
+            ctx.fillStyle = hero.trim; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2;
+            for (const dir of [-1, 1]) {
+              const cx = (this.padX + dir * this.padW * 0.38) * w;
+              ctx.beginPath(); ctx.roundRect(cx - 5, py - 12, 10, 14, 3); ctx.fill(); ctx.stroke();
+            }
+          }
+
+          const pGrad = ctx.createLinearGradient(px, py, px, py + ph);
+          pGrad.addColorStop(0, hero.pad); pGrad.addColorStop(1, hero.padDark);
+          ctx.fillStyle = pGrad;
           ctx.strokeStyle = hero.trim;
           ctx.lineWidth = 3.5;
           ctx.beginPath(); ctx.roundRect(px, py, pw, ph, ph / 2); ctx.fill(); ctx.stroke();
-          // Center Armor Crest on paddle
+          // Glossy top rim
+          ctx.fillStyle = 'rgba(255,255,255,0.28)';
+          ctx.beginPath(); ctx.roundRect(px + 10, py + 3, pw - 20, ph * 0.34, ph / 4); ctx.fill();
+          // Center Armor Energy Core
           ctx.fillStyle = hero.trim;
-          ctx.beginPath(); ctx.arc(this.padX * w, py + ph / 2, ph * 0.34, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(this.padX * w, py + ph / 2, ph * 0.36, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath(); ctx.arc(this.padX * w, py + ph / 2, ph * 0.16, 0, Math.PI * 2); ctx.fill();
           ctx.restore();
 
-          // Render Energy Balls & Trails
-          const br = Math.min(w, h) * 0.024;
+          // Render Energy Balls & Comet Trails
+          const br = Math.min(w, h) * 0.025;
           this.balls.forEach(b => {
             b.trail.forEach((tp, idx) => {
               ctx.save();
-              ctx.globalAlpha = ((idx + 1) / b.trail.length) * 0.35;
+              ctx.globalAlpha = ((idx + 1) / b.trail.length) * 0.38;
               ctx.fillStyle = this.fireTimer > 0 ? '#f97316' : hero.ball;
-              ctx.beginPath(); ctx.arc(tp.x * w, tp.y * h, br * (0.45 + 0.45 * idx / b.trail.length), 0, Math.PI * 2); ctx.fill();
+              ctx.beginPath(); ctx.arc(tp.x * w, tp.y * h, br * (0.45 + 0.5 * idx / b.trail.length), 0, Math.PI * 2); ctx.fill();
               ctx.restore();
             });
             ctx.save();
+            ctx.shadowColor = this.fireTimer > 0 ? '#fb923c' : hero.trim; ctx.shadowBlur = 12;
             ctx.fillStyle = this.fireTimer > 0 ? '#fb923c' : '#ffffff';
             ctx.strokeStyle = this.fireTimer > 0 ? '#fef08a' : hero.trim;
             ctx.lineWidth = 3;
@@ -2515,12 +2749,25 @@
             ctx.restore();
           });
 
-          // Render shatter particles
+          // Render Shockwaves
+          this.shockwaves.forEach(sw => {
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, (1 - sw.p) * 0.7);
+            ctx.strokeStyle = sw.col; ctx.lineWidth = 4 * (1 - sw.p * 0.5);
+            ctx.beginPath(); ctx.arc(sw.x * w, sw.y * h, sw.p * Math.min(w, h) * 0.14, 0, Math.PI * 2); ctx.stroke();
+            ctx.restore();
+          });
+
+          // Render geometric crystal shatter particles
           this.particles.forEach(pt => {
             ctx.save();
-            ctx.globalAlpha = Math.max(0, pt.life * 2.2);
+            ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
             ctx.fillStyle = pt.col;
-            ctx.beginPath(); ctx.arc(pt.x * w, pt.y * h, 5, 0, Math.PI * 2); ctx.fill();
+            if (pt.rect) {
+              ctx.fillRect(pt.x * w - pt.sz / 2, pt.y * h - pt.sz / 2, pt.sz, pt.sz);
+            } else {
+              ctx.beginPath(); ctx.arc(pt.x * w, pt.y * h, pt.sz * 0.65, 0, Math.PI * 2); ctx.fill();
+            }
             ctx.restore();
           });
 
@@ -2536,6 +2783,8 @@
             ctx.fillText(fl.text, fl.x * w, fl.y * h);
             ctx.restore();
           });
+
+          ctx.restore();
         }
       };
 
@@ -2937,6 +3186,7 @@
 
       /* ---- VR FLOW ---- */
       openVRIntro() {
+        try { VRAudio.ensureStoryAudio(); } catch (_) {}
         this.vElapsed = 0; this.vRun = false; this.vPause = true;
         this.showScreen('vr'); this.resizeVR();
         const meta = VR_THEME_META[this.currentDay.vrTheme] || VR_THEME_META[1];
@@ -2946,7 +3196,7 @@
         document.getElementById('vr-intro-modal').classList.add('open');
       },
       startVRPlay() {
-        SoundFX.unlock(); enterFullscreenSafe(); ScreenKeepAwake.acquire();
+        SoundFX.unlock(true); enterFullscreenSafe(); ScreenKeepAwake.acquire();
         document.getElementById('vr-intro-modal').classList.remove('open');
         document.getElementById('vr-finish-modal').classList.remove('open');
         this.vRun = true; this.vPause = false; this.vLast = performance.now(); this.resizeVR();
