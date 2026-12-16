@@ -1908,6 +1908,18 @@
           drawVRCenterStarburst(ctx, cx, cy, box, t, ch);
         }
 
+        // Heroic 3D Stereo Armor Hero flying right in front of Chuning from t=0 (matches story chapters!)
+        // Ch0-1: Blue Wind Eagle Armor; Ch2-3: Wind Eagle + Flame Armor escort; Ch4: Ultimate Golden Emperor Armor!
+        const heroDisp = eyeSign * box * 0.016;
+        if (ch <= 1) {
+          drawVRArmorHero(ctx, cx + heroDisp, cy + box * 0.02, box * 0.185, 'wind', t);
+        } else if (ch <= 3) {
+          drawVRArmorHero(ctx, cx - box * 0.16 + heroDisp, cy + box * 0.03, box * 0.155, 'wind', t);
+          drawVRArmorHero(ctx, cx + box * 0.16 + heroDisp, cy + box * 0.03, box * 0.155, 'flame', t + 1.1);
+        } else {
+          drawVRArmorHero(ctx, cx + heroDisp, cy + box * 0.01, box * 0.21, 'emperor', t);
+        }
+
         // Ch4 Celebration outer sky sparkles
         if (ch === 4) {
           const spCols = ['#facc15', '#38bdf8', '#f472b6', '#4ade80'];
@@ -1962,6 +1974,203 @@
         draw3DFireworks(ctx, cx, cy, box * 0.85, t * 1.4, eyeSign);
         ctx.restore();
       }
+      ctx.restore();
+    }
+
+
+    // Full-color Heroic 3D VR Armor Hero (风鹰铠甲 / 炎龙火焰铠甲 / 帝皇铠甲)
+    function drawVRArmorHero(ctx, cx, cy, s, kind, t) {
+      const pal = kind === 'emperor'
+        ? { main: '#eab308', dark: '#a16207', light: '#fef08a', visor: '#38bdf8', wing: '#facc15', core: '#ef4444', trim: '#ffffff' }
+        : kind === 'flame'
+        ? { main: '#ef4444', dark: '#991b1b', light: '#fca5a5', visor: '#fde047', wing: '#f97316', core: '#fde047', trim: '#facc15' }
+        : { main: '#0284c7', dark: '#075985', light: '#7dd3fc', visor: '#fef08a', wing: '#38bdf8', core: '#67e8f9', trim: '#e0f2fe' };
+
+      ctx.save();
+      const hover = Math.sin(t * 3.4) * s * 0.08;
+      const wingFlap = Math.sin(t * 5.2) * 0.14;
+      ctx.translate(cx, cy + hover);
+
+      // 1. Radiant Energy Wings / Flame Cape
+      ctx.save();
+      ctx.shadowColor = pal.wing; ctx.shadowBlur = s * 0.35;
+      for (const dir of [-1, 1]) {
+        ctx.save();
+        ctx.rotate(dir * wingFlap);
+        ctx.fillStyle = pal.wing;
+        ctx.globalAlpha = 0.78;
+        ctx.beginPath();
+        if (kind === 'flame') {
+          ctx.moveTo(dir * s * 0.28, -s * 0.15);
+          ctx.quadraticCurveTo(dir * s * 1.45, -s * 0.35, dir * s * 1.25, s * 0.85);
+          ctx.lineTo(dir * s * 0.72, s * 0.52);
+          ctx.lineTo(dir * s * 0.92, s * 0.98);
+          ctx.lineTo(dir * s * 0.25, s * 0.55);
+        } else if (kind === 'emperor') {
+          // Majestic 3-blade golden dragon-phoenix wings
+          ctx.moveTo(dir * s * 0.28, -s * 0.18);
+          ctx.lineTo(dir * s * 1.75, -s * 0.95);
+          ctx.lineTo(dir * s * 1.38, -s * 0.22);
+          ctx.lineTo(dir * s * 1.65, s * 0.12);
+          ctx.lineTo(dir * s * 1.15, s * 0.26);
+          ctx.lineTo(dir * s * 1.32, s * 0.58);
+          ctx.lineTo(dir * s * 0.32, s * 0.38);
+        } else {
+          // Sleek Wind Eagle twin energy wings
+          ctx.moveTo(dir * s * 0.28, -s * 0.16);
+          ctx.quadraticCurveTo(dir * s * 1.55, -s * 0.88, dir * s * 1.72, -s * 0.18);
+          ctx.lineTo(dir * s * 1.25, s * 0.12);
+          ctx.lineTo(dir * s * 1.45, s * 0.42);
+          ctx.lineTo(dir * s * 0.34, s * 0.34);
+        }
+        ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = pal.trim; ctx.lineWidth = Math.max(1.4, s * 0.045); ctx.stroke();
+        ctx.restore();
+      }
+      ctx.restore();
+
+      // 2. Armored Legs (hovering heroic stance)
+      for (const dir of [-1, 1]) {
+        ctx.fillStyle = pal.dark;
+        ctx.beginPath();
+        ctx.roundRect(dir * s * 0.22 - s * 0.14, s * 0.48, s * 0.28, s * 0.64, s * 0.08);
+        ctx.fill();
+        // Metallic shin plate
+        ctx.fillStyle = pal.main;
+        ctx.beginPath();
+        ctx.roundRect(dir * s * 0.22 - s * 0.11, s * 0.68, s * 0.22, s * 0.40, s * 0.06);
+        ctx.fill();
+        ctx.strokeStyle = pal.trim; ctx.lineWidth = Math.max(1.2, s * 0.04); ctx.stroke();
+      }
+
+      // 3. Heroic Torso & Sculpted Chest Armor
+      ctx.fillStyle = pal.dark;
+      ctx.beginPath();
+      ctx.moveTo(-s * 0.50, -s * 0.20); ctx.lineTo(s * 0.50, -s * 0.20);
+      ctx.lineTo(s * 0.34, s * 0.54); ctx.lineTo(-s * 0.34, s * 0.54);
+      ctx.closePath(); ctx.fill();
+
+      // Bright outer chest plate
+      ctx.fillStyle = pal.main;
+      ctx.beginPath();
+      ctx.moveTo(-s * 0.48, -s * 0.18); ctx.lineTo(s * 0.48, -s * 0.18);
+      ctx.lineTo(s * 0.36, s * 0.24); ctx.lineTo(0, s * 0.36); ctx.lineTo(-s * 0.36, s * 0.24);
+      ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = pal.trim; ctx.lineWidth = Math.max(1.5, s * 0.045); ctx.stroke();
+
+      // Armor Belt & Buckle
+      ctx.fillStyle = pal.trim;
+      ctx.fillRect(-s * 0.34, s * 0.38, s * 0.68, s * 0.12);
+      ctx.fillStyle = pal.core;
+      ctx.beginPath(); ctx.arc(0, s * 0.44, s * 0.09, 0, Math.PI * 2); ctx.fill();
+
+      // Pulsing Chest Energy Core
+      ctx.save();
+      ctx.shadowColor = pal.core; ctx.shadowBlur = s * 0.25;
+      ctx.fillStyle = pal.core;
+      const corePulse = 1 + Math.sin(t * 6) * 0.12;
+      ctx.beginPath();
+      ctx.moveTo(0, -s * 0.08 * corePulse);
+      ctx.lineTo(s * 0.16 * corePulse, s * 0.08);
+      ctx.lineTo(0, s * 0.24 * corePulse);
+      ctx.lineTo(-s * 0.16 * corePulse, s * 0.08);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.arc(0, s * 0.08, s * 0.055, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+
+      // 4. Sculpted Shoulder Pauldrons
+      for (const dir of [-1, 1]) {
+        ctx.fillStyle = pal.main;
+        ctx.beginPath();
+        ctx.moveTo(dir * s * 0.38, -s * 0.24);
+        ctx.lineTo(dir * s * 0.92, -s * 0.44);
+        ctx.lineTo(dir * s * 0.80, -s * 0.02);
+        ctx.lineTo(dir * s * 0.44, s * 0.04);
+        ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = pal.trim; ctx.lineWidth = Math.max(1.4, s * 0.045); ctx.stroke();
+      }
+
+      // 5. Dynamic Arms & Glowing Light Saber / Energy Gauntlet
+      const armBob = Math.sin(t * 4.5) * s * 0.08;
+      for (const dir of [-1, 1]) {
+        ctx.strokeStyle = pal.dark; ctx.lineWidth = Math.max(4, s * 0.19); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(dir * s * 0.50, -s * 0.08);
+        ctx.lineTo(dir * s * 0.78, s * 0.16 + armBob * dir);
+        ctx.lineTo(dir * s * 1.02, -s * 0.12 + armBob * dir);
+        ctx.stroke();
+        ctx.fillStyle = pal.main;
+        ctx.beginPath(); ctx.arc(dir * s * 1.02, -s * 0.12 + armBob * dir, s * 0.13, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = pal.trim; ctx.lineWidth = Math.max(1.2, s * 0.035); ctx.stroke();
+      }
+      // Heroic Glowing Energy Blade in right hand!
+      ctx.save();
+      const hx = s * 1.02, hy = -s * 0.12 + armBob;
+      ctx.shadowColor = pal.core; ctx.shadowBlur = s * 0.28;
+      ctx.strokeStyle = pal.core; ctx.lineWidth = Math.max(3, s * 0.11); ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(hx + s * 0.38, hy - s * 0.82); ctx.stroke();
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = Math.max(1.5, s * 0.045);
+      ctx.stroke();
+      ctx.restore();
+
+      // 6. Iconic Armor Hero Helmet, Crest & Luminous V-Visor Eyes
+      ctx.fillStyle = pal.main;
+      ctx.beginPath(); ctx.arc(0, -s * 0.56, s * 0.36, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = pal.trim; ctx.lineWidth = Math.max(1.4, s * 0.045); ctx.stroke();
+
+      // Helmet Crown / V-Crest
+      ctx.fillStyle = pal.light;
+      ctx.beginPath();
+      if (kind === 'emperor') {
+        ctx.moveTo(-s * 0.36, -s * 0.76);
+        ctx.lineTo(-s * 0.52, -s * 1.24);
+        ctx.lineTo(-s * 0.18, -s * 0.92);
+        ctx.lineTo(0, -s * 1.38);
+        ctx.lineTo(s * 0.18, -s * 0.92);
+        ctx.lineTo(s * 0.52, -s * 1.24);
+        ctx.lineTo(s * 0.36, -s * 0.76);
+      } else if (kind === 'flame') {
+        ctx.moveTo(-s * 0.30, -s * 0.78);
+        ctx.lineTo(-s * 0.40, -s * 1.20);
+        ctx.lineTo(-s * 0.12, -s * 0.92);
+        ctx.lineTo(0, -s * 1.28);
+        ctx.lineTo(s * 0.12, -s * 0.92);
+        ctx.lineTo(s * 0.40, -s * 1.20);
+        ctx.lineTo(s * 0.30, -s * 0.78);
+      } else {
+        ctx.moveTo(0, -s * 0.84);
+        ctx.lineTo(-s * 0.60, -s * 1.22);
+        ctx.lineTo(-s * 0.28, -s * 0.74);
+        ctx.lineTo(0, -s * 1.12);
+        ctx.lineTo(s * 0.28, -s * 0.74);
+        ctx.lineTo(s * 0.60, -s * 1.22);
+      }
+      ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = pal.trim; ctx.lineWidth = Math.max(1.2, s * 0.035); ctx.stroke();
+
+      // Dark metallic faceplate + Glowing Luminous V-Visor Eyes
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.moveTo(-s * 0.27, -s * 0.64); ctx.lineTo(s * 0.27, -s * 0.64);
+      ctx.lineTo(s * 0.22, -s * 0.38); ctx.lineTo(0, -s * 0.30); ctx.lineTo(-s * 0.22, -s * 0.38);
+      ctx.closePath(); ctx.fill();
+
+      ctx.save();
+      ctx.shadowColor = pal.visor; ctx.shadowBlur = s * 0.22;
+      ctx.fillStyle = pal.visor;
+      ctx.beginPath();
+      ctx.moveTo(-s * 0.25, -s * 0.60); ctx.lineTo(-s * 0.03, -s * 0.51); ctx.lineTo(-s * 0.20, -s * 0.45);
+      ctx.closePath(); ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(s * 0.25, -s * 0.60); ctx.lineTo(s * 0.03, -s * 0.51); ctx.lineTo(s * 0.20, -s * 0.45);
+      ctx.closePath(); ctx.fill();
+      ctx.restore();
+
+      // Silver mouth vent
+      ctx.strokeStyle = pal.trim; ctx.lineWidth = Math.max(1.2, s * 0.035);
+      ctx.beginPath(); ctx.moveTo(-s * 0.13, -s * 0.37); ctx.lineTo(0, -s * 0.33); ctx.lineTo(s * 0.13, -s * 0.37); ctx.stroke();
+
       ctx.restore();
     }
 
