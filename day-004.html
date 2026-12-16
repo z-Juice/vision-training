@@ -1976,13 +1976,12 @@
           drawVRCrystalOptotype(ctx, cx, cy, optR, ch, t);
         }
 
-        // Visible 3D Stereo Armor Hero Guardian flanking the center crystal optotype from t=0!
-        const heroDisp4 = eyeSign * box * 0.015;
+        // Sleek Orbital Armor Hero gliding around the outer crystal perimeter (center optotype 100% unobstructed!)
+        const heroDisp4 = eyeSign * box * 0.013;
+        const ang4 = t * 0.48 - Math.PI * 0.75;
+        const orbR4 = box * 0.34;
         const heroKind4 = ch >= 4 ? 'emperor' : (ch === 3 ? 'flame' : 'wind');
-        drawVRArmorHero(ctx, cx - box * 0.30 + heroDisp4, cy + box * 0.05, box * 0.13, heroKind4, t);
-        if (ch >= 3) {
-          drawVRArmorHero(ctx, cx + box * 0.30 + heroDisp4, cy + box * 0.05, box * 0.13, ch >= 4 ? 'wind' : 'wind', t + 0.9);
-        }
+        drawVRArmorHero(ctx, cx + Math.cos(ang4) * orbR4 + heroDisp4, cy + Math.sin(ang4) * orbR4 * 0.88, box * 0.080, heroKind4, t);
 
         // Ch4 Celebration sparkles around outer frame (keeps center optotype/Gabor crystal clear)
         if (ch === 4) {

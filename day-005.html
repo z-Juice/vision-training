@@ -1908,16 +1908,75 @@
           drawVRCenterStarburst(ctx, cx, cy, box, t, ch);
         }
 
-        // Heroic 3D Stereo Armor Hero flying right in front of Chuning from t=0 (matches story chapters!)
-        // Ch0-1: Blue Wind Eagle Armor; Ch2-3: Wind Eagle + Flame Armor escort; Ch4: Ultimate Golden Emperor Armor!
-        const heroDisp = eyeSign * box * 0.016;
-        if (ch <= 1) {
-          drawVRArmorHero(ctx, cx + heroDisp, cy + box * 0.02, box * 0.185, 'wind', t);
-        } else if (ch <= 3) {
-          drawVRArmorHero(ctx, cx - box * 0.16 + heroDisp, cy + box * 0.03, box * 0.155, 'wind', t);
-          drawVRArmorHero(ctx, cx + box * 0.16 + heroDisp, cy + box * 0.03, box * 0.155, 'flame', t + 1.1);
+        // Clinically Clean Orbital Story Integration:
+        // Keep central starburst (r < 0.22*box) 100% UNOBSTRUCTED for pure foveal stimulation!
+        // Agile Armor Heroes (s = 0.088*box) fly dynamically along the mid-periphery sky track (r = 0.31*box) with story co-stars!
+        const heroDisp = eyeSign * box * 0.014;
+        const orbR = box * 0.32;
+        const ang = t * 0.55; // smooth 360-degree patrol flight around the sky ring
+        const hx = cx + Math.cos(ang) * orbR + heroDisp;
+        const hy = cy + Math.sin(ang) * orbR * 0.90;
+        const bank = Math.sin(ang) * -0.26;
+
+        // Subtle glowing flight contrail arc behind the flying hero
+        ctx.save();
+        ctx.strokeStyle = ch === 4 ? 'rgba(250,204,21,0.35)' : 'rgba(56,189,248,0.32)';
+        ctx.lineWidth = Math.max(2, box * 0.008);
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.arc(cx + heroDisp, cy, orbR, ang - 0.65, ang - 0.08);
+        ctx.stroke();
+        ctx.restore();
+
+        if (ch === 0) {
+          // Ch0: Wind Eagle Armor flying in formation with Yellow Plane across the sky ring, Thundercloud snoring in upper corner
+          drawVRThunderCloud(ctx, cx + box * 0.32 + heroDisp * 0.5, cy - box * 0.31, box * 0.082, t);
+          const pAng = ang + 0.62;
+          drawVRYellowPlane(ctx, cx + Math.cos(pAng) * orbR + heroDisp, cy + Math.sin(pAng) * orbR * 0.90, box * 0.068, t);
+          drawVRArmorHero(ctx, hx, hy, box * 0.086, 'wind', t, bank, 0);
+        } else if (ch === 1) {
+          // Ch1: Tunnel pursuit! Wind Eagle Armor chasing a spinning Golden Windmill Blade around the ring!
+          const bAng = ang + 0.52;
+          drawVRGoldenWindmill(ctx, cx + Math.cos(bAng) * orbR + heroDisp, cy + Math.sin(bAng) * orbR * 0.90, box * 0.068, t, 1);
+          drawVRArmorHero(ctx, hx, hy, box * 0.086, 'wind', t, bank, 0.2);
+        } else if (ch === 2) {
+          // Ch2: Rainbow Sun Ring! Wind Eagle & Flame Armor flying opposite sides of the orbital ring (180 deg apart)!
+          const fAng = ang + Math.PI;
+          drawVRArmorHero(ctx, hx, hy, box * 0.082, 'wind', t, bank, 0);
+          drawVRArmorHero(ctx, cx + Math.cos(fAng) * orbR + heroDisp, cy + Math.sin(fAng) * orbR * 0.90, box * 0.082, 'flame', t + 1.2, Math.sin(fAng) * -0.26, 0.5);
+          drawVRGoldenWindmill(ctx, cx + Math.cos(ang + Math.PI * 0.5) * orbR, cy + Math.sin(ang + Math.PI * 0.5) * orbR * 0.90, box * 0.06, t, 2);
+        } else if (ch === 3) {
+          // Ch3: Hot-Air Balloon Cloud Sea! Rainbow Balloon drifting at top-right outer sky, twin Armor Heroes patrolling left & right orbit!
+          const balAng = ang + Math.PI * 0.5;
+          drawVRBalloon(ctx, cx + Math.cos(balAng) * (orbR * 1.04) + heroDisp * 0.7, cy + Math.sin(balAng) * (orbR * 0.85), box * 0.068, t);
+          const fAng = ang + Math.PI;
+          drawVRArmorHero(ctx, hx, hy, box * 0.080, 'wind', t, bank, 0.1);
+          drawVRArmorHero(ctx, cx + Math.cos(fAng) * orbR + heroDisp, cy + Math.sin(fAng) * orbR * 0.90, box * 0.080, 'flame', t + 0.9, Math.sin(fAng) * -0.26, 0.6);
         } else {
-          drawVRArmorHero(ctx, cx + heroDisp, cy + box * 0.01, box * 0.21, 'emperor', t);
+          // Ch4: Ultimate Golden Emperor Armor soaring around the crown sky + 4-Blade Golden Windmill + outer fireworks!
+          const wAng = ang + Math.PI;
+          drawVRGoldenWindmill(ctx, cx + Math.cos(wAng) * orbR + heroDisp * 0.6, cy + Math.sin(wAng) * orbR * 0.90, box * 0.078, t, 4);
+          const pAng = ang + Math.PI * 0.55;
+          drawVRYellowPlane(ctx, cx + Math.cos(pAng) * orbR + heroDisp, cy + Math.sin(pAng) * orbR * 0.90, box * 0.064, t);
+          // Outer sky fireworks (never blocking center starburst)
+          const fwCols = ['#facc15', '#38bdf8', '#f472b6', '#4ade80'];
+          for (let f = 0; f < 3; f++) {
+            const fp = (t * 0.65 + f * 0.33) % 1;
+            const fa = f * 2.1 + 0.4;
+            const fx = cx + Math.cos(fa) * box * 0.37, fy = cy + Math.sin(fa) * box * 0.37;
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, 1 - fp);
+            ctx.strokeStyle = fwCols[f % 4]; ctx.lineWidth = 2.2;
+            for (let r = 0; r < 8; r++) {
+              const a = (r / 8) * Math.PI * 2;
+              ctx.beginPath();
+              ctx.moveTo(fx + Math.cos(a) * fp * box * 0.03, fy + Math.sin(a) * fp * box * 0.03);
+              ctx.lineTo(fx + Math.cos(a) * fp * box * 0.10, fy + Math.sin(a) * fp * box * 0.10);
+              ctx.stroke();
+            }
+            ctx.restore();
+          }
+          drawVRArmorHero(ctx, hx, hy, box * 0.092, 'emperor', t, bank, 0);
         }
 
         // Ch4 Celebration outer sky sparkles
@@ -1978,70 +2037,105 @@
     }
 
 
-    // Full-color Heroic 3D VR Armor Hero (风鹰铠甲 / 炎龙火焰铠甲 / 帝皇铠甲)
-    function drawVRArmorHero(ctx, cx, cy, s, kind, t) {
+    // Living Animated 3D VR Armor Hero (dynamic flight banking, jet thrusters, active sword-slash energy waves & story co-stars!)
+    function drawVRArmorHero(ctx, cx, cy, s, kind, t, bank = 0, actionPhase = 0) {
       const pal = kind === 'emperor'
-        ? { main: '#eab308', dark: '#a16207', light: '#fef08a', visor: '#38bdf8', wing: '#facc15', core: '#ef4444', trim: '#ffffff' }
+        ? { main: '#eab308', dark: '#a16207', light: '#fef08a', visor: '#38bdf8', wing: '#facc15', core: '#ef4444', trim: '#ffffff', jet: '#fde047' }
         : kind === 'flame'
-        ? { main: '#ef4444', dark: '#991b1b', light: '#fca5a5', visor: '#fde047', wing: '#f97316', core: '#fde047', trim: '#facc15' }
-        : { main: '#0284c7', dark: '#075985', light: '#7dd3fc', visor: '#fef08a', wing: '#38bdf8', core: '#67e8f9', trim: '#e0f2fe' };
+        ? { main: '#ef4444', dark: '#991b1b', light: '#fca5a5', visor: '#fde047', wing: '#f97316', core: '#fde047', trim: '#facc15', jet: '#fb923c' }
+        : { main: '#0284c7', dark: '#075985', light: '#7dd3fc', visor: '#fef08a', wing: '#38bdf8', core: '#67e8f9', trim: '#e0f2fe', jet: '#38bdf8' };
 
       ctx.save();
-      const hover = Math.sin(t * 3.4) * s * 0.08;
-      const wingFlap = Math.sin(t * 5.2) * 0.14;
+      const hover = Math.sin(t * 4.2) * s * 0.09;
+      const wingFlap = Math.sin(t * 7.5) * 0.22;
+      // Periodic heroic sword-slash wave every ~5.5s (actionPhase 0..1)
+      const slashCycle = (t * 0.19 + actionPhase) % 1;
+      const isSlashing = slashCycle < 0.22;
+      const slashProg = isSlashing ? (slashCycle / 0.22) : 0;
+      const slashSwing = isSlashing ? Math.sin(slashProg * Math.PI) * 1.15 : 0;
+
       ctx.translate(cx, cy + hover);
+      ctx.rotate(bank);
 
-      // 1. Radiant Energy Wings / Flame Cape
+      // 0. Twin Boot Jet-Thruster Energy Flames + Energy Aura Ring
       ctx.save();
-      ctx.shadowColor = pal.wing; ctx.shadowBlur = s * 0.35;
+      const jetLen = s * (0.55 + Math.sin(t * 28) * 0.16);
+      for (const dir of [-1, 1]) {
+        const jx = dir * s * 0.22, jy = s * 1.05;
+        ctx.fillStyle = pal.jet;
+        ctx.globalAlpha = 0.72;
+        ctx.beginPath();
+        ctx.moveTo(jx - s * 0.10, jy);
+        ctx.lineTo(jx + s * 0.10, jy);
+        ctx.lineTo(jx - bank * s * 0.5, jy + jetLen);
+        ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.globalAlpha = 0.85;
+        ctx.beginPath();
+        ctx.moveTo(jx - s * 0.05, jy);
+        ctx.lineTo(jx + s * 0.05, jy);
+        ctx.lineTo(jx - bank * s * 0.25, jy + jetLen * 0.55);
+        ctx.closePath(); ctx.fill();
+      }
+      ctx.restore();
+
+      // 1. Dynamic Flapping Radiant Energy Wings / Flame Cape + Speed Ribbons
+      ctx.save();
+      ctx.shadowColor = pal.wing; ctx.shadowBlur = s * 0.42;
       for (const dir of [-1, 1]) {
         ctx.save();
-        ctx.rotate(dir * wingFlap);
+        ctx.rotate(dir * (wingFlap - Math.abs(bank) * 0.3));
         ctx.fillStyle = pal.wing;
-        ctx.globalAlpha = 0.78;
+        ctx.globalAlpha = 0.82;
         ctx.beginPath();
         if (kind === 'flame') {
           ctx.moveTo(dir * s * 0.28, -s * 0.15);
-          ctx.quadraticCurveTo(dir * s * 1.45, -s * 0.35, dir * s * 1.25, s * 0.85);
+          ctx.quadraticCurveTo(dir * s * 1.55, -s * 0.40, dir * s * 1.32, s * 0.88);
           ctx.lineTo(dir * s * 0.72, s * 0.52);
-          ctx.lineTo(dir * s * 0.92, s * 0.98);
+          ctx.lineTo(dir * s * 0.96, s * 1.04);
           ctx.lineTo(dir * s * 0.25, s * 0.55);
         } else if (kind === 'emperor') {
-          // Majestic 3-blade golden dragon-phoenix wings
           ctx.moveTo(dir * s * 0.28, -s * 0.18);
-          ctx.lineTo(dir * s * 1.75, -s * 0.95);
-          ctx.lineTo(dir * s * 1.38, -s * 0.22);
-          ctx.lineTo(dir * s * 1.65, s * 0.12);
-          ctx.lineTo(dir * s * 1.15, s * 0.26);
-          ctx.lineTo(dir * s * 1.32, s * 0.58);
+          ctx.lineTo(dir * s * 1.85, -s * 1.02);
+          ctx.lineTo(dir * s * 1.42, -s * 0.22);
+          ctx.lineTo(dir * s * 1.72, s * 0.14);
+          ctx.lineTo(dir * s * 1.18, s * 0.28);
+          ctx.lineTo(dir * s * 1.38, s * 0.62);
           ctx.lineTo(dir * s * 0.32, s * 0.38);
         } else {
-          // Sleek Wind Eagle twin energy wings
           ctx.moveTo(dir * s * 0.28, -s * 0.16);
-          ctx.quadraticCurveTo(dir * s * 1.55, -s * 0.88, dir * s * 1.72, -s * 0.18);
-          ctx.lineTo(dir * s * 1.25, s * 0.12);
-          ctx.lineTo(dir * s * 1.45, s * 0.42);
+          ctx.quadraticCurveTo(dir * s * 1.62, -s * 0.94, dir * s * 1.80, -s * 0.16);
+          ctx.lineTo(dir * s * 1.28, s * 0.14);
+          ctx.lineTo(dir * s * 1.50, s * 0.46);
           ctx.lineTo(dir * s * 0.34, s * 0.34);
         }
         ctx.closePath(); ctx.fill();
-        ctx.strokeStyle = pal.trim; ctx.lineWidth = Math.max(1.4, s * 0.045); ctx.stroke();
+        ctx.strokeStyle = pal.trim; ctx.lineWidth = Math.max(1.5, s * 0.045); ctx.stroke();
         ctx.restore();
       }
       ctx.restore();
 
-      // 2. Armored Legs (hovering heroic stance)
-      for (const dir of [-1, 1]) {
-        ctx.fillStyle = pal.dark;
-        ctx.beginPath();
-        ctx.roundRect(dir * s * 0.22 - s * 0.14, s * 0.48, s * 0.28, s * 0.64, s * 0.08);
-        ctx.fill();
-        // Metallic shin plate
-        ctx.fillStyle = pal.main;
-        ctx.beginPath();
-        ctx.roundRect(dir * s * 0.22 - s * 0.11, s * 0.68, s * 0.22, s * 0.40, s * 0.06);
-        ctx.fill();
-        ctx.strokeStyle = pal.trim; ctx.lineWidth = Math.max(1.2, s * 0.04); ctx.stroke();
-      }
+      // 2. Dynamic Superhero Flying Legs (one knee bent forward, one leg trailing!)
+      // Left leg (bent dynamic knee)
+      ctx.save();
+      ctx.translate(-s * 0.22, s * 0.48);
+      ctx.rotate(-0.18 + Math.sin(t * 4.2) * 0.08);
+      ctx.fillStyle = pal.dark;
+      ctx.beginPath(); ctx.roundRect(-s * 0.14, 0, s * 0.28, s * 0.58, s * 0.08); ctx.fill();
+      ctx.fillStyle = pal.main;
+      ctx.beginPath(); ctx.roundRect(-s * 0.11, s * 0.18, s * 0.22, s * 0.36, s * 0.06); ctx.fill();
+      ctx.strokeStyle = pal.trim; ctx.lineWidth = Math.max(1.2, s * 0.04); ctx.stroke();
+      ctx.restore();
+      // Right leg (extended flying stride)
+      ctx.save();
+      ctx.translate(s * 0.22, s * 0.48);
+      ctx.rotate(0.14 - Math.sin(t * 4.2) * 0.08);
+      ctx.fillStyle = pal.dark;
+      ctx.beginPath(); ctx.roundRect(-s * 0.14, 0, s * 0.28, s * 0.68, s * 0.08); ctx.fill();
+      ctx.fillStyle = pal.main;
+      ctx.beginPath(); ctx.roundRect(-s * 0.11, s * 0.24, s * 0.22, s * 0.42, s * 0.06); ctx.fill();
+      ctx.strokeStyle = pal.trim; ctx.lineWidth = Math.max(1.2, s * 0.04); ctx.stroke();
+      ctx.restore();
 
       // 3. Heroic Torso & Sculpted Chest Armor
       ctx.fillStyle = pal.dark;
@@ -2050,7 +2144,6 @@
       ctx.lineTo(s * 0.34, s * 0.54); ctx.lineTo(-s * 0.34, s * 0.54);
       ctx.closePath(); ctx.fill();
 
-      // Bright outer chest plate
       ctx.fillStyle = pal.main;
       ctx.beginPath();
       ctx.moveTo(-s * 0.48, -s * 0.18); ctx.lineTo(s * 0.48, -s * 0.18);
@@ -2064,11 +2157,11 @@
       ctx.fillStyle = pal.core;
       ctx.beginPath(); ctx.arc(0, s * 0.44, s * 0.09, 0, Math.PI * 2); ctx.fill();
 
-      // Pulsing Chest Energy Core
+      // Pulsing Chest Energy Core + Energy Pulse Ring
       ctx.save();
-      ctx.shadowColor = pal.core; ctx.shadowBlur = s * 0.25;
+      ctx.shadowColor = pal.core; ctx.shadowBlur = s * 0.30;
       ctx.fillStyle = pal.core;
-      const corePulse = 1 + Math.sin(t * 6) * 0.12;
+      const corePulse = 1 + Math.sin(t * 7.5) * 0.15;
       ctx.beginPath();
       ctx.moveTo(0, -s * 0.08 * corePulse);
       ctx.lineTo(s * 0.16 * corePulse, s * 0.08);
@@ -2076,7 +2169,7 @@
       ctx.lineTo(-s * 0.16 * corePulse, s * 0.08);
       ctx.closePath(); ctx.fill();
       ctx.fillStyle = '#ffffff';
-      ctx.beginPath(); ctx.arc(0, s * 0.08, s * 0.055, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(0, s * 0.08, s * 0.06, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
 
       // 4. Sculpted Shoulder Pauldrons
@@ -2084,72 +2177,90 @@
         ctx.fillStyle = pal.main;
         ctx.beginPath();
         ctx.moveTo(dir * s * 0.38, -s * 0.24);
-        ctx.lineTo(dir * s * 0.92, -s * 0.44);
-        ctx.lineTo(dir * s * 0.80, -s * 0.02);
+        ctx.lineTo(dir * s * 0.94, -s * 0.46);
+        ctx.lineTo(dir * s * 0.82, -s * 0.02);
         ctx.lineTo(dir * s * 0.44, s * 0.04);
         ctx.closePath(); ctx.fill();
         ctx.strokeStyle = pal.trim; ctx.lineWidth = Math.max(1.4, s * 0.045); ctx.stroke();
       }
 
-      // 5. Dynamic Arms & Glowing Light Saber / Energy Gauntlet
-      const armBob = Math.sin(t * 4.5) * s * 0.08;
-      for (const dir of [-1, 1]) {
-        ctx.strokeStyle = pal.dark; ctx.lineWidth = Math.max(4, s * 0.19); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-        ctx.beginPath();
-        ctx.moveTo(dir * s * 0.50, -s * 0.08);
-        ctx.lineTo(dir * s * 0.78, s * 0.16 + armBob * dir);
-        ctx.lineTo(dir * s * 1.02, -s * 0.12 + armBob * dir);
-        ctx.stroke();
-        ctx.fillStyle = pal.main;
-        ctx.beginPath(); ctx.arc(dir * s * 1.02, -s * 0.12 + armBob * dir, s * 0.13, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = pal.trim; ctx.lineWidth = Math.max(1.2, s * 0.035); ctx.stroke();
-      }
-      // Heroic Glowing Energy Blade in right hand!
+      // 5. Left Guard Arm (holding glowing energy shield) + Right Sword Arm (actively slashing!)
+      const armBob = Math.sin(t * 5.2) * s * 0.09;
+      // Left arm
+      ctx.strokeStyle = pal.dark; ctx.lineWidth = Math.max(4, s * 0.19); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-s * 0.50, -s * 0.08);
+      ctx.lineTo(-s * 0.82, s * 0.12 - armBob);
+      ctx.lineTo(-s * 1.04, -s * 0.16 - armBob);
+      ctx.stroke();
+      ctx.fillStyle = pal.main;
+      ctx.beginPath(); ctx.arc(-s * 1.04, -s * 0.16 - armBob, s * 0.13, 0, Math.PI * 2); ctx.fill();
+      // Left glowing energy gauntlet shield
       ctx.save();
-      const hx = s * 1.02, hy = -s * 0.12 + armBob;
-      ctx.shadowColor = pal.core; ctx.shadowBlur = s * 0.28;
-      ctx.strokeStyle = pal.core; ctx.lineWidth = Math.max(3, s * 0.11); ctx.lineCap = 'round';
-      ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(hx + s * 0.38, hy - s * 0.82); ctx.stroke();
-      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = Math.max(1.5, s * 0.045);
+      ctx.strokeStyle = pal.core; ctx.lineWidth = Math.max(2, s * 0.06);
+      ctx.globalAlpha = 0.72;
+      ctx.beginPath(); ctx.arc(-s * 1.12, -s * 0.18 - armBob, s * 0.24, Math.PI * 0.6, Math.PI * 1.5); ctx.stroke();
+      ctx.restore();
+
+      // Right Sword Arm (rotates dynamically when slashing!)
+      ctx.save();
+      ctx.translate(s * 0.50, -s * 0.08);
+      ctx.rotate(-0.45 + slashSwing);
+      ctx.strokeStyle = pal.dark; ctx.lineWidth = Math.max(4, s * 0.19); ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(s * 0.34, s * 0.14); ctx.lineTo(s * 0.56, -s * 0.06); ctx.stroke();
+      ctx.fillStyle = pal.main;
+      ctx.beginPath(); ctx.arc(s * 0.56, -s * 0.06, s * 0.13, 0, Math.PI * 2); ctx.fill();
+      // Glowing Light Saber!
+      ctx.save();
+      ctx.shadowColor = pal.core; ctx.shadowBlur = s * 0.34;
+      ctx.strokeStyle = pal.core; ctx.lineWidth = Math.max(3.5, s * 0.12); ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(s * 0.56, -s * 0.06); ctx.lineTo(s * 0.96, -s * 0.98); ctx.stroke();
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = Math.max(1.5, s * 0.05);
       ctx.stroke();
       ctx.restore();
+      ctx.restore();
+
+      // Flying Crescent Energy Slash Wave launched outward during sword swing!
+      if (isSlashing) {
+        ctx.save();
+        const dist = s * (0.9 + slashProg * 1.9);
+        ctx.globalAlpha = Math.max(0, (1 - slashProg) * 0.92);
+        ctx.shadowColor = pal.core; ctx.shadowBlur = s * 0.35;
+        ctx.strokeStyle = pal.core; ctx.lineWidth = Math.max(4, s * 0.14 * (1 - slashProg * 0.4));
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.arc(s * 0.45 + dist * 0.65, -s * 0.25 - dist * 0.45, s * (0.48 + slashProg * 0.35), -Math.PI * 0.65, Math.PI * 0.18);
+        ctx.stroke();
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = Math.max(2, s * 0.05);
+        ctx.stroke();
+        ctx.restore();
+      }
 
       // 6. Iconic Armor Hero Helmet, Crest & Luminous V-Visor Eyes
       ctx.fillStyle = pal.main;
       ctx.beginPath(); ctx.arc(0, -s * 0.56, s * 0.36, 0, Math.PI * 2); ctx.fill();
       ctx.strokeStyle = pal.trim; ctx.lineWidth = Math.max(1.4, s * 0.045); ctx.stroke();
 
-      // Helmet Crown / V-Crest
       ctx.fillStyle = pal.light;
       ctx.beginPath();
       if (kind === 'emperor') {
-        ctx.moveTo(-s * 0.36, -s * 0.76);
-        ctx.lineTo(-s * 0.52, -s * 1.24);
-        ctx.lineTo(-s * 0.18, -s * 0.92);
-        ctx.lineTo(0, -s * 1.38);
-        ctx.lineTo(s * 0.18, -s * 0.92);
-        ctx.lineTo(s * 0.52, -s * 1.24);
+        ctx.moveTo(-s * 0.36, -s * 0.76); ctx.lineTo(-s * 0.52, -s * 1.26);
+        ctx.lineTo(-s * 0.18, -s * 0.92); ctx.lineTo(0, -s * 1.40);
+        ctx.lineTo(s * 0.18, -s * 0.92); ctx.lineTo(s * 0.52, -s * 1.26);
         ctx.lineTo(s * 0.36, -s * 0.76);
       } else if (kind === 'flame') {
-        ctx.moveTo(-s * 0.30, -s * 0.78);
-        ctx.lineTo(-s * 0.40, -s * 1.20);
-        ctx.lineTo(-s * 0.12, -s * 0.92);
-        ctx.lineTo(0, -s * 1.28);
-        ctx.lineTo(s * 0.12, -s * 0.92);
-        ctx.lineTo(s * 0.40, -s * 1.20);
+        ctx.moveTo(-s * 0.30, -s * 0.78); ctx.lineTo(-s * 0.40, -s * 1.22);
+        ctx.lineTo(-s * 0.12, -s * 0.92); ctx.lineTo(0, -s * 1.30);
+        ctx.lineTo(s * 0.12, -s * 0.92); ctx.lineTo(s * 0.40, -s * 1.22);
         ctx.lineTo(s * 0.30, -s * 0.78);
       } else {
-        ctx.moveTo(0, -s * 0.84);
-        ctx.lineTo(-s * 0.60, -s * 1.22);
-        ctx.lineTo(-s * 0.28, -s * 0.74);
-        ctx.lineTo(0, -s * 1.12);
-        ctx.lineTo(s * 0.28, -s * 0.74);
-        ctx.lineTo(s * 0.60, -s * 1.22);
+        ctx.moveTo(0, -s * 0.84); ctx.lineTo(-s * 0.62, -s * 1.24);
+        ctx.lineTo(-s * 0.28, -s * 0.74); ctx.lineTo(0, -s * 1.14);
+        ctx.lineTo(s * 0.28, -s * 0.74); ctx.lineTo(s * 0.62, -s * 1.24);
       }
       ctx.closePath(); ctx.fill();
       ctx.strokeStyle = pal.trim; ctx.lineWidth = Math.max(1.2, s * 0.035); ctx.stroke();
 
-      // Dark metallic faceplate + Glowing Luminous V-Visor Eyes
       ctx.fillStyle = '#0f172a';
       ctx.beginPath();
       ctx.moveTo(-s * 0.27, -s * 0.64); ctx.lineTo(s * 0.27, -s * 0.64);
@@ -2157,7 +2268,7 @@
       ctx.closePath(); ctx.fill();
 
       ctx.save();
-      ctx.shadowColor = pal.visor; ctx.shadowBlur = s * 0.22;
+      ctx.shadowColor = pal.visor; ctx.shadowBlur = s * 0.25;
       ctx.fillStyle = pal.visor;
       ctx.beginPath();
       ctx.moveTo(-s * 0.25, -s * 0.60); ctx.lineTo(-s * 0.03, -s * 0.51); ctx.lineTo(-s * 0.20, -s * 0.45);
@@ -2167,12 +2278,92 @@
       ctx.closePath(); ctx.fill();
       ctx.restore();
 
-      // Silver mouth vent
       ctx.strokeStyle = pal.trim; ctx.lineWidth = Math.max(1.2, s * 0.035);
       ctx.beginPath(); ctx.moveTo(-s * 0.13, -s * 0.37); ctx.lineTo(0, -s * 0.33); ctx.lineTo(s * 0.13, -s * 0.37); ctx.stroke();
 
       ctx.restore();
     }
+
+    // Living Story Co-Stars for DAY 005 Rainbow Cloud Pilot VR!
+    function drawVRYellowPlane(ctx, x, y, s, t) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(Math.sin(t * 2.4) * 0.14);
+      // Wings
+      ctx.fillStyle = '#f97316';
+      ctx.beginPath(); ctx.roundRect(-s * 0.9, -s * 0.12, s * 1.8, s * 0.24, s * 0.1); ctx.fill();
+      // Fuselage
+      ctx.fillStyle = '#facc15';
+      ctx.beginPath(); ctx.ellipse(0, 0, s * 0.72, s * 0.32, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.stroke();
+      // Cockpit glass
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath(); ctx.arc(s * 0.1, -s * 0.14, s * 0.22, Math.PI, 0); ctx.fill();
+      // Spinning propeller blur
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = Math.max(2, s * 0.08);
+      const propH = s * (0.28 + Math.abs(Math.sin(t * 36)) * 0.28);
+      ctx.beginPath(); ctx.moveTo(s * 0.74, -propH); ctx.lineTo(s * 0.74, propH); ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawVRGoldenWindmill(ctx, x, y, r, t, blades = 4) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(t * (blades === 4 ? 2.8 : 4.2));
+      ctx.shadowColor = '#facc15'; ctx.shadowBlur = r * 0.4;
+      for (let i = 0; i < blades; i++) {
+        ctx.save();
+        ctx.rotate((i / blades) * Math.PI * 2);
+        ctx.fillStyle = i % 2 === 0 ? '#facc15' : '#fde047';
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.quadraticCurveTo(r * 0.35, -r * 0.25, r, 0);
+        ctx.quadraticCurveTo(r * 0.35, r * 0.22, 0, 0);
+        ctx.fill();
+        ctx.restore();
+      }
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.arc(0, 0, r * 0.18, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
+    function drawVRThunderCloud(ctx, x, y, s, t) {
+      ctx.save();
+      ctx.translate(x, y + Math.sin(t * 2) * s * 0.12);
+      ctx.fillStyle = '#cbd5e1';
+      ctx.beginPath();
+      ctx.arc(-s * 0.45, 0, s * 0.38, 0, Math.PI * 2);
+      ctx.arc(0, -s * 0.18, s * 0.46, 0, Math.PI * 2);
+      ctx.arc(s * 0.45, 0, s * 0.36, 0, Math.PI * 2);
+      ctx.fill();
+      // Sleepy cute eyes + snoring bubble
+      ctx.strokeStyle = '#334155'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(-s * 0.18, -s * 0.05, s * 0.08, 0, Math.PI); ctx.stroke();
+      ctx.beginPath(); ctx.arc(s * 0.18, -s * 0.05, s * 0.08, 0, Math.PI); ctx.stroke();
+      const bR = s * (0.14 + Math.abs(Math.sin(t * 2.5)) * 0.14);
+      ctx.fillStyle = 'rgba(125,211,252,0.65)';
+      ctx.beginPath(); ctx.arc(s * 0.25, s * 0.16, bR, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
+    function drawVRBalloon(ctx, x, y, r, t) {
+      ctx.save();
+      ctx.translate(x, y + Math.sin(t * 1.8) * r * 0.15);
+      const cols = ['#ef4444', '#facc15', '#38bdf8', '#a855f7'];
+      ctx.fillStyle = '#f43f5e';
+      ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+      for (let i = 0; i < 3; i++) {
+        ctx.fillStyle = cols[i + 1];
+        ctx.beginPath(); ctx.ellipse(0, 0, r * (0.72 - i * 0.22), r, 0, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(-r * 0.3, r * 0.92); ctx.lineTo(-r * 0.2, r * 1.32);
+      ctx.moveTo(r * 0.3, r * 0.92); ctx.lineTo(r * 0.2, r * 1.32); ctx.stroke();
+      ctx.fillStyle = '#b45309';
+      ctx.beginPath(); ctx.roundRect(-r * 0.28, r * 1.30, r * 0.56, r * 0.34, 4); ctx.fill();
+      ctx.restore();
+    }
+
 
     function renderVRFrame(ctx, w, h, t, totalSec, themeId) {
       const halfW = w / 2, lcx = halfW / 2, rcx = halfW + halfW / 2, cy = h * 0.54;
