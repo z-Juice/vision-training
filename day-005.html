@@ -1908,76 +1908,122 @@
           drawVRCenterStarburst(ctx, cx, cy, box, t, ch);
         }
 
-        // Clinically Clean Orbital Story Integration:
-        // Keep central starburst (r < 0.22*box) 100% UNOBSTRUCTED for pure foveal stimulation!
-        // Agile Armor Heroes (s = 0.088*box) fly dynamically along the mid-periphery sky track (r = 0.31*box) with story co-stars!
-        const heroDisp = eyeSign * box * 0.014;
-        const orbR = box * 0.32;
-        const ang = t * 0.55; // smooth 360-degree patrol flight around the sky ring
-        const hx = cx + Math.cos(ang) * orbR + heroDisp;
-        const hy = cy + Math.sin(ang) * orbR * 0.90;
-        const bank = Math.sin(ang) * -0.26;
-
-        // Subtle glowing flight contrail arc behind the flying hero
-        ctx.save();
-        ctx.strokeStyle = ch === 4 ? 'rgba(250,204,21,0.35)' : 'rgba(56,189,248,0.32)';
-        ctx.lineWidth = Math.max(2, box * 0.008);
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.arc(cx + heroDisp, cy, orbR, ang - 0.65, ang - 0.08);
-        ctx.stroke();
-        ctx.restore();
+        // 5-Act Cinematic Story Choreography (matching DAY 002/003 quality while keeping center starburst unobstructed!)
+        const heroDisp = eyeSign * box * 0.016;
+        const beamCycle = t % 6.0;
+        const firing = beamCycle > 2.0 && beamCycle < 4.4;
+        const beamProg = firing ? Math.min(1, (beamCycle - 2.0) / 0.85) : 0;
 
         if (ch === 0) {
-          // Ch0: Wind Eagle Armor flying in formation with Yellow Plane across the sky ring, Thundercloud snoring in upper corner
-          drawVRThunderCloud(ctx, cx + box * 0.32 + heroDisp * 0.5, cy - box * 0.31, box * 0.082, t);
-          const pAng = ang + 0.62;
-          drawVRYellowPlane(ctx, cx + Math.cos(pAng) * orbR + heroDisp, cy + Math.sin(pAng) * orbR * 0.90, box * 0.068, t);
-          drawVRArmorHero(ctx, hx, hy, box * 0.086, 'wind', t, bank, 0);
+          // ACT 1 (0:00-2:00): 螺旋桨起飞冲上云霄 — 风鹰蓝铠甲领航黄色小飞机，大雷云轰隆隆打呼噜吹跑风车叶！
+          const cloudX = cx + box * 0.27 + Math.sin(t * 0.7) * box * 0.03 + heroDisp * 0.6;
+          const cloudY = cy - box * 0.26;
+          drawVRThunderCloud(ctx, cloudX, cloudY, box * 0.115, t);
+          // Comical snoring wind puffs blowing across from thundercloud!
+          for (let p = 0; p < 3; p++) {
+            const wp = (t * 0.55 + p * 0.33) % 1;
+            ctx.save();
+            ctx.globalAlpha = (1 - wp) * 0.55;
+            ctx.strokeStyle = '#bae6fd'; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.arc(cloudX - wp * box * 0.28, cloudY + box * 0.06 + Math.sin(wp * 8) * 5, box * (0.02 + wp * 0.035), 0, Math.PI * 2); ctx.stroke();
+            ctx.restore();
+          }
+          // Yellow propeller plane swooping along bottom-right arc
+          const px = cx + box * 0.22 + Math.cos(t * 1.1) * box * 0.07 + heroDisp;
+          const py = cy + box * 0.23 + Math.sin(t * 1.6) * box * 0.04;
+          drawVRYellowPlane(ctx, px, py, box * 0.095, t);
+          // Blue Wind Eagle Armor soaring heroically on left flank, banking & slashing!
+          const hx = cx - box * 0.26 + Math.sin(t * 1.2) * box * 0.05 + heroDisp;
+          const hy = cy + box * 0.04 + Math.cos(t * 1.8) * box * 0.07;
+          drawVRArmorHero(ctx, hx, hy, box * 0.125, 'wind', t, Math.cos(t * 1.2) * 0.18, 0);
         } else if (ch === 1) {
-          // Ch1: Tunnel pursuit! Wind Eagle Armor chasing a spinning Golden Windmill Blade around the ring!
-          const bAng = ang + 0.52;
-          drawVRGoldenWindmill(ctx, cx + Math.cos(bAng) * orbR + heroDisp, cy + Math.sin(bAng) * orbR * 0.90, box * 0.068, t, 1);
-          drawVRArmorHero(ctx, hx, hy, box * 0.086, 'wind', t, bank, 0.2);
+          // ACT 2 (2:00-4:00): 穿越棉花糖云环隧道 — 风鹰蓝铠甲追击旋转金色风车叶，发射蓝色磁力光束精准勾住！
+          const bladeX = cx + box * 0.25 + Math.cos(t * 1.4) * box * 0.06 + heroDisp;
+          const bladeY = cy - box * 0.14 + Math.sin(t * 1.9) * box * 0.08;
+          drawVRGoldenWindmill(ctx, bladeX, bladeY, box * 0.09, t, 1);
+          drawVRThunderCloud(ctx, cx + box * 0.26 + heroDisp * 0.5, cy + box * 0.25, box * 0.09, t + 1.5);
+          const hx = cx - box * 0.26 + Math.sin(t * 1.3) * box * 0.05 + heroDisp;
+          const hy = cy + box * 0.06 + Math.cos(t * 1.7) * box * 0.06;
+          drawVRArmorHero(ctx, hx, hy, box * 0.125, 'wind', t, 0.18 + Math.sin(t * 1.3) * 0.1, 0.25);
+          if (firing) {
+            // Magnetic catch beam hooking the 1st golden windmill blade!
+            drawVREnergyBeam(ctx, hx + box * 0.07, hy - box * 0.02, bladeX, bladeY, beamProg, '#38bdf8', '#fde047', Math.max(4, box * 0.018));
+          }
         } else if (ch === 2) {
-          // Ch2: Rainbow Sun Ring! Wind Eagle & Flame Armor flying opposite sides of the orbital ring (180 deg apart)!
-          const fAng = ang + Math.PI;
-          drawVRArmorHero(ctx, hx, hy, box * 0.082, 'wind', t, bank, 0);
-          drawVRArmorHero(ctx, cx + Math.cos(fAng) * orbR + heroDisp, cy + Math.sin(fAng) * orbR * 0.90, box * 0.082, 'flame', t + 1.2, Math.sin(fAng) * -0.26, 0.5);
-          drawVRGoldenWindmill(ctx, cx + Math.cos(ang + Math.PI * 0.5) * orbR, cy + Math.sin(ang + Math.PI * 0.5) * orbR * 0.90, box * 0.06, t, 2);
+          // ACT 3 (4:00-6:00): 彩虹太阳圈迷宫 — 雪獒银白铠甲 + 风鹰蓝铠甲充能光波，阳光精灵开心归还两片金色叶片！
+          const sp1x = cx + Math.cos(t * 1.3) * box * 0.28 + heroDisp;
+          const sp1y = cy - box * 0.26 + Math.sin(t * 2.1) * box * 0.04;
+          drawVRSunSprite(ctx, sp1x, sp1y, box * 0.048, t);
+          drawVRGoldenWindmill(ctx, sp1x + box * 0.08, sp1y + box * 0.05, box * 0.065, t, 2);
+          // Silver Snow Armor (left) + Blue Wind Eagle Armor (right) alternating energy charge beams!
+          const lx = cx - box * 0.28 + Math.sin(t * 1.1) * box * 0.04 + heroDisp;
+          const ly = cy + box * 0.08 + Math.cos(t * 1.6) * box * 0.05;
+          const rx = cx + box * 0.28 - Math.sin(t * 1.1) * box * 0.04 + heroDisp;
+          const ry = cy + box * 0.08 - Math.cos(t * 1.6) * box * 0.05;
+          drawVRArmorHero(ctx, lx, ly, box * 0.118, 'snow', t, 0.14, 0);
+          drawVRArmorHero(ctx, rx, ry, box * 0.118, 'wind', t + 1.0, -0.14, 0.5);
+          if (firing) {
+            drawVREnergyBeam(ctx, lx + box * 0.06, ly - box * 0.04, sp1x, sp1y, beamProg, '#93c5fd', '#facc15', Math.max(3.5, box * 0.015));
+            drawVREnergyBeam(ctx, rx - box * 0.06, ry - box * 0.04, sp1x, sp1y, beamProg, '#38bdf8', '#f472b6', Math.max(3.5, box * 0.015));
+          }
         } else if (ch === 3) {
-          // Ch3: Hot-Air Balloon Cloud Sea! Rainbow Balloon drifting at top-right outer sky, twin Armor Heroes patrolling left & right orbit!
-          const balAng = ang + Math.PI * 0.5;
-          drawVRBalloon(ctx, cx + Math.cos(balAng) * (orbR * 1.04) + heroDisp * 0.7, cy + Math.sin(balAng) * (orbR * 0.85), box * 0.068, t);
-          const fAng = ang + Math.PI;
-          drawVRArmorHero(ctx, hx, hy, box * 0.080, 'wind', t, bank, 0.1);
-          drawVRArmorHero(ctx, cx + Math.cos(fAng) * orbR + heroDisp, cy + Math.sin(fAng) * orbR * 0.90, box * 0.080, 'flame', t + 0.9, Math.sin(fAng) * -0.26, 0.6);
+          // ACT 4 (6:00-8:00): 热气球云海大巡游 — 火焰红铠甲 + 黑金地虎铠甲双翼护航彩虹热气球，摘下第4片风车叶洒糖果纸花！
+          const balX = cx + Math.sin(t * 0.85) * box * 0.07 + heroDisp * 0.7;
+          const balY = cy - box * 0.27;
+          drawVRBalloon(ctx, balX, balY, box * 0.075, t);
+          drawVRGoldenWindmill(ctx, balX + box * 0.09, balY + box * 0.06, box * 0.058, t, 1);
+          const lx = cx - box * 0.28 + Math.sin(t * 1.2) * box * 0.04 + heroDisp;
+          const ly = cy + box * 0.06 + Math.cos(t * 1.7) * box * 0.05;
+          const rx = cx + box * 0.28 - Math.sin(t * 1.2) * box * 0.04 + heroDisp;
+          const ry = cy + box * 0.06 - Math.cos(t * 1.7) * box * 0.05;
+          drawVRArmorHero(ctx, lx, ly, box * 0.118, 'flame', t, 0.16, 0.1);
+          drawVRArmorHero(ctx, rx, ry, box * 0.118, 'earth', t + 0.9, -0.16, 0.6);
+          if (firing) {
+            // Twin golden escort beams rescuing the final 4th blade + candy confetti burst!
+            drawVREnergyBeam(ctx, lx + box * 0.06, ly - box * 0.04, balX, balY + box * 0.06, beamProg, '#ef4444', '#fde047', Math.max(3.5, box * 0.016));
+            drawVREnergyBeam(ctx, rx - box * 0.06, ry - box * 0.04, balX, balY + box * 0.06, beamProg, '#f59e0b', '#67e8f9', Math.max(3.5, box * 0.016));
+            for (let c = 0; c < 8; c++) {
+              const ca = t * 4 + c * 0.8;
+              ctx.fillStyle = ['#f472b6', '#facc15', '#38bdf8', '#4ade80'][c % 4];
+              ctx.beginPath(); ctx.arc(balX + Math.cos(ca) * box * 0.13, balY + box * 0.10 + ((t * 40 + c * 18) % (box * 0.22)), 3.2, 0, Math.PI * 2); ctx.fill();
+            }
+          }
         } else {
-          // Ch4: Ultimate Golden Emperor Armor soaring around the crown sky + 4-Blade Golden Windmill + outer fireworks!
-          const wAng = ang + Math.PI;
-          drawVRGoldenWindmill(ctx, cx + Math.cos(wAng) * orbR + heroDisp * 0.6, cy + Math.sin(wAng) * orbR * 0.90, box * 0.078, t, 4);
-          const pAng = ang + Math.PI * 0.55;
-          drawVRYellowPlane(ctx, cx + Math.cos(pAng) * orbR + heroDisp, cy + Math.sin(pAng) * orbR * 0.90, box * 0.064, t);
-          // Outer sky fireworks (never blocking center starburst)
+          // ACT 5 (8:00-10:00): 高空彩虹烟花派对 — 终极金色帝皇铠甲降临！四叶金色大风车全速旋转画彩虹 + 漫天立体烟花！
+          drawVRGoldenWindmill(ctx, cx - box * 0.29 + heroDisp * 0.6, cy - box * 0.25, box * 0.095, t, 4);
+          drawVRYellowPlane(ctx, cx + box * 0.26 + Math.sin(t * 1.5) * box * 0.06 + heroDisp, cy - box * 0.26 + Math.cos(t * 1.9) * box * 0.04, box * 0.082, t);
+          drawVRBalloon(ctx, cx + box * 0.29 + heroDisp * 0.6, cy + box * 0.22, box * 0.062, t + 1);
+          // Bursting fireworks around outer sky
           const fwCols = ['#facc15', '#38bdf8', '#f472b6', '#4ade80'];
           for (let f = 0; f < 3; f++) {
-            const fp = (t * 0.65 + f * 0.33) % 1;
-            const fa = f * 2.1 + 0.4;
-            const fx = cx + Math.cos(fa) * box * 0.37, fy = cy + Math.sin(fa) * box * 0.37;
+            const fp = (t * 0.68 + f * 0.33) % 1;
+            const fa = f * 2.1 + 0.35;
+            const fx = cx + Math.cos(fa) * box * 0.36, fy = cy + Math.sin(fa) * box * 0.36;
             ctx.save();
             ctx.globalAlpha = Math.max(0, 1 - fp);
-            ctx.strokeStyle = fwCols[f % 4]; ctx.lineWidth = 2.2;
+            ctx.strokeStyle = fwCols[f % 4]; ctx.lineWidth = 2.4;
             for (let r = 0; r < 8; r++) {
               const a = (r / 8) * Math.PI * 2;
               ctx.beginPath();
               ctx.moveTo(fx + Math.cos(a) * fp * box * 0.03, fy + Math.sin(a) * fp * box * 0.03);
-              ctx.lineTo(fx + Math.cos(a) * fp * box * 0.10, fy + Math.sin(a) * fp * box * 0.10);
+              ctx.lineTo(fx + Math.cos(a) * fp * box * 0.11, fy + Math.sin(a) * fp * box * 0.11);
               ctx.stroke();
             }
             ctx.restore();
           }
-          drawVRArmorHero(ctx, hx, hy, box * 0.092, 'emperor', t, bank, 0);
+          // Ultimate Golden Emperor Armor soaring proudly on lower-left + celebratory golden aura beam!
+          const ex = cx - box * 0.24 + Math.sin(t * 1.1) * box * 0.06 + heroDisp;
+          const ey = cy + box * 0.14 + Math.cos(t * 1.8) * box * 0.05;
+          drawVRArmorHero(ctx, ex, ey, box * 0.135, 'emperor', t, Math.cos(t * 1.1) * 0.15, 0);
         }
+
+        // Clean Act Caption at bottom (matches DAY 002 & DAY 003!)
+        const chNames5 = VR_THEME_META[5].chapters;
+        ctx.save();
+        ctx.font = `700 ${Math.max(10, Math.round(box * 0.040))}px sans-serif`;
+        ctx.fillStyle = 'rgba(255,255,255,0.78)'; ctx.textAlign = 'center';
+        ctx.fillText(`第 ${ch + 1} 幕 · ${chNames5[ch]}`, cx, y0 + box - Math.max(10, box * 0.038));
+        ctx.restore();
 
         // Ch4 Celebration outer sky sparkles
         if (ch === 4) {
@@ -2039,11 +2085,14 @@
 
     // Living Animated 3D VR Armor Hero (dynamic flight banking, jet thrusters, active sword-slash energy waves & story co-stars!)
     function drawVRArmorHero(ctx, cx, cy, s, kind, t, bank = 0, actionPhase = 0) {
-      const pal = kind === 'emperor'
-        ? { main: '#eab308', dark: '#a16207', light: '#fef08a', visor: '#38bdf8', wing: '#facc15', core: '#ef4444', trim: '#ffffff', jet: '#fde047' }
-        : kind === 'flame'
-        ? { main: '#ef4444', dark: '#991b1b', light: '#fca5a5', visor: '#fde047', wing: '#f97316', core: '#fde047', trim: '#facc15', jet: '#fb923c' }
-        : { main: '#0284c7', dark: '#075985', light: '#7dd3fc', visor: '#fef08a', wing: '#38bdf8', core: '#67e8f9', trim: '#e0f2fe', jet: '#38bdf8' };
+      const PALETTES = {
+        wind:    { main: '#0284c7', dark: '#075985', light: '#7dd3fc', visor: '#fef08a', wing: '#38bdf8', core: '#67e8f9', trim: '#e0f2fe', jet: '#38bdf8' },
+        flame:   { main: '#ef4444', dark: '#991b1b', light: '#fca5a5', visor: '#fde047', wing: '#f97316', core: '#fde047', trim: '#facc15', jet: '#fb923c' },
+        snow:    { main: '#cbd5e1', dark: '#475569', light: '#f8fafc', visor: '#38bdf8', wing: '#93c5fd', core: '#38bdf8', trim: '#ffffff', jet: '#67e8f9' },
+        earth:   { main: '#f59e0b', dark: '#1e293b', light: '#fde68a', visor: '#fb923c', wing: '#eab308', core: '#facc15', trim: '#fef08a', jet: '#f97316' },
+        emperor: { main: '#eab308', dark: '#a16207', light: '#fef08a', visor: '#38bdf8', wing: '#facc15', core: '#ef4444', trim: '#ffffff', jet: '#fde047' }
+      };
+      const pal = PALETTES[kind] || PALETTES.wind;
 
       ctx.save();
       const hover = Math.sin(t * 4.2) * s * 0.09;
@@ -2363,6 +2412,44 @@
       ctx.beginPath(); ctx.roundRect(-r * 0.28, r * 1.30, r * 0.56, r * 0.34, 4); ctx.fill();
       ctx.restore();
     }
+
+    function drawVRSunSprite(ctx, x, y, r, t) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.shadowColor = '#facc15'; ctx.shadowBlur = r * 0.6;
+      // Glowing sun rays
+      ctx.strokeStyle = '#fde047'; ctx.lineWidth = Math.max(1.5, r * 0.16);
+      for (let i = 0; i < 8; i++) {
+        const a = t * 3 + (i / 8) * Math.PI * 2;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a) * r * 0.85, Math.sin(a) * r * 0.85);
+        ctx.lineTo(Math.cos(a) * r * 1.45, Math.sin(a) * r * 1.45);
+        ctx.stroke();
+      }
+      ctx.fillStyle = '#facc15';
+      ctx.beginPath(); ctx.arc(0, 0, r * 0.82, 0, Math.PI * 2); ctx.fill();
+      // Cute happy face
+      ctx.fillStyle = '#78350f';
+      ctx.beginPath(); ctx.arc(-r * 0.26, -r * 0.1, r * 0.12, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(r * 0.26, -r * 0.1, r * 0.12, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#78350f'; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.arc(0, r * 0.08, r * 0.24, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawVREnergyBeam(ctx, x1, y1, x2, y2, prog, colA, colB, width) {
+      const ex = x1 + (x2 - x1) * prog, ey = y1 + (y2 - y1) * prog;
+      ctx.save();
+      const grad = ctx.createLinearGradient(x1, y1, ex, ey);
+      grad.addColorStop(0, colA); grad.addColorStop(0.5, colB); grad.addColorStop(1, '#ffffff');
+      ctx.shadowColor = colA; ctx.shadowBlur = width * 1.4;
+      ctx.strokeStyle = grad; ctx.lineWidth = width; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(ex, ey); ctx.stroke();
+      ctx.fillStyle = '#fef08a';
+      ctx.beginPath(); ctx.arc(ex, ey, width * 1.15, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
 
 
     function renderVRFrame(ctx, w, h, t, totalSec, themeId) {
