@@ -1618,20 +1618,25 @@
     /* ---- Theme Eye Renderers (Balanced Dual-Eye Stimulation + Story) ---- */
     /* ---- DAY 6 Pure Clinical Specialty: Day-Night Stained-Glass Mosaic De-suppression (Oshi 12/12 Gem) ---- */
     function drawVRMosaicOverlay(ctx, x0, y0, box, t, strength) {
-      // Colorful geometric stained-glass diamond/chevron mosaic shimmer (inspired by Oshi 9611.mp4)
+      // High-opacity full-coverage stained-glass mosaic occlusion (v5.5.1: 88% real clinical masking!)
       if (strength <= 0.02) return;
-      const cols = 6, rows = 6;
+      const cols = 7, rows = 7;
       const cw = box / cols, ch = box / rows;
       const palette = ['#ef4444', '#f59e0b', '#eab308', '#22c55e', '#06b6d4', '#3b82f6', '#8b5cf6', '#ec4899'];
       ctx.save();
-      ctx.globalAlpha = strength * 0.28;
-      const shift = Math.floor(t * 0.8);
+      const shift = Math.floor(t * 1.1);
+      // Full-cell solid stained-glass mosaic tiles (blocks ~88% of underlying scene during occlusion phase)
+      ctx.globalAlpha = Math.min(0.92, strength * 0.88);
       for (let r = 0; r < rows; r++) {
         for (let c = 0; c < cols; c++) {
           const px = x0 + c * cw, py = y0 + r * ch;
-          const col1 = palette[(r * 3 + c + shift) % palette.length];
-          const col2 = palette[(r * 2 + c * 3 + shift + 3) % palette.length];
-          ctx.fillStyle = col1;
+          const colBg = palette[(r * 2 + c * 3 + shift + 3) % palette.length];
+          const colDia = palette[(r * 3 + c + shift) % palette.length];
+          // Fill 100% of cell first so there are zero transparent gaps
+          ctx.fillStyle = colBg;
+          ctx.fillRect(px, py, cw + 0.8, ch + 0.8);
+          // Contrasting inner stained-glass diamond
+          ctx.fillStyle = colDia;
           ctx.beginPath();
           ctx.moveTo(px + cw / 2, py);
           ctx.lineTo(px + cw, py + ch / 2);
@@ -1639,11 +1644,17 @@
           ctx.lineTo(px, py + ch / 2);
           ctx.closePath();
           ctx.fill();
-          ctx.fillStyle = col2;
-          ctx.beginPath();
-          ctx.moveTo(px, py); ctx.lineTo(px + cw / 2, py); ctx.lineTo(px, py + ch / 2); ctx.closePath();
-          ctx.fill();
         }
+      }
+      // Crisp dark stained-glass lead lattice lines for high-contrast spatial stimulation
+      ctx.globalAlpha = Math.min(0.85, strength * 0.78);
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = Math.max(2, box * 0.008);
+      for (let r = 0; r <= rows; r++) {
+        ctx.beginPath(); ctx.moveTo(x0, y0 + r * ch); ctx.lineTo(x0 + box, y0 + r * ch); ctx.stroke();
+      }
+      for (let c = 0; c <= cols; c++) {
+        ctx.beginPath(); ctx.moveTo(x0 + c * cw, y0); ctx.lineTo(x0 + c * cw, y0 + box); ctx.stroke();
       }
       ctx.restore();
     }
@@ -1876,10 +1887,15 @@
         // Smooth 4-second 1:1 binocular alternation: Vivid + Stained-Glass Mosaic (active eye) vs Gentle Mist (fellow eye)
         const ch = Math.min(4, Math.floor(t / 120));
         const isNightChapter = ch >= 3;
-        const cyclePos = (t % 8) / 8; // 0..0.5 Left vivid, 0.5..1.0 Right vivid (4s per eye)
-        const smoothWave = 0.5 + 0.5 * Math.cos(cyclePos * Math.PI * 2); // 1 -> 0 -> 1
-        const activeStrength = isLeft ? smoothWave : (1 - smoothWave);
-        const mistStrength = 1 - activeStrength;
+        // Crisp plateau 4s-per-eye alternation: ~3.2s strong mosaic occlusion on one eye while fellow eye is 100% clear, with 0.8s smooth crossfade
+        const cycleT = t % 8;
+        let leftMosaic = 0;
+        if (cycleT < 3.2) leftMosaic = 1;
+        else if (cycleT < 4.0) leftMosaic = 1 - (cycleT - 3.2) / 0.8;
+        else if (cycleT < 7.2) leftMosaic = 0;
+        else leftMosaic = (cycleT - 7.2) / 0.8;
+        const activeStrength = isLeft ? leftMosaic : (1 - leftMosaic);
+        const mistStrength = 0;
 
         // Sky backdrop (Warm Fairy Morning for Ch0-Ch2, Starry Aurora Night for Ch3-Ch4)
         const skyGrad = ctx.createLinearGradient(x0, y0, x0, y0 + box);
