@@ -1933,18 +1933,18 @@
           const py = cy + box * 0.23 + Math.sin(t * 1.6) * box * 0.04;
           drawVRYellowPlane(ctx, px, py, box * 0.095, t);
           // Blue Wind Eagle Armor soaring heroically on left flank, banking & slashing!
-          const hx = cx - box * 0.26 + Math.sin(t * 1.2) * box * 0.05 + heroDisp;
+          const hx = cx - box * 0.29 + Math.sin(t * 1.2) * box * 0.04 + heroDisp;
           const hy = cy + box * 0.04 + Math.cos(t * 1.8) * box * 0.07;
-          drawVRArmorHero(ctx, hx, hy, box * 0.125, 'wind', t, Math.cos(t * 1.2) * 0.18, 0);
+          drawVRArmorHero(ctx, hx, hy, box * 0.084, 'wind', t, Math.cos(t * 1.2) * 0.18, 0);
         } else if (ch === 1) {
           // ACT 2 (2:00-4:00): 穿越棉花糖云环隧道 — 风鹰蓝铠甲追击旋转金色风车叶，发射蓝色磁力光束精准勾住！
           const bladeX = cx + box * 0.25 + Math.cos(t * 1.4) * box * 0.06 + heroDisp;
           const bladeY = cy - box * 0.14 + Math.sin(t * 1.9) * box * 0.08;
           drawVRGoldenWindmill(ctx, bladeX, bladeY, box * 0.09, t, 1);
           drawVRThunderCloud(ctx, cx + box * 0.26 + heroDisp * 0.5, cy + box * 0.25, box * 0.09, t + 1.5);
-          const hx = cx - box * 0.26 + Math.sin(t * 1.3) * box * 0.05 + heroDisp;
+          const hx = cx - box * 0.29 + Math.sin(t * 1.3) * box * 0.04 + heroDisp;
           const hy = cy + box * 0.06 + Math.cos(t * 1.7) * box * 0.06;
-          drawVRArmorHero(ctx, hx, hy, box * 0.125, 'wind', t, 0.18 + Math.sin(t * 1.3) * 0.1, 0.25);
+          drawVRArmorHero(ctx, hx, hy, box * 0.084, 'wind', t, 0.18 + Math.sin(t * 1.3) * 0.1, 0.25);
           if (firing) {
             // Magnetic catch beam hooking the 1st golden windmill blade!
             drawVREnergyBeam(ctx, hx + box * 0.07, hy - box * 0.02, bladeX, bladeY, beamProg, '#38bdf8', '#fde047', Math.max(4, box * 0.018));
@@ -1956,12 +1956,12 @@
           drawVRSunSprite(ctx, sp1x, sp1y, box * 0.048, t);
           drawVRGoldenWindmill(ctx, sp1x + box * 0.08, sp1y + box * 0.05, box * 0.065, t, 2);
           // Silver Snow Armor (left) + Blue Wind Eagle Armor (right) alternating energy charge beams!
-          const lx = cx - box * 0.28 + Math.sin(t * 1.1) * box * 0.04 + heroDisp;
+          const lx = cx - box * 0.30 + Math.sin(t * 1.1) * box * 0.035 + heroDisp;
           const ly = cy + box * 0.08 + Math.cos(t * 1.6) * box * 0.05;
-          const rx = cx + box * 0.28 - Math.sin(t * 1.1) * box * 0.04 + heroDisp;
+          const rx = cx + box * 0.30 - Math.sin(t * 1.1) * box * 0.035 + heroDisp;
           const ry = cy + box * 0.08 - Math.cos(t * 1.6) * box * 0.05;
-          drawVRArmorHero(ctx, lx, ly, box * 0.118, 'snow', t, 0.14, 0);
-          drawVRArmorHero(ctx, rx, ry, box * 0.118, 'wind', t + 1.0, -0.14, 0.5);
+          drawVRArmorHero(ctx, lx, ly, box * 0.080, 'snow', t, 0.14, 0);
+          drawVRArmorHero(ctx, rx, ry, box * 0.080, 'wind', t + 1.0, -0.14, 0.5);
           if (firing) {
             drawVREnergyBeam(ctx, lx + box * 0.06, ly - box * 0.04, sp1x, sp1y, beamProg, '#93c5fd', '#facc15', Math.max(3.5, box * 0.015));
             drawVREnergyBeam(ctx, rx - box * 0.06, ry - box * 0.04, sp1x, sp1y, beamProg, '#38bdf8', '#f472b6', Math.max(3.5, box * 0.015));
@@ -1972,12 +1972,12 @@
           const balY = cy - box * 0.27;
           drawVRBalloon(ctx, balX, balY, box * 0.075, t);
           drawVRGoldenWindmill(ctx, balX + box * 0.09, balY + box * 0.06, box * 0.058, t, 1);
-          const lx = cx - box * 0.28 + Math.sin(t * 1.2) * box * 0.04 + heroDisp;
+          const lx = cx - box * 0.30 + Math.sin(t * 1.2) * box * 0.035 + heroDisp;
           const ly = cy + box * 0.06 + Math.cos(t * 1.7) * box * 0.05;
-          const rx = cx + box * 0.28 - Math.sin(t * 1.2) * box * 0.04 + heroDisp;
+          const rx = cx + box * 0.30 - Math.sin(t * 1.2) * box * 0.035 + heroDisp;
           const ry = cy + box * 0.06 - Math.cos(t * 1.7) * box * 0.05;
-          drawVRArmorHero(ctx, lx, ly, box * 0.118, 'flame', t, 0.16, 0.1);
-          drawVRArmorHero(ctx, rx, ry, box * 0.118, 'earth', t + 0.9, -0.16, 0.6);
+          drawVRArmorHero(ctx, lx, ly, box * 0.080, 'flame', t, 0.16, 0.1);
+          drawVRArmorHero(ctx, rx, ry, box * 0.080, 'earth', t + 0.9, -0.16, 0.6);
           if (firing) {
             // Twin golden escort beams rescuing the final 4th blade + candy confetti burst!
             drawVREnergyBeam(ctx, lx + box * 0.06, ly - box * 0.04, balX, balY + box * 0.06, beamProg, '#ef4444', '#fde047', Math.max(3.5, box * 0.016));
@@ -2012,9 +2012,9 @@
             ctx.restore();
           }
           // Ultimate Golden Emperor Armor soaring proudly on lower-left + celebratory golden aura beam!
-          const ex = cx - box * 0.24 + Math.sin(t * 1.1) * box * 0.06 + heroDisp;
-          const ey = cy + box * 0.14 + Math.cos(t * 1.8) * box * 0.05;
-          drawVRArmorHero(ctx, ex, ey, box * 0.135, 'emperor', t, Math.cos(t * 1.1) * 0.15, 0);
+          const ex = cx - box * 0.28 + Math.sin(t * 1.1) * box * 0.045 + heroDisp;
+          const ey = cy + box * 0.18 + Math.cos(t * 1.8) * box * 0.04;
+          drawVRArmorHero(ctx, ex, ey, box * 0.092, 'emperor', t, Math.cos(t * 1.1) * 0.15, 0);
         }
 
         // Clean Act Caption at bottom (matches DAY 002 & DAY 003!)
