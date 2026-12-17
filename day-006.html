@@ -476,7 +476,7 @@
   <script>
     (function () {
       'use strict';
-      const DAY_OBJ = {"day": 6, "code": "day-006", "label": "DAY 006", "tabletTitle": "铠甲红蓝斗兽棋", "tabletShort": "红蓝斗兽棋", "tabletType": "cards", "tabletTags": ["1:1红蓝互换", "双眼协同", "鼠克大象"], "tabletDesc": "在纯白红蓝分视棋盘上与对手比大小（象>狮>虎>豹>狼>狗>猫>鼠>象），每回合红蓝眼严格1:1互换，带战力点数与智能提示。", "tabletHint": "佩戴左红右蓝眼镜，看清上方对手卡牌，点击下方战力更大（或用鼠克象）的卡牌出战赢取星星！", "vrTitle": "童话森林昼夜奇遇", "vrShort": "童话森林", "vrTheme": 6, "vrTags": ["昼夜彩窗交替", "脱抑制", "45段广播剧"], "vrDesc": "专攻4秒昼夜彩窗马赛克×月光薄雾双眼脱抑制交替，伴随《小狐狸的发光萤火虫罐》45段多角色暖心广播剧，寻找发光萤火虫罐。"};
+      const DAY_OBJ = {"day": 6, "code": "day-006", "label": "DAY 006", "tabletTitle": "铠甲红蓝斗兽棋", "tabletShort": "红蓝斗兽棋", "tabletType": "cards", "tabletTags": ["1:1红蓝互换", "兽徽对决", "鼠克大象"], "tabletDesc": "纯白红蓝分视斗兽棋精修版（象>狮>虎>豹>狼>狗>猫>鼠>象）：每张卡牌配备专属矢量兽徽、飞撞对决动画、连胜暴击与鼠克大象闪电逆袭，每回合红蓝眼严格1:1互换。", "tabletHint": "佩戴左红右蓝眼镜，看清上方对手卡牌，点击下方战力更大（或用小老鼠克大象）的卡牌飞撞出战！", "vrTitle": "童话森林昼夜奇遇", "vrShort": "童话森林", "vrTheme": 6, "vrTags": ["昼夜彩窗交替", "5幕铠甲护林", "真人故事配音"], "vrDesc": "专攻4秒昼夜彩窗马赛克×月光薄雾双眼脱抑制交替，5幕轮换风鹰/炎龙/雪獒/地虎/帝皇铠甲携手小狐狸寻找发光萤火虫罐，全程10分钟真人连续故事配音。"};
       
 
       const CAL_KEY = 'vt_anaglyph_cal_v1';
@@ -574,15 +574,15 @@
     /* ================= AUDIO SYNTHESIS ================= */
     const SoundFX = {
       ctx: null, enabled: true, unlocked: false, _unlockAudio: null,
-      unlock() {
+      unlock(skipHtmlAudio = false) {
         // 1. Force iOS 17+ WebKit into 'playback' audio session (plays even with mute switch ON, like video apps)
         try {
           if (navigator.audioSession && navigator.audioSession.type !== 'playback') {
             navigator.audioSession.type = 'playback';
           }
         } catch (_) {}
-        // 2. Play tiny unmuted silent WAV <audio> on user gesture (forces iOS 14-18 Safari & PWA into Playback category)
-        try {
+        // 2. Play tiny unmuted silent WAV <audio> on user gesture (skipped when VR storyAudio starts directly)
+        if (!skipHtmlAudio) try {
           if (!this._unlockAudio) {
             const a = document.createElement('audio');
             a.setAttribute('playsinline', '');
@@ -763,7 +763,7 @@
       },
       6: {
         name: '童话森林昼夜奇遇', egg: '发光萤火虫罐', forestStory: true,
-        chapters: ['清晨暖光童话小屋', '小狐狸探头打招呼', '森林猫头鹰眨眨眼', '极光星空萤火虫舞', '森林灯笼烟花派对'],
+        chapters: ['清晨木屋 · 风鹰侦察', '草地寻罐 · 炎龙暖光', '猫头鹰树 · 雪獒地虎护卫', '极光星空 · 双光萤火虫罐', '森林灯笼 · 帝皇烟花派对'],
         notes: [293.7, 329.6, 392.0, 440.0, 493.9, 440.0, 392.0, 329.6],
         bass: [146.8, 164.8, 196.0, 164.8]
       },
@@ -1067,6 +1067,70 @@
       lastSpeakAt: 0,
       preferredVoice: null,
       voicesReady: false,
+      studioFullTrack: './audio/day006_full.mp3',
+      storyAudio: null,
+      useFallbackTTS: false,
+      lastWatchdogMs: 0,
+      ensureStoryAudio() {
+        if (!this.storyAudio) {
+          const a = document.createElement('audio');
+          a.setAttribute('playsinline', '');
+          a.setAttribute('webkit-playsinline', '');
+          a.preload = 'auto';
+          a.volume = 1.0;
+          a.style.display = 'none';
+          a.src = this.studioFullTrack;
+          a.addEventListener('error', () => {
+            if (a.error && a.error.code === 4) this.useFallbackTTS = true;
+          });
+          try { if (document.body) document.body.appendChild(a); } catch (_) {}
+          this.storyAudio = a;
+        }
+        return this.storyAudio;
+      },
+      playStudioFull() {
+        if (!this.enabled || !SoundFX.enabled || this.useFallbackTTS) return false;
+        try {
+          if (navigator.audioSession && navigator.audioSession.type !== 'playback') {
+            navigator.audioSession.type = 'playback';
+          }
+        } catch (_) {}
+        try {
+          const a = this.ensureStoryAudio();
+          if (!a.src || !a.src.includes('day006_full.mp3')) a.src = this.studioFullTrack;
+          if (!a.paused) { try { a.pause(); } catch (_) {} }
+          try { if (a.readyState > 0 && a.currentTime > 0.1) a.currentTime = 0; } catch (_) {}
+          a.muted = false;
+          a.volume = 1.0;
+          const p = a.play();
+          if (p && p.catch) p.catch(() => {
+            const onReady = () => {
+              a.removeEventListener('canplay', onReady);
+              if (this.bgmTimer && a.paused && this.enabled) {
+                const p2 = a.play();
+                if (p2 && p2.catch) p2.catch(() => {});
+              }
+            };
+            a.addEventListener('canplay', onReady, { once: true });
+          });
+          return true;
+        } catch (_) {
+          return false;
+        }
+      },
+      seekToTime(sec) {
+        try {
+          const a = this.storyAudio;
+          if (a && !this.useFallbackTTS && a.readyState > 0) {
+            const maxT = isFinite(a.duration) && a.duration > 1 ? Math.max(0, a.duration - 1) : 558;
+            a.currentTime = Math.min(maxT, Math.max(0, sec));
+            if (this.enabled && a.paused) {
+              const p = a.play();
+              if (p && p.catch) p.catch(() => {});
+            }
+          }
+        } catch (_) {}
+      },
       isIOS() {
         const ua = navigator.userAgent || '';
         return /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -1074,8 +1138,6 @@
       initVoices() {
         try {
           if (!window.speechSynthesis) return;
-          // On iOS Safari/PWA, explicitly setting u.voice (esp. Siri/Enhanced voices) often causes silent TTS failure.
-          // Leaving u.voice unset and using u.lang='zh-CN' guarantees reliable system Chinese speech on all iOS versions.
           if (this.isIOS()) {
             this.preferredVoice = null;
             this.voicesReady = true;
@@ -1111,10 +1173,10 @@
         this.bgmTimer = setInterval(() => {
           if (!this.enabled || !SoundFX.enabled) return;
           const f = meta.notes[this.step % meta.notes.length];
-          const isSpeaking = !!(window.speechSynthesis && window.speechSynthesis.speaking);
-          const duck = isSpeaking ? 0.36 : 1.0;
+          const mp3Playing = !!(this.storyAudio && !this.storyAudio.paused && !this.storyAudio.ended);
+          const isSpeaking = mp3Playing || !!(window.speechSynthesis && window.speechSynthesis.speaking);
+          const duck = mp3Playing ? 0.22 : (isSpeaking ? 0.36 : 1.0);
           if (isStory) {
-            // Cozy fairy-tale music-box & woodland harp pulse
             this.playWaveNote(f, 0.36, 0.046 * duck, 'sine');
             if (this.step % 2 === 0 && meta.bass) {
               const bf = meta.bass[Math.floor(this.step / 4) % meta.bass.length];
@@ -1125,17 +1187,21 @@
           }
           this.step++;
         }, intervalMs);
-        // Synchronously speak Beat 0 inside the user click gesture (critical for iOS Safari & PWA TTS unlock!)
-        if (typeof VR_STORY_BEATS !== 'undefined' && VR_STORY_BEATS.length > 0) {
-          this.lastBeatIdx = 0;
-          const b0 = VR_STORY_BEATS[0];
-          this.speak(b0.t, b0.r || 'n');
+        this.useFallbackTTS = false;
+        this.lastChapter = 0;
+        if (!this.playStudioFull()) {
+          if (typeof VR_STORY_BEATS !== 'undefined' && VR_STORY_BEATS.length > 0) {
+            this.lastBeatIdx = 0;
+            const b0 = VR_STORY_BEATS[0];
+            this.speak(b0.t, b0.r || 'n');
+          }
         }
       },
       stop() {
         if (this.bgmTimer) { clearInterval(this.bgmTimer); this.bgmTimer = null; }
         this.lastBeatIdx = -1;
         this.lastSpeakAt = 0;
+        try { if (this.storyAudio) { this.storyAudio.pause(); if (this.storyAudio.readyState > 0) this.storyAudio.currentTime = 0; } } catch (_) {}
         try { if (window.speechSynthesis && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) window.speechSynthesis.cancel(); } catch (_) {}
       },
       playWaveNote(freq, dur, vol, type = 'sine') {
@@ -1174,7 +1240,6 @@
               const u = new SpeechSynthesisUtterance(text);
               u.lang = 'zh-CN';
               if (this.preferredVoice && !this.isIOS()) u.voice = this.preferredVoice;
-              // On iOS compact TTS, wide pitch shifts (0.84/1.24) sound harsh/robotic; keep iOS pitch gentle & warm
               const profiles = this.isIOS() ? {
                 n: { rate: 0.92, pitch: 1.00 },
                 c: { rate: 0.94, pitch: 1.03 },
@@ -1207,15 +1272,15 @@
         if (ch !== this.lastChapter) {
           this.lastChapter = ch;
           if (ch > 0) this.chimeStar();
-          if (!meta.forestStory) {
-            if (ch === 0) {
-              this.speak(`欢迎来到${meta.name}！仔细看前面，途中会出现${meta.egg}哦！`);
-            } else {
-              this.speak(`太棒了，点亮第${ch}颗大星星！接下来是：${meta.chapters[ch]}！`);
-            }
+        }
+        if (meta.forestStory && this.enabled && !this.useFallbackTTS && this.storyAudio && this.storyAudio.paused && !this.storyAudio.ended && t > 2 && t < 555) {
+          const nowMs = Date.now();
+          if (nowMs - this.lastWatchdogMs > 3000) {
+            this.lastWatchdogMs = nowMs;
+            try { const p = this.storyAudio.play(); if (p && p.catch) p.catch(() => {}); } catch (_) {}
           }
         }
-        if (meta.forestStory) {
+        if (meta.forestStory && this.useFallbackTTS) {
           const nextIdx = this.lastBeatIdx + 1;
           if (nextIdx < VR_STORY_BEATS.length) {
             const beat = VR_STORY_BEATS[nextIdx];
@@ -1235,9 +1300,6 @@
         if (t >= 18 && t < 570 && eggLocal >= 0 && eggLocal < 1.0 && eggCycle !== this.lastEggIdx) {
           this.lastEggIdx = eggCycle;
           this.chimeEgg();
-          if (!meta.forestStory && eggCycle % 2 === 0) {
-            this.speak(`哇，${meta.egg}出现啦！快告诉爸爸妈妈你看到第${eggCycle + 1}个啦！`);
-          }
         }
       }
     };
@@ -1872,55 +1934,116 @@
           ctx.beginPath(); ctx.moveTo(px, py - box * 0.34); ctx.lineTo(px - box * 0.07, py - box * 0.12); ctx.lineTo(px + box * 0.07, py - box * 0.12); ctx.closePath(); ctx.fill();
         });
 
-        // Chapter Centerpiece Hero Storytelling Scene
+        // Chapter Centerpiece Hero Storytelling Scene + 5-Act Compact Armor Hero Flank Choreography (v5.3.0)
+        const heroDisp = eyeSign * box * 0.015;
+        const beamCycle = t % 6.0;
+        const firing = beamCycle > 1.8 && beamCycle < 4.4;
+        const beamProg = firing ? Math.min(1, (beamCycle - 1.8) / 0.85) : 0;
+
         if (ch === 0) {
-          // Red-roof Fairy Cottage with chimney smoke
-          ctx.fillStyle = '#fb923c'; ctx.fillRect(cx - box * 0.20, cy - box * 0.02, box * 0.40, box * 0.28);
+          // ACT 1 (0:00-2:00): 清晨木屋 · 风鹰侦察 — 中心红屋顶童话木屋 + 左草地小狐狸 + 右翼风鹰铠甲青蓝雷达扫描
+          ctx.fillStyle = '#fb923c'; ctx.fillRect(cx - box * 0.18, cy - box * 0.02, box * 0.36, box * 0.25);
           ctx.fillStyle = '#ef4444';
-          ctx.beginPath(); ctx.moveTo(cx - box * 0.25, cy - box * 0.02); ctx.lineTo(cx, cy - box * 0.24); ctx.lineTo(cx + box * 0.25, cy - box * 0.02); ctx.closePath(); ctx.fill();
-          ctx.fillStyle = '#fef08a'; ctx.fillRect(cx - box * 0.06, cy + box * 0.08, box * 0.12, box * 0.18);
-          // Chimney puffs
+          ctx.beginPath(); ctx.moveTo(cx - box * 0.23, cy - box * 0.02); ctx.lineTo(cx, cy - box * 0.22); ctx.lineTo(cx + box * 0.23, cy - box * 0.02); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#fef08a'; ctx.fillRect(cx - box * 0.055, cy + box * 0.07, box * 0.11, box * 0.16);
           for (let s = 0; s < 3; s++) {
             const p = ((t * 0.5 + s * 0.33) % 1);
             ctx.fillStyle = `rgba(255,255,255,${(1 - p) * 0.75})`;
-            ctx.beginPath(); ctx.arc(cx + box * 0.14 + Math.sin(t + s) * 6, cy - box * 0.22 - p * box * 0.18, box * (0.025 + p * 0.03), 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(cx + box * 0.12 + Math.sin(t + s) * 6, cy - box * 0.20 - p * box * 0.16, box * (0.022 + p * 0.028), 0, Math.PI * 2); ctx.fill();
           }
-          drawWoodlandFox(ctx, cx - box * 0.26, cy + box * 0.24, box * 0.16, t);
+          drawWoodlandFox(ctx, cx - box * 0.27, cy + box * 0.24, box * 0.15, t);
+          // Wind Eagle Armor patrolling right flank with cyan radar rings
+          const hx = cx + box * 0.29 + Math.sin(t * 1.2) * box * 0.03 + heroDisp;
+          const hy = cy - box * 0.05 + Math.cos(t * 1.6) * box * 0.05;
+          for (let r = 0; r < 2; r++) {
+            const rp = (t * 0.65 + r * 0.5) % 1;
+            ctx.save();
+            ctx.strokeStyle = `rgba(56,189,248,${(1 - rp) * 0.65})`;
+            ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.arc(hx, hy, box * (0.04 + rp * 0.14), 0, Math.PI * 2); ctx.stroke();
+            ctx.restore();
+          }
+          drawVRArmorHero(ctx, hx, hy, box * 0.084, 'wind', t, -0.12 + Math.sin(t) * 0.08, 0.2);
         } else if (ch === 1) {
-          // Big friendly Little Fox centered in sunlit meadow
-          drawWoodlandFox(ctx, cx, cy + box * 0.08, box * 0.32, t);
+          // ACT 2 (2:00-4:00): 草地寻罐 · 炎龙暖光 — 中心小狐狸 + 左翼炎龙铠甲发射暖金烈焰光束照亮萤火虫线索
+          drawWoodlandFox(ctx, cx, cy + box * 0.08, box * 0.29, t);
+          const hx = cx - box * 0.29 + Math.sin(t * 1.1) * box * 0.03 + heroDisp;
+          const hy = cy + box * 0.05 + Math.cos(t * 1.5) * box * 0.05;
+          const tx = cx + box * 0.26 + Math.cos(t * 1.4) * box * 0.04;
+          const ty = cy - box * 0.16 + Math.sin(t * 1.8) * box * 0.05;
+          if (firing) {
+            drawVREnergyBeam(ctx, hx + box * 0.05, hy - box * 0.02, tx, ty, beamProg, '#f97316', '#fde047', Math.max(3.5, box * 0.015));
+          }
+          // Glowing firefly clue sparkle at right meadow
+          ctx.save();
+          ctx.fillStyle = `rgba(254,240,138,${0.55 + 0.45 * Math.sin(t * 5)})`;
+          ctx.beginPath(); ctx.arc(tx, ty, box * 0.026, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+          drawVRArmorHero(ctx, hx, hy, box * 0.084, 'flame', t, 0.14, firing ? 0.5 : 0.1);
         } else if (ch === 2) {
-          // Wise Owl Grandpa winking on branch
-          drawWiseOwl(ctx, cx, cy + box * 0.02, box * 0.30, t);
+          // ACT 3 (4:00-6:00): 猫头鹰树 · 雪獒地虎护卫 — 中心智慧猫头鹰爷爷 + 左右雪獒/黑金地虎撑起银金守护光盾
+          drawWiseOwl(ctx, cx, cy + box * 0.02, box * 0.27, t);
+          const lx = cx - box * 0.30 + Math.sin(t * 1.1) * box * 0.025 + heroDisp;
+          const ly = cy + box * 0.07 + Math.cos(t * 1.4) * box * 0.04;
+          const rx = cx + box * 0.30 - Math.sin(t * 1.1) * box * 0.025 + heroDisp;
+          const ry = cy + box * 0.07 - Math.cos(t * 1.4) * box * 0.04;
+          // Guardian rune arc gently glowing overhead
+          ctx.save();
+          ctx.strokeStyle = `rgba(226,232,240,${0.32 + 0.28 * Math.abs(Math.sin(t * 2.2))})`;
+          ctx.lineWidth = Math.max(2.2, box * 0.008);
+          ctx.setLineDash([8, 6]);
+          ctx.beginPath(); ctx.arc(cx, cy + box * 0.04, box * 0.30, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.restore();
+          drawVRArmorHero(ctx, lx, ly, box * 0.080, 'earth', t, 0.10, 0.25);
+          drawVRArmorHero(ctx, rx, ry, box * 0.080, 'snow', t + 0.6, -0.10, 0.25);
         } else if (ch === 3) {
-          // Glowing Firefly Jar + Little Fox admiring dancing fireflies
+          // ACT 4 (6:00-8:00): 极光星空 · 双光萤火虫罐 — 中心发光萤火虫罐 + 左右风鹰/炎龙双光引导萤火虫回家
           ctx.save();
           ctx.fillStyle = 'rgba(254,240,138,0.28)';
           ctx.strokeStyle = '#fde047'; ctx.lineWidth = Math.max(3, box * 0.014);
-          ctx.beginPath(); ctx.roundRect(cx - box * 0.13, cy - box * 0.12, box * 0.26, box * 0.32, box * 0.06); ctx.fill(); ctx.stroke();
-          ctx.fillStyle = '#ea580c'; ctx.fillRect(cx - box * 0.10, cy - box * 0.17, box * 0.20, box * 0.05);
-          // Fireflies inside jar
-          for (let j = 0; j < 6; j++) {
-            const jx = cx + Math.sin(t * 2.4 + j * 1.9) * box * 0.075;
-            const jy = cy + box * 0.04 + Math.cos(t * 2.1 + j * 1.3) * box * 0.095;
+          ctx.beginPath(); ctx.roundRect(cx - box * 0.12, cy - box * 0.11, box * 0.24, box * 0.30, box * 0.055); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#ea580c'; ctx.fillRect(cx - box * 0.095, cy - box * 0.155, box * 0.19, box * 0.045);
+          for (let j = 0; j < 7; j++) {
+            const jx = cx + Math.sin(t * 2.4 + j * 1.9) * box * 0.07;
+            const jy = cy + box * 0.04 + Math.cos(t * 2.1 + j * 1.3) * box * 0.09;
             ctx.fillStyle = '#fef08a';
-            ctx.beginPath(); ctx.arc(jx, jy, box * 0.018, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(jx, jy, box * 0.017, 0, Math.PI * 2); ctx.fill();
           }
           ctx.restore();
-          drawWoodlandFox(ctx, cx - box * 0.26, cy + box * 0.22, box * 0.18, t);
+          drawWoodlandFox(ctx, cx - box * 0.23, cy + box * 0.26, box * 0.15, t);
+          const lx = cx - box * 0.30 + Math.sin(t * 1.2) * box * 0.025 + heroDisp;
+          const ly = cy - box * 0.06 + Math.cos(t * 1.5) * box * 0.04;
+          const rx = cx + box * 0.30 - Math.sin(t * 1.2) * box * 0.025 + heroDisp;
+          const ry = cy - box * 0.06 - Math.cos(t * 1.5) * box * 0.04;
+          if (firing) {
+            drawVREnergyBeam(ctx, lx + box * 0.04, ly, cx - box * 0.08, cy + box * 0.02, beamProg, '#38bdf8', '#a5f3fc', Math.max(3, box * 0.013));
+            drawVREnergyBeam(ctx, rx - box * 0.04, ry, cx + box * 0.08, cy + box * 0.02, beamProg, '#f97316', '#fde047', Math.max(3, box * 0.013));
+          }
+          drawVRArmorHero(ctx, lx, ly, box * 0.080, 'wind', t, 0.12, firing ? 0.5 : 0.15);
+          drawVRArmorHero(ctx, rx, ry, box * 0.080, 'flame', t + 0.5, -0.12, firing ? 0.5 : 0.15);
         } else {
-          // Ch4: Forest Rainbow Lantern Festival + Fox & Owl together
+          // ACT 5 (8:00-10:00): 森林灯笼 · 帝皇烟花派对 — 终极金色帝皇铠甲点亮五盏彩虹森林灯笼，狐狸与猫头鹰同庆
           const lCols = ['#ef4444', '#facc15', '#38bdf8', '#f472b6', '#4ade80'];
           for (let l = 0; l < 5; l++) {
             const lx = x0 + box * (0.16 + l * 0.17);
-            const ly = y0 + box * (0.28 + Math.sin(t * 2 + l) * 0.03);
+            const ly = y0 + box * (0.30 + Math.sin(t * 2 + l) * 0.03);
             ctx.strokeStyle = 'rgba(254,240,138,0.5)'; ctx.lineWidth = 2;
-            ctx.beginPath(); ctx.moveTo(lx, y0 + box * 0.15); ctx.lineTo(lx, ly); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(lx, y0 + box * 0.16); ctx.lineTo(lx, ly); ctx.stroke();
             ctx.fillStyle = lCols[l];
-            ctx.beginPath(); ctx.ellipse(lx, ly + box * 0.04, box * 0.042, box * 0.055, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.ellipse(lx, ly + box * 0.04, box * 0.040, box * 0.052, 0, 0, Math.PI * 2); ctx.fill();
           }
-          drawWoodlandFox(ctx, cx - box * 0.18, cy + box * 0.20, box * 0.20, t);
-          drawWiseOwl(ctx, cx + box * 0.20, cy + box * 0.12, box * 0.18, t);
+          drawWoodlandFox(ctx, cx - box * 0.17, cy + box * 0.22, box * 0.18, t);
+          drawWiseOwl(ctx, cx + box * 0.19, cy + box * 0.14, box * 0.17, t);
+          // Ultimate Golden Emperor floating compactly at upper-left flank with golden crown aura
+          const ex = cx - box * 0.28 + Math.sin(t * 1.1) * box * 0.03 + heroDisp;
+          const ey = cy - box * 0.18 + Math.cos(t * 1.5) * box * 0.04;
+          ctx.save();
+          ctx.strokeStyle = `rgba(250,204,21,${0.38 + 0.32 * Math.sin(t * 4)})`;
+          ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.arc(ex, ey, box * 0.095, 0, Math.PI * 2); ctx.stroke();
+          ctx.restore();
+          drawVRArmorHero(ctx, ex, ey, box * 0.090, 'emperor', t, 0.08, 0.35);
         }
 
         // Drifting golden fireflies across all chapters (brighter at night)
@@ -1940,6 +2063,20 @@
           ctx.fillStyle = `rgba(15,23,42,${mistStrength * 0.56})`;
           ctx.fillRect(x0, y0, box, box);
         }
+
+        // Clean bottom act caption pill inside each eye
+        const actTitles = (VR_THEME_META[6] && VR_THEME_META[6].chapters) || [];
+        const actLabel = `第 ${ch + 1} 幕 · ${actTitles[ch] || ''}`;
+        ctx.save();
+        ctx.font = `800 ${Math.max(10, Math.round(box * 0.040))}px sans-serif`;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        const tw = ctx.measureText(actLabel).width + box * 0.07;
+        const th = Math.max(18, box * 0.072);
+        ctx.fillStyle = 'rgba(15,23,42,0.72)';
+        ctx.beginPath(); ctx.roundRect(cx - tw / 2, y0 + box - th - box * 0.03, tw, th, th / 2); ctx.fill();
+        ctx.fillStyle = '#fef08a';
+        ctx.fillText(actLabel, cx, y0 + box - th / 2 - box * 0.03);
+        ctx.restore();
       }
 
       // Easter Egg & Grand 3D Fireworks Finale
@@ -1952,6 +2089,372 @@
         draw3DFireworks(ctx, cx, cy, box * 0.85, t * 1.4, eyeSign);
         ctx.restore();
       }
+      ctx.restore();
+    }
+
+    function drawVRArmorHero(ctx, cx, cy, s, kind, t, bank = 0, actionPhase = 0) {
+      const PALETTES = {
+        wind:    { main: '#0284c7', dark: '#075985', light: '#7dd3fc', visor: '#fef08a', wing: '#38bdf8', core: '#67e8f9', trim: '#e0f2fe', jet: '#38bdf8' },
+        flame:   { main: '#ef4444', dark: '#991b1b', light: '#fca5a5', visor: '#fde047', wing: '#f97316', core: '#fde047', trim: '#facc15', jet: '#fb923c' },
+        snow:    { main: '#cbd5e1', dark: '#475569', light: '#f8fafc', visor: '#38bdf8', wing: '#93c5fd', core: '#38bdf8', trim: '#ffffff', jet: '#67e8f9' },
+        earth:   { main: '#f59e0b', dark: '#1e293b', light: '#fde68a', visor: '#fb923c', wing: '#eab308', core: '#facc15', trim: '#fef08a', jet: '#f97316' },
+        emperor: { main: '#eab308', dark: '#a16207', light: '#fef08a', visor: '#38bdf8', wing: '#facc15', core: '#ef4444', trim: '#ffffff', jet: '#fde047' }
+      };
+      const pal = PALETTES[kind] || PALETTES.wind;
+
+      ctx.save();
+      const hover = Math.sin(t * 4.2) * s * 0.09;
+      const wingFlap = Math.sin(t * 7.5) * 0.22;
+      // Periodic heroic sword-slash wave every ~5.5s (actionPhase 0..1)
+      const slashCycle = (t * 0.19 + actionPhase) % 1;
+      const isSlashing = slashCycle < 0.22;
+      const slashProg = isSlashing ? (slashCycle / 0.22) : 0;
+      const slashSwing = isSlashing ? Math.sin(slashProg * Math.PI) * 1.15 : 0;
+
+      ctx.translate(cx, cy + hover);
+      ctx.rotate(bank);
+
+      // 0. Twin Boot Jet-Thruster Energy Flames + Energy Aura Ring
+      ctx.save();
+      const jetLen = s * (0.55 + Math.sin(t * 28) * 0.16);
+      for (const dir of [-1, 1]) {
+        const jx = dir * s * 0.22, jy = s * 1.05;
+        ctx.fillStyle = pal.jet;
+        ctx.globalAlpha = 0.72;
+        ctx.beginPath();
+        ctx.moveTo(jx - s * 0.10, jy);
+        ctx.lineTo(jx + s * 0.10, jy);
+        ctx.lineTo(jx - bank * s * 0.5, jy + jetLen);
+        ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.globalAlpha = 0.85;
+        ctx.beginPath();
+        ctx.moveTo(jx - s * 0.05, jy);
+        ctx.lineTo(jx + s * 0.05, jy);
+        ctx.lineTo(jx - bank * s * 0.25, jy + jetLen * 0.55);
+        ctx.closePath(); ctx.fill();
+      }
+      ctx.restore();
+
+      // 1. Dynamic Flapping Radiant Energy Wings / Flame Cape + Speed Ribbons
+      ctx.save();
+      ctx.shadowColor = pal.wing; ctx.shadowBlur = s * 0.42;
+      for (const dir of [-1, 1]) {
+        ctx.save();
+        ctx.rotate(dir * (wingFlap - Math.abs(bank) * 0.3));
+        ctx.fillStyle = pal.wing;
+        ctx.globalAlpha = 0.82;
+        ctx.beginPath();
+        if (kind === 'flame') {
+          ctx.moveTo(dir * s * 0.28, -s * 0.15);
+          ctx.quadraticCurveTo(dir * s * 1.55, -s * 0.40, dir * s * 1.32, s * 0.88);
+          ctx.lineTo(dir * s * 0.72, s * 0.52);
+          ctx.lineTo(dir * s * 0.96, s * 1.04);
+          ctx.lineTo(dir * s * 0.25, s * 0.55);
+        } else if (kind === 'emperor') {
+          ctx.moveTo(dir * s * 0.28, -s * 0.18);
+          ctx.lineTo(dir * s * 1.85, -s * 1.02);
+          ctx.lineTo(dir * s * 1.42, -s * 0.22);
+          ctx.lineTo(dir * s * 1.72, s * 0.14);
+          ctx.lineTo(dir * s * 1.18, s * 0.28);
+          ctx.lineTo(dir * s * 1.38, s * 0.62);
+          ctx.lineTo(dir * s * 0.32, s * 0.38);
+        } else {
+          ctx.moveTo(dir * s * 0.28, -s * 0.16);
+          ctx.quadraticCurveTo(dir * s * 1.62, -s * 0.94, dir * s * 1.80, -s * 0.16);
+          ctx.lineTo(dir * s * 1.28, s * 0.14);
+          ctx.lineTo(dir * s * 1.50, s * 0.46);
+          ctx.lineTo(dir * s * 0.34, s * 0.34);
+        }
+        ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = pal.trim; ctx.lineWidth = Math.max(1.5, s * 0.045); ctx.stroke();
+        ctx.restore();
+      }
+      ctx.restore();
+
+      // 2. Dynamic Superhero Flying Legs (one knee bent forward, one leg trailing!)
+      // Left leg (bent dynamic knee)
+      ctx.save();
+      ctx.translate(-s * 0.22, s * 0.48);
+      ctx.rotate(-0.18 + Math.sin(t * 4.2) * 0.08);
+      ctx.fillStyle = pal.dark;
+      ctx.beginPath(); ctx.roundRect(-s * 0.14, 0, s * 0.28, s * 0.58, s * 0.08); ctx.fill();
+      ctx.fillStyle = pal.main;
+      ctx.beginPath(); ctx.roundRect(-s * 0.11, s * 0.18, s * 0.22, s * 0.36, s * 0.06); ctx.fill();
+      ctx.strokeStyle = pal.trim; ctx.lineWidth = Math.max(1.2, s * 0.04); ctx.stroke();
+      ctx.restore();
+      // Right leg (extended flying stride)
+      ctx.save();
+      ctx.translate(s * 0.22, s * 0.48);
+      ctx.rotate(0.14 - Math.sin(t * 4.2) * 0.08);
+      ctx.fillStyle = pal.dark;
+      ctx.beginPath(); ctx.roundRect(-s * 0.14, 0, s * 0.28, s * 0.68, s * 0.08); ctx.fill();
+      ctx.fillStyle = pal.main;
+      ctx.beginPath(); ctx.roundRect(-s * 0.11, s * 0.24, s * 0.22, s * 0.42, s * 0.06); ctx.fill();
+      ctx.strokeStyle = pal.trim; ctx.lineWidth = Math.max(1.2, s * 0.04); ctx.stroke();
+      ctx.restore();
+
+      // 3. Heroic Torso & Sculpted Chest Armor
+      ctx.fillStyle = pal.dark;
+      ctx.beginPath();
+      ctx.moveTo(-s * 0.50, -s * 0.20); ctx.lineTo(s * 0.50, -s * 0.20);
+      ctx.lineTo(s * 0.34, s * 0.54); ctx.lineTo(-s * 0.34, s * 0.54);
+      ctx.closePath(); ctx.fill();
+
+      ctx.fillStyle = pal.main;
+      ctx.beginPath();
+      ctx.moveTo(-s * 0.48, -s * 0.18); ctx.lineTo(s * 0.48, -s * 0.18);
+      ctx.lineTo(s * 0.36, s * 0.24); ctx.lineTo(0, s * 0.36); ctx.lineTo(-s * 0.36, s * 0.24);
+      ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = pal.trim; ctx.lineWidth = Math.max(1.5, s * 0.045); ctx.stroke();
+
+      // Armor Belt & Buckle
+      ctx.fillStyle = pal.trim;
+      ctx.fillRect(-s * 0.34, s * 0.38, s * 0.68, s * 0.12);
+      ctx.fillStyle = pal.core;
+      ctx.beginPath(); ctx.arc(0, s * 0.44, s * 0.09, 0, Math.PI * 2); ctx.fill();
+
+      // Pulsing Chest Energy Core + Energy Pulse Ring
+      ctx.save();
+      ctx.shadowColor = pal.core; ctx.shadowBlur = s * 0.30;
+      ctx.fillStyle = pal.core;
+      const corePulse = 1 + Math.sin(t * 7.5) * 0.15;
+      ctx.beginPath();
+      ctx.moveTo(0, -s * 0.08 * corePulse);
+      ctx.lineTo(s * 0.16 * corePulse, s * 0.08);
+      ctx.lineTo(0, s * 0.24 * corePulse);
+      ctx.lineTo(-s * 0.16 * corePulse, s * 0.08);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.arc(0, s * 0.08, s * 0.06, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+
+      // 4. Sculpted Shoulder Pauldrons
+      for (const dir of [-1, 1]) {
+        ctx.fillStyle = pal.main;
+        ctx.beginPath();
+        ctx.moveTo(dir * s * 0.38, -s * 0.24);
+        ctx.lineTo(dir * s * 0.94, -s * 0.46);
+        ctx.lineTo(dir * s * 0.82, -s * 0.02);
+        ctx.lineTo(dir * s * 0.44, s * 0.04);
+        ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = pal.trim; ctx.lineWidth = Math.max(1.4, s * 0.045); ctx.stroke();
+      }
+
+      // 5. Left Guard Arm (holding glowing energy shield) + Right Sword Arm (actively slashing!)
+      const armBob = Math.sin(t * 5.2) * s * 0.09;
+      // Left arm
+      ctx.strokeStyle = pal.dark; ctx.lineWidth = Math.max(4, s * 0.19); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-s * 0.50, -s * 0.08);
+      ctx.lineTo(-s * 0.82, s * 0.12 - armBob);
+      ctx.lineTo(-s * 1.04, -s * 0.16 - armBob);
+      ctx.stroke();
+      ctx.fillStyle = pal.main;
+      ctx.beginPath(); ctx.arc(-s * 1.04, -s * 0.16 - armBob, s * 0.13, 0, Math.PI * 2); ctx.fill();
+      // Left glowing energy gauntlet shield
+      ctx.save();
+      ctx.strokeStyle = pal.core; ctx.lineWidth = Math.max(2, s * 0.06);
+      ctx.globalAlpha = 0.72;
+      ctx.beginPath(); ctx.arc(-s * 1.12, -s * 0.18 - armBob, s * 0.24, Math.PI * 0.6, Math.PI * 1.5); ctx.stroke();
+      ctx.restore();
+
+      // Right Sword Arm (rotates dynamically when slashing!)
+      ctx.save();
+      ctx.translate(s * 0.50, -s * 0.08);
+      ctx.rotate(-0.45 + slashSwing);
+      ctx.strokeStyle = pal.dark; ctx.lineWidth = Math.max(4, s * 0.19); ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(s * 0.34, s * 0.14); ctx.lineTo(s * 0.56, -s * 0.06); ctx.stroke();
+      ctx.fillStyle = pal.main;
+      ctx.beginPath(); ctx.arc(s * 0.56, -s * 0.06, s * 0.13, 0, Math.PI * 2); ctx.fill();
+      // Glowing Light Saber!
+      ctx.save();
+      ctx.shadowColor = pal.core; ctx.shadowBlur = s * 0.34;
+      ctx.strokeStyle = pal.core; ctx.lineWidth = Math.max(3.5, s * 0.12); ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(s * 0.56, -s * 0.06); ctx.lineTo(s * 0.96, -s * 0.98); ctx.stroke();
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = Math.max(1.5, s * 0.05);
+      ctx.stroke();
+      ctx.restore();
+      ctx.restore();
+
+      // Flying Crescent Energy Slash Wave launched outward during sword swing!
+      if (isSlashing) {
+        ctx.save();
+        const dist = s * (0.9 + slashProg * 1.9);
+        ctx.globalAlpha = Math.max(0, (1 - slashProg) * 0.92);
+        ctx.shadowColor = pal.core; ctx.shadowBlur = s * 0.35;
+        ctx.strokeStyle = pal.core; ctx.lineWidth = Math.max(4, s * 0.14 * (1 - slashProg * 0.4));
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.arc(s * 0.45 + dist * 0.65, -s * 0.25 - dist * 0.45, s * (0.48 + slashProg * 0.35), -Math.PI * 0.65, Math.PI * 0.18);
+        ctx.stroke();
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = Math.max(2, s * 0.05);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 6. Iconic Armor Hero Helmet, Crest & Luminous V-Visor Eyes
+      ctx.fillStyle = pal.main;
+      ctx.beginPath(); ctx.arc(0, -s * 0.56, s * 0.36, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = pal.trim; ctx.lineWidth = Math.max(1.4, s * 0.045); ctx.stroke();
+
+      ctx.fillStyle = pal.light;
+      ctx.beginPath();
+      if (kind === 'emperor') {
+        ctx.moveTo(-s * 0.36, -s * 0.76); ctx.lineTo(-s * 0.52, -s * 1.26);
+        ctx.lineTo(-s * 0.18, -s * 0.92); ctx.lineTo(0, -s * 1.40);
+        ctx.lineTo(s * 0.18, -s * 0.92); ctx.lineTo(s * 0.52, -s * 1.26);
+        ctx.lineTo(s * 0.36, -s * 0.76);
+      } else if (kind === 'flame') {
+        ctx.moveTo(-s * 0.30, -s * 0.78); ctx.lineTo(-s * 0.40, -s * 1.22);
+        ctx.lineTo(-s * 0.12, -s * 0.92); ctx.lineTo(0, -s * 1.30);
+        ctx.lineTo(s * 0.12, -s * 0.92); ctx.lineTo(s * 0.40, -s * 1.22);
+        ctx.lineTo(s * 0.30, -s * 0.78);
+      } else {
+        ctx.moveTo(0, -s * 0.84); ctx.lineTo(-s * 0.62, -s * 1.24);
+        ctx.lineTo(-s * 0.28, -s * 0.74); ctx.lineTo(0, -s * 1.14);
+        ctx.lineTo(s * 0.28, -s * 0.74); ctx.lineTo(s * 0.62, -s * 1.24);
+      }
+      ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = pal.trim; ctx.lineWidth = Math.max(1.2, s * 0.035); ctx.stroke();
+
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.moveTo(-s * 0.27, -s * 0.64); ctx.lineTo(s * 0.27, -s * 0.64);
+      ctx.lineTo(s * 0.22, -s * 0.38); ctx.lineTo(0, -s * 0.30); ctx.lineTo(-s * 0.22, -s * 0.38);
+      ctx.closePath(); ctx.fill();
+
+      ctx.save();
+      ctx.shadowColor = pal.visor; ctx.shadowBlur = s * 0.25;
+      ctx.fillStyle = pal.visor;
+      ctx.beginPath();
+      ctx.moveTo(-s * 0.25, -s * 0.60); ctx.lineTo(-s * 0.03, -s * 0.51); ctx.lineTo(-s * 0.20, -s * 0.45);
+      ctx.closePath(); ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(s * 0.25, -s * 0.60); ctx.lineTo(s * 0.03, -s * 0.51); ctx.lineTo(s * 0.20, -s * 0.45);
+      ctx.closePath(); ctx.fill();
+      ctx.restore();
+
+      ctx.strokeStyle = pal.trim; ctx.lineWidth = Math.max(1.2, s * 0.035);
+      ctx.beginPath(); ctx.moveTo(-s * 0.13, -s * 0.37); ctx.lineTo(0, -s * 0.33); ctx.lineTo(s * 0.13, -s * 0.37); ctx.stroke();
+
+      ctx.restore();
+    }
+
+    // Living Story Co-Stars for DAY 005 Rainbow Cloud Pilot VR!
+    function drawVRYellowPlane(ctx, x, y, s, t) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(Math.sin(t * 2.4) * 0.14);
+      // Wings
+      ctx.fillStyle = '#f97316';
+      ctx.beginPath(); ctx.roundRect(-s * 0.9, -s * 0.12, s * 1.8, s * 0.24, s * 0.1); ctx.fill();
+      // Fuselage
+      ctx.fillStyle = '#facc15';
+      ctx.beginPath(); ctx.ellipse(0, 0, s * 0.72, s * 0.32, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.stroke();
+      // Cockpit glass
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath(); ctx.arc(s * 0.1, -s * 0.14, s * 0.22, Math.PI, 0); ctx.fill();
+      // Spinning propeller blur
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = Math.max(2, s * 0.08);
+      const propH = s * (0.28 + Math.abs(Math.sin(t * 36)) * 0.28);
+      ctx.beginPath(); ctx.moveTo(s * 0.74, -propH); ctx.lineTo(s * 0.74, propH); ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawVRGoldenWindmill(ctx, x, y, r, t, blades = 4) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(t * (blades === 4 ? 2.8 : 4.2));
+      ctx.shadowColor = '#facc15'; ctx.shadowBlur = r * 0.4;
+      for (let i = 0; i < blades; i++) {
+        ctx.save();
+        ctx.rotate((i / blades) * Math.PI * 2);
+        ctx.fillStyle = i % 2 === 0 ? '#facc15' : '#fde047';
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.quadraticCurveTo(r * 0.35, -r * 0.25, r, 0);
+        ctx.quadraticCurveTo(r * 0.35, r * 0.22, 0, 0);
+        ctx.fill();
+        ctx.restore();
+      }
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.arc(0, 0, r * 0.18, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
+    function drawVRThunderCloud(ctx, x, y, s, t) {
+      ctx.save();
+      ctx.translate(x, y + Math.sin(t * 2) * s * 0.12);
+      ctx.fillStyle = '#cbd5e1';
+      ctx.beginPath();
+      ctx.arc(-s * 0.45, 0, s * 0.38, 0, Math.PI * 2);
+      ctx.arc(0, -s * 0.18, s * 0.46, 0, Math.PI * 2);
+      ctx.arc(s * 0.45, 0, s * 0.36, 0, Math.PI * 2);
+      ctx.fill();
+      // Sleepy cute eyes + snoring bubble
+      ctx.strokeStyle = '#334155'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(-s * 0.18, -s * 0.05, s * 0.08, 0, Math.PI); ctx.stroke();
+      ctx.beginPath(); ctx.arc(s * 0.18, -s * 0.05, s * 0.08, 0, Math.PI); ctx.stroke();
+      const bR = s * (0.14 + Math.abs(Math.sin(t * 2.5)) * 0.14);
+      ctx.fillStyle = 'rgba(125,211,252,0.65)';
+      ctx.beginPath(); ctx.arc(s * 0.25, s * 0.16, bR, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
+    function drawVRBalloon(ctx, x, y, r, t) {
+      ctx.save();
+      ctx.translate(x, y + Math.sin(t * 1.8) * r * 0.15);
+      const cols = ['#ef4444', '#facc15', '#38bdf8', '#a855f7'];
+      ctx.fillStyle = '#f43f5e';
+      ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+      for (let i = 0; i < 3; i++) {
+        ctx.fillStyle = cols[i + 1];
+        ctx.beginPath(); ctx.ellipse(0, 0, r * (0.72 - i * 0.22), r, 0, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(-r * 0.3, r * 0.92); ctx.lineTo(-r * 0.2, r * 1.32);
+      ctx.moveTo(r * 0.3, r * 0.92); ctx.lineTo(r * 0.2, r * 1.32); ctx.stroke();
+      ctx.fillStyle = '#b45309';
+      ctx.beginPath(); ctx.roundRect(-r * 0.28, r * 1.30, r * 0.56, r * 0.34, 4); ctx.fill();
+      ctx.restore();
+    }
+
+    function drawVRSunSprite(ctx, x, y, r, t) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.shadowColor = '#facc15'; ctx.shadowBlur = r * 0.6;
+      // Glowing sun rays
+      ctx.strokeStyle = '#fde047'; ctx.lineWidth = Math.max(1.5, r * 0.16);
+      for (let i = 0; i < 8; i++) {
+        const a = t * 3 + (i / 8) * Math.PI * 2;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a) * r * 0.85, Math.sin(a) * r * 0.85);
+        ctx.lineTo(Math.cos(a) * r * 1.45, Math.sin(a) * r * 1.45);
+        ctx.stroke();
+      }
+      ctx.fillStyle = '#facc15';
+      ctx.beginPath(); ctx.arc(0, 0, r * 0.82, 0, Math.PI * 2); ctx.fill();
+      // Cute happy face
+      ctx.fillStyle = '#78350f';
+      ctx.beginPath(); ctx.arc(-r * 0.26, -r * 0.1, r * 0.12, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(r * 0.26, -r * 0.1, r * 0.12, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#78350f'; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.arc(0, r * 0.08, r * 0.24, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawVREnergyBeam(ctx, x1, y1, x2, y2, prog, colA, colB, width) {
+      const ex = x1 + (x2 - x1) * prog, ey = y1 + (y2 - y1) * prog;
+      ctx.save();
+      const grad = ctx.createLinearGradient(x1, y1, ex, ey);
+      grad.addColorStop(0, colA); grad.addColorStop(0.5, colB); grad.addColorStop(1, '#ffffff');
+      ctx.shadowColor = colA; ctx.shadowBlur = width * 1.4;
+      ctx.strokeStyle = grad; ctx.lineWidth = width; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(ex, ey); ctx.stroke();
+      ctx.fillStyle = '#fef08a';
+      ctx.beginPath(); ctx.arc(ex, ey, width * 1.15, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
     }
 
@@ -2341,7 +2844,7 @@
 
       if (type === 'cards') return {
         animals: [
-          { n: '鼠', r: 1, title: '机灵鼠', sub: '可克大象！' },
+          { n: '鼠', r: 1, title: '机灵鼠', sub: '⚡克大象' },
           { n: '猫', r: 2, title: '闪电猫', sub: '战力 2' },
           { n: '狗', r: 3, title: '勇敢狗', sub: '战力 3' },
           { n: '狼', r: 4, title: '疾风狼', sub: '战力 4' },
@@ -2350,8 +2853,9 @@
           { n: '狮', r: 7, title: '黄金狮', sub: '战力 7' },
           { n: '象', r: 8, title: '巨力象', sub: '怕小老鼠' }
         ],
-        hand: [], opp: null, wins: 0, goal: 5, roundIdx: 0, hintIdx: -1,
-        msg: '选一张能赢对手的红蓝卡牌出战！',
+        hand: [], opp: null, lastOppR: -1, wins: 0, goal: 5, roundIdx: 0, hintIdx: -1,
+        combo: 0, hadWrong: false, clearing: false,
+        msg: '看清上方对手，点击下方能赢它的卡牌出战！',
         clash: null, shakeIdx: -1, shakeT: 0, particles: [], levelNum: 1,
         beats(a, b) {
           if (a.r === 1 && b.r === 8) return 1;
@@ -2359,24 +2863,33 @@
           return a.r > b.r ? 1 : a.r < b.r ? -1 : 0;
         },
         deal() {
-          this.opp = this.animals[Math.floor(Math.random() * 8)];
-          // Build 3 distinct hand cards with at least one guaranteed winner
+          // Pick opponent without immediate repeat
+          const oppChoices = this.animals.filter(a => a.r !== this.lastOppR);
+          this.opp = oppChoices[Math.floor(Math.random() * oppChoices.length)];
+          this.lastOppR = this.opp.r;
+          // Build 3 distinct hand cards with at least one guaranteed winner (and Mouse when opp is Elephant!)
           const pool = this.animals.slice().sort(() => Math.random() - 0.5);
           this.hand = pool.slice(0, 3);
           if (!this.hand.some(c => this.beats(c, this.opp) > 0)) {
             const winners = this.animals.filter(c => this.beats(c, this.opp) > 0);
-            this.hand[Math.floor(Math.random() * 3)] = winners[Math.floor(Math.random() * winners.length)];
+            const pickWin = winners[Math.floor(Math.random() * winners.length)];
+            if (!this.hand.some(c => c.r === pickWin.r)) {
+              this.hand[Math.floor(Math.random() * 3)] = pickWin;
+            }
           }
           this.hintIdx = -1;
+          this.hadWrong = false;
         },
         loadLevel(lv) {
           this.levelNum = lv;
           this.wins = 0;
+          this.combo = 0;
+          this.clearing = false;
           this.goal = Math.min(7, 4 + Math.floor((lv - 1) / 2));
           this.clash = null;
           this.shakeIdx = -1; this.shakeT = 0;
           this.particles = [];
-          this.msg = '看清上方对手，点击下方能赢它的卡牌！';
+          this.msg = '看清上方对手，点击下方能赢它的卡牌出战！';
           this.deal();
           host.setLevelMeta(`第${lv}关 · 红蓝斗兽棋`, 60);
         },
@@ -2385,12 +2898,12 @@
           SoundFX.tone(660, 0.12);
         },
         cardRects(w, h) {
-          const cw = Math.min(w * 0.25, 165), ch = Math.min(h * 0.29, 175), gap = Math.min(w * 0.04, 28);
-          const startX = (w - (cw * 3 + gap * 2)) / 2, y = h * 0.65;
+          const cw = Math.min(w * 0.26, 174), ch = Math.min(h * 0.31, 190), gap = Math.min(w * 0.04, 28);
+          const startX = (w - (cw * 3 + gap * 2)) / 2, y = h * 0.63;
           return [0, 1, 2].map(i => ({ x: startX + i * (cw + gap), y, w: cw, h: ch }));
         },
         onDown(x, y, w, h) {
-          if (this.clash) return;
+          if (this.clash || this.clearing) return;
           const rects = this.cardRects(w, h);
           for (let i = 0; i < rects.length; i++) {
             const rc = rects[i];
@@ -2399,25 +2912,39 @@
               const res = this.beats(pick, this.opp);
               if (res > 0) {
                 this.wins++;
-                host.addStars(5);
-                SoundFX.ok();
+                this.combo = this.hadWrong ? 1 : (this.combo + 1);
                 const isMouseTrap = (pick.r === 1 && this.opp.r === 8);
-                this.msg = isMouseTrap ? `⚡ 奇兵逆袭！小老鼠战胜了大象！` : `🎉 ${pick.title} 战胜了 ${this.opp.title}！`;
-                this.clash = { pick, opp: this.opp, t: 0, dur: 0.72, won: true };
-                for (let k = 0; k < 12; k++) {
-                  const a = (k / 12) * Math.PI * 2;
-                  this.particles.push({ x: 0.5, y: 0.48, vx: Math.cos(a) * 0.25, vy: Math.sin(a) * 0.25, life: 0.6 });
+                const bonus = (isMouseTrap ? 8 : 5) + (this.combo >= 3 ? 2 : 0);
+                host.addStars(bonus);
+                if (isMouseTrap) {
+                  [587.3, 784.0, 1046.5, 1318.5].forEach((f, idx) => SoundFX.tone(f, 0.16, 'triangle', 0.15, idx * 0.06));
+                } else {
+                  SoundFX.ok();
+                }
+                this.msg = isMouseTrap
+                  ? `⚡ 奇兵逆袭！机灵鼠闪电克制巨力象！(+${bonus}⭐)`
+                  : (this.combo >= 3
+                    ? `🔥 ${this.combo}连胜暴击！${pick.title} 击败 ${this.opp.title}！(+${bonus}⭐)`
+                    : `🎉 ${pick.title} 战胜了 ${this.opp.title}！`);
+                this.clash = { pickIdx: i, pick, opp: this.opp, t: 0, dur: isMouseTrap ? 0.92 : 0.78, won: true, isMouseTrap };
+                const pCount = isMouseTrap ? 22 : 14;
+                for (let k = 0; k < pCount; k++) {
+                  const a = (k / pCount) * Math.PI * 2 + Math.random() * 0.2;
+                  const spd = 0.22 + Math.random() * 0.24;
+                  this.particles.push({ x: 0.5, y: 0.43, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, sz: 4 + Math.random() * 4.5, life: 0.65 });
                 }
               } else if (res === 0) {
                 host.addStars(1);
                 SoundFX.tone(520, 0.12);
                 this.msg = `🤝 势均力敌打成平手！换一轮再比！`;
-                this.clash = { pick, opp: this.opp, t: 0, dur: 0.55, won: false };
+                this.clash = { pickIdx: i, pick, opp: this.opp, t: 0, dur: 0.55, won: false, isMouseTrap: false };
               } else {
-                SoundFX.tone(240, 0.08);
-                this.shakeIdx = i; this.shakeT = 0.35;
+                this.hadWrong = true;
+                this.combo = 0;
+                SoundFX.wrong();
+                this.shakeIdx = i; this.shakeT = 0.36;
                 this.msg = this.opp.r === 8
-                  ? `大象战力最高，只有「鼠」能克制它哦！`
+                  ? `巨力象战力最高，快找「鼠(1)」来克制它！`
                   : `${this.opp.n}(${this.opp.r}) 比 ${pick.n}(${pick.r}) 大，再挑一张更大的！`;
               }
               return;
@@ -2438,7 +2965,8 @@
               const won = this.clash.won;
               this.clash = null;
               this.roundIdx++;
-              if (won && this.wins >= this.goal) {
+              if (won && this.wins >= this.goal && !this.clearing) {
+                this.clearing = true;
                 host.clearLevel();
               } else {
                 this.deal();
@@ -2446,52 +2974,152 @@
             }
           }
         },
-        drawDichopticCard(ctx, x, y, cw, ch, card, col, label, isHint, t) {
+        // Strictly monochrome dichoptic animal emblem drawn ONLY in calibrated eye color (zero color bleed!)
+        drawAnimalCrest(ctx, cx, cy, r, rank, col) {
           ctx.save();
-          ctx.fillStyle = '#ffffff';
-          ctx.beginPath(); ctx.roundRect(x, y, cw, ch, 14); ctx.fill();
+          ctx.translate(cx, cy);
+          ctx.fillStyle = col;
           ctx.strokeStyle = col;
-          ctx.lineWidth = isHint ? 7 : 4.5;
+          ctx.lineWidth = Math.max(2, r * 0.14);
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          if (rank === 1) {
+            // 鼠: Big round ears + pointed snout + whiskers
+            ctx.beginPath(); ctx.arc(-r * 0.65, -r * 0.50, r * 0.42, 0, Math.PI * 2); ctx.arc(r * 0.65, -r * 0.50, r * 0.42, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.moveTo(-r * 0.62, -r * 0.12); ctx.quadraticCurveTo(0, -r * 0.45, r * 0.62, -r * 0.12); ctx.lineTo(0, r * 0.68); ctx.closePath(); ctx.fill();
+            ctx.beginPath(); ctx.moveTo(-r * 0.95, r * 0.18); ctx.lineTo(-r * 0.45, r * 0.25); ctx.moveTo(r * 0.95, r * 0.18); ctx.lineTo(r * 0.45, r * 0.25); ctx.stroke();
+          } else if (rank === 2) {
+            // 猫: Pointed triangle ears + round face + whiskers
+            ctx.beginPath(); ctx.moveTo(-r * 0.72, -r * 0.15); ctx.lineTo(-r * 0.58, -r * 0.85); ctx.lineTo(-r * 0.12, -r * 0.48); ctx.closePath(); ctx.fill();
+            ctx.beginPath(); ctx.moveTo(r * 0.72, -r * 0.15); ctx.lineTo(r * 0.58, -r * 0.85); ctx.lineTo(r * 0.12, -r * 0.48); ctx.closePath(); ctx.fill();
+            ctx.beginPath(); ctx.ellipse(0, r * 0.08, r * 0.68, r * 0.54, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath();
+            ctx.moveTo(-r * 1.0, r * 0.04); ctx.lineTo(-r * 0.58, r * 0.10);
+            ctx.moveTo(-r * 0.98, r * 0.28); ctx.lineTo(-r * 0.56, r * 0.24);
+            ctx.moveTo(r * 1.0, r * 0.04); ctx.lineTo(r * 0.58, r * 0.10);
+            ctx.moveTo(r * 0.98, r * 0.28); ctx.lineTo(r * 0.56, r * 0.24);
+            ctx.stroke();
+          } else if (rank === 3) {
+            // 狗: Floppy side ears + friendly rounded snout
+            ctx.beginPath(); ctx.ellipse(-r * 0.76, r * 0.08, r * 0.26, r * 0.54, 0.22, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.ellipse(r * 0.76, r * 0.08, r * 0.26, r * 0.54, -0.22, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(0, -r * 0.02, r * 0.62, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath(); ctx.arc(0, r * 0.20, r * 0.22, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = col;
+            ctx.beginPath(); ctx.arc(0, r * 0.14, r * 0.11, 0, Math.PI * 2); ctx.fill();
+          } else if (rank === 4) {
+            // 狼: Tall sharp ears + angular fierce mask
+            ctx.beginPath();
+            ctx.moveTo(-r * 0.72, -r * 0.05); ctx.lineTo(-r * 0.58, -r * 0.92); ctx.lineTo(-r * 0.18, -r * 0.44);
+            ctx.lineTo(r * 0.18, -r * 0.44); ctx.lineTo(r * 0.58, -r * 0.92); ctx.lineTo(r * 0.72, -r * 0.05);
+            ctx.lineTo(r * 0.45, r * 0.32); ctx.lineTo(0, r * 0.78); ctx.lineTo(-r * 0.45, r * 0.32);
+            ctx.closePath(); ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath(); ctx.moveTo(-r * 0.36, -r * 0.06); ctx.lineTo(-r * 0.12, r * 0.06); ctx.lineTo(-r * 0.34, r * 0.12); ctx.closePath(); ctx.fill();
+            ctx.beginPath(); ctx.moveTo(r * 0.36, -r * 0.06); ctx.lineTo(r * 0.12, r * 0.06); ctx.lineTo(r * 0.34, r * 0.12); ctx.closePath(); ctx.fill();
+          } else if (rank === 5) {
+            // 豹: Sleek cat head + round ears + speed bolt spots
+            ctx.beginPath(); ctx.arc(-r * 0.58, -r * 0.54, r * 0.24, 0, Math.PI * 2); ctx.arc(r * 0.58, -r * 0.54, r * 0.24, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.ellipse(0, r * 0.05, r * 0.68, r * 0.56, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            [[-0.30, -0.18], [0, -0.26], [0.30, -0.18], [-0.22, 0.14], [0.22, 0.14]].forEach(([sx, sy]) => {
+              ctx.beginPath(); ctx.arc(sx * r, sy * r, r * 0.09, 0, Math.PI * 2); ctx.fill();
+            });
+          } else if (rank === 6) {
+            // 虎: Broad tiger head + white "王" forehead mark
+            ctx.beginPath(); ctx.arc(-r * 0.62, -r * 0.52, r * 0.26, 0, Math.PI * 2); ctx.arc(r * 0.62, -r * 0.52, r * 0.26, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(0, r * 0.06, r * 0.72, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = '#ffffff'; ctx.lineWidth = Math.max(2, r * 0.13);
+            ctx.beginPath();
+            ctx.moveTo(-r * 0.28, -r * 0.24); ctx.lineTo(r * 0.28, -r * 0.24);
+            ctx.moveTo(-r * 0.22, -r * 0.04); ctx.lineTo(r * 0.22, -r * 0.04);
+            ctx.moveTo(-r * 0.28, r * 0.16); ctx.lineTo(r * 0.28, r * 0.16);
+            ctx.moveTo(0, -r * 0.24); ctx.lineTo(0, r * 0.16);
+            ctx.stroke();
+          } else if (rank === 7) {
+            // 狮: Radiant 10-point spiky mane + inner face + crown
+            ctx.beginPath();
+            for (let i = 0; i < 20; i++) {
+              const a = (i * Math.PI) / 10 - Math.PI / 2;
+              const rr = i % 2 === 0 ? r * 0.94 : r * 0.66;
+              if (i === 0) ctx.moveTo(Math.cos(a) * rr, Math.sin(a) * rr);
+              else ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
+            }
+            ctx.closePath(); ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath(); ctx.arc(0, r * 0.04, r * 0.44, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = col;
+            ctx.beginPath(); ctx.arc(-r * 0.16, -r * 0.04, r * 0.08, 0, Math.PI * 2); ctx.arc(r * 0.16, -r * 0.04, r * 0.08, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.moveTo(-r * 0.12, r * 0.14); ctx.lineTo(r * 0.12, r * 0.14); ctx.lineTo(0, r * 0.26); ctx.closePath(); ctx.fill();
+          } else {
+            // 象: Giant flapping ears + curved trunk + tusks
+            ctx.beginPath(); ctx.ellipse(-r * 0.72, -r * 0.06, r * 0.40, r * 0.58, -0.15, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.ellipse(r * 0.72, -r * 0.06, r * 0.40, r * 0.58, 0.15, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(0, -r * 0.12, r * 0.56, 0, Math.PI * 2); ctx.fill();
+            ctx.lineWidth = Math.max(4, r * 0.28);
+            ctx.beginPath(); ctx.moveTo(0, r * 0.12); ctx.quadraticCurveTo(0, r * 0.78, r * 0.42, r * 0.68); ctx.stroke();
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath(); ctx.arc(-r * 0.22, -r * 0.18, r * 0.09, 0, Math.PI * 2); ctx.arc(r * 0.22, -r * 0.18, r * 0.09, 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.restore();
+        },
+        drawDichopticCard(ctx, x, y, cw, ch, card, col, label, isHint, t, rot = 0, scale = 1, alpha = 1) {
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          ctx.translate(x + cw / 2, y + ch / 2);
+          ctx.rotate(rot);
+          ctx.scale(scale, scale);
+          const lx = -cw / 2, ly = -ch / 2;
+
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath(); ctx.roundRect(lx, ly, cw, ch, 15); ctx.fill();
+          ctx.strokeStyle = col;
+          ctx.lineWidth = isHint ? 6.5 : 4.2;
           ctx.stroke();
 
           // Inner double-frame border for crisp dichoptic visibility
           ctx.strokeStyle = col;
           ctx.lineWidth = 1.6;
-          ctx.beginPath(); ctx.roundRect(x + 6, y + 6, cw - 12, ch - 12, 10); ctx.stroke();
+          ctx.beginPath(); ctx.roundRect(lx + 6, ly + 6, cw - 12, ch - 12, 10); ctx.stroke();
 
           if (isHint) {
-            ctx.strokeStyle = `rgba(245,158,11,${0.55 + 0.45 * Math.sin(t * 8)})`;
-            ctx.lineWidth = 5;
+            ctx.strokeStyle = col;
+            ctx.lineWidth = 3.5;
             ctx.setLineDash([8, 6]);
-            ctx.beginPath(); ctx.roundRect(x - 5, y - 5, cw + 10, ch + 10, 17); ctx.stroke();
+            ctx.beginPath(); ctx.roundRect(lx - 6, ly - 6, cw + 12, ch + 12, 18); ctx.stroke();
             ctx.setLineDash([]);
           }
 
-          // Top rank badge in pure calibrated eye color
+          // Top rank pill & eye label strictly in calibrated eye color
           ctx.fillStyle = col;
-          ctx.font = `900 ${Math.round(ch * 0.13)}px sans-serif`;
+          ctx.font = `900 ${Math.round(ch * 0.115)}px sans-serif`;
           ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-          ctx.fillText(`Lv.${card.r}`, x + 12, y + 10);
+          ctx.fillText(`Lv.${card.r}`, lx + 11, ly + 9);
           ctx.textAlign = 'right';
-          ctx.fillText(label, x + cw - 12, y + 10);
+          ctx.fillText(label, lx + cw - 11, ly + 9);
 
-          // Big crisp Chinese animal character in pure calibrated eye color
+          // Custom Dichoptic Animal Crest Emblem (upper middle)
+          this.drawAnimalCrest(ctx, 0, ly + ch * 0.34, Math.min(cw, ch) * 0.18, card.r, col);
+
+          // Bold Chinese animal character (lower middle)
+          ctx.fillStyle = col;
           ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-          ctx.font = `900 ${Math.round(ch * 0.42)}px sans-serif`;
-          ctx.fillText(card.n, x + cw / 2, y + ch * 0.47);
+          ctx.font = `900 ${Math.round(ch * 0.24)}px sans-serif`;
+          ctx.fillText(card.n, 0, ly + ch * 0.64);
 
-          // Power dots row (so a 5yo can also visually compare rank at a glance!)
-          const dotR = Math.max(2.6, Math.min(4.5, cw * 0.03));
-          const dotSpan = (card.r - 1) * (dotR * 2.8);
+          // Power pips row (visual comparison for 5yo)
+          const dotR = Math.max(2.4, Math.min(4.2, cw * 0.028));
+          const dotSpan = (card.r - 1) * (dotR * 2.7);
           for (let d = 0; d < card.r; d++) {
             ctx.beginPath();
-            ctx.arc(x + cw / 2 - dotSpan / 2 + d * (dotR * 2.8), y + ch * 0.77, dotR, 0, Math.PI * 2);
+            ctx.arc(-dotSpan / 2 + d * (dotR * 2.7), ly + ch * 0.80, dotR, 0, Math.PI * 2);
             ctx.fill();
           }
 
           // Bottom subtitle
-          ctx.font = `800 ${Math.round(ch * 0.115)}px sans-serif`;
-          ctx.fillText(card.sub, x + cw / 2, y + ch * 0.90);
+          ctx.font = `800 ${Math.round(ch * 0.10)}px sans-serif`;
+          ctx.fillText(card.sub, 0, ly + ch * 0.91);
           ctx.restore();
         },
         render(ctx, w, h, t) {
@@ -2501,59 +3129,115 @@
           const oppCol = swap ? anaglyphBlueColor(cal) : anaglyphRedColor(cal);
           const handCol = swap ? anaglyphRedColor(cal) : anaglyphBlueColor(cal);
 
-          // Pure calibrated white dichoptic field
+          // Pure calibrated white dichoptic field (ZERO chromatic background bleed!)
           ctx.fillStyle = '#ffffff';
           ctx.fillRect(0, 0, w, h);
 
-          // Top clinical reminder & rank chain strip (neutral slate gray visible equally to both eyes)
-          const fs = Math.max(12, Math.round(Math.min(w, h) * 0.025));
+          // Subtle neutral-grayscale arena floor ring (visible equally to both eyes)
+          ctx.save();
+          ctx.strokeStyle = '#e2e8f0';
+          ctx.lineWidth = 2;
+          ctx.setLineDash([8, 8]);
+          ctx.beginPath(); ctx.ellipse(w / 2, h * 0.54, Math.min(w * 0.36, 260), h * 0.055, 0, 0, Math.PI * 2); ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.restore();
+
+          // Top clinical reminder & streak HUD (strictly neutral slate gray)
+          const fs = Math.max(12, Math.round(Math.min(w, h) * 0.024));
           ctx.fillStyle = '#475569';
           ctx.font = `700 ${fs}px sans-serif`;
           ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
           ctx.fillText('请佩戴左红右蓝眼镜 · 调高亮度 · 距离 40–60cm', 16, 20);
           ctx.textAlign = 'right';
-          ctx.fillText(`本关胜场：${this.wins} / ${this.goal}`, w - 16, 20);
+          const streakTxt = this.combo >= 2 ? `🔥 ${this.combo}连胜  |  ` : '';
+          ctx.fillText(`${streakTxt}本关胜场：${this.wins} / ${this.goal}`, w - 16, 20);
 
-          // Visual rank order chain
+          // Static neutral rank chain (never highlights opp so both eyes MUST read the dichoptic cards!)
           ctx.textAlign = 'center';
           ctx.fillStyle = '#64748b';
-          ctx.font = `800 ${Math.max(13, Math.round(Math.min(w, h) * 0.027))}px sans-serif`;
-          ctx.fillText('大小顺序：象(8) > 狮(7) > 虎(6) > 豹(5) > 狼(4) > 狗(3) > 猫(2) > 鼠(1) > 象(8)', w / 2, h * 0.085);
+          ctx.font = `800 ${Math.max(12.5, Math.round(Math.min(w, h) * 0.026))}px sans-serif`;
+          ctx.fillText('大小顺序：象(8) > 狮(7) > 虎(6) > 豹(5) > 狼(4) > 狗(3) > 猫(2) > 鼠(1) > 象(8)', w / 2, h * 0.082);
 
           // Dynamic status banner
           ctx.fillStyle = '#0f172a';
-          ctx.font = `900 ${Math.max(15, Math.round(Math.min(w, h) * 0.036))}px sans-serif`;
-          ctx.fillText(this.msg, w / 2, h * 0.145);
+          ctx.font = `900 ${Math.max(15, Math.round(Math.min(w, h) * 0.035))}px sans-serif`;
+          ctx.fillText(this.msg, w / 2, h * 0.14);
 
-          // Opponent Card (top center, one eye's pure calibrated color)
-          const ow = Math.min(w * 0.25, 165), oh = Math.min(h * 0.29, 175);
-          const ox = w / 2 - ow / 2, oy = h * 0.20;
-          this.drawDichopticCard(ctx, ox, oy, ow, oh, this.opp, oppCol, swap ? '蓝眼对手' : '红眼对手', false, t);
+          // Opponent Card geometry + animated clash knockback
+          const ow = Math.min(w * 0.26, 174), oh = Math.min(h * 0.31, 190);
+          let ox = w / 2 - ow / 2, oy = h * 0.19;
+          let oppRot = 0, oppScale = 1, oppAlpha = 1;
+          let clashProg = 0;
+          if (this.clash) {
+            clashProg = Math.min(1, this.clash.t / this.clash.dur);
+            if (this.clash.won && clashProg > 0.32) {
+              const kb = Math.min(1, (clashProg - 0.32) / 0.68);
+              oy -= kb * h * 0.10;
+              ox += kb * w * 0.07;
+              oppRot = kb * 0.28;
+              oppScale = 1 - kb * 0.16;
+              oppAlpha = Math.max(0.18, 1 - kb * 0.82);
+            }
+          }
+          this.drawDichopticCard(ctx, ox, oy, ow, oh, this.opp, oppCol, swap ? '蓝眼对手' : '红眼对手', false, t, oppRot, oppScale, oppAlpha);
 
-          // Center VS badge
+          // Center VS badge (neutral slate gray)
           ctx.save();
+          const vsR = Math.min(w, h) * 0.042;
           ctx.fillStyle = '#e2e8f0';
-          ctx.beginPath(); ctx.arc(w / 2, h * 0.56, Math.min(w, h) * 0.042, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(w / 2, h * 0.545, vsR, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 2; ctx.stroke();
           ctx.fillStyle = '#334155';
-          ctx.font = `900 ${Math.round(Math.min(w, h) * 0.034)}px sans-serif`;
+          ctx.font = `900 ${Math.round(Math.min(w, h) * 0.033)}px sans-serif`;
           ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-          ctx.fillText('VS', w / 2, h * 0.56);
+          ctx.fillText('VS', w / 2, h * 0.545);
           ctx.restore();
 
-          // Player 3 Hand Cards (bottom row, the OTHER eye's pure calibrated color)
-          this.cardRects(w, h).forEach((rc, i) => {
+          // Player 3 Hand Cards (with smooth clash lunge animation for picked card!)
+          const rects = this.cardRects(w, h);
+          rects.forEach((rc, i) => {
             const c = this.hand[i];
-            const shakeX = (i === this.shakeIdx && this.shakeT > 0) ? Math.sin(this.shakeT * 45) * 9 : 0;
-            this.drawDichopticCard(ctx, rc.x + shakeX, rc.y, rc.w, rc.h, c, handCol, swap ? '红眼出战' : '蓝眼出战', i === this.hintIdx, t);
+            let rx = rc.x, ry = rc.y, rot = 0, sc = 1;
+            const shakeX = (i === this.shakeIdx && this.shakeT > 0) ? Math.sin(this.shakeT * 46) * 9 : 0;
+            rx += shakeX;
+            if (this.clash && this.clash.pickIdx === i) {
+              const p = Math.min(1, this.clash.t / this.clash.dur);
+              const lunge = p < 0.35 ? (p / 0.35) : (p < 0.72 ? 1 : 1 - (p - 0.72) / 0.28);
+              const tx = w / 2 - rc.w / 2;
+              const ty = h * 0.36;
+              rx = rc.x + (tx - rc.x) * lunge;
+              ry = rc.y + (ty - rc.y) * lunge;
+              sc = 1 + lunge * 0.12;
+              rot = Math.sin(p * Math.PI * 2) * 0.06;
+            }
+            this.drawDichopticCard(ctx, rx, ry, rc.w, rc.h, c, handCol, swap ? '红眼出战' : '蓝眼出战', i === this.hintIdx, t, rot, sc, 1);
           });
 
-          // Clash celebration particles
+          // Clash impact shockwave + Mouse-vs-Elephant lightning bolt + dichoptic particles
+          if (this.clash && this.clash.won && clashProg > 0.26) {
+            const imp = Math.min(1, (clashProg - 0.26) / 0.55);
+            ctx.save();
+            ctx.strokeStyle = handCol;
+            ctx.globalAlpha = Math.max(0, 1 - imp);
+            ctx.lineWidth = Math.max(3, (1 - imp) * 9);
+            ctx.beginPath(); ctx.arc(w / 2, h * 0.43, Math.min(w, h) * (0.04 + imp * 0.22), 0, Math.PI * 2); ctx.stroke();
+            if (this.clash.isMouseTrap && imp < 0.75) {
+              ctx.lineWidth = 5;
+              ctx.beginPath();
+              ctx.moveTo(w / 2 - 28, h * 0.52);
+              ctx.lineTo(w / 2 + 16, h * 0.44);
+              ctx.lineTo(w / 2 - 14, h * 0.38);
+              ctx.lineTo(w / 2 + 24, h * 0.28);
+              ctx.stroke();
+            }
+            ctx.restore();
+          }
           if (this.particles.length) {
             ctx.save();
             ctx.fillStyle = handCol;
             this.particles.forEach(p => {
               ctx.globalAlpha = Math.max(0, p.life * 1.5);
-              ctx.beginPath(); ctx.arc(p.x * w, p.y * h, 6, 0, Math.PI * 2); ctx.fill();
+              ctx.beginPath(); ctx.arc(p.x * w, p.y * h, p.sz || 5.5, 0, Math.PI * 2); ctx.fill();
             });
             ctx.restore();
           }
@@ -2888,6 +3572,7 @@
 
       /* ---- VR FLOW ---- */
       openVRIntro() {
+        try { VRAudio.ensureStoryAudio(); } catch (_) {}
         this.vElapsed = 0; this.vRun = false; this.vPause = true;
         this.showScreen('vr'); this.resizeVR();
         const meta = VR_THEME_META[this.currentDay.vrTheme] || VR_THEME_META[1];
@@ -2897,7 +3582,7 @@
         document.getElementById('vr-intro-modal').classList.add('open');
       },
       startVRPlay() {
-        SoundFX.unlock(); enterFullscreenSafe(); ScreenKeepAwake.acquire();
+        SoundFX.unlock(true); enterFullscreenSafe(); ScreenKeepAwake.acquire();
         document.getElementById('vr-intro-modal').classList.remove('open');
         document.getElementById('vr-finish-modal').classList.remove('open');
         this.vRun = true; this.vPause = false; this.vLast = performance.now(); this.resizeVR();
@@ -2923,6 +3608,7 @@
         if (!this.vRun) return;
         const nextCh = Math.floor(this.vElapsed / 120) + 1;
         this.vElapsed = nextCh < 5 ? nextCh * 120 : 576;
+        VRAudio.seekToTime(this.vElapsed);
         VRAudio.tick(this.vElapsed, this.currentDay.vrTheme);
         renderVRFrame(this.vCtx, this.vCanvas.width, this.vCanvas.height, this.vElapsed, 600, this.currentDay.vrTheme);
       },
@@ -3019,7 +3705,21 @@
         document.getElementById('finish-replay-btn').addEventListener('click', () => this.openTabletDemo());
         document.getElementById('vr-intro-back-btn').addEventListener('click', () => this.showScreen('day'));
         document.getElementById('vr-intro-start-btn').addEventListener('click', () => this.startVRPlay());
-        document.getElementById('vr-sound-btn').addEventListener('click', (e) => { VRAudio.enabled = !VRAudio.enabled; e.currentTarget.textContent = VRAudio.enabled ? '🔊' : '🔇'; if (!VRAudio.enabled) { try { window.speechSynthesis?.cancel(); } catch (_) {} } });
+        document.getElementById('vr-sound-btn').addEventListener('click', (e) => {
+          VRAudio.enabled = !VRAudio.enabled;
+          e.currentTarget.textContent = VRAudio.enabled ? '🔊' : '🔇';
+          if (!VRAudio.enabled) {
+            try { if (VRAudio.storyAudio) VRAudio.storyAudio.pause(); } catch (_) {}
+            try { window.speechSynthesis?.cancel(); } catch (_) {}
+          } else if (this.vRun && VRAudio.storyAudio && !VRAudio.useFallbackTTS && !VRAudio.storyAudio.ended) {
+            try { const p = VRAudio.storyAudio.play(); if (p && p.catch) p.catch(() => {}); } catch (_) {}
+          }
+        });
+        this.vCanvas?.addEventListener('pointerdown', () => {
+          if (this.vRun && VRAudio.enabled && !VRAudio.useFallbackTTS && VRAudio.storyAudio && VRAudio.storyAudio.paused && !VRAudio.storyAudio.ended) {
+            try { const p = VRAudio.storyAudio.play(); if (p && p.catch) p.catch(() => {}); } catch (_) {}
+          }
+        });
         document.getElementById('vr-next-btn').addEventListener('click', () => this.nextVRChapter());
         document.getElementById('vr-help-btn').addEventListener('click', () => { this.vPause = true; document.getElementById('vr-intro-modal').classList.add('open'); });
         document.getElementById('vr-exit-btn').addEventListener('click', () => this.showScreen('day'));
