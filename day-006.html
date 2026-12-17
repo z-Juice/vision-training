@@ -1620,7 +1620,7 @@
     function drawVRMosaicOverlay(ctx, x0, y0, box, t, strength) {
       // High-opacity full-coverage stained-glass mosaic occlusion (v5.5.1: 88% real clinical masking!)
       if (strength <= 0.02) return;
-      const cols = 7, rows = 7;
+      const cols = 10, rows = 10;
       const cw = box / cols, ch = box / rows;
       const palette = ['#ef4444', '#f59e0b', '#eab308', '#22c55e', '#06b6d4', '#3b82f6', '#8b5cf6', '#ec4899'];
       ctx.save();
@@ -1649,7 +1649,7 @@
       // Crisp dark stained-glass lead lattice lines for high-contrast spatial stimulation
       ctx.globalAlpha = Math.min(0.85, strength * 0.78);
       ctx.strokeStyle = '#0f172a';
-      ctx.lineWidth = Math.max(2, box * 0.008);
+      ctx.lineWidth = Math.max(1.4, box * 0.0055);
       for (let r = 0; r <= rows; r++) {
         ctx.beginPath(); ctx.moveTo(x0, y0 + r * ch); ctx.lineTo(x0 + box, y0 + r * ch); ctx.stroke();
       }
