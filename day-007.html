@@ -2295,9 +2295,15 @@
       if (ch === 0) {
         // Stop 1 (0-120s): Space Wormhole + Compact Wind Eagle Armor on left flank
         ctx.fillStyle = '#070b18'; ctx.fillRect(x0, y0, box, box);
-        drawVRWormhole(ctx, cx, cy, box, t);
-        drawRocket(ctx, cx + eyeSign * box * 0.015, cy + Math.sin(t * 2.2) * box * 0.03, box * 0.23, t);
-        drawUFO(ctx, cx + Math.cos(t * 0.9) * box * 0.27, cy - box * 0.22 + Math.sin(t * 1.5) * box * 0.04, box * 0.13, t);
+        const swap = Math.floor(t / 16) % 2 === 1;
+        if (isLeft ? !swap : swap) {
+          drawVRConcentric(ctx, cx, cy, box, t);
+        } else {
+          ctx.fillStyle = '#070b1a'; ctx.fillRect(x0, y0, box, box);
+          drawVROpticalRing(ctx, cx, cy, box * 0.48, t, 0.78 + 0.22 * Math.sin(t * 0.9));
+        }
+        drawCuteRocket(ctx, cx + eyeSign * box * 0.015, cy + Math.sin(t * 2.2) * box * 0.03, box * 0.23, t, false);
+        drawCuteUFO(ctx, cx + Math.cos(t * 0.9) * box * 0.27, cy - box * 0.22 + Math.sin(t * 1.5) * box * 0.04, box * 0.14, t);
         const hx = cx - box * 0.29 + Math.sin(t * 1.2) * box * 0.03 + heroDisp;
         const hy = cy + box * 0.06 + Math.cos(t * 1.6) * box * 0.05;
         if (firing) {
