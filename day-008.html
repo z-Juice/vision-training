@@ -3092,7 +3092,7 @@
                 this.score = this.goal;
                 this.spawnBurst(bcx, bcy, '#facc15', 36);
                 this.boss = null; this.clearing = true;
-                host.addStars(8); SoundFX.clear();
+                host.addStars(8); SoundFX.levelUp();
                 setTimeout(() => host.clearLevel(), 420);
               }
             }
