@@ -461,7 +461,7 @@
   <script>
     (function () {
       'use strict';
-      const DAY_OBJ = {"day":9,"code":"day-009","label":"DAY 009","tabletTitle":"铠甲泡泡彩虹炮","tabletShort":"彩虹泡泡炮","tabletType":"bubble","tabletTags":["8色光栅","瞄准追视","不挡手发射"],"tabletDesc":"底部铠甲彩虹炮自动瞄准虚线，手指在下方拖瞄松手发射（绝不遮挡上方泡泡），撞击同色发光能量泡触发连锁消除与彩虹万能泡！","tabletHint":"在屏幕下方左右拖动瞄准同色泡泡，松手发射能量球，把同色泡泡全部消除即可过关！","vrTitle":"火山熔岩能量矿洞","vrShort":"火山能量洞","vrTheme":9,"vrTags":["5幕铠甲集结","同心熔岩环","Gabor晶矿"],"vrDesc":"炎龙与地虎铠甲深入地下宝石矿洞：专攻同心脉冲熔岩环×正弦Gabor能量水晶每30秒双眼1:1互换刺激，5幕奇幻探险。"};
+      const DAY_OBJ = {"day":9,"code":"day-009","label":"DAY 009","tabletTitle":"铠甲泡泡彩虹炮","tabletShort":"彩虹泡泡炮","tabletType":"bubble","tabletTags":["8色光栅","每2关Boss战","彩虹泡+炸弹泡"],"tabletDesc":"高对比8模式动态光栅精修版：底部装甲彩虹炮支持墙壁折射激光瞄准与点击炮台换色，内置彩虹万能泡、烈焰炸弹泡、三套炮台换肤与每2关熔岩泡泡Boss战，绝不挡手且10分钟新鲜好玩。","tabletHint":"在屏幕下方左右拖动瞄准同色泡泡（支持撞墙反弹），松手发射连消；点击底部炮台可切换下颗泡泡，遇到彩虹泡和炸弹泡能大范围清屏！","vrTitle":"火山熔岩能量矿洞","vrShort":"火山能量洞","vrTheme":9,"vrTags":["5幕铠甲集结","熔岩环×Gabor×马赛克","10分钟真人配音"],"vrDesc":"炎龙、地虎与终极帝皇铠甲护航5幕火山宝石矿洞探险：纵深光栅矿道、3D旋转水晶、阶梯缩放Gabor晶矿大厅、烈焰星芒×同心金环核心锻造与第5幕10×10 60%马赛克3D烟花，全程10分钟无缝真人双角色配音。"};
       
 
       const CAL_KEY = 'vt_anaglyph_cal_v1';
@@ -1092,7 +1092,7 @@
       voicesReady: false,
       studioFullTrack: './audio/day009_full.mp3',
       storyAudio: null,
-      useFallbackTTS: true,
+      useFallbackTTS: false,
       lastWatchdogMs: 0,
       ensureStoryAudio() {
         if (!this.storyAudio) {
@@ -1120,7 +1120,7 @@
         } catch (_) {}
         try {
           const a = this.ensureStoryAudio();
-          if (!a.src || !a.src.includes('day007_full.mp3')) a.src = this.studioFullTrack;
+          if (!a.src || !a.src.includes('day009_full.mp3')) a.src = this.studioFullTrack;
           if (!a.paused) { try { a.pause(); } catch (_) {} }
           try { if (a.readyState > 0 && a.currentTime > 0.1) a.currentTime = 0; } catch (_) {}
           a.muted = false;
@@ -2447,6 +2447,147 @@
     }
 
 
+
+    function drawVolcanoEye(ctx, cx, cy, box, t, eyeSign) {
+      const isLeft = eyeSign < 0;
+      const x0 = cx - box / 2, y0 = cy - box / 2;
+      const ch = Math.min(4, Math.floor(t / 120));
+      const heroDisp = eyeSign * box * 0.015;
+      const beamCycle = t % 6.0;
+      const firing = beamCycle > 1.8 && beamCycle < 4.4;
+      const beamProg = firing ? Math.min(1, (beamCycle - 1.8) / 0.85) : 0;
+
+      ctx.save();
+      ctx.beginPath(); ctx.roundRect(x0, y0, box, box, 18); ctx.clip();
+
+      if (ch === 0) {
+        // Act 1 (0-120s): 矿车驶入火山口 — Concentric Tunnel Grating x Pulsing Lava Rings (30s 1:1 swap) + Flame & Earth flanks
+        const bg = ctx.createLinearGradient(x0, y0, x0, y0 + box);
+        bg.addColorStop(0, '#1c0a05'); bg.addColorStop(1, '#451a03');
+        ctx.fillStyle = bg; ctx.fillRect(x0, y0, box, box);
+        const swap = Math.floor(t / 30) % 2 === 1;
+        if (isLeft ? !swap : swap) {
+          drawVRConcentric(ctx, cx, cy, box, t);
+        } else {
+          drawVROpticalRing(ctx, cx, cy, box * 0.46, t * 1.1, 0.90);
+        }
+        for (let i = 0; i < 14; i++) {
+          const depth = (i % 3) + 1;
+          const ex = x0 + ((i * 83 + t * 12 * depth) % box) + eyeSign * depth * 3;
+          const ey = y0 + box - ((i * 59 + t * (22 + depth * 12)) % box);
+          ctx.fillStyle = i % 2 === 0 ? 'rgba(251,146,60,0.8)' : 'rgba(250,204,21,0.8)';
+          ctx.beginPath(); ctx.arc(ex, ey, box * 0.006 * depth, 0, Math.PI * 2); ctx.fill();
+        }
+        drawVRArmorHero(ctx, cx - box * 0.29 + heroDisp, cy + box * 0.06 + Math.cos(t * 1.5) * box * 0.04, box * 0.084, 'flame', t, 0.12, 0.26);
+        drawVRArmorHero(ctx, cx + box * 0.29 + heroDisp, cy + box * 0.05 + Math.sin(t * 1.4) * box * 0.04, box * 0.080, 'earth', t + 0.5, -0.12, 0.22);
+      } else if (ch === 1) {
+        // Act 2 (120-240s): 熔岩光环通道 — Pulsing Lava Rings x 3D Rotating Crystal + Flame Beam
+        const bg = ctx.createLinearGradient(x0, y0, x0, y0 + box);
+        bg.addColorStop(0, '#2a0a04'); bg.addColorStop(1, '#7c2d12');
+        ctx.fillStyle = bg; ctx.fillRect(x0, y0, box, box);
+        const swap = Math.floor(t / 30) % 2 === 1;
+        if (isLeft ? !swap : swap) {
+          drawVROpticalRing(ctx, cx, cy, box * 0.47, -t * 0.95, 0.92);
+        } else {
+          drawParade3DCrystal(ctx, cx, cy, box * 0.92, t, eyeSign);
+        }
+        const hx = cx - box * 0.29 + heroDisp, hy = cy + box * 0.05 + Math.cos(t * 1.5) * box * 0.04;
+        if (firing) drawVREnergyBeam(ctx, hx + box * 0.04, hy - box * 0.02, cx + box * 0.22, cy - box * 0.20, beamProg, '#f97316', '#fef08a', Math.max(3, box * 0.012));
+        drawVRArmorHero(ctx, hx, hy, box * 0.084, 'flame', t, 0.14, firing ? 0.45 : 0.22);
+      } else if (ch === 2) {
+        // Act 3 (240-360s): 地虎晶矿大厅 — Step-zooming Gabor x Radiant Mine Gem (30s 1:1 swap) + Earth Beam
+        ctx.fillStyle = '#1c1208'; ctx.fillRect(x0, y0, box, box);
+        const steps = [1.0, 0.72, 0.48, 0.28, 0.72, 1.0];
+        const stepScale = steps[Math.floor(t / 10) % steps.length];
+        const gaborLeft = (Math.floor(t / 30) % 2 === 0);
+        if (isLeft ? gaborLeft : !gaborLeft) {
+          drawParadeGabor(ctx, cx, cy, box * (0.14 + 0.24 * stepScale), t, (Math.floor(t / 15) % 4) * (Math.PI / 4));
+        } else {
+          drawParadeGem(ctx, cx, cy, box * (0.11 + 0.21 * stepScale), t);
+        }
+        const hx = cx - box * 0.30 + heroDisp, hy = cy + box * 0.07 + Math.cos(t * 1.4) * box * 0.04;
+        if (firing) drawVREnergyBeam(ctx, hx + box * 0.04, hy - box * 0.02, cx - box * 0.12, cy, beamProg, '#eab308', '#fef08a', Math.max(3, box * 0.012));
+        drawVRArmorHero(ctx, hx, hy, box * 0.082, 'earth', t, 0.10, firing ? 0.45 : 0.20);
+      } else if (ch === 3) {
+        // Act 4 (360-480s): 炎龙核心锻造 — Center Flame Starburst x Periphery Golden Lava Rings (30s 1:1 swap) + Twin Beams
+        ctx.fillStyle = '#170703'; ctx.fillRect(x0, y0, box, box);
+        const surrLeft = (Math.floor(t / 30) % 2 === 0);
+        if (isLeft ? surrLeft : !surrLeft) {
+          const maxR = box * 0.45, hole = box * 0.20, cnt = 8, rw = (maxR - hole) / cnt, ph = (t * 1.4) % 2;
+          ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, maxR, 0, Math.PI * 2); ctx.clip();
+          for (let i = cnt + 1; i >= 0; i--) {
+            const r = hole + (i + (ph % 1)) * rw;
+            if (r <= hole) continue;
+            ctx.fillStyle = ((i + Math.floor(ph)) % 2 === 0) ? '#f97316' : '#facc15';
+            ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.restore();
+          ctx.fillStyle = '#170703'; ctx.beginPath(); ctx.arc(cx, cy, hole, 0, Math.PI * 2); ctx.fill();
+        } else {
+          const sr = box * 0.21;
+          ctx.save(); ctx.translate(cx, cy); ctx.rotate(t * 1.2);
+          for (let i = 0; i < 16; i++) {
+            ctx.fillStyle = i % 2 === 0 ? '#fef08a' : '#ffffff';
+            ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, sr, (i / 16) * Math.PI * 2, ((i + 0.48) / 16) * Math.PI * 2); ctx.closePath(); ctx.fill();
+          }
+          ctx.restore();
+          drawStarShape(ctx, cx, cy, box * 0.08, '#f97316');
+        }
+        const lx = cx - box * 0.30 + heroDisp, rx = cx + box * 0.30 + heroDisp, hy = cy + box * 0.06;
+        if (firing) {
+          drawVREnergyBeam(ctx, lx + box * 0.04, hy - box * 0.02, cx - box * 0.10, cy, beamProg, '#ef4444', '#fde047', Math.max(3, box * 0.011));
+          drawVREnergyBeam(ctx, rx - box * 0.04, hy - box * 0.02, cx + box * 0.10, cy, beamProg, '#eab308', '#fef08a', Math.max(3, box * 0.011));
+        }
+        drawVRArmorHero(ctx, lx, hy, box * 0.082, 'flame', t, 0.12, firing ? 0.45 : 0.2);
+        drawVRArmorHero(ctx, rx, hy, box * 0.080, 'earth', t + 0.4, -0.12, firing ? 0.45 : 0.2);
+      } else {
+        // Act 5 (480-600s): 宝石山谷庆典 — 4s 10x10 60% Mosaic Plateau Alternation (clear fellow eye) + Emperor + Flame + 3D Fireworks
+        const cycleT = t % 8;
+        let leftMosaic = 0;
+        if (cycleT < 3.2) leftMosaic = 1;
+        else if (cycleT < 4.0) leftMosaic = 1 - (cycleT - 3.2) / 0.8;
+        else if (cycleT < 7.2) leftMosaic = 0;
+        else leftMosaic = (cycleT - 7.2) / 0.8;
+        const activeStr = isLeft ? leftMosaic : (1 - leftMosaic);
+
+        const sg = ctx.createLinearGradient(x0, y0, x0, y0 + box);
+        sg.addColorStop(0, '#140824'); sg.addColorStop(0.6, '#3b0764'); sg.addColorStop(1, '#7c2d12');
+        ctx.fillStyle = sg; ctx.fillRect(x0, y0, box, box);
+        drawStarShape(ctx, cx, cy + box * 0.04, box * 0.15, '#facc15');
+        drawStarShape(ctx, cx, cy + box * 0.04, box * 0.075, '#ffffff');
+        const ex = cx - box * 0.28 + heroDisp, ey = cy - box * 0.10 + Math.cos(t * 1.4) * box * 0.04;
+        ctx.save(); ctx.strokeStyle = `rgba(250,204,21,${0.38 + 0.32 * Math.sin(t * 4)})`; ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.arc(ex, ey, box * 0.092, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+        drawVRArmorHero(ctx, ex, ey, box * 0.090, 'emperor', t, 0.08, 0.35);
+        drawVRArmorHero(ctx, cx + box * 0.29 + heroDisp, cy + box * 0.10 + Math.sin(t * 1.6) * box * 0.04, box * 0.082, 'flame', t + 0.5, -0.10, 0.28);
+
+        drawParadeMosaic(ctx, x0, y0, box, t, activeStr);
+        draw3DFireworks(ctx, cx, cy, box, t, eyeSign);
+      }
+
+      const meta = VR_THEME_META[9] || { chapters: [] };
+      const actLabel = `第 ${ch + 1} 幕 · ${(meta.chapters && meta.chapters[ch]) || ''}`;
+      ctx.save();
+      ctx.font = `800 ${Math.max(10, Math.round(box * 0.038))}px sans-serif`;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      const tw = ctx.measureText(actLabel).width + box * 0.06;
+      const th = Math.max(18, box * 0.070);
+      ctx.fillStyle = 'rgba(15,23,42,0.74)';
+      ctx.beginPath(); ctx.roundRect(cx - tw / 2, y0 + box - th - box * 0.028, tw, th, th / 2); ctx.fill();
+      ctx.fillStyle = '#fef08a';
+      ctx.fillText(actLabel, cx, y0 + box - th / 2 - box * 0.028);
+      ctx.restore();
+
+      const chLocal = t % 120;
+      if (t > 5 && chLocal < 3.5) {
+        ctx.save(); ctx.globalAlpha = 1 - chLocal / 3.5;
+        draw3DFireworks(ctx, cx, cy, box * 0.88, t * 1.5, eyeSign);
+        ctx.restore();
+      }
+      drawEasterEgg(ctx, cx, cy, box, t, 9, eyeSign);
+      ctx.restore();
+    }
+
     function drawWeek2Eye(ctx, cx, cy, box, t, eyeSign, themeId) {
       const isLeft = eyeSign < 0;
       const x0 = cx - box / 2, y0 = cy - box / 2;
@@ -2732,7 +2873,10 @@
       ctx.fillStyle = '#020617';
       ctx.fillRect(0, 0, w, h);
 
-      if (themeId >= 8) {
+      if (themeId === 9) {
+        drawVolcanoEye(ctx, lcx, cy, box, t, -1);
+        drawVolcanoEye(ctx, rcx, cy, box, t, 1);
+      } else if (themeId >= 8) {
         drawWeek2Eye(ctx, lcx, cy, box, t, -1, themeId);
         drawWeek2Eye(ctx, rcx, cy, box, t, 1, themeId);
       } else if (themeId === 7) {
@@ -2913,69 +3057,161 @@
         }
       };
 
-      // === WEEK 2 DAY 009: 'bubble' — 《铠甲泡泡彩虹炮》 ===
+
+      // === DAY 009 FLAGSHIP STUDIO EDITION: 'bubble' — 《铠甲泡泡彩虹炮》 (v6.3.0) ===
       if (type === 'bubble') return {
         colors: ['#ef4444', '#38bdf8', '#22c55e', '#facc15', '#a855f7'],
-        bubbles: [], curCol: 0, aimAng: -Math.PI / 2, shot: null, dragging: false, particles: [], hintTarget: null, clearing: false,
+        themes: [
+          { name: '彩虹水晶炮', rim: '#38bdf8', plate: 'rgba(15,23,42,0.68)', cannon: '#1e293b' },
+          { name: '炎龙熔岩炮', rim: '#f97316', plate: 'rgba(41,13,6,0.72)', cannon: '#451a03' },
+          { name: '帝皇黄金炮', rim: '#facc15', plate: 'rgba(30,22,4,0.72)', cannon: '#422006' }
+        ],
+        bubbles: [], curItem: { kind: 'color', col: 0 }, nextItem: { kind: 'color', col: 1 },
+        shotCount: 0, aimAng: -Math.PI / 2, shot: null, dragging: false,
+        particles: [], rings: [], hintTarget: null, clearing: false, shakeT: 0,
+        boss: null, themeIdx: 0, totalBubbles: 1,
         loadLevel(lv) {
-          this.bubbles = []; this.shot = null; this.particles = []; this.hintTarget = null; this.clearing = false;
-          const cols = 7, rows = Math.min(4, 2 + Math.floor(lv / 2));
+          this.bubbles = []; this.shot = null; this.particles = []; this.rings = [];
+          this.hintTarget = null; this.clearing = false; this.shakeT = 0; this.shotCount = 0;
+          this.themeIdx = Math.floor((lv - 1) / 3) % this.themes.length;
+          const isBossLv = (lv % 2 === 0);
+          this.boss = isBossLv ? { nx: 0.50, ny: 0.23, hp: Math.min(6, 3 + Math.floor(lv / 2)), maxHp: Math.min(6, 3 + Math.floor(lv / 2)), hitT: 0 } : null;
+          const cols = 7, rows = Math.min(4, 2 + Math.floor((lv + 1) / 2));
           const nColors = Math.min(5, 3 + Math.floor(lv / 3));
           for (let r = 0; r < rows; r++) {
             for (let c = 0; c < cols; c++) {
+              const nx = 0.16 + (c + (r % 2) * 0.35) * 0.11;
+              const ny = 0.15 + r * 0.095;
+              if (this.boss && Math.hypot(nx - this.boss.nx, ny - this.boss.ny) < 0.13) continue;
               const colIdx = Math.floor((r * 2 + c + lv) % nColors);
-              this.bubbles.push({ nx: 0.16 + (c + (r % 2) * 0.35) * 0.11, ny: 0.16 + r * 0.10, col: colIdx, alive: true });
+              this.bubbles.push({ nx, ny, col: colIdx, alive: true });
             }
           }
-          this.pickNextColor();
-          host.setLevelMeta(`第 ${lv} 关 · 彩虹连消`, 70);
+          this.totalBubbles = Math.max(1, this.bubbles.length);
+          this.curItem = this.rollItem(true);
+          this.nextItem = this.rollItem(true);
+          host.setLevelMeta(`第 ${lv} 关 · ${this.themes[this.themeIdx].name}${isBossLv ? ' · 熔岩Boss' : ''}`, 75);
         },
-        pickNextColor() {
+        rollItem(forceColor = false) {
           const alive = this.bubbles.filter(b => b.alive);
-          if (!alive.length) return;
-          this.curCol = alive[Math.floor(Math.random() * alive.length)].col;
+          const col = alive.length ? alive[Math.floor(Math.random() * alive.length)].col : 0;
+          if (!forceColor) {
+            if (this.shotCount > 0 && this.shotCount % 6 === 0) return { kind: 'bomb', col };
+            if (this.shotCount > 0 && this.shotCount % 4 === 0) return { kind: 'rainbow', col };
+          }
+          return { kind: 'color', col };
+        },
+        advanceAmmo() {
+          this.shotCount++;
+          const alive = this.bubbles.filter(b => b.alive);
+          if (this.nextItem.kind === 'color' && alive.length && !alive.some(b => b.col === this.nextItem.col)) {
+            this.nextItem.col = alive[Math.floor(Math.random() * alive.length)].col;
+          }
+          this.curItem = this.nextItem;
+          this.nextItem = this.rollItem(false);
         },
         onHint() {
-          const t = this.bubbles.find(b => b.alive && b.col === this.curCol) || this.bubbles.find(b => b.alive);
+          if (this.boss && this.boss.hp > 0) {
+            this.aimAng = Math.atan2(this.boss.ny - 0.84, this.boss.nx - 0.5);
+            SoundFX.tone(660, 0.1);
+            return;
+          }
+          const t = (this.curItem.kind === 'color' ? this.bubbles.find(b => b.alive && b.col === this.curItem.col) : null) || this.bubbles.find(b => b.alive);
           if (t) { this.hintTarget = t; this.aimAng = Math.atan2(t.ny - 0.84, t.nx - 0.5); }
           SoundFX.tone(660, 0.1);
         },
+        spawnPopFX(nx, ny, col, count = 8) {
+          this.rings.push({ nx, ny, t: 0, col });
+          for (let k = 0; k < count; k++) {
+            const a = (k / count) * Math.PI * 2 + Math.random() * 0.3;
+            const spd = 0.22 + Math.random() * 0.32;
+            this.particles.push({ nx, ny, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, col, life: 0.48 });
+          }
+        },
+        checkClear() {
+          const allPopped = this.bubbles.every(b => !b.alive);
+          const bossDead = !this.boss || this.boss.hp <= 0;
+          if (allPopped && bossDead && !this.clearing) {
+            this.clearing = true;
+            SoundFX.levelUp();
+            setTimeout(() => host.clearLevel(), 340);
+          }
+        },
         update(dt) {
-          if (this.clearing) return;
-          if (this.shot) {
-            this.shot.x += this.shot.vx * dt; this.shot.y += this.shot.vy * dt;
-            if (this.shot.x < 0.08 || this.shot.x > 0.92) { this.shot.vx *= -1; this.shot.x = Math.max(0.08, Math.min(0.92, this.shot.x)); }
-            let hit = null;
-            for (const b of this.bubbles) {
-              if (!b.alive) continue;
-              if (Math.hypot(this.shot.x - b.nx, this.shot.y - b.ny) < 0.085) { hit = b; break; }
+          if (this.shakeT > 0) this.shakeT = Math.max(0, this.shakeT - dt);
+          if (this.boss && this.boss.hitT > 0) this.boss.hitT = Math.max(0, this.boss.hitT - dt);
+          if (this.shot && !this.clearing) {
+            this.shot.x += this.shot.vx * dt;
+            this.shot.y += this.shot.vy * dt;
+            if (this.shot.x < 0.09 || this.shot.x > 0.91) {
+              this.shot.vx *= -1;
+              this.shot.x = Math.max(0.09, Math.min(0.91, this.shot.x));
+              SoundFX.tone(420, 0.05);
             }
-            if (hit || this.shot.y < 0.10) {
-              if (hit && hit.col === this.shot.col) {
-                // Flood-pop connected same-color bubbles
-                const q = [hit]; const popped = new Set([hit]);
-                while (q.length) {
-                  const u = q.shift(); u.alive = false;
-                  for (const v of this.bubbles) {
-                    if (v.alive && !popped.has(v) && v.col === u.col && Math.hypot(v.nx - u.nx, v.ny - u.ny) < 0.17) {
-                      popped.add(v); q.push(v);
-                    }
+            // Check Boss hit first
+            if (this.boss && this.boss.hp > 0 && Math.hypot(this.shot.x - this.boss.nx, this.shot.y - this.boss.ny) < 0.115) {
+              const dmg = this.shot.kind === 'bomb' ? 2 : 1;
+              this.boss.hp = Math.max(0, this.boss.hp - dmg);
+              this.boss.hitT = 0.25; this.shakeT = 0.14;
+              host.addStars(4 * dmg); SoundFX.ok();
+              this.spawnPopFX(this.boss.nx, this.boss.ny, '#facc15', this.boss.hp === 0 ? 28 : 14);
+              if (this.boss.hp === 0) {
+                // Boss explosion also clears nearby bubbles!
+                this.bubbles.forEach(b => {
+                  if (b.alive && Math.hypot(b.nx - this.boss.nx, b.ny - this.boss.ny) < 0.26) {
+                    b.alive = false; this.spawnPopFX(b.nx, b.ny, this.colors[b.col], 6); host.addStars(2);
                   }
-                }
-                host.addStars(popped.size * 2); SoundFX.ok();
-                popped.forEach(b => {
-                  for (let k = 0; k < 6; k++) this.particles.push({ nx: b.nx, ny: b.ny, vx: (Math.random() - 0.5) * 0.5, vy: (Math.random() - 0.5) * 0.5, col: this.colors[b.col], life: 0.45 });
                 });
-              } else if (hit) {
-                SoundFX.tone(360, 0.1);
               }
               this.shot = null; this.hintTarget = null;
-              if (this.bubbles.every(b => !b.alive)) { this.clearing = true; setTimeout(() => host.clearLevel(), 260); }
-              else this.pickNextColor();
+              this.checkClear();
+              if (!this.clearing) this.advanceAmmo();
+            } else {
+              let hit = null;
+              for (const b of this.bubbles) {
+                if (!b.alive) continue;
+                if (Math.hypot(this.shot.x - b.nx, this.shot.y - b.ny) < 0.085) { hit = b; break; }
+              }
+              if (hit || this.shot.y < 0.10) {
+                if (hit) {
+                  if (this.shot.kind === 'bomb') {
+                    // Big blast radius!
+                    this.shakeT = 0.16;
+                    let poppedCnt = 0;
+                    this.bubbles.forEach(b => {
+                      if (b.alive && Math.hypot(b.nx - hit.nx, b.ny - hit.ny) < 0.24) {
+                        b.alive = false; poppedCnt++;
+                        this.spawnPopFX(b.nx, b.ny, '#f97316', 7);
+                      }
+                    });
+                    host.addStars(poppedCnt * 2 + 2); SoundFX.ok();
+                  } else if (this.shot.kind === 'rainbow' || hit.col === this.shot.col) {
+                    const targetCol = hit.col;
+                    const q = [hit]; const popped = new Set([hit]);
+                    while (q.length) {
+                      const u = q.shift(); u.alive = false;
+                      for (const v of this.bubbles) {
+                        if (v.alive && !popped.has(v) && v.col === targetCol && Math.hypot(v.nx - u.nx, v.ny - u.ny) < 0.175) {
+                          popped.add(v); q.push(v);
+                        }
+                      }
+                    }
+                    host.addStars(popped.size * 2); SoundFX.ok();
+                    popped.forEach(b => this.spawnPopFX(b.nx, b.ny, this.colors[b.col], 7));
+                  } else {
+                    SoundFX.tone(340, 0.09);
+                  }
+                }
+                this.shot = null; this.hintTarget = null;
+                this.checkClear();
+                if (!this.clearing) this.advanceAmmo();
+              }
             }
           }
           this.particles.forEach(p => { p.nx += p.vx * dt; p.ny += p.vy * dt; p.life -= dt; });
           this.particles = this.particles.filter(p => p.life > 0);
+          this.rings.forEach(r => { r.t += dt * 2.8; });
+          this.rings = this.rings.filter(r => r.t < 1);
         },
         updateAim(x, y, w, h) {
           const sx = w * 0.5, sy = h * 0.84;
@@ -2984,43 +3220,130 @@
           if (ang < -Math.PI + 0.22) ang = -Math.PI + 0.22;
           this.aimAng = ang;
         },
-        onDown(x, y, w, h) { if (this.shot || this.clearing) return; this.dragging = true; this.updateAim(x, y, w, h); },
+        onDown(x, y, w, h) {
+          if (this.shot || this.clearing) return;
+          // Tap next-bubble preview or cannon center to swap colors!
+          const sx = w * 0.5, sy = h * 0.84, rad = Math.min(w, h) * 0.055;
+          if (Math.hypot(x - (sx + rad * 2.6), y - sy) <= rad * 1.4) {
+            const tmp = this.curItem; this.curItem = this.nextItem; this.nextItem = tmp;
+            SoundFX.tone(600, 0.07);
+            return;
+          }
+          this.dragging = true;
+          this.updateAim(x, y, w, h);
+        },
         onMove(x, y, w, h) { if (!this.dragging) return; this.updateAim(x, y, w, h); },
         onUp() {
           if (!this.dragging || this.shot) return;
           this.dragging = false;
-          const spd = 1.25;
-          this.shot = { x: 0.5, y: 0.84, vx: Math.cos(this.aimAng) * spd, vy: Math.sin(this.aimAng) * spd, col: this.curCol };
+          const spd = 1.32;
+          this.shot = {
+            x: 0.5, y: 0.84,
+            vx: Math.cos(this.aimAng) * spd, vy: Math.sin(this.aimAng) * spd,
+            kind: this.curItem.kind, col: this.curItem.col
+          };
           SoundFX.tone(540, 0.08);
         },
+        drawBubbleOrb(ctx, x, y, r, item, t, isHint = false) {
+          if (item.kind === 'rainbow') {
+            const rg = ctx.createRadialGradient(x - r * 0.25, y - r * 0.25, r * 0.1, x, y, r);
+            rg.addColorStop(0, '#ffffff'); rg.addColorStop(0.35, '#facc15'); rg.addColorStop(0.7, '#38bdf8'); rg.addColorStop(1, '#ec4899');
+            ctx.fillStyle = rg; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3.5;
+            ctx.beginPath(); ctx.arc(x, y, r * (1.05 + 0.06 * Math.sin(t * 9)), 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            drawStarShape(ctx, x, y, r * 0.52, '#ffffff');
+          } else if (item.kind === 'bomb') {
+            ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#f97316'; ctx.lineWidth = 4;
+            ctx.beginPath(); ctx.arc(x, y, r * 1.05, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.arc(x, y, r * (0.45 + 0.12 * Math.sin(t * 14)), 0, Math.PI * 2); ctx.fill();
+          } else {
+            const col = this.colors[item.col % this.colors.length];
+            ctx.fillStyle = col; ctx.strokeStyle = isHint ? '#facc15' : '#ffffff'; ctx.lineWidth = isHint ? 5 : 2.5;
+            ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = 'rgba(255,255,255,0.48)';
+            ctx.beginPath(); ctx.arc(x - r * 0.30, y - r * 0.30, r * 0.28, 0, Math.PI * 2); ctx.fill();
+          }
+        },
         render(ctx, w, h, t) {
+          const th = this.themes[this.themeIdx];
           drawGrating(ctx, w, h, t, Math.floor(t / 6), Math.min(1.5, 1 + host.level * 0.05));
+          ctx.save();
+          if (this.shakeT > 0) {
+            const mag = (this.shakeT / 0.16) * 6;
+            ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
+          }
           const rad = Math.min(w, h) * 0.044;
           // Playfield translucent plate
-          ctx.fillStyle = 'rgba(15,23,42,0.62)';
-          ctx.beginPath(); ctx.roundRect(w * 0.06, h * 0.08, w * 0.88, h * 0.86, 18); ctx.fill();
-          // Aim dotted beam
+          ctx.fillStyle = th.plate; ctx.strokeStyle = th.rim; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.roundRect(w * 0.06, h * 0.075, w * 0.88, h * 0.87, 18); ctx.fill(); ctx.stroke();
+
+          // Top zero-reading progress bar
+          const aliveCnt = this.bubbles.filter(b => b.alive).length;
+          const prog = 1 - aliveCnt / this.totalBubbles;
+          const bw = Math.min(w * 0.50, 340), bh = 12, bx = (w - bw) / 2, by = h * 0.04;
+          ctx.fillStyle = 'rgba(15,23,42,0.86)'; ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 6); ctx.fill();
+          ctx.fillStyle = th.rim; ctx.beginPath(); ctx.roundRect(bx + 2, by + 2, (bw - 4) * prog, bh - 4, 4); ctx.fill();
+
+          // Wall-bouncing dotted laser sight
           const sx = w * 0.5, sy = h * 0.84;
-          ctx.save(); ctx.strokeStyle = this.colors[this.curCol]; ctx.lineWidth = 4; ctx.setLineDash([10, 10]);
-          ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx + Math.cos(this.aimAng) * h * 0.55, sy + Math.sin(this.aimAng) * h * 0.55); ctx.stroke(); ctx.restore();
+          const aimCol = this.curItem.kind === 'rainbow' ? '#facc15' : (this.curItem.kind === 'bomb' ? '#f97316' : this.colors[this.curItem.col]);
+          ctx.save(); ctx.strokeStyle = aimCol; ctx.lineWidth = 4; ctx.setLineDash([10, 10]);
+          let rx = 0.5, ry = 0.84, rvx = Math.cos(this.aimAng) * 0.03, rvy = Math.sin(this.aimAng) * 0.03;
+          ctx.beginPath(); ctx.moveTo(sx, sy);
+          for (let step = 0; step < 26; step++) {
+            rx += rvx; ry += rvy;
+            if (rx < 0.09) { rx = 0.09; rvx *= -1; }
+            if (rx > 0.91) { rx = 0.91; rvx *= -1; }
+            ctx.lineTo(rx * w, ry * h);
+            if (ry < 0.14) break;
+          }
+          ctx.stroke(); ctx.restore();
+
+          // Boss Core (even levels)
+          if (this.boss && this.boss.hp > 0) {
+            const bcx = this.boss.nx * w, bcy = this.boss.ny * h, brad = rad * 2.15;
+            const bg = ctx.createRadialGradient(bcx - brad * 0.2, bcy - brad * 0.2, brad * 0.1, bcx, bcy, brad);
+            bg.addColorStop(0, this.boss.hitT > 0 ? '#ffffff' : '#fde047');
+            bg.addColorStop(0.55, this.boss.hitT > 0 ? '#facc15' : '#f97316');
+            bg.addColorStop(1, '#991b1b');
+            ctx.fillStyle = bg; ctx.strokeStyle = '#facc15'; ctx.lineWidth = 4.5;
+            ctx.beginPath(); ctx.arc(bcx, bcy, brad * (1 + 0.04 * Math.sin(t * 7)), 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            // Boss eyes + HP bar (zero text)
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath(); ctx.arc(bcx - brad * 0.30, bcy - brad * 0.10, brad * 0.18, 0, Math.PI * 2); ctx.arc(bcx + brad * 0.30, bcy - brad * 0.10, brad * 0.18, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#0f172a';
+            ctx.beginPath(); ctx.arc(bcx - brad * 0.28, bcy - brad * 0.10, brad * 0.08, 0, Math.PI * 2); ctx.arc(bcx + brad * 0.28, bcy - brad * 0.10, brad * 0.08, 0, Math.PI * 2); ctx.fill();
+            const hpw = brad * 2.1, hph = 11, hpx = bcx - hpw / 2, hpy = bcy - brad - 18;
+            ctx.fillStyle = 'rgba(15,23,42,0.88)'; ctx.beginPath(); ctx.roundRect(hpx, hpy, hpw, hph, 5); ctx.fill();
+            ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.roundRect(hpx + 2, hpy + 2, (hpw - 4) * (this.boss.hp / this.boss.maxHp), hph - 4, 3); ctx.fill();
+          }
+
           // Bubbles
           this.bubbles.forEach(b => {
             if (!b.alive) return;
-            const bx = b.nx * w, by = b.ny * h;
-            ctx.fillStyle = this.colors[b.col]; ctx.strokeStyle = b === this.hintTarget ? '#facc15' : '#ffffff'; ctx.lineWidth = b === this.hintTarget ? 5 : 2.5;
-            ctx.beginPath(); ctx.arc(bx, by, rad, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-            ctx.fillStyle = 'rgba(255,255,255,0.45)'; ctx.beginPath(); ctx.arc(bx - rad * 0.3, by - rad * 0.3, rad * 0.28, 0, Math.PI * 2); ctx.fill();
+            this.drawBubbleOrb(ctx, b.nx * w, b.ny * h, rad, { kind: 'color', col: b.col }, t, b === this.hintTarget);
           });
           // Active shot
           if (this.shot) {
-            ctx.fillStyle = this.colors[this.shot.col]; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3;
-            ctx.beginPath(); ctx.arc(this.shot.x * w, this.shot.y * h, rad, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            this.drawBubbleOrb(ctx, this.shot.x * w, this.shot.y * h, rad, this.shot, t, false);
           }
-          // Armor Rainbow Cannon at bottom
-          ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#facc15'; ctx.lineWidth = 4;
-          ctx.beginPath(); ctx.arc(sx, sy, rad * 1.45, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-          ctx.fillStyle = this.colors[this.curCol]; ctx.beginPath(); ctx.arc(sx, sy, rad * 0.9, 0, Math.PI * 2); ctx.fill();
+
+          // Armor Rainbow Cannon + Next-Bubble Swap Dock
+          ctx.fillStyle = th.cannon; ctx.strokeStyle = th.rim; ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.arc(sx, sy, rad * 1.55, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          this.drawBubbleOrb(ctx, sx, sy, rad * 0.96, this.curItem, t, false);
+          // Next bubble orb on right side (tap to swap)
+          const nx = sx + rad * 2.9, ny = sy;
+          ctx.fillStyle = 'rgba(15,23,42,0.75)'; ctx.strokeStyle = 'rgba(255,255,255,0.4)'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(nx, ny, rad * 0.92, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          this.drawBubbleOrb(ctx, nx, ny, rad * 0.64, this.nextItem, t, false);
+
+          // FX rings & particles
+          this.rings.forEach(rg => {
+            ctx.save(); ctx.globalAlpha = 1 - rg.t; ctx.strokeStyle = rg.col; ctx.lineWidth = 4;
+            ctx.beginPath(); ctx.arc(rg.nx * w, rg.ny * h, rad * (0.8 + rg.t * 1.8), 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+          });
           this.particles.forEach(p => { ctx.fillStyle = p.col; ctx.beginPath(); ctx.arc(p.nx * w, p.ny * h, 5, 0, Math.PI * 2); ctx.fill(); });
+          ctx.restore();
         }
       };
 
