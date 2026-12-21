@@ -279,7 +279,9 @@
     .cal-row { display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 700; color: #334155; }
     .cal-row input[type="range"] { flex: 1; accent-color: #0ea5a0; }
     .pill-btn.cal-done { border-color: #10b981; color: #047857; background: #ecfdf5; }
-</style>
+
+    .ver-badge { display: inline-flex; align-items: center; font-size: 11px; font-weight: 800; color: #475569; background: #e2e8f0; border: 1px solid #cbd5e1; padding: 3px 8px; border-radius: 999px; letter-spacing: 0.02em; vertical-align: middle; margin-left: 6px; }
+  </style>
 </head>
 <body>
   <div id="app-root">
@@ -289,6 +291,7 @@
       <header class="topbar">
         <div class="brand">
           <span id="day-badge-label" class="badge">DAY 001</span>
+          <span class="ver-badge" id="app-ver-badge">v6.5.0</span>
           <h1 id="day-heading" class="title">视力训练</h1>
         </div>
         <div class="topbar-actions">
@@ -476,7 +479,7 @@
   <script>
     (function () {
       'use strict';
-      const DAY_OBJ = {"day":10,"code":"day-010","label":"DAY 010","tabletTitle":"铠甲红蓝双瞳保龄球","tabletShort":"红蓝保龄球","tabletType":"bowling","tabletTags":["红蓝分视","每2关Boss战","巨无霸+分裂球"],"tabletDesc":"纯白+中性灰阶零漏色精修球道：佩戴左红右蓝眼镜，一只眼看铠甲保龄球与瞄准线、另一只眼看怪兽球瓶，底部不挡手滑轨瞄准发射，内置每3发巨无霸球、每5发闪电分裂球、每2关机甲球瓶Boss战与1:1红蓝互换。","tabletHint":"戴好左红右蓝眼镜！在底部滑轨左右拖动瞄准，松手或点右侧发射键滚出保龄球；每3发变巨无霸球、每5发变三连分裂球，每2关还有机甲球瓶Boss等你撞倒！","vrTitle":"星际空间站零重力营救","vrShort":"星际空间站","vrTheme":10,"vrTags":["5幕铠甲集结","10×10 60%马赛克","10分钟真人配音"],"vrDesc":"风鹰、雪獒与终极帝皇铠甲护航5幕太空营救：空间站对接环、10×10 60%彩窗马赛克4秒平台交替（无马赛克眼100%清晰）、零重力Gabor核心、帝皇反应堆星芒重启与星海3D烟花，全程10分钟无缝真人双角色配音。"};
+      const DAY_OBJ = {"day":10,"code":"day-010","label":"DAY 010","tabletTitle":"铠甲红蓝双瞳保龄球","tabletShort":"红蓝保龄球","tabletType":"bowling","tabletTags":["红蓝分视","每2关Boss战","巨无霸+分裂球"],"tabletDesc":"纯白+中性灰阶零漏色精修球道：佩戴左红右蓝眼镜，一只眼看铠甲保龄球与瞄准线、另一只眼看怪兽球瓶，底部不挡手滑轨瞄准发射，内置每3发巨无霸球、每5发闪电分裂球、每2关机甲球瓶Boss战与1:1红蓝互换。","tabletHint":"戴好左红右蓝眼镜！在底部滑轨左右拖动瞄准，松手或点右侧发射键滚出保龄球；每3发变巨无霸球、每5发变三连分裂球，每2关还有机甲球瓶Boss等你撞倒！","vrTitle":"星际空间站零重力营救","vrShort":"星际空间站","vrTheme":10,"vrTags":["原创空间站VR","10×10 60%马赛克","地球日出流星雨"],"vrDesc":"全新独立绘制5幕太空空间站视觉（零复用第一周素材）：ISS环形对接舱、地球弧面×太阳能站×10×10 60%马赛克、零重力气泡实验舱×3D陀螺仪、离子磁约束反应堆与地球日出流星雨，由小机器人豆豆陪伴。"};
       
 
       const CAL_KEY = 'vt_anaglyph_cal_v1';
