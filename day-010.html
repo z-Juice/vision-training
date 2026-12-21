@@ -291,7 +291,7 @@
       <header class="topbar">
         <div class="brand">
           <span id="day-badge-label" class="badge">DAY 001</span>
-          <span class="ver-badge" id="app-ver-badge">v6.5.1</span>
+          <span class="ver-badge" id="app-ver-badge">v6.5.2</span>
           <h1 id="day-heading" class="title">视力训练</h1>
         </div>
         <div class="topbar-actions">
@@ -739,7 +739,7 @@
 
     /* ================= VR STORY THEATER & AUDIO ENGINE ================= */
     const VR_THEME_META = {
-      10: { name: "星际空间站零重力营救", chapters: ["环形对接舱警报","地球弧面与彩窗气闸","零重力3D陀螺仪","离子反应堆重启","轨道日出流星雨"], egg: '金色能量星', storyLines: ["星际空间站发来求助信号！风鹰铠甲和终极帝皇铠甲已经抵达太空对接舱。","能量彩窗启动了！一只眼看到十乘十彩色马赛克格子，另一只眼完全清晰，每四秒自动互换，帮两只眼睛一起用力！","太空舱里的小机器人漂浮起来啦，风鹰铠甲在旁边护航，眼睛跟着正中间的发光核心看。","帝皇铠甲注入金色能量重启反应堆，整座空间站的星环重新亮起来了！","空间站危机解除！璀璨的太空3D烟花在星海里盛开，你是最棒的宇航小英雄！"] },
+      10: { name: "星际空间站零重力营救", chapters: ["环形对接舱 · 双眼融合","彩窗气闸 · 双眼脱抑制","零重力陀螺仪 · 远近对焦","离子反应堆 · 黄斑刺激","日出流星雨 · 立体视差"], egg: "金色太空星", storyLines: ["空间站发出求助信号！圆滚滚的小机器人豆豆陪我们一起对齐环形对接舱门。","能量彩窗启动！一只眼看10×10彩色马赛克，另一只眼100%清晰，每4秒自动互换做脱抑制训练！","零重力实验舱里，三轴3D陀螺仪一近一远缩放，黑白青条纹转盘每30秒互换锻炼调节灵敏度！","两只维修小机器人发射光束重启反应堆，中心高对比星芒波纹配合10×10彩窗唤醒黄斑中心！","地球轨道日出与流星雨拉开层次视差，温和彩窗收尾，五颗金色太空勋章全部集齐！"] },
       1: {
         name: '太空虫洞大冒险', egg: '金色小火箭',
         chapters: ['起飞进入星际虫洞', '穿越旋转彩虹星环', '遇见发光土星与飞碟', '流星雨极速冲刺', '太空烟花大派对'],
@@ -2834,7 +2834,14 @@
 
       if (ch === 0) {
         // ACT 1: Pressurized ISS Docking Airlock (30s 1:1 eye swap) + floating Astro-Bot Doudou
-        drawSSAirlockRings(ctx, cx, cy, box * 0.42, t, isLeft ? !swap30 : swap30);
+        // High-contrast radial square-wave grating halo (makes binocular fusion & spatial stimulation unmistakably visible!)
+        ctx.save(); ctx.translate(cx + eyeSign * box * 0.012, cy); ctx.rotate(t * (isLeft ? 0.35 : -0.35));
+        for (let g = 0; g < 16; g++) {
+          ctx.fillStyle = g % 2 === 0 ? 'rgba(248,250,252,0.16)' : 'rgba(15,23,42,0.0)';
+          ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, box * 0.47, (g / 16) * Math.PI * 2, ((g + 1) / 16) * Math.PI * 2); ctx.closePath(); ctx.fill();
+        }
+        ctx.restore();
+        drawSSAirlockRings(ctx, cx + eyeSign * box * 0.012, cy, box * 0.42, t, isLeft ? !swap30 : swap30);
         // Drifting tiny micro-meteors around the rim
         for (let i = 0; i < 4; i++) {
           const a = t * 0.35 + i * 1.57;
@@ -2885,7 +2892,7 @@
         ctx.rotate(t * 0.95);
         // Central fusion turbine iris blades
         for (let j = 0; j < 12; j++) {
-          ctx.fillStyle = j % 2 === 0 ? '#38bdf8' : '#fef08a';
+          ctx.fillStyle = j % 2 === 0 ? '#0f172a' : '#fef08a';
           ctx.beginPath(); ctx.moveTo(0, 0);
           ctx.arc(0, 0, box * 0.22, (j / 12) * Math.PI * 2, ((j + 0.45) / 12) * Math.PI * 2);
           ctx.closePath(); ctx.fill();
@@ -3026,7 +3033,7 @@
       const meta = VR_THEME_META[themeId] || { chapters: [] };
       const actLabel = `第 ${ch + 1} 幕 · ${(meta.chapters && meta.chapters[ch]) || ''}`;
       ctx.save();
-      ctx.font = `800 ${Math.max(10, Math.round(box * 0.038))}px sans-serif`;
+      ctx.font = `800 ${Math.max(10, Math.round(box * 0.035))}px sans-serif`;
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       const tw = ctx.measureText(actLabel).width + box * 0.06;
       const th = Math.max(18, box * 0.070);
