@@ -3077,7 +3077,8 @@
           const isBossLv = (lv % 2 === 0);
           this.boss = isBossLv ? { nx: 0.50, ny: 0.23, hp: Math.min(6, 3 + Math.floor(lv / 2)), maxHp: Math.min(6, 3 + Math.floor(lv / 2)), hitT: 0 } : null;
           const cols = 7, rows = Math.min(4, 2 + Math.floor((lv + 1) / 2));
-          const nColors = Math.min(5, 3 + Math.floor(lv / 3));
+          const tier = typeof getPrecisionTier === 'function' ? getPrecisionTier() : 1;
+          const nColors = Math.min(5, (tier >= 3 ? 4 : 3) + Math.floor(lv / 3));
           for (let r = 0; r < rows; r++) {
             for (let c = 0; c < cols; c++) {
               const nx = 0.16 + (c + (r % 2) * 0.35) * 0.11;
@@ -3149,7 +3150,8 @@
               SoundFX.tone(420, 0.05);
             }
             // Check Boss hit first
-            if (this.boss && this.boss.hp > 0 && Math.hypot(this.shot.x - this.boss.nx, this.shot.y - this.boss.ny) < 0.115) {
+            const tScale = [1, 1.0, 0.88, 0.78][typeof getPrecisionTier === 'function' ? getPrecisionTier() : 1] || 1.0;
+            if (this.boss && this.boss.hp > 0 && Math.hypot(this.shot.x - this.boss.nx, this.shot.y - this.boss.ny) < 0.115 * tScale) {
               const dmg = this.shot.kind === 'bomb' ? 2 : 1;
               this.boss.hp = Math.max(0, this.boss.hp - dmg);
               this.boss.hitT = 0.25; this.shakeT = 0.14;
@@ -3170,7 +3172,7 @@
               let hit = null;
               for (const b of this.bubbles) {
                 if (!b.alive) continue;
-                if (Math.hypot(this.shot.x - b.nx, this.shot.y - b.ny) < 0.085) { hit = b; break; }
+                if (Math.hypot(this.shot.x - b.nx, this.shot.y - b.ny) < 0.085 * tScale) { hit = b; break; }
               }
               if (hit || this.shot.y < 0.10) {
                 if (hit) {
@@ -3271,7 +3273,8 @@
             const mag = (this.shakeT / 0.16) * 6;
             ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
           }
-          const rad = Math.min(w, h) * 0.044;
+          const tScale = [1, 1.0, 0.88, 0.78][typeof getPrecisionTier === 'function' ? getPrecisionTier() : 1] || 1.0;
+          const rad = Math.min(w, h) * 0.044 * tScale;
           // Playfield translucent plate
           ctx.fillStyle = th.plate; ctx.strokeStyle = th.rim; ctx.lineWidth = 3;
           ctx.beginPath(); ctx.roundRect(w * 0.06, h * 0.075, w * 0.88, h * 0.87, 18); ctx.fill(); ctx.stroke();

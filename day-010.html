@@ -3348,7 +3348,8 @@
             for (const b of this.balls) {
               b.y -= b.vy * dt;
               b.spin += dt * 14;
-              const hitR = 0.075 * b.radScale;
+              const tScale = [1, 1.0, 0.86, 0.74][typeof getPrecisionTier === 'function' ? getPrecisionTier() : 1] || 1.0;
+              const hitR = 0.075 * tScale * b.radScale;
 
               // Check pins
               for (const p of this.pins) {
@@ -3438,7 +3439,8 @@
           const cal = getAnaglyphCal();
           const ballCol = this.swap ? anaglyphBlueColor(cal) : anaglyphRedColor(cal);
           const pinCol = this.swap ? anaglyphRedColor(cal) : anaglyphBlueColor(cal);
-          const r = Math.min(w, h) * 0.044;
+          const tScale = [1, 1.0, 0.86, 0.74][typeof getPrecisionTier === 'function' ? getPrecisionTier() : 1] || 1.0;
+          const r = Math.min(w, h) * 0.044 * tScale;
 
           // Dotted aim guide (ball eye)
           if (this.balls.length === 0) {

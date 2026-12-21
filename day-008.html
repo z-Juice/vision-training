@@ -3041,7 +3041,8 @@
                 else if (r < 0.26) kind = 'freeze';
                 else if (r < 0.44) { kind = 'armored'; hp = 2; }
                 else if (r < 0.62) kind = 'gold';
-                const dur = Math.max(1.65, 2.85 - host.level * 0.10) + (kind === 'armored' ? 0.7 : 0);
+                const tSpd = [1, 1.0, 0.93, 0.86][typeof getPrecisionTier === 'function' ? getPrecisionTier() : 1] || 1.0;
+                const dur = (Math.max(1.65, 2.85 - host.level * 0.10) + (kind === 'armored' ? 0.7 : 0)) * tSpd;
                 this.holes[idx] = { state: 1, timer: 0.24, dur, kind, hp, hitT: 0, bounceT: 0 };
               }
               this.spawnT = Math.max(0.46, 1.0 - host.level * 0.05);
@@ -3073,7 +3074,8 @@
         layout(w, h) {
           const padX = w * 0.09, topY = h * 0.15, botY = h * 0.91;
           const cellW = (w - padX * 2) / this.cols, cellH = (botY - topY) / this.rows;
-          const rad = Math.min(cellW, cellH) * 0.37;
+          const tScale = [1, 1.0, 0.86, 0.74][typeof getPrecisionTier === 'function' ? getPrecisionTier() : 1] || 1.0;
+          const rad = Math.min(cellW, cellH) * 0.37 * tScale;
           return { padX, topY, cellW, cellH, rad };
         },
         onDown(x, y, w, h) {
