@@ -736,7 +736,7 @@
 
     /* ================= VR STORY THEATER & AUDIO ENGINE ================= */
     const VR_THEME_META = {
-      10: { name: "星际空间站零重力营救", chapters: ["空间站红灯警报","彩窗舱门解锁","零重力太空漫步","帝皇反应堆重启","星海轨道烟花"], egg: '金色能量星', storyLines: ["星际空间站发来求助信号！风鹰铠甲和终极帝皇铠甲已经抵达太空对接舱。","能量彩窗启动了！一只眼看到十乘十彩色马赛克格子，另一只眼完全清晰，每四秒自动互换，帮两只眼睛一起用力！","太空舱里的小机器人漂浮起来啦，风鹰铠甲在旁边护航，眼睛跟着正中间的发光核心看。","帝皇铠甲注入金色能量重启反应堆，整座空间站的星环重新亮起来了！","空间站危机解除！璀璨的太空3D烟花在星海里盛开，你是最棒的宇航小英雄！"] },
+      10: { name: "星际空间站零重力营救", chapters: ["环形对接舱警报","地球弧面与彩窗气闸","零重力3D陀螺仪","离子反应堆重启","轨道日出流星雨"], egg: '金色能量星', storyLines: ["星际空间站发来求助信号！风鹰铠甲和终极帝皇铠甲已经抵达太空对接舱。","能量彩窗启动了！一只眼看到十乘十彩色马赛克格子，另一只眼完全清晰，每四秒自动互换，帮两只眼睛一起用力！","太空舱里的小机器人漂浮起来啦，风鹰铠甲在旁边护航，眼睛跟着正中间的发光核心看。","帝皇铠甲注入金色能量重启反应堆，整座空间站的星环重新亮起来了！","空间站危机解除！璀璨的太空3D烟花在星海里盛开，你是最棒的宇航小英雄！"] },
       1: {
         name: '太空虫洞大冒险', egg: '金色小火箭',
         chapters: ['起飞进入星际虫洞', '穿越旋转彩虹星环', '遇见发光土星与飞碟', '流星雨极速冲刺', '太空烟花大派对'],
@@ -2564,6 +2564,351 @@
 
 
 
+
+    // === DAY 010 BESPOKE SPACE STATION VR ENGINE (v6.5.0, ZERO Week-1 prop reuse) ===
+    function drawSSStarfield(ctx, x0, y0, box, t, eyeSign) {
+      for (let i = 0; i < 32; i++) {
+        const depth = (i % 3) + 1;
+        const px = x0 + (((i * 73 + 29) % 98) * 0.01) * box + eyeSign * depth * box * 0.004;
+        const py = y0 + (((i * 41 + 17) % 92) * 0.01) * box;
+        const tw = 0.35 + 0.65 * Math.abs(Math.sin(t * (1.2 + depth * 0.5) + i * 1.7));
+        ctx.fillStyle = i % 5 === 0
+          ? `rgba(186,230,253,${tw.toFixed(2)})`
+          : (i % 7 === 0 ? `rgba(254,240,138,${tw.toFixed(2)})` : `rgba(241,245,249,${tw.toFixed(2)})`);
+        ctx.beginPath();
+        ctx.arc(px, py, (depth === 3 ? 2.1 : (depth === 2 ? 1.5 : 1.0)), 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    function drawSSAstroBot(ctx, x, y, s, t, glowCol, hasWrench) {
+      // Bespoke round helper robot "豆豆" (compact flank scale, never blocks center)
+      ctx.save();
+      ctx.translate(x, y + Math.sin(t * 2.4) * s * 0.14);
+      ctx.rotate(Math.sin(t * 1.3) * 0.08);
+      // Soft thruster flame underneath
+      const flameH = s * (0.45 + 0.22 * Math.abs(Math.sin(t * 14)));
+      ctx.fillStyle = glowCol || '#38bdf8';
+      ctx.globalAlpha = 0.72;
+      ctx.beginPath(); ctx.moveTo(-s * 0.22, s * 0.58); ctx.lineTo(0, s * 0.58 + flameH); ctx.lineTo(s * 0.22, s * 0.58); ctx.closePath(); ctx.fill();
+      ctx.globalAlpha = 1;
+      // Round white spacesuit pod
+      ctx.fillStyle = '#f8fafc'; ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = Math.max(1.5, s * 0.06);
+      ctx.beginPath(); ctx.arc(0, 0, s * 0.62, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      // Antenna
+      ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = Math.max(1.5, s * 0.05);
+      ctx.beginPath(); ctx.moveTo(0, -s * 0.60); ctx.lineTo(0, -s * 0.94); ctx.stroke();
+      ctx.fillStyle = '#facc15';
+      ctx.beginPath(); ctx.arc(0, -s * 0.98, s * 0.11, 0, Math.PI * 2); ctx.fill();
+      // Dark rounded helmet visor
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath(); ctx.roundRect(-s * 0.42, -s * 0.26, s * 0.84, s * 0.46, s * 0.22); ctx.fill();
+      // Cute blinking LED eyes
+      const blink = (t % 4.5) > 4.32;
+      ctx.fillStyle = '#38bdf8';
+      if (blink) {
+        ctx.fillRect(-s * 0.26, -s * 0.04, s * 0.18, s * 0.05);
+        ctx.fillRect(s * 0.08, -s * 0.04, s * 0.18, s * 0.05);
+      } else {
+        ctx.beginPath(); ctx.arc(-s * 0.17, -s * 0.04, s * 0.09, 0, Math.PI * 2); ctx.arc(s * 0.17, -s * 0.04, s * 0.09, 0, Math.PI * 2); ctx.fill();
+      }
+      // Small smile line
+      ctx.strokeStyle = '#7dd3fc'; ctx.lineWidth = Math.max(1.2, s * 0.045); ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.arc(0, s * 0.05, s * 0.10, 0.2, Math.PI - 0.2); ctx.stroke();
+      // Side solar-pod ear cups
+      ctx.fillStyle = '#475569';
+      ctx.fillRect(-s * 0.72, -s * 0.14, s * 0.12, s * 0.28);
+      ctx.fillRect(s * 0.60, -s * 0.14, s * 0.12, s * 0.28);
+      // Optional glowing energy wrench
+      if (hasWrench) {
+        ctx.strokeStyle = '#fef08a'; ctx.lineWidth = Math.max(2, s * 0.08);
+        ctx.beginPath(); ctx.moveTo(s * 0.56, s * 0.22); ctx.lineTo(s * 1.05, -s * 0.18); ctx.stroke();
+        ctx.fillStyle = '#facc15';
+        ctx.beginPath(); ctx.arc(s * 1.08, -s * 0.20, s * 0.13, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function drawSSAirlockRings(ctx, cx, cy, R, t, showDetails) {
+      // High-contrast ISS pressurized docking airlock + rotating collar segments
+      const segs = 12;
+      ctx.save();
+      ctx.translate(cx, cy);
+      // Outer rotating pressure ring
+      ctx.rotate(t * 0.22);
+      for (let i = 0; i < segs; i++) {
+        const a0 = (i / segs) * Math.PI * 2;
+        const a1 = ((i + 0.76) / segs) * Math.PI * 2;
+        ctx.strokeStyle = i % 2 === 0 ? '#e2e8f0' : '#334155';
+        ctx.lineWidth = R * 0.13;
+        ctx.beginPath(); ctx.arc(0, 0, R * 0.90, a0, a1); ctx.stroke();
+        if (i % 3 === 0) {
+          const alertOn = Math.sin(t * 5 + i) > 0;
+          ctx.fillStyle = alertOn ? '#ef4444' : '#38bdf8';
+          ctx.beginPath();
+          ctx.arc(Math.cos(a0 + 0.15) * R * 0.90, Math.sin(a0 + 0.15) * R * 0.90, R * 0.045, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      ctx.rotate(-t * 0.50);
+      // Inner radial alignment reticle
+      for (let k = 0; k < 8; k++) {
+        const a = (k / 8) * Math.PI * 2;
+        ctx.strokeStyle = k % 2 === 0 ? '#38bdf8' : '#f8fafc';
+        ctx.lineWidth = R * 0.045;
+        ctx.beginPath(); ctx.moveTo(Math.cos(a) * R * 0.44, Math.sin(a) * R * 0.44); ctx.lineTo(Math.cos(a) * R * 0.72, Math.sin(a) * R * 0.72); ctx.stroke();
+      }
+      if (showDetails) {
+        // Central airlock iris hatch
+        ctx.fillStyle = '#0f172a'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = R * 0.03;
+        ctx.beginPath(); ctx.arc(0, 0, R * 0.40, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = '#facc15'; ctx.lineWidth = R * 0.025;
+        ctx.beginPath(); ctx.moveTo(-R * 0.18, 0); ctx.lineTo(R * 0.18, 0); ctx.moveTo(0, -R * 0.18); ctx.lineTo(0, R * 0.18); ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawSSEarthHorizon(ctx, x0, y0, box, t, eyeSign, sunrise) {
+      // Curved blue planet Earth limb at bottom of frame
+      const er = box * 1.18;
+      const ecx = x0 + box * 0.50 + eyeSign * box * 0.010;
+      const ecy = y0 + box * (sunrise ? 1.66 : 1.76);
+      // Atmospheric glow halo
+      const halo = ctx.createRadialGradient(ecx, ecy, er * 0.96, ecx, ecy, er * 1.10);
+      if (sunrise) {
+        halo.addColorStop(0, 'rgba(253,224,71,0.75)');
+        halo.addColorStop(0.45, 'rgba(56,189,248,0.45)');
+        halo.addColorStop(1, 'rgba(56,189,248,0)');
+      } else {
+        halo.addColorStop(0, 'rgba(56,189,248,0.58)');
+        halo.addColorStop(1, 'rgba(56,189,248,0)');
+      }
+      ctx.fillStyle = halo;
+      ctx.beginPath(); ctx.arc(ecx, ecy, er * 1.10, Math.PI * 1.15, Math.PI * 1.85); ctx.fill();
+      // Planet surface
+      const pg = ctx.createRadialGradient(ecx, ecy - er * 0.85, er * 0.05, ecx, ecy, er);
+      pg.addColorStop(0, sunrise ? '#38bdf8' : '#1d4ed8');
+      pg.addColorStop(0.55, '#0369a1');
+      pg.addColorStop(1, '#082f49');
+      ctx.fillStyle = pg;
+      ctx.beginPath(); ctx.arc(ecx, ecy, er, 0, Math.PI * 2); ctx.fill();
+      // Drifting cloud swirls
+      ctx.save();
+      ctx.beginPath(); ctx.arc(ecx, ecy, er, 0, Math.PI * 2); ctx.clip();
+      ctx.strokeStyle = 'rgba(248,250,252,0.52)'; ctx.lineCap = 'round';
+      for (let c = 0; c < 4; c++) {
+        const cxOff = ((t * 14 + c * 90) % (box * 1.2)) - box * 0.6;
+        ctx.lineWidth = box * (0.018 + (c % 2) * 0.010);
+        ctx.beginPath();
+        ctx.moveTo(ecx + cxOff - box * 0.10, y0 + box * (0.80 + c * 0.04));
+        ctx.quadraticCurveTo(ecx + cxOff, y0 + box * (0.78 + c * 0.04), ecx + cxOff + box * 0.12, y0 + box * (0.81 + c * 0.04));
+        ctx.stroke();
+      }
+      ctx.restore();
+      if (sunrise) {
+        // Golden orbital sun peeking over horizon
+        const sunX = x0 + box * 0.50 + eyeSign * box * 0.014;
+        const sunY = y0 + box * (0.58 - Math.min(0.08, ((t % 120) / 120) * 0.08));
+        const sg = ctx.createRadialGradient(sunX, sunY, box * 0.01, sunX, sunY, box * 0.24);
+        sg.addColorStop(0, '#ffffff');
+        sg.addColorStop(0.22, '#fef08a');
+        sg.addColorStop(0.55, 'rgba(251,146,60,0.42)');
+        sg.addColorStop(1, 'rgba(251,146,60,0)');
+        ctx.fillStyle = sg;
+        ctx.beginPath(); ctx.arc(sunX, sunY, box * 0.24, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+
+    function drawSSGyroscope(ctx, cx, cy, R, t, mode, eyeSign) {
+      // Bespoke zero-G 3D gyroscope core OR high-contrast radial stripe wheel
+      ctx.save();
+      ctx.translate(cx + eyeSign * R * 0.06, cy);
+      if (mode === 'stripe') {
+        // High-contrast alternating cyan/white spatial-frequency disc
+        ctx.rotate(t * 0.65);
+        const slices = 16;
+        for (let i = 0; i < slices; i++) {
+          ctx.fillStyle = i % 2 === 0 ? '#0ea5e9' : '#f8fafc';
+          ctx.beginPath(); ctx.moveTo(0, 0);
+          ctx.arc(0, 0, R, (i / slices) * Math.PI * 2, ((i + 1) / slices) * Math.PI * 2);
+          ctx.closePath(); ctx.fill();
+        }
+        ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(0, 0, R * 0.28, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.arc(0, 0, R * 0.14, 0, Math.PI * 2); ctx.fill();
+      } else {
+        // 3 orthogonal stereoscopic gimbal rings
+        const ringCols = ['#38bdf8', '#facc15', '#a5b4fc'];
+        for (let i = 0; i < 3; i++) {
+          ctx.save();
+          ctx.rotate(t * (0.7 + i * 0.35) + i * 1.05);
+          ctx.strokeStyle = ringCols[i];
+          ctx.lineWidth = Math.max(3, R * 0.085);
+          ctx.beginPath();
+          ctx.ellipse(0, 0, R * (0.98 - i * 0.16), R * (0.36 + 0.28 * Math.abs(Math.sin(t * 1.2 + i))), 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+        const coreG = ctx.createRadialGradient(-R * 0.06, -R * 0.06, R * 0.02, 0, 0, R * 0.26);
+        coreG.addColorStop(0, '#ffffff'); coreG.addColorStop(0.5, '#38bdf8'); coreG.addColorStop(1, '#1d4ed8');
+        ctx.fillStyle = coreG;
+        ctx.beginPath(); ctx.arc(0, 0, R * 0.26, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function drawSSSolarStation(ctx, cx, cy, s, t, litRatio) {
+      // ISS-style truss + twin photovoltaic solar wings
+      ctx.save();
+      ctx.translate(cx, cy + Math.sin(t * 1.4) * s * 0.06);
+      ctx.rotate(Math.sin(t * 0.5) * 0.06);
+      // Central pressurized truss beam
+      ctx.fillStyle = '#cbd5e1'; ctx.fillRect(-s * 1.25, -s * 0.08, s * 2.50, s * 0.16);
+      // Twin solar panel wings (left & right)
+      [-1, 1].forEach(side => {
+        const wx = side < 0 ? -s * 1.20 : s * 0.44;
+        const ww = s * 0.76, wh = s * 0.34;
+        ctx.fillStyle = litRatio > 0.5 ? '#1d4ed8' : '#1e293b';
+        ctx.strokeStyle = litRatio > 0.5 ? '#60a5fa' : '#475569';
+        ctx.lineWidth = Math.max(1.5, s * 0.03);
+        ctx.fillRect(wx, -wh * 1.22, ww, wh); ctx.strokeRect(wx, -wh * 1.22, ww, wh);
+        ctx.fillRect(wx, wh * 0.22, ww, wh); ctx.strokeRect(wx, wh * 0.22, ww, wh);
+        // Panel grid lines
+        ctx.strokeStyle = 'rgba(186,230,253,0.45)'; ctx.lineWidth = 1;
+        for (let g = 1; g < 4; g++) {
+          const gx = wx + (ww / 4) * g;
+          ctx.beginPath(); ctx.moveTo(gx, -wh * 1.22); ctx.lineTo(gx, -wh * 0.22); ctx.moveTo(gx, wh * 0.22); ctx.lineTo(gx, wh * 1.22); ctx.stroke();
+        }
+      });
+      // Center habitat cylinder
+      ctx.fillStyle = '#f8fafc'; ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.roundRect(-s * 0.34, -s * 0.22, s * 0.68, s * 0.44, s * 0.10); ctx.fill(); ctx.stroke();
+      // Illuminated porthole windows
+      [-0.16, 0, 0.16].forEach((ox, idx) => {
+        ctx.fillStyle = (litRatio > 0.3 || idx === 1) ? '#fef08a' : '#334155';
+        ctx.beginPath(); ctx.arc(s * ox, 0, s * 0.06, 0, Math.PI * 2); ctx.fill();
+      });
+      ctx.restore();
+    }
+
+    function drawSSMeteorShower(ctx, x0, y0, box, t, eyeSign) {
+      // Gentle diagonal shooting stars across orbital night sky
+      for (let m = 0; m < 5; m++) {
+        const ph = (t * 0.45 + m * 0.23) % 1;
+        const sx = x0 + box * (0.12 + m * 0.18 + ph * 0.34) + eyeSign * box * 0.008;
+        const sy = y0 + box * (0.04 + (m % 3) * 0.11 + ph * 0.26);
+        const tail = box * 0.12;
+        const grad = ctx.createLinearGradient(sx, sy, sx - tail, sy - tail * 0.72);
+        grad.addColorStop(0, 'rgba(254,240,138,0.95)');
+        grad.addColorStop(1, 'rgba(56,189,248,0)');
+        ctx.strokeStyle = grad; ctx.lineWidth = Math.max(2, box * 0.008); ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx - tail, sy - tail * 0.72); ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.arc(sx, sy, Math.max(2, box * 0.009), 0, Math.PI * 2); ctx.fill();
+      }
+    }
+
+    function drawSpaceStationVR10(ctx, x0, y0, cx, cy, box, t, ch, isLeft, eyeSign) {
+      // Strict 10x10 60% Mosaic Plateau Alternation (3.2s hold + 0.8s crossfade, fellow eye 100% clear)
+      const cycleT = t % 8;
+      let leftMosaic = 0;
+      if (cycleT < 3.2) leftMosaic = 1;
+      else if (cycleT < 4.0) leftMosaic = 1 - (cycleT - 3.2) / 0.8;
+      else if (cycleT < 7.2) leftMosaic = 0;
+      else leftMosaic = (cycleT - 7.2) / 0.8;
+      const activeStr = isLeft ? leftMosaic : (1 - leftMosaic);
+
+      const bg = ctx.createLinearGradient(x0, y0, x0, y0 + box);
+      if (ch === 0) { bg.addColorStop(0, '#020617'); bg.addColorStop(1, '#111827'); }
+      else if (ch === 1) { bg.addColorStop(0, '#04091e'); bg.addColorStop(1, '#0c2d48'); }
+      else if (ch === 2) { bg.addColorStop(0, '#081226'); bg.addColorStop(1, '#162447'); }
+      else if (ch === 3) { bg.addColorStop(0, '#0a0f2c'); bg.addColorStop(1, '#1e1b4b'); }
+      else { bg.addColorStop(0, '#020617'); bg.addColorStop(0.55, '#0f172a'); bg.addColorStop(1, '#1d4ed8'); }
+      ctx.fillStyle = bg; ctx.fillRect(x0, y0, box, box);
+
+      drawSSStarfield(ctx, x0, y0, box, t, eyeSign);
+      const swap30 = Math.floor(t / 30) % 2 === 1;
+      const botS = box * 0.082;
+
+      if (ch === 0) {
+        // ACT 1: Pressurized ISS Docking Airlock (30s 1:1 eye swap) + floating Astro-Bot Doudou
+        drawSSAirlockRings(ctx, cx, cy, box * 0.42, t, isLeft ? !swap30 : swap30);
+        // Drifting tiny micro-meteors around the rim
+        for (let i = 0; i < 4; i++) {
+          const a = t * 0.35 + i * 1.57;
+          ctx.fillStyle = '#94a3b8';
+          ctx.beginPath(); ctx.arc(cx + Math.cos(a) * box * 0.39, cy + Math.sin(a) * box * 0.34, box * 0.018, 0, Math.PI * 2); ctx.fill();
+        }
+        drawSSAstroBot(ctx, cx - box * 0.33 + eyeSign * box * 0.012, cy + box * 0.04, botS, t, '#ef4444', false);
+      } else if (ch === 1) {
+        // ACT 2: Curved Earth Horizon + Hex Solar Station + 10x10 60% Stained-Glass Mosaic
+        drawSSEarthHorizon(ctx, x0, y0, box, t, eyeSign, false);
+        drawSSSolarStation(ctx, cx + eyeSign * box * 0.016, cy - box * 0.04, box * 0.25, t, 0.72);
+        // Scanning calibration laser bar across station
+        const scanY = cy - box * 0.16 + ((t * 0.38) % 1) * box * 0.24;
+        ctx.strokeStyle = 'rgba(56,189,248,0.65)'; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(x0 + box * 0.16, scanY); ctx.lineTo(x0 + box * 0.84, scanY); ctx.stroke();
+        drawSSAstroBot(ctx, cx - box * 0.32 + eyeSign * box * 0.012, cy + box * 0.16, botS * 0.95, t, '#38bdf8', true);
+        drawParadeMosaic(ctx, x0, y0, box, t, activeStr);
+      } else if (ch === 2) {
+        // ACT 3: Zero-G Lab Interior — curved wall ribs, floating water droplets, step-zoom 3D Gyroscope
+        ctx.strokeStyle = 'rgba(148,163,184,0.22)'; ctx.lineWidth = Math.max(2, box * 0.010);
+        for (let r = 0; r < 5; r++) {
+          const rx = x0 + box * (0.10 + r * 0.20);
+          ctx.beginPath(); ctx.moveTo(rx, y0); ctx.quadraticCurveTo(rx + (rx < cx ? 28 : -28), cy, rx, y0 + box); ctx.stroke();
+        }
+        // Floating zero-G water bubbles
+        for (let b = 0; b < 7; b++) {
+          const bx = x0 + box * (0.14 + ((b * 19 + 7) % 72) * 0.01);
+          const by = y0 + box * (0.18 + Math.sin(t * 0.9 + b * 1.4) * 0.22 + (b % 3) * 0.16);
+          const br = box * (0.018 + (b % 3) * 0.008);
+          ctx.fillStyle = 'rgba(125,211,252,0.28)'; ctx.strokeStyle = 'rgba(224,242,254,0.75)'; ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.arc(bx, by, br, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        }
+        const steps = [1.0, 0.74, 0.50, 0.34, 0.74, 1.0];
+        const sc = steps[Math.floor(t / 10) % steps.length];
+        drawSSGyroscope(ctx, cx, cy, box * (0.14 + 0.21 * sc), t, (isLeft ? !swap30 : swap30) ? 'stripe' : '3d', eyeSign);
+        drawSSAstroBot(ctx, cx + box * 0.32 + eyeSign * box * 0.012, cy + box * 0.08, botS * 0.95, t + 0.6, '#38bdf8', false);
+      } else if (ch === 3) {
+        // ACT 4: Plasma Fusion Reactor Chamber — containment arcs, twin drone beams, 10x10 60% Mosaic
+        ctx.save(); ctx.translate(cx, cy);
+        // Segmented outer magnetic containment ring
+        ctx.rotate(-t * 0.32);
+        for (let k = 0; k < 10; k++) {
+          ctx.strokeStyle = k % 2 === 0 ? '#facc15' : '#38bdf8';
+          ctx.lineWidth = box * 0.028;
+          const a0 = (k / 10) * Math.PI * 2;
+          ctx.beginPath(); ctx.arc(0, 0, box * 0.40, a0, a0 + 0.38); ctx.stroke();
+        }
+        ctx.rotate(t * 0.95);
+        // Central fusion turbine iris blades
+        for (let j = 0; j < 12; j++) {
+          ctx.fillStyle = j % 2 === 0 ? '#38bdf8' : '#fef08a';
+          ctx.beginPath(); ctx.moveTo(0, 0);
+          ctx.arc(0, 0, box * 0.22, (j / 12) * Math.PI * 2, ((j + 0.45) / 12) * Math.PI * 2);
+          ctx.closePath(); ctx.fill();
+        }
+        ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(0, 0, box * 0.075, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+        // Twin Astro-Bot repair drones firing tether beams
+        const lx = cx - box * 0.33 + eyeSign * box * 0.012, rx = cx + box * 0.33 + eyeSign * box * 0.012, ry = cy + box * 0.06;
+        ctx.strokeStyle = 'rgba(250,204,21,0.72)'; ctx.lineWidth = Math.max(2, box * 0.008);
+        ctx.beginPath(); ctx.moveTo(lx, ry); ctx.lineTo(cx - box * 0.08, cy); ctx.stroke();
+        ctx.strokeStyle = 'rgba(56,189,248,0.72)';
+        ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(cx + box * 0.08, cy); ctx.stroke();
+        drawSSAstroBot(ctx, lx, ry, botS * 0.92, t, '#facc15', true);
+        drawSSAstroBot(ctx, rx, ry, botS * 0.92, t + 1.0, '#38bdf8', true);
+        drawParadeMosaic(ctx, x0, y0, box, t, activeStr);
+      } else {
+        // ACT 5: Orbital Sunrise Over Earth + Fully-Lit Station Cruise + Gentle Meteor Shower (NO fireworks!)
+        drawSSEarthHorizon(ctx, x0, y0, box, t, eyeSign, true);
+        drawSSMeteorShower(ctx, x0, y0, box, t, eyeSign);
+        drawSSSolarStation(ctx, cx + Math.sin(t * 0.45) * box * 0.14 + eyeSign * box * 0.018, cy - box * 0.14, box * 0.24, t, 1.0);
+        drawSSAstroBot(ctx, cx - box * 0.30 + eyeSign * box * 0.014, cy + box * 0.02, botS * 1.02, t, '#facc15', false);
+        drawParadeMosaic(ctx, x0, y0, box, t, activeStr * 0.72);
+      }
+    }
+
+
     function drawWeek2Eye(ctx, cx, cy, box, t, eyeSign, themeId) {
       const isLeft = eyeSign < 0;
       const x0 = cx - box / 2, y0 = cy - box / 2;
@@ -2609,91 +2954,7 @@
         if (firing) drawVREnergyBeam(ctx, hx, hy, cx, cy, beamProg, '#f97316', '#fef08a', Math.max(3, box * 0.012));
         drawVRArmorHero(ctx, hx, hy, box * 0.084, ch % 2 === 0 ? 'flame' : 'earth', t, -0.12, firing ? 0.45 : 0.2);
       } else if (eff === 10) {
-        // DAY 010 FLAGSHIP 5-ACT SPACE STATION ZERO-G RESCUE (v6.4.0)
-        // 10x10 60% Mosaic Plateau Alternation (3.2s hold + 0.8s crossfade, 100% clear fellow eye)
-        const cycleT = t % 8;
-        let leftMosaic = 0;
-        if (cycleT < 3.2) leftMosaic = 1;
-        else if (cycleT < 4.0) leftMosaic = 1 - (cycleT - 3.2) / 0.8;
-        else if (cycleT < 7.2) leftMosaic = 0;
-        else leftMosaic = (cycleT - 7.2) / 0.8;
-        const activeStr = isLeft ? leftMosaic : (1 - leftMosaic);
-
-        const sg = ctx.createLinearGradient(x0, y0, x0, y0 + box);
-        if (ch === 0) { sg.addColorStop(0, '#020617'); sg.addColorStop(1, '#1e1b4b'); }
-        else if (ch === 1) { sg.addColorStop(0, '#040b24'); sg.addColorStop(1, '#172554'); }
-        else if (ch === 2) { sg.addColorStop(0, '#030712'); sg.addColorStop(1, '#0f172a'); }
-        else if (ch === 3) { sg.addColorStop(0, '#140c29'); sg.addColorStop(1, '#312e81'); }
-        else { sg.addColorStop(0, '#020617'); sg.addColorStop(0.55, '#1e1b4b'); sg.addColorStop(1, '#0c4a6e'); }
-        ctx.fillStyle = sg; ctx.fillRect(x0, y0, box, box);
-
-        // Twinkling deep-space starfield
-        for (let si = 0; si < 22; si++) {
-          const sx = x0 + ((si * 47 + 19) % 96) * 0.01 * box;
-          const sy = y0 + ((si * 31 + 13) % 88) * 0.01 * box;
-          const tw = 0.4 + 0.6 * Math.abs(Math.sin(t * 2.1 + si));
-          ctx.fillStyle = `rgba(226,232,240,${tw.toFixed(2)})`;
-          ctx.beginPath(); ctx.arc(sx, sy, (si % 3 === 0 ? 2.2 : 1.3), 0, Math.PI * 2); ctx.fill();
-        }
-
-        const swap30 = Math.floor(t / 30) % 2 === 1;
-        if (ch === 0) {
-          // ACT 1: Space Station Red-Alert Docking Ring (30s 1:1 eye swap)
-          if (isLeft ? !swap30 : swap30) {
-            drawVRConcentric(ctx, cx, cy, box, t * 0.9);
-          } else {
-            drawVROpticalRing(ctx, cx, cy, box * 0.44, t * 1.05, 0.90);
-            drawCuteRocket(ctx, cx + eyeSign * box * 0.016, cy + Math.sin(t * 1.8) * box * 0.025, box * 0.21, t, false);
-          }
-          drawVRArmorHero(ctx, cx - box * 0.30 + heroDisp, cy + box * 0.06 + Math.sin(t * 1.5) * box * 0.03, box * 0.084, 'wind', t, 0.12, 0.28);
-          drawVRArmorHero(ctx, cx + box * 0.30 + heroDisp, cy + box * 0.06 + Math.cos(t * 1.5) * box * 0.03, box * 0.084, 'emperor', t + 0.5, -0.12, 0.28);
-        } else if (ch === 1) {
-          // ACT 2: 10x10 60% Stained-Glass Airlock Unlock + 3D Space Crystal + Wind Beam
-          drawVROpticalRing(ctx, cx, cy, box * 0.45, t * 0.85, 0.72);
-          drawParade3DCrystal(ctx, cx, cy, box * 0.82, t, eyeSign);
-          const hx = cx - box * 0.30 + heroDisp, hy = cy + box * 0.06 + Math.cos(t * 1.4) * box * 0.04;
-          if (firing) drawVREnergyBeam(ctx, hx, hy, cx, cy, beamProg, '#38bdf8', '#e0f2fe', Math.max(3, box * 0.012));
-          drawVRArmorHero(ctx, hx, hy, box * 0.086, 'wind', t, 0.12, firing ? 0.45 : 0.24);
-          drawParadeMosaic(ctx, x0, y0, box, t, activeStr);
-        } else if (ch === 2) {
-          // ACT 3: Zero-G Spacewalk — Step-Zooming Gabor x Core Gem (30s 1:1 swap) + Orbiting UFO
-          const steps = [1.0, 0.72, 0.48, 0.30, 0.72, 1.0];
-          const sc = steps[Math.floor(t / 10) % steps.length];
-          if (isLeft ? !swap30 : swap30) {
-            drawParadeGabor(ctx, cx, cy, box * (0.14 + 0.24 * sc), t, (Math.floor(t / 15) % 4) * (Math.PI / 4));
-          } else {
-            drawParadeGem(ctx, cx, cy, box * (0.11 + 0.21 * sc), t);
-          }
-          drawCuteUFO(ctx, cx + Math.cos(t * 0.95) * box * 0.26, cy - box * 0.24 + Math.sin(t * 1.7) * box * 0.03, box * 0.12, t);
-          drawVRArmorHero(ctx, cx - box * 0.31 + heroDisp, cy + box * 0.08 + Math.sin(t * 1.4) * box * 0.04, box * 0.082, 'snow', t, 0.10, 0.26);
-          drawVRArmorHero(ctx, cx + box * 0.31 + heroDisp, cy + box * 0.08 + Math.cos(t * 1.4) * box * 0.04, box * 0.082, 'wind', t + 0.4, -0.10, 0.26);
-        } else if (ch === 3) {
-          // ACT 4: Emperor Reactor Restart — Golden Starburst + Twin Beams + 10x10 60% Mosaic
-          drawVROpticalRing(ctx, cx, cy, box * 0.46, t * 1.25, 0.85);
-          const sr = box * 0.22;
-          ctx.save(); ctx.translate(cx, cy); ctx.rotate(t * 1.1);
-          for (let i = 0; i < 16; i++) {
-            ctx.fillStyle = i % 2 === 0 ? '#facc15' : '#38bdf8';
-            ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, sr, (i / 16) * Math.PI * 2, ((i + 0.46) / 16) * Math.PI * 2); ctx.closePath(); ctx.fill();
-          }
-          ctx.restore();
-          drawStarShape(ctx, cx, cy, box * 0.10, '#ffffff');
-          const lx = cx - box * 0.31 + heroDisp, rx = cx + box * 0.31 + heroDisp, hy = cy + box * 0.06;
-          if (firing) {
-            drawVREnergyBeam(ctx, lx, hy, cx, cy, beamProg, '#facc15', '#fef08a', Math.max(3, box * 0.013));
-            drawVREnergyBeam(ctx, rx, hy, cx, cy, beamProg, '#38bdf8', '#e0f2fe', Math.max(3, box * 0.013));
-          }
-          drawVRArmorHero(ctx, lx, hy, box * 0.086, 'emperor', t, 0.12, firing ? 0.5 : 0.28);
-          drawVRArmorHero(ctx, rx, hy, box * 0.084, 'wind', t + 0.4, -0.12, firing ? 0.45 : 0.25);
-          drawParadeMosaic(ctx, x0, y0, box, t, activeStr);
-        } else {
-          // ACT 5: Orbital Fireworks Finale + 10x10 60% Gentle Mosaic + Emperor & Wind Salute
-          drawVROpticalRing(ctx, cx, cy, box * 0.45, t * 0.9, 0.72);
-          drawCuteRocket(ctx, cx + eyeSign * box * 0.018, cy - box * 0.02 + Math.sin(t * 2.0) * box * 0.03, box * 0.20, t, false);
-          drawVRArmorHero(ctx, cx - box * 0.30 + heroDisp, cy + box * 0.08, box * 0.088, 'emperor', t, 0.10, 0.36);
-          drawVRArmorHero(ctx, cx + box * 0.30 + heroDisp, cy + box * 0.08, box * 0.084, 'wind', t + 0.4, -0.10, 0.32);
-          drawParadeMosaic(ctx, x0, y0, box, t, activeStr * 0.85);
-        }
+        drawSpaceStationVR10(ctx, x0, y0, cx, cy, box, t, ch, isLeft, eyeSign);
       } else if (eff === 13) {
         // 10x10 60% Mosaic Plateau Alternation (3.2s hold + 0.8s crossfade, 100% clear fellow eye)
         const cycleT = t % 8;
@@ -2756,7 +3017,7 @@
         drawVRArmorHero(ctx, hx, hy, box * 0.084, ch % 2 === 0 ? 'snow' : 'wind', t, -0.12, 0.28);
       }
 
-      if (ch === 4) draw3DFireworks(ctx, cx, cy, box, t, eyeSign);
+      if (ch === 4 && eff !== 10) draw3DFireworks(ctx, cx, cy, box, t, eyeSign);
 
       // Bottom Act Caption Pill
       const meta = VR_THEME_META[themeId] || { chapters: [] };
