@@ -291,7 +291,7 @@
       <header class="topbar">
         <div class="brand">
           <span id="day-badge-label" class="badge">DAY 001</span>
-          <span class="ver-badge" id="app-ver-badge">v6.5.2</span>
+          <span class="ver-badge" id="app-ver-badge">v6.5.3</span>
           <h1 id="day-heading" class="title">视力训练</h1>
         </div>
         <div class="topbar-actions">
@@ -479,7 +479,7 @@
   <script>
     (function () {
       'use strict';
-      const DAY_OBJ = {"day":10,"code":"day-010","label":"DAY 010","tabletTitle":"铠甲红蓝双瞳保龄球","tabletShort":"红蓝保龄球","tabletType":"bowling","tabletTags":["红蓝分视","每2关Boss战","巨无霸+分裂球"],"tabletDesc":"纯白+中性灰阶零漏色精修球道：佩戴左红右蓝眼镜，一只眼看铠甲保龄球与瞄准线、另一只眼看怪兽球瓶，底部不挡手滑轨瞄准发射，内置每3发巨无霸球、每5发闪电分裂球、每2关机甲球瓶Boss战与1:1红蓝互换。","tabletHint":"戴好左红右蓝眼镜！在底部滑轨左右拖动瞄准，松手或点右侧发射键滚出保龄球；每3发变巨无霸球、每5发变三连分裂球，每2关还有机甲球瓶Boss等你撞倒！","vrTitle":"星际空间站零重力营救","vrShort":"星际空间站","vrTheme":10,"vrTags":["原创空间站VR","10×10 60%马赛克","地球日出流星雨"],"vrDesc":"全新独立绘制5幕太空空间站视觉（零复用第一周素材）：ISS环形对接舱、地球弧面×太阳能站×10×10 60%马赛克、零重力气泡实验舱×3D陀螺仪、离子磁约束反应堆与地球日出流星雨，由小机器人豆豆陪伴。"};
+      const DAY_OBJ = {"day":10,"code":"day-010","label":"DAY 010","tabletTitle":"铠甲红蓝双瞳保龄球","tabletShort":"红蓝保龄球","tabletType":"bowling","tabletTags":["红蓝分视","每2关Boss战","巨无霸+分裂球"],"tabletDesc":"纯白+中性灰阶零漏色精修球道：佩戴左红右蓝眼镜，一只眼看铠甲保龄球与瞄准线、另一只眼看怪兽球瓶，底部不挡手滑轨瞄准发射，内置每3发巨无霸球、每5发闪电分裂球、每2关机甲球瓶Boss战与1:1红蓝互换。","tabletHint":"戴好左红右蓝眼镜！在底部滑轨左右拖动瞄准，松手或点右侧发射键滚出保龄球；每3发变巨无霸球、每5发变三连分裂球，每2关还有机甲球瓶Boss等你撞倒！","vrTitle":"星际空间站零重力营救","vrShort":"星际空间站","vrTheme":10,"vrTags":["铠甲+原创空间站","10×10 60%马赛克","地球日出流星雨"],"vrDesc":"风鹰、雪獒与终极帝皇铠甲走进全新绘制的5幕星际空间站（零复用老背景）：ISS对接环、地球弧面×太阳能站×10×10 60%马赛克、零重力3D陀螺仪、离子反应堆星芒与地球日出流星雨，每幕底部直接标注锻炼指标。"};
       
 
       const CAL_KEY = 'vt_anaglyph_cal_v1';
@@ -739,7 +739,7 @@
 
     /* ================= VR STORY THEATER & AUDIO ENGINE ================= */
     const VR_THEME_META = {
-      10: { name: "星际空间站零重力营救", chapters: ["环形对接舱 · 双眼融合","彩窗气闸 · 双眼脱抑制","零重力陀螺仪 · 远近对焦","离子反应堆 · 黄斑刺激","日出流星雨 · 立体视差"], egg: "金色太空星", storyLines: ["空间站发出求助信号！圆滚滚的小机器人豆豆陪我们一起对齐环形对接舱门。","能量彩窗启动！一只眼看10×10彩色马赛克，另一只眼100%清晰，每4秒自动互换做脱抑制训练！","零重力实验舱里，三轴3D陀螺仪一近一远缩放，黑白青条纹转盘每30秒互换锻炼调节灵敏度！","两只维修小机器人发射光束重启反应堆，中心高对比星芒波纹配合10×10彩窗唤醒黄斑中心！","地球轨道日出与流星雨拉开层次视差，温和彩窗收尾，五颗金色太空勋章全部集齐！"] },
+      10: { name: "星际空间站零重力营救", chapters: ["环形对接舱 · 双眼融合","彩窗气闸 · 双眼脱抑制","零重力陀螺仪 · 远近对焦","离子反应堆 · 黄斑刺激","日出流星雨 · 立体视差"], egg: "金色能量星", storyLines: ["风鹰与终极帝皇铠甲抵达ISS环形对接舱，高对比光栅环帮两只眼稳稳融合！","地球弧面之上，风鹰护航10×10 60%彩窗马赛克4秒平台交替（对侧眼100%清晰），锻炼双眼脱抑制！","零重力实验舱里，雪獒与风鹰守护3D三轴陀螺仪远近缩放，黑白青转盘每30秒互换锻炼调节灵敏度！","帝皇与风鹰在反应堆发射双色光束，中心高对比黑黄星芒配合10×10彩窗唤醒黄斑中心！","地球日出与流星雨拉开多层立体视差，帝皇与风鹰致敬，五颗金色太空勋章集齐！"] },
       1: {
         name: '太空虫洞大冒险', egg: '金色小火箭',
         chapters: ['起飞进入星际虫洞', '穿越旋转彩虹星环', '遇见发光土星与飞碟', '流星雨极速冲刺', '太空烟花大派对'],
@@ -2848,7 +2848,8 @@
           ctx.fillStyle = '#94a3b8';
           ctx.beginPath(); ctx.arc(cx + Math.cos(a) * box * 0.39, cy + Math.sin(a) * box * 0.34, box * 0.018, 0, Math.PI * 2); ctx.fill();
         }
-        drawSSAstroBot(ctx, cx - box * 0.33 + eyeSign * box * 0.012, cy + box * 0.04, botS, t, '#ef4444', false);
+        drawVRArmorHero(ctx, cx - box * 0.32 + eyeSign * box * 0.014, cy + box * 0.05 + Math.sin(t * 1.5) * box * 0.03, box * 0.086, 'wind', t, 0.12, 0.30);
+        drawVRArmorHero(ctx, cx + box * 0.32 + eyeSign * box * 0.014, cy + box * 0.05 + Math.cos(t * 1.5) * box * 0.03, box * 0.086, 'emperor', t + 0.5, -0.12, 0.30);
       } else if (ch === 1) {
         // ACT 2: Curved Earth Horizon + Hex Solar Station + 10x10 60% Stained-Glass Mosaic
         drawSSEarthHorizon(ctx, x0, y0, box, t, eyeSign, false);
@@ -2857,7 +2858,7 @@
         const scanY = cy - box * 0.16 + ((t * 0.38) % 1) * box * 0.24;
         ctx.strokeStyle = 'rgba(56,189,248,0.65)'; ctx.lineWidth = 2.5;
         ctx.beginPath(); ctx.moveTo(x0 + box * 0.16, scanY); ctx.lineTo(x0 + box * 0.84, scanY); ctx.stroke();
-        drawSSAstroBot(ctx, cx - box * 0.32 + eyeSign * box * 0.012, cy + box * 0.16, botS * 0.95, t, '#38bdf8', true);
+        drawVRArmorHero(ctx, cx - box * 0.32 + eyeSign * box * 0.014, cy + box * 0.08 + Math.cos(t * 1.4) * box * 0.03, box * 0.088, 'wind', t, 0.12, 0.38);
         drawParadeMosaic(ctx, x0, y0, box, t, activeStr);
       } else if (ch === 2) {
         // ACT 3: Zero-G Lab Interior — curved wall ribs, floating water droplets, step-zoom 3D Gyroscope
@@ -2877,7 +2878,8 @@
         const steps = [1.0, 0.74, 0.50, 0.34, 0.74, 1.0];
         const sc = steps[Math.floor(t / 10) % steps.length];
         drawSSGyroscope(ctx, cx, cy, box * (0.14 + 0.21 * sc), t, (isLeft ? !swap30 : swap30) ? 'stripe' : '3d', eyeSign);
-        drawSSAstroBot(ctx, cx + box * 0.32 + eyeSign * box * 0.012, cy + box * 0.08, botS * 0.95, t + 0.6, '#38bdf8', false);
+        drawVRArmorHero(ctx, cx - box * 0.33 + eyeSign * box * 0.014, cy + box * 0.08 + Math.sin(t * 1.4) * box * 0.03, box * 0.084, 'snow', t, 0.10, 0.28);
+        drawVRArmorHero(ctx, cx + box * 0.33 + eyeSign * box * 0.014, cy + box * 0.08 + Math.cos(t * 1.4) * box * 0.03, box * 0.084, 'wind', t + 0.4, -0.10, 0.28);
       } else if (ch === 3) {
         // ACT 4: Plasma Fusion Reactor Chamber — containment arcs, twin drone beams, 10x10 60% Mosaic
         ctx.save(); ctx.translate(cx, cy);
@@ -2905,15 +2907,16 @@
         ctx.beginPath(); ctx.moveTo(lx, ry); ctx.lineTo(cx - box * 0.08, cy); ctx.stroke();
         ctx.strokeStyle = 'rgba(56,189,248,0.72)';
         ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(cx + box * 0.08, cy); ctx.stroke();
-        drawSSAstroBot(ctx, lx, ry, botS * 0.92, t, '#facc15', true);
-        drawSSAstroBot(ctx, rx, ry, botS * 0.92, t + 1.0, '#38bdf8', true);
+        drawVRArmorHero(ctx, lx, ry, box * 0.088, 'emperor', t, 0.12, 0.42);
+        drawVRArmorHero(ctx, rx, ry, box * 0.086, 'wind', t + 0.4, -0.12, 0.38);
         drawParadeMosaic(ctx, x0, y0, box, t, activeStr);
       } else {
         // ACT 5: Orbital Sunrise Over Earth + Fully-Lit Station Cruise + Gentle Meteor Shower (NO fireworks!)
         drawSSEarthHorizon(ctx, x0, y0, box, t, eyeSign, true);
         drawSSMeteorShower(ctx, x0, y0, box, t, eyeSign);
         drawSSSolarStation(ctx, cx + Math.sin(t * 0.45) * box * 0.14 + eyeSign * box * 0.018, cy - box * 0.14, box * 0.24, t, 1.0);
-        drawSSAstroBot(ctx, cx - box * 0.30 + eyeSign * box * 0.014, cy + box * 0.02, botS * 1.02, t, '#facc15', false);
+        drawVRArmorHero(ctx, cx - box * 0.32 + eyeSign * box * 0.014, cy + box * 0.04, box * 0.088, 'emperor', t, 0.10, 0.36);
+        drawVRArmorHero(ctx, cx + box * 0.32 + eyeSign * box * 0.014, cy + box * 0.04, box * 0.084, 'wind', t + 0.4, -0.10, 0.32);
         drawParadeMosaic(ctx, x0, y0, box, t, activeStr * 0.72);
       }
     }
