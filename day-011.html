@@ -291,7 +291,7 @@
       <header class="topbar">
         <div class="brand">
           <span id="day-badge-label" class="badge">DAY 001</span>
-          <span class="ver-badge" id="app-ver-badge">v6.9.1</span>
+          <span class="ver-badge" id="app-ver-badge">v6.9.2</span>
           <h1 id="day-heading" class="title">视力训练</h1>
         </div>
         <div class="topbar-actions">
@@ -3514,7 +3514,7 @@
           }
           this.cards = deck.map((sym, idx) => ({
             sym, open: false, matched: false, flip: 1, targetFlip: 1,
-            sealed: sealSet.has(idx), popT: 0
+            sealed: sealSet.has(idx), popT: 0, vanishT: 0
           }));
           this.flipped = []; this.lockT = 0; this.hintPair = []; this.clearing = false;
           this.combo = 0; this.beams = []; this.particles = []; this.shards = [];
@@ -3557,6 +3557,7 @@
             c.targetFlip = want;
             c.flip += (c.targetFlip - c.flip) * Math.min(1, dt * 14);
             if (c.popT > 0) c.popT = Math.max(0, c.popT - dt);
+            if (c.matched && c.vanishT > 0) c.vanishT = Math.max(0, c.vanishT - dt);
           });
           this.beams.forEach(b => { b.life -= dt; });
           this.beams = this.beams.filter(b => b.life > 0);
@@ -3599,7 +3600,7 @@
             const [a, b] = this.flipped;
             const ca = this.cards[a], cb = this.cards[b];
             if (ca.sym === cb.sym) {
-              ca.matched = cb.matched = true; ca.popT = cb.popT = 0.35;
+              ca.matched = cb.matched = true; ca.popT = cb.popT = 0.16; ca.vanishT = cb.vanishT = 0.38;
               this.flipped = []; this.hintPair = [];
               this.combo++;
               const pa = this.cardCenter(a, L), pb = this.cardCenter(b, L);
@@ -3610,7 +3611,7 @@
               if (this.cards.every(k => k.matched)) {
                 this.clearing = true;
                 SoundFX.levelUp();
-                setTimeout(() => host.clearLevel(), 420);
+                setTimeout(() => host.clearLevel(), 520);
               }
             } else {
               this.combo = 0;
@@ -3646,6 +3647,7 @@
           const L = this.layout(w, h);
           const gap = Math.min(L.cw, L.ch) * 0.11;
           this.cards.forEach((card, i) => {
+            if (card.matched && card.vanishT <= 0) return; // Vanished: exposes 8-mode dynamic grating underneath!
             const c = i % this.cols, r = Math.floor(i / this.cols);
             const cx = L.padX + (c + 0.5) * L.cw, cy = L.topY + (r + 0.5) * L.ch;
             const cw = L.cw - gap * 2, ch = L.ch - gap * 2;
@@ -3653,10 +3655,13 @@
             const scaleX = Math.max(0.06, Math.abs(Math.cos((1 - card.flip) * Math.PI * 0.5)));
             const showFace = card.flip >= 0.5;
             const pop = 1 + Math.sin((card.popT / 0.25) * Math.PI) * 0.08;
+            // Smooth 0.38s vanish: 0.12s hold with green glow -> 0.26s shrink & fade out
+            const vanishProg = card.matched ? Math.min(1, card.vanishT / 0.26) : 1;
 
             ctx.save();
+            ctx.globalAlpha = vanishProg;
             ctx.translate(cx, cy);
-            ctx.scale(scaleX * pop, pop);
+            ctx.scale(scaleX * pop * (0.25 + 0.75 * vanishProg), pop * (0.25 + 0.75 * vanishProg));
             if (showFace) {
               // Pure clinical high-contrast white card face (green-tinted only AFTER matched)
               ctx.fillStyle = card.matched ? 'rgba(220,252,231,0.90)' : '#ffffff';
