@@ -291,7 +291,7 @@
       <header class="topbar">
         <div class="brand">
           <span id="day-badge-label" class="badge">DAY 001</span>
-          <span class="ver-badge" id="app-ver-badge">v6.9.0</span>
+          <span class="ver-badge" id="app-ver-badge">v6.9.1</span>
           <h1 id="day-heading" class="title">视力训练</h1>
         </div>
         <div class="topbar-actions">
@@ -464,7 +464,7 @@
   <script>
     (function () {
       'use strict';
-      const DAY_OBJ = {"day":11,"code":"day-011","label":"DAY 011","tabletTitle":"铠甲记忆翻翻乐","tabletShort":"记忆翻翻乐","tabletType":"memory","tabletTags":["8色光栅","12款矢量徽章","开局记忆+石板封印"],"tabletDesc":"12款原创高对比矢量铠甲/探险徽章（告别系统Emoji）+ 3套换肤牌背：每关开局闪现记忆、3D翻牌动效、配对金色能量连线、黄金双倍星卡、Lv3起石板封印破冰，支持1-3档精细度缩放。","tabletHint":"开局先记住闪现的徽章位置！点两张相同图案发射金色连线消除，带石板封印的卡牌先点一下敲裂再翻开！","vrTitle":"古代金字塔光影密室","vrShort":"金字塔密室","vrTheme":11,"vrTags":["原创5幕金字塔","分视小尺寸铠甲","每幕指标标注"],"vrDesc":"全新独立绘制5幕金字塔密室（零复用老道具）：沙海金字塔太阳光栅、法老石柱廊3D带翼圣甲虫、圣甲虫密室阶梯缩放条纹盘×荷鲁斯之眼、太阳神石盘黄斑星芒与沙海星河莲花灯夜，左右眼各1位半尺寸铠甲30秒分视互换。"};
+      const DAY_OBJ = {"day":11,"code":"day-011","label":"DAY 011","tabletTitle":"精细辨形翻翻乐","tabletShort":"精细辨形翻翻乐","tabletType":"memory","tabletTags":["8色光栅","同色去色块作弊","朝向+细节分辨"],"tabletDesc":"专为提升精细视力重构：取消五颜六色色块提示，全牌采用视力表级纯黑白高对比图形（缺口环朝向、箭矢/火箭方向、条纹角度与细微数量差），逼迫黄斑中心凹真正看清轮廓与细节，叠加8模式动态光栅刺激。","tabletHint":"这一关不能靠颜色猜啦！仔细看清黑白图案的缺口方向、条纹角度或细节数量，找出完全一样的配对消除！","vrTitle":"古代金字塔光影密室","vrShort":"金字塔密室","vrTheme":11,"vrTags":["原创5幕金字塔","分视小尺寸铠甲","每幕指标标注"],"vrDesc":"全新独立绘制5幕金字塔密室（零复用老道具）：沙海金字塔太阳光栅、法老石柱廊3D带翼圣甲虫、圣甲虫密室阶梯缩放条纹盘×荷鲁斯之眼、太阳神石盘与沙海星河莲花灯夜，左右眼各1位半尺寸铠甲30秒分视互换。"};
       
 
       const CAL_KEY = 'vt_anaglyph_cal_v1';
@@ -3380,124 +3380,133 @@
         }
       };
 
-      // === DAY 011 FLAGSHIP STUDIO EDITION: 'memory' — 《铠甲记忆翻翻乐》 (v6.9.0) ===
+      // === DAY 011 CLINICAL FINE-FORM EDITION: 'memory' — 《精细辨形翻翻乐》 (v6.9.1) ===
       if (type === 'memory') return {
         cards: [], flipped: [], lockT: 0, previewT: 0, cols: 3, rows: 2, hintPair: [], clearing: false,
-        combo: 0, beams: [], particles: [], shards: [], themeIdx: 0,
-        themes: [
-          { name: '黄金金字塔', backA: '#92400e', backB: '#451a03', rim: '#facc15', glow: '#fde047' },
-          { name: '蓝冰极光殿', backA: '#0369a1', backB: '#0f172a', rim: '#38bdf8', glow: '#7dd3fc' },
-          { name: '烈焰帝皇殿', backA: '#9f1239', backB: '#2e1065', rim: '#fb7185', glow: '#facc15' }
-        ],
-        drawEmblem(ctx, id, cx, cy, r) {
+        combo: 0, beams: [], particles: [], shards: [],
+        // All symbols rendered in unified clinical high-contrast black ink (#0f172a) on pure white (#ffffff)
+        // Zero color shortcuts — forces genuine foveal resolution of orientation, gap direction, stripe angle & detail count!
+        // Symbol IDs:
+        // 0..3: Landolt-C Ring (gap Right, Down, Left, Up)
+        // 4..7: Oriented Rocket Silhouette (Up, Right, Down, Left)
+        // 8..11: High-Contrast Spatial Grating Disc (0°, 45°, 90°, 135°)
+        // 12..13: Crown (3-point vs 5-point)
+        // 14..15: Concentric Target (1 ring vs 2 rings)
+        // 16..17: Star Count (1 large star vs 3 small stars)
+        drawClinicalSymbol(ctx, id, cx, cy, r) {
           ctx.save();
           ctx.translate(cx, cy);
-          ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-          const outline = '#0f172a';
-          const lw = Math.max(2.2, r * 0.085);
-          switch (id % 12) {
-            case 0: // 烈焰火龙徽
-              ctx.fillStyle = '#ef4444'; ctx.strokeStyle = outline; ctx.lineWidth = lw;
-              ctx.beginPath(); ctx.moveTo(0, -r * 0.92); ctx.quadraticCurveTo(r * 0.72, -r * 0.2, r * 0.56, r * 0.52);
-              ctx.quadraticCurveTo(0, r * 0.96, -r * 0.56, r * 0.52); ctx.quadraticCurveTo(-r * 0.72, -r * 0.2, 0, -r * 0.92);
-              ctx.closePath(); ctx.fill(); ctx.stroke();
-              ctx.fillStyle = '#fde047';
-              ctx.beginPath(); ctx.moveTo(0, -r * 0.35); ctx.quadraticCurveTo(r * 0.34, r * 0.15, 0, r * 0.62);
-              ctx.quadraticCurveTo(-r * 0.34, r * 0.15, 0, -r * 0.35); ctx.closePath(); ctx.fill();
-              break;
-            case 1: // 蓝冰雪獒盾
-              ctx.fillStyle = '#0ea5e9'; ctx.strokeStyle = outline; ctx.lineWidth = lw;
-              ctx.beginPath(); ctx.moveTo(0, -r * 0.88); ctx.lineTo(r * 0.72, -r * 0.48); ctx.lineTo(r * 0.58, r * 0.35);
-              ctx.lineTo(0, r * 0.88); ctx.lineTo(-r * 0.58, r * 0.35); ctx.lineTo(-r * 0.72, -r * 0.48); ctx.closePath();
-              ctx.fill(); ctx.stroke();
-              ctx.fillStyle = '#e0f2fe';
-              ctx.beginPath(); ctx.moveTo(0, -r * 0.48); ctx.lineTo(r * 0.32, 0); ctx.lineTo(0, r * 0.48); ctx.lineTo(-r * 0.32, 0); ctx.closePath(); ctx.fill();
-              break;
-            case 2: // 疾风飞鹰翼
-              ctx.fillStyle = '#22c55e'; ctx.strokeStyle = outline; ctx.lineWidth = lw;
-              ctx.beginPath(); ctx.moveTo(-r * 0.82, -r * 0.25); ctx.quadraticCurveTo(-r * 0.2, -r * 0.72, 0, -r * 0.12);
-              ctx.quadraticCurveTo(r * 0.2, -r * 0.72, r * 0.82, -r * 0.25); ctx.lineTo(r * 0.55, r * 0.48);
-              ctx.lineTo(0, r * 0.18); ctx.lineTo(-r * 0.55, r * 0.48); ctx.closePath(); ctx.fill(); ctx.stroke();
-              ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.arc(0, -r * 0.05, r * 0.18, 0, Math.PI * 2); ctx.fill();
-              break;
-            case 3: // 黄金地虎爪
-              ctx.fillStyle = '#f59e0b'; ctx.strokeStyle = outline; ctx.lineWidth = lw;
-              [-0.44, 0, 0.44].forEach(dx => {
-                ctx.beginPath(); ctx.moveTo(dx * r, -r * 0.82); ctx.lineTo((dx + 0.18) * r, r * 0.48);
-                ctx.lineTo((dx - 0.18) * r, r * 0.48); ctx.closePath(); ctx.fill(); ctx.stroke();
-              });
-              ctx.fillStyle = '#1e293b'; ctx.beginPath(); ctx.roundRect(-r * 0.56, r * 0.40, r * 1.12, r * 0.34, r * 0.14); ctx.fill(); ctx.stroke();
-              break;
-            case 4: // 帝皇五角冠
-              ctx.fillStyle = '#facc15'; ctx.strokeStyle = outline; ctx.lineWidth = lw;
-              ctx.beginPath(); ctx.moveTo(-r * 0.76, r * 0.52); ctx.lineTo(-r * 0.82, -r * 0.42); ctx.lineTo(-r * 0.32, 0);
-              ctx.lineTo(0, -r * 0.78); ctx.lineTo(r * 0.32, 0); ctx.lineTo(r * 0.82, -r * 0.42); ctx.lineTo(r * 0.76, r * 0.52);
-              ctx.closePath(); ctx.fill(); ctx.stroke();
-              ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(0, r * 0.18, r * 0.17, 0, Math.PI * 2); ctx.fill();
-              break;
-            case 5: // 闪电雷霆剑
-              ctx.fillStyle = '#eab308'; ctx.strokeStyle = outline; ctx.lineWidth = lw;
-              ctx.beginPath(); ctx.moveTo(r * 0.18, -r * 0.90); ctx.lineTo(-r * 0.52, r * 0.08); ctx.lineTo(r * 0.02, r * 0.08);
-              ctx.lineTo(-r * 0.22, r * 0.90); ctx.lineTo(r * 0.56, -r * 0.12); ctx.lineTo(r * 0.02, -r * 0.12);
-              ctx.closePath(); ctx.fill(); ctx.stroke();
-              break;
-            case 6: // 太阳神圣甲虫
-              ctx.fillStyle = '#10b981'; ctx.strokeStyle = outline; ctx.lineWidth = lw;
-              ctx.beginPath(); ctx.ellipse(0, r * 0.12, r * 0.48, r * 0.62, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-              ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.arc(0, -r * 0.62, r * 0.24, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-              ctx.strokeStyle = '#fef08a'; ctx.beginPath(); ctx.moveTo(0, -r * 0.20); ctx.lineTo(0, r * 0.68); ctx.stroke();
-              break;
-            case 7: // 星际火箭徽
-              ctx.fillStyle = '#f43f5e'; ctx.strokeStyle = outline; ctx.lineWidth = lw;
-              ctx.beginPath(); ctx.moveTo(0, -r * 0.90); ctx.quadraticCurveTo(r * 0.46, -r * 0.20, r * 0.38, r * 0.48);
-              ctx.lineTo(-r * 0.38, r * 0.48); ctx.quadraticCurveTo(-r * 0.46, -r * 0.20, 0, -r * 0.90); ctx.closePath(); ctx.fill(); ctx.stroke();
-              ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(0, -r * 0.12, r * 0.20, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-              ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.moveTo(-r * 0.22, r * 0.48); ctx.lineTo(0, r * 0.90); ctx.lineTo(r * 0.22, r * 0.48); ctx.closePath(); ctx.fill();
-              break;
-            case 8: // 翡翠钻石星
-              ctx.fillStyle = '#8b5cf6'; ctx.strokeStyle = outline; ctx.lineWidth = lw;
-              ctx.beginPath(); ctx.moveTo(0, -r * 0.88); ctx.lineTo(r * 0.72, 0); ctx.lineTo(0, r * 0.88); ctx.lineTo(-r * 0.72, 0); ctx.closePath();
-              ctx.fill(); ctx.stroke();
-              ctx.fillStyle = '#c4b5fd'; ctx.beginPath(); ctx.moveTo(0, -r * 0.50); ctx.lineTo(r * 0.38, 0); ctx.lineTo(0, r * 0.50); ctx.lineTo(-r * 0.38, 0); ctx.closePath(); ctx.fill();
-              break;
-            case 9: // 黄金金字塔
-              ctx.fillStyle = '#fbbf24'; ctx.strokeStyle = outline; ctx.lineWidth = lw;
-              ctx.beginPath(); ctx.moveTo(0, -r * 0.82); ctx.lineTo(r * 0.84, r * 0.66); ctx.lineTo(-r * 0.84, r * 0.66); ctx.closePath(); ctx.fill(); ctx.stroke();
-              ctx.fillStyle = '#b45309'; ctx.beginPath(); ctx.moveTo(0, -r * 0.82); ctx.lineTo(r * 0.84, r * 0.66); ctx.lineTo(r * 0.12, r * 0.66); ctx.closePath(); ctx.fill();
-              break;
-            case 10: // 极光月亮船
-              ctx.fillStyle = '#fde047'; ctx.strokeStyle = outline; ctx.lineWidth = lw;
-              ctx.beginPath(); ctx.arc(0, 0, r * 0.74, 0.35 * Math.PI, 1.65 * Math.PI);
-              ctx.quadraticCurveTo(-r * 0.10, 0, Math.cos(0.35 * Math.PI) * r * 0.74, Math.sin(0.35 * Math.PI) * r * 0.74);
-              ctx.closePath(); ctx.fill(); ctx.stroke();
-              ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(r * 0.36, -r * 0.16, r * 0.18, 0, Math.PI * 2); ctx.fill();
-              break;
-            default: // 彩虹能量球
-              ctx.fillStyle = '#ec4899'; ctx.strokeStyle = outline; ctx.lineWidth = lw;
-              ctx.beginPath(); ctx.arc(0, 0, r * 0.76, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-              ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(0, 0, r * 0.48, 0, Math.PI * 2); ctx.fill();
-              ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.arc(0, 0, r * 0.22, 0, Math.PI * 2); ctx.fill();
-              break;
+          const ink = '#0f172a';
+          ctx.fillStyle = ink;
+          ctx.strokeStyle = ink;
+          ctx.lineCap = 'butt';
+          ctx.lineJoin = 'round';
+
+          if (id >= 0 && id <= 3) {
+            // Landolt-C Ring (clinical gap orientation: 0=Right, 1=Down, 2=Left, 3=Up)
+            const dir = id * (Math.PI / 2);
+            const gapHalf = 0.24 * Math.PI;
+            ctx.lineWidth = Math.max(4, r * 0.28);
+            ctx.beginPath();
+            ctx.arc(0, 0, r * 0.72, dir + gapHalf, dir + Math.PI * 2 - gapHalf);
+            ctx.stroke();
+          } else if (id >= 4 && id <= 7) {
+            // Directional Rocket Silhouette (Up, Right, Down, Left)
+            ctx.rotate((id - 4) * (Math.PI / 2));
+            ctx.beginPath();
+            ctx.moveTo(0, -r * 0.88);
+            ctx.quadraticCurveTo(r * 0.44, -r * 0.24, r * 0.34, r * 0.44);
+            ctx.lineTo(r * 0.62, r * 0.70); ctx.lineTo(r * 0.26, r * 0.64);
+            ctx.lineTo(0, r * 0.86); ctx.lineTo(-r * 0.26, r * 0.64);
+            ctx.lineTo(-r * 0.62, r * 0.70); ctx.lineTo(-r * 0.34, r * 0.44);
+            ctx.quadraticCurveTo(-r * 0.44, -r * 0.24, 0, -r * 0.88);
+            ctx.closePath(); ctx.fill();
+            // Crisp white porthole dot for internal detail
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath(); ctx.arc(0, -r * 0.14, r * 0.16, 0, Math.PI * 2); ctx.fill();
+          } else if (id >= 8 && id <= 11) {
+            // Circular High-Contrast Spatial Grating (0°, 45°, 90°, 135° orientation)
+            ctx.save();
+            ctx.beginPath(); ctx.arc(0, 0, r * 0.80, 0, Math.PI * 2); ctx.clip();
+            ctx.rotate((id - 8) * (Math.PI / 4));
+            const stripes = 7;
+            const sw = (r * 1.6) / stripes;
+            for (let i = -1; i <= stripes; i++) {
+              if (i % 2 === 0) ctx.fillRect(-r * 0.85 + i * sw, -r, sw, r * 2);
+            }
+            ctx.restore();
+            ctx.lineWidth = Math.max(2.5, r * 0.08);
+            ctx.beginPath(); ctx.arc(0, 0, r * 0.80, 0, Math.PI * 2); ctx.stroke();
+          } else if (id === 12 || id === 13) {
+            // 3-Point vs 5-Point Crown (fine peak-count discrimination)
+            const pts = id === 12 ? 3 : 5;
+            ctx.beginPath();
+            ctx.moveTo(-r * 0.78, r * 0.54);
+            ctx.lineTo(-r * 0.82, -r * 0.38);
+            for (let k = 0; k < pts; k++) {
+              const px = -r * 0.82 + ((k + 0.5) / pts) * (r * 1.64);
+              const vx = -r * 0.82 + ((k + 1) / pts) * (r * 1.64);
+              ctx.lineTo(px, -r * 0.68);
+              if (k < pts - 1) ctx.lineTo(vx, -r * 0.05);
+            }
+            ctx.lineTo(r * 0.82, -r * 0.38);
+            ctx.lineTo(r * 0.78, r * 0.54);
+            ctx.closePath(); ctx.fill();
+            // White dot count cue along crown band
+            ctx.fillStyle = '#ffffff';
+            const dots = id === 12 ? 1 : 3;
+            for (let d = 0; d < dots; d++) {
+              const dx = dots === 1 ? 0 : (d - 1) * r * 0.42;
+              ctx.beginPath(); ctx.arc(dx, r * 0.24, r * 0.11, 0, Math.PI * 2); ctx.fill();
+            }
+          } else if (id === 14 || id === 15) {
+            // Single Thick Ring vs Double Fine Concentric Rings (spatial frequency & ring-count)
+            if (id === 14) {
+              ctx.lineWidth = Math.max(4, r * 0.24);
+              ctx.beginPath(); ctx.arc(0, 0, r * 0.66, 0, Math.PI * 2); ctx.stroke();
+              ctx.beginPath(); ctx.arc(0, 0, r * 0.16, 0, Math.PI * 2); ctx.fill();
+            } else {
+              ctx.lineWidth = Math.max(2.5, r * 0.12);
+              ctx.beginPath(); ctx.arc(0, 0, r * 0.78, 0, Math.PI * 2); ctx.stroke();
+              ctx.beginPath(); ctx.arc(0, 0, r * 0.44, 0, Math.PI * 2); ctx.stroke();
+              ctx.beginPath(); ctx.arc(0, 0, r * 0.14, 0, Math.PI * 2); ctx.fill();
+            }
+          } else {
+            // 1 Large Star vs 3 Small Stars (size & count discrimination)
+            if (id === 16) {
+              drawStarShape(ctx, 0, 0, r * 0.78, ink);
+            } else {
+              drawStarShape(ctx, 0, -r * 0.40, r * 0.34, ink);
+              drawStarShape(ctx, -r * 0.44, r * 0.34, r * 0.34, ink);
+              drawStarShape(ctx, r * 0.44, r * 0.34, r * 0.34, ink);
+            }
           }
           ctx.restore();
         },
         loadLevel(lv) {
           const tier = typeof getPrecisionTier === 'function' ? getPrecisionTier() : 1;
-          this.themeIdx = Math.floor((lv - 1) / 2) % this.themes.length;
-          if (lv === 1) { this.cols = 3; this.rows = 2; }
-          else if (lv === 2) { this.cols = 4; this.rows = 2; }
-          else if (lv <= 4) { this.cols = 4; this.rows = 3; }
-          else { this.cols = 4; this.rows = 4; }
-          const pairs = (this.cols * this.rows) / 2;
-          // Pick random subset of 12 bespoke vector emblems
-          const pool = [0,1,2,3,4,5,6,7,8,9,10,11];
-          for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
-          const chosen = pool.slice(0, pairs);
-          const goldSym = lv >= 2 ? chosen[0] : -1;
+          // Curated clinical progression: every level forces real shape/orientation/detail discrimination (zero color cheats!)
+          let chosen;
+          if (lv === 1) {
+            this.cols = 3; this.rows = 2; // 3 pairs: distinct silhouettes in pure black-on-white
+            chosen = [0, 4, 16];
+          } else if (lv === 2) {
+            this.cols = 4; this.rows = 2; // 4 pairs: Landolt-C gap directions + Rocket directions
+            chosen = [0, 2, 4, 5];
+          } else if (lv === 3) {
+            this.cols = 4; this.rows = 3; // 6 pairs: Look-alike detail pairs (Crowns, Rings, Stars)
+            chosen = [12, 13, 14, 15, 16, 17];
+          } else if (lv === 4) {
+            this.cols = 4; this.rows = 3; // 6 pairs: 4-way Landolt-C + 2 Grating orientations
+            chosen = [0, 1, 2, 3, 8, 10];
+          } else {
+            this.cols = 4; this.rows = 4; // 8 pairs: Full clinical mix (4-way Landolt-C + 4-way Gratings or Rockets)
+            chosen = lv % 2 === 1 ? [0, 1, 2, 3, 8, 9, 10, 11] : [4, 5, 6, 7, 12, 13, 14, 15];
+          }
           const deck = [];
           chosen.forEach(sym => { deck.push(sym, sym); });
           for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; }
-          // Add 2-4 stone-sealed cards on Lv3+ for extra tactile fun
+          // Add 2-4 stone-sealed cards on Lv3+ for tactile engagement
           const sealCount = lv >= 3 ? Math.min(4, lv - 1) : 0;
           const sealSet = new Set();
           while (sealSet.size < sealCount && sealSet.size < deck.length) {
@@ -3505,13 +3514,13 @@
           }
           this.cards = deck.map((sym, idx) => ({
             sym, open: false, matched: false, flip: 1, targetFlip: 1,
-            gold: sym === goldSym, sealed: sealSet.has(idx), popT: 0
+            sealed: sealSet.has(idx), popT: 0
           }));
           this.flipped = []; this.lockT = 0; this.hintPair = []; this.clearing = false;
           this.combo = 0; this.beams = []; this.particles = []; this.shards = [];
-          // Opening peek-preview duration scales with precision tier (2.2s / 1.8s / 1.4s)
-          this.previewT = tier === 3 ? 1.4 : (tier === 2 ? 1.8 : 2.2);
-          host.setLevelMeta(`第 ${lv} 关 · ${this.themes[this.themeIdx].name}${sealCount ? ' · 石板封印' : ''}`, 80);
+          this.previewT = tier === 3 ? 1.5 : (tier === 2 ? 1.9 : 2.3);
+          const stageName = lv === 1 ? '黑白轮廓热身' : (lv === 2 ? '缺口与方向分辨' : (lv === 3 ? '细微结构辨形' : '视标朝向精细战'));
+          host.setLevelMeta(`第 ${lv} 关 · ${stageName}`, 85);
         },
         onHint() {
           if (this.previewT > 0) return;
@@ -3574,7 +3583,6 @@
           const card = this.cards[idx];
           if (!card || card.open || card.matched) return;
           const pt = this.cardCenter(idx, L);
-          // Crack stone seal first (tactile 2-tap unlock!)
           if (card.sealed) {
             card.sealed = false; card.popT = 0.22;
             SoundFX.tone(320, 0.09);
@@ -3595,11 +3603,10 @@
               this.flipped = []; this.hintPair = [];
               this.combo++;
               const pa = this.cardCenter(a, L), pb = this.cardCenter(b, L);
-              this.beams.push({ x1: pa.x, y1: pa.y, x2: pb.x, y2: pb.y, life: 0.55, maxLife: 0.55, col: ca.gold ? '#facc15' : '#38bdf8' });
-              this.spawnBurst(pa.x, pa.y, ca.gold ? '#facc15' : '#34d399', 14);
-              this.spawnBurst(pb.x, pb.y, ca.gold ? '#facc15' : '#34d399', 14);
-              const bonus = (ca.gold ? 5 : 3) + Math.min(3, this.combo - 1);
-              host.addStars(bonus); SoundFX.ok();
+              this.beams.push({ x1: pa.x, y1: pa.y, x2: pb.x, y2: pb.y, life: 0.55, maxLife: 0.55, col: '#facc15' });
+              this.spawnBurst(pa.x, pa.y, '#34d399', 14);
+              this.spawnBurst(pb.x, pb.y, '#34d399', 14);
+              host.addStars(3 + Math.min(3, this.combo - 1)); SoundFX.ok();
               if (this.cards.every(k => k.matched)) {
                 this.clearing = true;
                 SoundFX.levelUp();
@@ -3608,16 +3615,16 @@
             } else {
               this.combo = 0;
               const tier = typeof getPrecisionTier === 'function' ? getPrecisionTier() : 1;
-              this.lockT = tier === 3 ? 0.58 : 0.72;
+              this.lockT = tier === 3 ? 0.62 : 0.78;
             }
           }
         },
         onMove() {}, onUp() {},
         render(ctx, w, h, t) {
-          const th = this.themes[this.themeIdx];
           const tier = typeof getPrecisionTier === 'function' ? getPrecisionTier() : 1;
-          const emblemScale = tier === 3 ? 0.80 : (tier === 2 ? 0.90 : 1.0);
-          // Full unobstructed 8-mode dynamic high-contrast grating!
+          // Tier 3 tightens visual optotype size to 0.68x for genuine foveal acuity training (tap area stays full-size!)
+          const optoScale = tier === 3 ? 0.68 : (tier === 2 ? 0.84 : 1.0);
+          // Full unobstructed 8-mode dynamic high-contrast CAM grating
           drawGrating(ctx, w, h, t, Math.floor(t / 6), Math.min(1.5, 1 + host.level * 0.05));
 
           // Top Zero-Reading Progress Bar + Combo Sparks
@@ -3626,9 +3633,9 @@
           const bw = Math.min(w * 0.50, 340), bh = 16, bx = (w - bw) / 2, by = h * 0.048;
           ctx.fillStyle = 'rgba(15,23,42,0.88)'; ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 8); ctx.fill();
           if (prog > 0) {
-            ctx.fillStyle = th.rim; ctx.beginPath(); ctx.roundRect(bx + 3, by + 3, (bw - 6) * prog, bh - 6, 5); ctx.fill();
+            ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.roundRect(bx + 3, by + 3, (bw - 6) * prog, bh - 6, 5); ctx.fill();
           }
-          ctx.strokeStyle = this.previewT > 0 ? '#fde047' : th.rim; ctx.lineWidth = 2.5;
+          ctx.strokeStyle = this.previewT > 0 ? '#fde047' : '#facc15'; ctx.lineWidth = 2.5;
           ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 8); ctx.stroke();
           drawStarShape(ctx, bx + bw + 14, by + bh / 2, 11, '#facc15');
           for (let ci = 0; ci < 4; ci++) {
@@ -3637,13 +3644,12 @@
           }
 
           const L = this.layout(w, h);
-          const gap = Math.min(L.cw, L.ch) * 0.095;
+          const gap = Math.min(L.cw, L.ch) * 0.11;
           this.cards.forEach((card, i) => {
             const c = i % this.cols, r = Math.floor(i / this.cols);
             const cx = L.padX + (c + 0.5) * L.cw, cy = L.topY + (r + 0.5) * L.ch;
             const cw = L.cw - gap * 2, ch = L.ch - gap * 2;
             const isHint = this.hintPair.includes(i);
-            // Smooth 3D horizontal flip compression
             const scaleX = Math.max(0.06, Math.abs(Math.cos((1 - card.flip) * Math.PI * 0.5)));
             const showFace = card.flip >= 0.5;
             const pop = 1 + Math.sin((card.popT / 0.25) * Math.PI) * 0.08;
@@ -3652,32 +3658,26 @@
             ctx.translate(cx, cy);
             ctx.scale(scaleX * pop, pop);
             if (showFace) {
-              ctx.fillStyle = card.matched ? 'rgba(220,252,231,0.92)' : (card.gold ? '#fef9c3' : '#ffffff');
-              ctx.strokeStyle = card.matched ? '#22c55e' : (card.gold ? '#eab308' : '#0f172a');
-              ctx.lineWidth = card.gold ? 4.5 : 3.2;
+              // Pure clinical high-contrast white card face (green-tinted only AFTER matched)
+              ctx.fillStyle = card.matched ? 'rgba(220,252,231,0.90)' : '#ffffff';
+              ctx.strokeStyle = card.matched ? '#22c55e' : '#0f172a';
+              ctx.lineWidth = 3.2;
               ctx.beginPath(); ctx.roundRect(-cw / 2, -ch / 2, cw, ch, 14); ctx.fill(); ctx.stroke();
-              const er = Math.min(cw, ch) * 0.36 * emblemScale;
-              this.drawEmblem(ctx, card.sym, 0, 0, er);
-              if (card.gold && !card.matched) {
-                drawStarShape(ctx, cw * 0.34, -ch * 0.34, Math.min(cw, ch) * 0.09, '#facc15');
-              }
+              const er = Math.min(cw, ch) * 0.34 * optoScale;
+              this.drawClinicalSymbol(ctx, card.sym, 0, 0, er);
             } else {
-              const bg = ctx.createLinearGradient(-cw / 2, -ch / 2, cw / 2, ch / 2);
-              bg.addColorStop(0, th.backA); bg.addColorStop(1, th.backB);
-              ctx.fillStyle = bg;
-              ctx.strokeStyle = isHint ? '#facc15' : th.rim;
+              ctx.fillStyle = '#0f172a';
+              ctx.strokeStyle = isHint ? '#facc15' : '#eab308';
               ctx.lineWidth = isHint ? 5.5 : 3.2;
               ctx.beginPath(); ctx.roundRect(-cw / 2, -ch / 2, cw, ch, 14); ctx.fill(); ctx.stroke();
-              // Geometric pyramid/diamond crest on card back
-              const cr = Math.min(cw, ch) * 0.22;
-              ctx.strokeStyle = th.glow; ctx.lineWidth = 2.2;
+              const cr = Math.min(cw, ch) * 0.20;
+              ctx.strokeStyle = 'rgba(250,204,21,0.75)'; ctx.lineWidth = 2.2;
               ctx.beginPath(); ctx.moveTo(0, -cr); ctx.lineTo(cr, 0); ctx.lineTo(0, cr); ctx.lineTo(-cr, 0); ctx.closePath(); ctx.stroke();
-              ctx.fillStyle = th.rim; ctx.beginPath(); ctx.arc(0, 0, cr * 0.32, 0, Math.PI * 2); ctx.fill();
-              // Stone-Seal overlay on sealed cards (Lv3+)
+              ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.arc(0, 0, cr * 0.28, 0, Math.PI * 2); ctx.fill();
               if (card.sealed) {
-                ctx.fillStyle = 'rgba(148,163,184,0.42)';
+                ctx.fillStyle = 'rgba(148,163,184,0.44)';
                 ctx.beginPath(); ctx.roundRect(-cw / 2 + 4, -ch / 2 + 4, cw - 8, ch - 8, 11); ctx.fill();
-                ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 3;
+                ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 3;
                 ctx.beginPath(); ctx.moveTo(-cw * 0.32, -ch * 0.28); ctx.lineTo(cw * 0.32, ch * 0.28);
                 ctx.moveTo(cw * 0.32, -ch * 0.28); ctx.lineTo(-cw * 0.32, ch * 0.28); ctx.stroke();
               }
@@ -3685,7 +3685,7 @@
             ctx.restore();
           });
 
-          // Golden energy beams linking matched pairs!
+          // Golden energy beams linking matched pairs
           this.beams.forEach(b => {
             const a = Math.max(0, b.life / b.maxLife);
             ctx.save();
@@ -3696,14 +3696,12 @@
             ctx.beginPath(); ctx.moveTo(b.x1, b.y1); ctx.lineTo(b.x2, b.y2); ctx.stroke();
             ctx.restore();
           });
-          // Rock shards from cracked stone seals
           this.shards.forEach(s => {
             ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(s.rot);
             ctx.fillStyle = '#cbd5e1'; ctx.strokeStyle = '#475569'; ctx.lineWidth = 1.5;
             ctx.fillRect(-s.sz / 2, -s.sz / 2, s.sz, s.sz * 0.75); ctx.strokeRect(-s.sz / 2, -s.sz / 2, s.sz, s.sz * 0.75);
             ctx.restore();
           });
-          // Celebration particles
           this.particles.forEach(p => {
             ctx.fillStyle = p.col; ctx.globalAlpha = Math.max(0, p.life / 0.55);
             ctx.beginPath(); ctx.arc(p.x, p.y, p.sz, 0, Math.PI * 2); ctx.fill();
