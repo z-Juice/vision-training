@@ -291,7 +291,7 @@
       <header class="topbar">
         <div class="brand">
           <span id="day-badge-label" class="badge">DAY 001</span>
-          <span class="ver-badge" id="app-ver-badge">v6.9.2</span>
+          <span class="ver-badge" id="app-ver-badge">v6.9.3</span>
           <h1 id="day-heading" class="title">视力训练</h1>
         </div>
         <div class="topbar-actions">
@@ -4006,7 +4006,7 @@
         if (isManual || redirecting) return;
         const todayStr = getLocalDateStr();
         const expectedDay = getExpectedDay();
-        if (todayStr !== LOADED_DATE || expectedDay !== PAGE_DAY) {
+        if (todayStr !== LOADED_DATE && expectedDay !== PAGE_DAY) {
           redirecting = true;
           const targetCode = 'day-' + String(expectedDay).padStart(3, '0');
           location.replace('./' + targetCode + '.html?d=' + todayStr + '&t=' + Date.now());

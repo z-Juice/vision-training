@@ -1,6 +1,14 @@
-// vision-training-v6.9.2
+// vision-training-v6.9.3
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', (e) => {
-  e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
+  const req = e.request;
+  const isHtml = req.mode === 'navigate' || (req.url && req.url.includes('.html'));
+  if (isHtml) {
+    e.respondWith(
+      fetch(new Request(req, { cache: 'no-store' })).catch(() => caches.match(req))
+    );
+    return;
+  }
+  e.respondWith(fetch(req).catch(() => caches.match(req)));
 });
