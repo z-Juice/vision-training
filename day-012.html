@@ -291,7 +291,7 @@
       <header class="topbar">
         <div class="brand">
           <span id="day-badge-label" class="badge">DAY 001</span>
-          <span class="ver-badge" id="app-ver-badge">v6.9.3</span>
+          <span class="ver-badge" id="app-ver-badge">v6.10.0</span>
           <h1 id="day-heading" class="title">视力训练</h1>
         </div>
         <div class="topbar-actions">
@@ -464,7 +464,7 @@
   <script>
     (function () {
       'use strict';
-      const DAY_OBJ = {"day":12,"code":"day-012","label":"DAY 012","tabletTitle":"铠甲星轨连连看","tabletShort":"星轨描线","tabletType":"trace","tabletTags":["8色光栅","平滑追视","手眼精控"],"tabletDesc":"在8模式动态光栅背景下，按住发光的铠甲能量战机沿着星光能量轨一路收集金色星珠（波浪、折线、螺旋、8字与五角星轨道），锻炼平滑追视与精细手眼协调。","tabletHint":"按住发光的铠甲小战机，沿着虚线轨道一路滑过去吃掉全部金色星星珠即可过关！","vrTitle":"糖果云梯奇幻工厂","vrShort":"糖果云梯","vrTheme":12,"vrTags":["5幕铠甲集结","中心星芒×云环","甜美3D视界"],"vrDesc":"雪獒与风鹰铠甲飞进云端糖果工厂：专攻中心旋转棒棒糖星芒×周边同心彩虹环互补刺激（每30秒双眼1:1互换），轻松护眼零枯燥。"};
+      const DAY_OBJ = {"day":12,"code":"day-012","label":"DAY 012","tabletTitle":"精细追视描轨","tabletShort":"精细追视描轨","tabletType":"trace","tabletTags":["全屏无遮挡光栅","匀速平滑追视","5轨+精细度缩放"],"tabletDesc":"撤掉挡光栅的深色底板，8模式高对比动态光栅全屏无遮挡；新增匀速领航光环带路（波浪、8字、螺旋、折线、五角星5套轨道），防止乱划跳关，真正锻炼平滑追视与精细手眼控制，支持1-3档精细度收窄判定。","tabletHint":"手指按住发光小战机，跟着前面慢慢滑动的金色领航光环沿着黑边白轨稳稳前进，把整条星轨全部点亮！","vrTitle":"糖果云梯奇幻工厂","vrShort":"糖果云梯","vrTheme":12,"vrTags":["原创5幕糖果工厂","中心周边强分视","分视小尺寸铠甲"],"vrDesc":"全新独立绘制5幕糖果云梯工厂（零复用老道具）：棉花糖云梯薄荷光栅、棒棒糖车间中心星芒×周边彩虹环互补分视、巧克力瀑布阶梯缩放、星星糖总控室黄斑风车与糖果云海气球夜，左右眼各1位半尺寸铠甲30秒分视互换。"};
       
 
       const CAL_KEY = 'vt_anaglyph_cal_v1';
@@ -761,7 +761,7 @@
 
     /* ================= VR STORY THEATER & AUDIO ENGINE ================= */
     const VR_THEME_META = {
-      12: { name: "糖果云梯奇幻工厂", chapters: ["棉花糖云梯起飞","彩虹棒棒糖车间","巧克力瀑布飞越","星星糖总控室","糖果云海大狂欢"], egg: '金色能量星', storyLines: ["哇，闻到甜甜的香味了吗？雪獒铠甲和风鹰铠甲带你沿着棉花糖云梯飞进糖果工厂！","快看正中间旋转的超级大棒棒糖星芒，另一只眼看到外圈彩虹圆环，两只眼睛一起拼出完整画面！","巧克力瀑布奔流而下，风鹰铠甲在左侧护航，帮我们接住飘起来的彩色泡泡糖。","星星糖总控室亮起五彩灯光，雪獒铠甲按下启动钮，糖果列车鸣笛出发啦！","云端飘起五彩糖果雨和3D烟花，今天的糖果奇幻之旅太开心啦！"] },
+      12: { name: "糖果云梯奇幻工厂", chapters: ["棉花糖云梯 · 双眼融合","棒棒糖车间 · 中心周边分视","巧克力瀑布 · 远近对焦","星星糖控室 · 黄斑刺激","糖果云海夜 · 双眼脱抑制"], egg: '彩虹星星糖', storyLines: ["欢迎来到棉花糖云梯！雪獒铠甲和风鹰铠甲在草莓薄荷光栅两侧守护着你。","走进棒棒糖车间，一只眼看外圈粉蓝彩虹环、另一只眼看正中金色棒棒糖星芒，两只眼拼出完整大糖果！","飞越丝滑巧克力瀑布，薄荷条纹盘与立体星星糖水晶一步步缩放，练远近对焦。","星星糖总控室里，16道黑金柠檬大风车高速旋转点亮黄斑中心。","糖果云海夜降临，星星糖灯笼与彩虹气球缓缓升空，帝皇与雪獒铠甲为你鼓掌！"] },
       1: {
         name: '太空虫洞大冒险', egg: '金色小火箭',
         chapters: ['起飞进入星际虫洞', '穿越旋转彩虹星环', '遇见发光土星与飞碟', '流星雨极速冲刺', '太空烟花大派对'],
@@ -1095,7 +1095,7 @@
       voicesReady: false,
       studioFullTrack: './audio/day012_full.mp3',
       storyAudio: null,
-      useFallbackTTS: true,
+      useFallbackTTS: false,
       lastWatchdogMs: 0,
       ensureStoryAudio() {
         if (!this.storyAudio) {
@@ -1123,7 +1123,7 @@
         } catch (_) {}
         try {
           const a = this.ensureStoryAudio();
-          if (!a.src || !a.src.includes('day007_full.mp3')) a.src = this.studioFullTrack;
+          if (!a.src || !a.src.includes('day012_full.mp3')) a.src = this.studioFullTrack;
           if (!a.paused) { try { a.pause(); } catch (_) {} }
           try { if (a.readyState > 0 && a.currentTime > 0.1) a.currentTime = 0; } catch (_) {}
           a.muted = false;
@@ -2450,6 +2450,204 @@
     }
 
 
+
+    // === BESPOKE DAY 012 VR: 5-ACT CANDY CLOUD FACTORY (v6.10.0, ZERO WEEK-1 PROP REUSE) ===
+    function drawCandySky12(ctx, x0, y0, box, t, isNight) {
+      const g = ctx.createLinearGradient(x0, y0, x0, y0 + box);
+      if (isNight) {
+        g.addColorStop(0, '#090d24'); g.addColorStop(0.55, '#1e1b4b'); g.addColorStop(1, '#3b0764');
+      } else {
+        g.addColorStop(0, '#1e1b4b'); g.addColorStop(0.45, '#4c1d95'); g.addColorStop(0.82, '#831843'); g.addColorStop(1, '#2e1065');
+      }
+      ctx.fillStyle = g; ctx.fillRect(x0, y0, box, box);
+      for (let i = 0; i < 24; i++) {
+        const sx = x0 + ((i * 67 + 23) % 95) / 95 * box;
+        const sy = y0 + ((i * 37 + 13) % 62) / 100 * box;
+        const tw = 0.35 + 0.65 * Math.abs(Math.sin(t * (1.3 + (i % 3) * 0.5) + i));
+        ctx.fillStyle = `rgba(255,251,235,${tw.toFixed(2)})`;
+        ctx.beginPath(); ctx.arc(sx, sy, i % 3 === 0 ? 2.2 : 1.3, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+
+    function drawMarshmallowCloud12(ctx, cx, cy, w, h, col) {
+      ctx.fillStyle = col || 'rgba(255,241,242,0.88)';
+      ctx.beginPath();
+      ctx.arc(cx - w * 0.28, cy + h * 0.1, h * 0.55, 0, Math.PI * 2);
+      ctx.arc(cx, cy - h * 0.12, h * 0.72, 0, Math.PI * 2);
+      ctx.arc(cx + w * 0.28, cy + h * 0.1, h * 0.55, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function drawPeppermintSwirl12(ctx, cx, cy, r, t, colA, colB) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(t * 0.65);
+      const blades = 16;
+      for (let i = 0; i < blades; i++) {
+        const a0 = (i / blades) * Math.PI * 2;
+        const a1 = ((i + 0.5) / blades) * Math.PI * 2;
+        ctx.fillStyle = i % 2 === 0 ? colA : colB;
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, r, a0, a1); ctx.closePath(); ctx.fill();
+      }
+      ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(0, 0, r * 0.18, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = colA; ctx.lineWidth = Math.max(2, r * 0.05); ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawPeppermintStripeDisc12(ctx, cx, cy, r, t, orientRad) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.clip();
+      ctx.rotate(orientRad);
+      const stripes = 11;
+      const sw = (r * 2) / stripes;
+      const shift = ((t * 1.4) % 2) * sw;
+      for (let i = -2; i <= stripes + 2; i++) {
+        ctx.fillStyle = i % 2 === 0 ? '#f472b6' : '#fffbeb';
+        ctx.fillRect(-r + i * sw - shift, -r - 2, sw + 0.5, r * 2 + 4);
+      }
+      ctx.restore();
+      ctx.strokeStyle = '#fef08a'; ctx.lineWidth = Math.max(2.5, r * 0.07);
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+    }
+
+    function drawStarCandyCrystal12(ctx, cx, cy, r, t) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(Math.sin(t * 1.1) * 0.35);
+      const pts = 6;
+      const g = ctx.createRadialGradient(-r * 0.2, -r * 0.2, r * 0.08, 0, 0, r);
+      g.addColorStop(0, '#ffffff'); g.addColorStop(0.45, '#fde047'); g.addColorStop(1, '#ec4899');
+      ctx.fillStyle = g; ctx.strokeStyle = '#fffbeb'; ctx.lineWidth = Math.max(2, r * 0.07);
+      ctx.beginPath();
+      for (let i = 0; i < pts * 2; i++) {
+        const rad = i % 2 === 0 ? r : r * 0.46;
+        const a = (i / (pts * 2)) * Math.PI * 2 - Math.PI / 2;
+        if (i === 0) ctx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
+        else ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+      }
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(0, 0, r * 0.22, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
+    function drawCandyFactoryVR12(ctx, x0, y0, cx, cy, box, t, ch, isLeft, eyeSign) {
+      const heroS = box * 0.048; // Compact half-scale dichoptic hero
+      const swap30 = Math.floor(t / 30) % 2 === 1;
+      const showLeftHero = isLeft ? !swap30 : swap30;
+
+      if (ch === 0) {
+        // ACT 1: Marshmallow Cloud Stairs + Peppermint Radial Grating (Binocular Fusion)
+        drawCandySky12(ctx, x0, y0, box, t, false);
+        drawPeppermintSwirl12(ctx, cx, cy - box * 0.04, box * 0.34, t, '#ec4899', '#fffbeb');
+        // Ascending marshmallow cloud stairs in foreground
+        for (let s = 0; s < 4; s++) {
+          const sy = y0 + box * (0.86 - s * 0.11);
+          const sw = box * (0.56 - s * 0.09);
+          const sx = cx + Math.sin(s * 1.4) * box * 0.06 + eyeSign * box * (0.012 - s * 0.002);
+          drawMarshmallowCloud12(ctx, sx, sy, sw, box * 0.075, s % 2 === 0 ? 'rgba(255,241,242,0.92)' : 'rgba(224,242,254,0.90)');
+        }
+        if (showLeftHero) drawVRArmorHero(ctx, cx - box * 0.36 + eyeSign * box * 0.010, cy + box * 0.06, heroS, 'snow', t, 0.10, 0.28);
+        else drawVRArmorHero(ctx, cx + box * 0.36 + eyeSign * box * 0.010, cy + box * 0.06, heroS, 'wind', t + 0.4, -0.10, 0.28);
+      } else if (ch === 1) {
+        // ACT 2: Lollipop Workshop — Center Starburst x Periphery Rainbow Candy-Ring Tunnel (30s 1:1 Swap!)
+        drawCandySky12(ctx, x0, y0, box, t, false);
+        const surrLeft = !swap30;
+        if (isLeft ? surrLeft : !surrLeft) {
+          // Periphery moving concentric pink/cyan candy rings with dark central cutout hole
+          const maxR = box * 0.43, hole = box * 0.19, cnt = 8, rw = (maxR - hole) / cnt, ph = (t * 1.35) % 2;
+          ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, maxR, 0, Math.PI * 2); ctx.clip();
+          for (let i = cnt + 1; i >= 0; i--) {
+            const r = hole + (i + (ph % 1)) * rw;
+            if (r <= hole) continue;
+            ctx.fillStyle = ((i + Math.floor(ph)) % 2 === 0) ? '#f472b6' : '#38bdf8';
+            ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.restore();
+          ctx.fillStyle = '#1e1b4b'; ctx.beginPath(); ctx.arc(cx, cy, hole, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = 'rgba(254,240,138,0.65)'; ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.arc(cx, cy, hole, 0, Math.PI * 2); ctx.stroke();
+        } else {
+          // Central rotating golden-white lollipop starburst + candy stick sitting cleanly inside fellow eye's hole!
+          ctx.fillStyle = '#fffbeb';
+          ctx.fillRect(cx - box * 0.014, cy + box * 0.16, box * 0.028, box * 0.20);
+          drawPeppermintSwirl12(ctx, cx, cy, box * 0.20, t * 1.5, '#facc15', '#ffffff');
+        }
+        if (showLeftHero) drawVRArmorHero(ctx, cx - box * 0.36 + eyeSign * box * 0.010, cy + box * 0.06, heroS, 'snow', t, 0.10, 0.32);
+        else drawVRArmorHero(ctx, cx + box * 0.36 + eyeSign * box * 0.010, cy + box * 0.06, heroS, 'wind', t + 0.4, -0.10, 0.32);
+      } else if (ch === 2) {
+        // ACT 3: Chocolate Waterfall — Step-Zooming Peppermint Stripe Disc x 3D Star-Candy Crystal (Accommodation)
+        const bg = ctx.createLinearGradient(x0, y0, x0, y0 + box);
+        bg.addColorStop(0, '#27130a'); bg.addColorStop(0.55, '#451a03'); bg.addColorStop(1, '#1c0f08');
+        ctx.fillStyle = bg; ctx.fillRect(x0, y0, box, box);
+        // Flowing silk chocolate waterfall columns on twin flanks
+        [-1, 1].forEach(side => {
+          const fx = cx + side * box * 0.33;
+          ctx.fillStyle = 'rgba(146,64,14,0.62)';
+          ctx.fillRect(fx - box * 0.06, y0 + box * 0.08, box * 0.12, box * 0.80);
+          for (let k = 0; k < 5; k++) {
+            const wy = y0 + box * (0.10 + ((t * 0.42 + k * 0.2) % 0.76));
+            ctx.fillStyle = 'rgba(251,191,36,0.45)';
+            ctx.beginPath(); ctx.ellipse(fx, wy, box * 0.045, box * 0.014, 0, 0, Math.PI * 2); ctx.fill();
+          }
+        });
+        const steps = [1.0, 0.72, 0.48, 0.28, 0.72, 1.0];
+        const stepScale = steps[Math.floor(t / 10) % steps.length];
+        const stripeLeft = !swap30;
+        const orient = (Math.floor(t / 15) % 4) * (Math.PI / 4);
+        if (isLeft ? stripeLeft : !stripeLeft) {
+          drawPeppermintStripeDisc12(ctx, cx, cy, box * (0.11 + 0.20 * stepScale), t, orient);
+        } else {
+          drawStarCandyCrystal12(ctx, cx, cy, box * (0.11 + 0.20 * stepScale), t);
+        }
+        if (showLeftHero) drawVRArmorHero(ctx, cx - box * 0.36 + eyeSign * box * 0.010, cy + box * 0.04, heroS, 'snow', t, 0.10, 0.28);
+        else drawVRArmorHero(ctx, cx + box * 0.36 + eyeSign * box * 0.010, cy + box * 0.04, heroS, 'wind', t + 0.4, -0.10, 0.28);
+      } else if (ch === 3) {
+        // ACT 4: Star-Candy Control Room — High-Contrast Obsidian & Lemon Pinwheel + 10x10 60% Mosaic (Macular Stimulation)
+        drawCandySky12(ctx, x0, y0, box, t, true);
+        // Glowing candy equalizer tubes on sides
+        [-1, 1].forEach(side => {
+          for (let b = 0; b < 3; b++) {
+            const tx = cx + side * box * (0.31 + b * 0.045);
+            const th = box * (0.18 + 0.14 * Math.abs(Math.sin(t * 2.5 + b + side)));
+            ctx.fillStyle = b === 1 ? 'rgba(56,189,248,0.45)' : 'rgba(244,114,182,0.45)';
+            ctx.fillRect(tx - box * 0.012, y0 + box * 0.80 - th, box * 0.024, th);
+          }
+        });
+        drawPeppermintSwirl12(ctx, cx, cy, box * 0.31, t * 1.7, '#fde047', '#0f172a');
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = Math.max(2.5, box * 0.012);
+        ctx.beginPath(); ctx.arc(cx, cy, box * 0.31, 0, Math.PI * 2); ctx.stroke();
+        if (showLeftHero) drawVRArmorHero(ctx, cx - box * 0.36 + eyeSign * box * 0.010, cy + box * 0.05, heroS, 'snow', t, 0.10, 0.36);
+        else drawVRArmorHero(ctx, cx + box * 0.36 + eyeSign * box * 0.010, cy + box * 0.05, heroS, 'wind', t + 0.4, -0.10, 0.36);
+        const cycleT = t % 8;
+        const leftM = cycleT < 3.2 ? 1 : (cycleT < 4.0 ? 1 - (cycleT - 3.2) / 0.8 : (cycleT < 7.2 ? 0 : (cycleT - 7.2) / 0.8));
+        drawParadeMosaic(ctx, x0, y0, box, t, isLeft ? leftM : (1 - leftM));
+      } else {
+        // ACT 5: Candy Cloud Sea Night — Rising Rainbow Candy Balloons & Star Lanterns (Anti-Suppression — NO fireworks!)
+        drawCandySky12(ctx, x0, y0, box, t, true);
+        drawMarshmallowCloud12(ctx, cx - box * 0.25, y0 + box * 0.82, box * 0.42, box * 0.09, 'rgba(244,114,182,0.38)');
+        drawMarshmallowCloud12(ctx, cx + box * 0.25, y0 + box * 0.84, box * 0.44, box * 0.09, 'rgba(56,189,248,0.38)');
+        const bCols = ['#f472b6', '#38bdf8', '#facc15', '#34d399', '#c084fc', '#fb923c'];
+        for (let k = 0; k < 6; k++) {
+          const prog = ((t * 0.10 + k * 0.165) % 1);
+          const bx = cx + Math.sin(t * 0.8 + k * 1.7) * box * 0.23 + eyeSign * box * (0.008 + (k % 3) * 0.006);
+          const by = y0 + box * (0.80 - prog * 0.62);
+          const br = box * (0.032 + (k % 2) * 0.010);
+          ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.moveTo(bx, by + br); ctx.lineTo(bx, by + br * 2.1); ctx.stroke();
+          ctx.fillStyle = bCols[k % bCols.length];
+          ctx.beginPath(); ctx.ellipse(bx, by, br * 0.88, br, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = 'rgba(255,255,255,0.65)';
+          ctx.beginPath(); ctx.arc(bx - br * 0.28, by - br * 0.30, br * 0.22, 0, Math.PI * 2); ctx.fill();
+        }
+        if (showLeftHero) drawVRArmorHero(ctx, cx - box * 0.36 + eyeSign * box * 0.010, cy + box * 0.05, heroS, 'emperor', t, 0.10, 0.34);
+        else drawVRArmorHero(ctx, cx + box * 0.36 + eyeSign * box * 0.010, cy + box * 0.05, heroS, 'snow', t + 0.4, -0.10, 0.32);
+        const cycleT = t % 8;
+        const leftM = cycleT < 3.2 ? 1 : (cycleT < 4.0 ? 1 - (cycleT - 3.2) / 0.8 : (cycleT < 7.2 ? 0 : (cycleT - 7.2) / 0.8));
+        drawParadeMosaic(ctx, x0, y0, box, t, (isLeft ? leftM : (1 - leftM)) * 0.75);
+      }
+    }
+
     function drawWeek2Eye(ctx, cx, cy, box, t, eyeSign, themeId) {
       const isLeft = eyeSign < 0;
       const x0 = cx - box / 2, y0 = cy - box / 2;
@@ -2538,35 +2736,10 @@
         const hx = cx - box * 0.30 + heroDisp, hy = cy + box * 0.08 + Math.cos(t * 1.4) * box * 0.04;
         drawVRArmorHero(ctx, hx, hy, box * 0.082, ch % 2 === 0 ? 'earth' : 'flame', t, 0.10, 0.25);
       } else {
-        // Candy Cloud Factory (eff === 12): Center Starburst x Periphery Concentric Rings (30s 1:1 swap)
-        ctx.fillStyle = '#1e1b4b'; ctx.fillRect(x0, y0, box, box);
-        const surrLeft = (Math.floor(t / 30) % 2 === 0);
-        if (isLeft ? surrLeft : !surrLeft) {
-          const maxR = box * 0.45, hole = box * 0.20, cnt = 8, rw = (maxR - hole) / cnt, ph = (t * 1.4) % 2;
-          ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, maxR, 0, Math.PI * 2); ctx.clip();
-          for (let i = cnt + 1; i >= 0; i--) {
-            const r = hole + (i + (ph % 1)) * rw;
-            if (r <= hole) continue;
-            ctx.fillStyle = ((i + Math.floor(ph)) % 2 === 0) ? '#f472b6' : '#38bdf8';
-            ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
-          }
-          ctx.restore();
-          ctx.fillStyle = '#1e1b4b'; ctx.beginPath(); ctx.arc(cx, cy, hole, 0, Math.PI * 2); ctx.fill();
-        } else {
-          const sr = box * 0.21;
-          ctx.save(); ctx.translate(cx, cy); ctx.rotate(t * 1.15);
-          for (let i = 0; i < 16; i++) {
-            ctx.fillStyle = i % 2 === 0 ? '#fef08a' : '#ffffff';
-            ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, sr, (i / 16) * Math.PI * 2, ((i + 0.48) / 16) * Math.PI * 2); ctx.closePath(); ctx.fill();
-          }
-          ctx.restore();
-          drawBiplane(ctx, cx, cy, box * 0.11, t);
-        }
-        const hx = cx + box * 0.30 + heroDisp, hy = cy + box * 0.06 + Math.cos(t * 1.5) * box * 0.04;
-        drawVRArmorHero(ctx, hx, hy, box * 0.084, ch % 2 === 0 ? 'snow' : 'wind', t, -0.12, 0.28);
+        drawCandyFactoryVR12(ctx, x0, y0, cx, cy, box, t, ch, isLeft, eyeSign);
       }
 
-      if (ch === 4) draw3DFireworks(ctx, cx, cy, box, t, eyeSign);
+      if (ch === 4 && eff !== 12) draw3DFireworks(ctx, cx, cy, box, t, eyeSign);
 
       // Bottom Act Caption Pill
       const meta = VR_THEME_META[themeId] || { chapters: [] };
@@ -3206,63 +3379,174 @@
         }
       };
 
-      // === WEEK 2 DAY 012: 'trace' — 《铠甲星轨连连看》 ===
+      // === DAY 012 CLINICAL SMOOTH-PURSUIT EDITION: 'trace' — 《精细追视描轨》 (v6.10.0) ===
       if (type === 'trace') return {
-        pts: [], nextIdx: 0, dragging: false, clearing: false, hintT: 0,
+        pts: [], nextIdx: 1, paceFloat: 1.0, dragging: false, offTrackT: 0, clearing: false, hintT: 0,
+        particles: [], modeNames: ['正弦波浪轨', '无限8字轨', '星际螺旋轨', '闪电折线轨', '五角星轨'],
         loadLevel(lv) {
-          this.pts = []; this.nextIdx = 0; this.dragging = false; this.clearing = false; this.hintT = 0;
-          const n = 14 + Math.min(10, lv * 2);
-          const mode = (lv - 1) % 4;
-          for (let i = 0; i < n; i++) {
-            const u = i / (n - 1);
-            let nx = 0.16 + u * 0.68, ny = 0.5;
-            if (mode === 0) ny = 0.5 + Math.sin(u * Math.PI * 2) * 0.26;
-            else if (mode === 1) { const ang = u * Math.PI * 2; nx = 0.5 + Math.cos(ang) * 0.30; ny = 0.5 + Math.sin(ang * 2) * 0.24; }
-            else if (mode === 2) { const ang = u * Math.PI * 3.2; const rr = 0.08 + u * 0.28; nx = 0.5 + Math.cos(ang) * rr; ny = 0.5 + Math.sin(ang) * rr * 0.85; }
-            else ny = 0.25 + ((i % 2 === 0) ? 0.05 : 0.45);
-            this.pts.push({ nx, ny, done: i === 0 });
+          this.pts = []; this.nextIdx = 1; this.paceFloat = 1.6;
+          this.dragging = false; this.offTrackT = 0; this.clearing = false; this.hintT = 0; this.particles = [];
+          const n = 16 + Math.min(12, lv * 2);
+          const mode = (lv - 1) % 5;
+          if (mode === 4) {
+            // 5-Point Star continuous tracing path!
+            const verts = [];
+            for (let k = 0; k <= 5; k++) {
+              const ang = -Math.PI / 2 + (k * 2 % 5) * (Math.PI * 2 / 5);
+              verts.push({ x: 0.5 + Math.cos(ang) * 0.30, y: 0.54 + Math.sin(ang) * 0.31 });
+            }
+            const perSeg = Math.max(3, Math.round(n / 5));
+            for (let s = 0; s < 5; s++) {
+              const a = verts[s], b = verts[s + 1];
+              for (let j = 0; j < perSeg; j++) {
+                const u = j / perSeg;
+                this.pts.push({ nx: a.x + (b.x - a.x) * u, ny: a.y + (b.y - a.y) * u, done: this.pts.length === 0 });
+              }
+            }
+            this.pts.push({ nx: verts[5].x, ny: verts[5].y, done: false });
+          } else {
+            for (let i = 0; i < n; i++) {
+              const u = i / (n - 1);
+              let nx = 0.15 + u * 0.70, ny = 0.54;
+              if (mode === 0) ny = 0.54 + Math.sin(u * Math.PI * 2) * 0.25;
+              else if (mode === 1) { const ang = u * Math.PI * 2; nx = 0.5 + Math.cos(ang) * 0.32; ny = 0.54 + Math.sin(ang * 2) * 0.24; }
+              else if (mode === 2) { const ang = u * Math.PI * 3.4; const rr = 0.07 + u * 0.27; nx = 0.5 + Math.cos(ang) * rr; ny = 0.54 + Math.sin(ang) * rr * 0.88; }
+              else ny = 0.30 + ((i % 2 === 0) ? 0.04 : 0.44);
+              this.pts.push({ nx, ny, done: i === 0 });
+            }
           }
-          this.nextIdx = 1;
-          host.setLevelMeta(`第 ${lv} 关 · 星轨收集`, 65);
+          host.setLevelMeta(`第 ${lv} 关 · ${this.modeNames[mode]}`, 75);
         },
         onHint() { this.hintT = 2.5; SoundFX.tone(660, 0.1); },
-        update(dt) { if (this.hintT > 0) this.hintT = Math.max(0, this.hintT - dt); },
+        spawnSpark(x, y) {
+          for (let k = 0; k < 8; k++) {
+            const a = (k / 8) * Math.PI * 2 + Math.random() * 0.3;
+            this.particles.push({ x, y, vx: Math.cos(a) * 110, vy: Math.sin(a) * 110, col: k % 2 ? '#facc15' : '#38bdf8', sz: 3.5 + Math.random() * 3, life: 0.42 });
+          }
+        },
+        update(dt) {
+          if (this.hintT > 0) this.hintT = Math.max(0, this.hintT - dt);
+          if (this.offTrackT > 0) this.offTrackT = Math.max(0, this.offTrackT - dt);
+          // Smooth-pursuit pacer glides ahead of nextIdx by up to 1.8 beads so eye tracks steadily without rushing!
+          const tier = typeof getPrecisionTier === 'function' ? getPrecisionTier() : 1;
+          const paceSpeed = tier === 3 ? 3.2 : (tier === 2 ? 2.8 : 2.4);
+          const maxLead = Math.min(this.pts.length - 1, this.nextIdx + 1.6);
+          if (this.paceFloat < maxLead) {
+            this.paceFloat = Math.min(maxLead, this.paceFloat + dt * paceSpeed);
+          }
+          this.particles.forEach(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt; });
+          this.particles = this.particles.filter(p => p.life > 0);
+        },
         tryCollect(x, y, w, h) {
           if (this.clearing || this.nextIdx >= this.pts.length) return;
+          // Enforce smooth pursuit: can only collect up to the pacer's unlocked bead!
+          if (this.nextIdx > Math.floor(this.paceFloat) + 1) return;
+          const tier = typeof getPrecisionTier === 'function' ? getPrecisionTier() : 1;
+          // Tier 3 tightens hit precision significantly (0.054 vs 0.085) for real visual-motor acuity!
+          const hitRad = Math.min(w, h) * (tier === 3 ? 0.054 : (tier === 2 ? 0.068 : 0.085));
           const target = this.pts[this.nextIdx];
-          if (Math.hypot(x - target.nx * w, y - target.ny * h) <= Math.min(w, h) * 0.10) {
-            target.done = true; this.nextIdx++; host.addStars(1); SoundFX.ok();
-            if (this.nextIdx >= this.pts.length) { this.clearing = true; setTimeout(() => host.clearLevel(), 260); }
+          const tx = target.nx * w, ty = target.ny * h;
+          const dist = Math.hypot(x - tx, y - ty);
+          if (dist <= hitRad) {
+            target.done = true;
+            this.nextIdx++;
+            this.offTrackT = 0;
+            this.spawnSpark(tx, ty);
+            host.addStars(1); SoundFX.ok();
+            if (this.nextIdx >= this.pts.length) {
+              this.clearing = true;
+              SoundFX.levelUp();
+              setTimeout(() => host.clearLevel(), 360);
+            }
+          } else if (dist > hitRad * 2.1) {
+            // Gentle visual guide cue when finger drifts off-track
+            this.offTrackT = 0.45;
           }
         },
         onDown(x, y, w, h) { this.dragging = true; this.tryCollect(x, y, w, h); },
         onMove(x, y, w, h) { if (this.dragging) this.tryCollect(x, y, w, h); },
         onUp() { this.dragging = false; },
         render(ctx, w, h, t) {
+          const tier = typeof getPrecisionTier === 'function' ? getPrecisionTier() : 1;
+          const szScale = tier === 3 ? 0.72 : (tier === 2 ? 0.85 : 1.0);
+          // 100% UNOBSTRUCTED 8-mode high-contrast dynamic CAM grating (no dark obscuring plate!)
           drawGrating(ctx, w, h, t, Math.floor(t / 6), Math.min(1.5, 1 + host.level * 0.05));
-          ctx.fillStyle = 'rgba(15,23,42,0.68)'; ctx.beginPath(); ctx.roundRect(w * 0.08, h * 0.10, w * 0.84, h * 0.80, 20); ctx.fill();
-          // Rail path
-          ctx.save(); ctx.strokeStyle = 'rgba(148,163,184,0.55)'; ctx.lineWidth = 10; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+
+          // Top Zero-Reading Progress Bar
+          const prog = this.pts.length > 1 ? (this.nextIdx - 1) / (this.pts.length - 1) : 0;
+          const bw = Math.min(w * 0.50, 340), bh = 16, bx = (w - bw) / 2, by = h * 0.048;
+          ctx.fillStyle = 'rgba(15,23,42,0.88)'; ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 8); ctx.fill();
+          if (prog > 0) {
+            ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.roundRect(bx + 3, by + 3, (bw - 6) * prog, bh - 6, 5); ctx.fill();
+          }
+          ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 8); ctx.stroke();
+          drawStarShape(ctx, bx + bw + 14, by + bh / 2, 11, '#facc15');
+
+          // High-contrast double-bordered track rail (pops crisply over any grating color!)
+          const railW = Math.round(14 * szScale);
+          ctx.save();
+          ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+          // Outer dark border
+          ctx.strokeStyle = '#0f172a'; ctx.lineWidth = railW + 8;
           ctx.beginPath(); this.pts.forEach((p, i) => i ? ctx.lineTo(p.nx * w, p.ny * h) : ctx.moveTo(p.nx * w, p.ny * h)); ctx.stroke();
-          // Lit rail
-          ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 10;
+          // Inner crisp white unlit rail
+          ctx.strokeStyle = '#ffffff'; ctx.lineWidth = railW;
+          ctx.beginPath(); this.pts.forEach((p, i) => i ? ctx.lineTo(p.nx * w, p.ny * h) : ctx.moveTo(p.nx * w, p.ny * h)); ctx.stroke();
+          // Lit cyan-gold completed rail
+          ctx.strokeStyle = '#0ea5e9'; ctx.lineWidth = railW;
           ctx.beginPath(); for (let i = 0; i < this.nextIdx; i++) { const p = this.pts[i]; i ? ctx.lineTo(p.nx * w, p.ny * h) : ctx.moveTo(p.nx * w, p.ny * h); } ctx.stroke();
           ctx.restore();
-          // Star beads
-          const r = Math.min(w, h) * 0.028;
+
+          // Precision Star Beads
+          const r = Math.min(w, h) * 0.026 * szScale;
           this.pts.forEach((p, i) => {
             const isNext = i === this.nextIdx;
-            ctx.fillStyle = p.done ? '#38bdf8' : (isNext ? '#facc15' : '#fde047');
-            ctx.beginPath(); ctx.arc(p.nx * w, p.ny * h, isNext ? r * (1.35 + 0.25 * Math.sin(t * 8)) : r, 0, Math.PI * 2); ctx.fill();
+            const px = p.nx * w, py = p.ny * h;
+            ctx.fillStyle = p.done ? '#38bdf8' : (isNext ? '#facc15' : '#fef08a');
+            ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.5;
+            ctx.beginPath(); ctx.arc(px, py, isNext ? r * (1.28 + 0.2 * Math.sin(t * 7)) : r * 0.88, 0, Math.PI * 2);
+            ctx.fill(); ctx.stroke();
             if (isNext) {
-              ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3;
-              ctx.beginPath(); ctx.arc(p.nx * w, p.ny * h, r * (1.8 + 0.3 * Math.sin(t * 7)), 0, Math.PI * 2); ctx.stroke();
+              // Glowing smooth-pursuit target ring (amber pulse if finger drifts off-track)
+              ctx.strokeStyle = this.offTrackT > 0 ? '#f97316' : '#facc15';
+              ctx.lineWidth = this.offTrackT > 0 ? 4.5 : 3.5;
+              ctx.beginPath(); ctx.arc(px, py, r * (1.9 + 0.32 * Math.sin(t * 7)), 0, Math.PI * 2); ctx.stroke();
             }
           });
-          // Armor Jet at current progress
-          const cur = this.pts[Math.max(0, this.nextIdx - 1)];
-          ctx.fillStyle = '#f97316'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3;
-          ctx.beginPath(); ctx.arc(cur.nx * w, cur.ny * h, r * 1.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+          // Smooth-Pursuit Golden Pacer Ring gliding ahead along the rail!
+          const pi = Math.min(this.pts.length - 1, Math.floor(this.paceFloat));
+          const pi2 = Math.min(this.pts.length - 1, pi + 1);
+          const frac = this.paceFloat - pi;
+          const pacerX = (this.pts[pi].nx + (this.pts[pi2].nx - this.pts[pi].nx) * frac) * w;
+          const pacerY = (this.pts[pi].ny + (this.pts[pi2].ny - this.pts[pi].ny) * frac) * h;
+          if (!this.clearing) {
+            ctx.strokeStyle = '#fde047'; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.arc(pacerX, pacerY, r * 1.45, 0, Math.PI * 2); ctx.stroke();
+          }
+
+          // Vector Star-Glider oriented along track direction!
+          const curIdx = Math.max(0, this.nextIdx - 1);
+          const cur = this.pts[curIdx];
+          const nxt = this.pts[Math.min(this.pts.length - 1, curIdx + 1)];
+          const ang = Math.atan2((nxt.ny - cur.ny) * h, (nxt.nx - cur.nx) * w);
+          const gx = cur.nx * w, gy = cur.ny * h, gr = r * 1.85;
+          ctx.save();
+          ctx.translate(gx, gy); ctx.rotate(ang);
+          ctx.fillStyle = '#f97316'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(gr, 0); ctx.lineTo(-gr * 0.72, -gr * 0.72); ctx.lineTo(-gr * 0.35, 0); ctx.lineTo(-gr * 0.72, gr * 0.72);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.arc(gr * 0.1, 0, gr * 0.28, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+
+          // Sparkle particles
+          this.particles.forEach(p => {
+            ctx.fillStyle = p.col; ctx.globalAlpha = Math.max(0, p.life / 0.42);
+            ctx.beginPath(); ctx.arc(p.x, p.y, p.sz, 0, Math.PI * 2); ctx.fill();
+          });
+          ctx.globalAlpha = 1;
         }
       };
 
