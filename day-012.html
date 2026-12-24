@@ -291,7 +291,7 @@
       <header class="topbar">
         <div class="brand">
           <span id="day-badge-label" class="badge">DAY 001</span>
-          <span class="ver-badge" id="app-ver-badge">v6.10.0</span>
+          <span class="ver-badge" id="app-ver-badge">v6.10.1</span>
           <h1 id="day-heading" class="title">视力训练</h1>
         </div>
         <div class="topbar-actions">
@@ -464,7 +464,7 @@
   <script>
     (function () {
       'use strict';
-      const DAY_OBJ = {"day":12,"code":"day-012","label":"DAY 012","tabletTitle":"精细追视描轨","tabletShort":"精细追视描轨","tabletType":"trace","tabletTags":["全屏无遮挡光栅","匀速平滑追视","5轨+精细度缩放"],"tabletDesc":"撤掉挡光栅的深色底板，8模式高对比动态光栅全屏无遮挡；新增匀速领航光环带路（波浪、8字、螺旋、折线、五角星5套轨道），防止乱划跳关，真正锻炼平滑追视与精细手眼控制，支持1-3档精细度收窄判定。","tabletHint":"手指按住发光小战机，跟着前面慢慢滑动的金色领航光环沿着黑边白轨稳稳前进，把整条星轨全部点亮！","vrTitle":"糖果云梯奇幻工厂","vrShort":"糖果云梯","vrTheme":12,"vrTags":["原创5幕糖果工厂","中心周边强分视","分视小尺寸铠甲"],"vrDesc":"全新独立绘制5幕糖果云梯工厂（零复用老道具）：棉花糖云梯薄荷光栅、棒棒糖车间中心星芒×周边彩虹环互补分视、巧克力瀑布阶梯缩放、星星糖总控室黄斑风车与糖果云海气球夜，左右眼各1位半尺寸铠甲30秒分视互换。"};
+      const DAY_OBJ = {"day":12,"code":"day-012","label":"DAY 012","tabletTitle":"精细追视描轨","tabletShort":"精细追视描轨","tabletType":"trace","tabletTags":["全屏无遮挡光栅","12套星轨+镜像","绿灯闸门+加速门"],"tabletDesc":"8模式高对比动态光栅全屏无遮挡：扩充至12套不同几何星轨（波浪/8字/五角星/螺旋/爱心/三叶草/皇冠/蝴蝶结/六芒星等，13关起镜像反转不重样），加入匀速领航光环、紫金加速门、红绿灯脉冲闸门、双倍金星与3套战机升级换肤。","tabletHint":"按住小战机跟着金色领航光环稳稳前进！穿过紫金加速门爆星、遇到脉冲闸门等绿灯再滑过，12关不重样！","vrTitle":"糖果云梯奇幻工厂","vrShort":"糖果云梯","vrTheme":12,"vrTags":["原创5幕糖果工厂","中心周边强分视","分视小尺寸铠甲"],"vrDesc":"全新独立绘制5幕糖果云梯工厂（零复用老道具）：棉花糖云梯薄荷光栅、棒棒糖车间中心星芒×周边彩虹环互补分视、巧克力瀑布阶梯缩放、星星糖总控室黄斑风车与糖果云海气球夜，左右眼各1位半尺寸铠甲30秒分视互换。"};
       
 
       const CAL_KEY = 'vt_anaglyph_cal_v1';
@@ -3379,58 +3379,144 @@
         }
       };
 
-      // === DAY 012 CLINICAL SMOOTH-PURSUIT EDITION: 'trace' — 《精细追视描轨》 (v6.10.0) ===
+      // === DAY 012 CLINICAL SMOOTH-PURSUIT EDITION: 'trace' — 《精细追视描轨》 (v6.10.1) ===
       if (type === 'trace') return {
-        pts: [], nextIdx: 1, paceFloat: 1.0, dragging: false, offTrackT: 0, clearing: false, hintT: 0,
-        particles: [], modeNames: ['正弦波浪轨', '无限8字轨', '星际螺旋轨', '闪电折线轨', '五角星轨'],
-        loadLevel(lv) {
-          this.pts = []; this.nextIdx = 1; this.paceFloat = 1.6;
-          this.dragging = false; this.offTrackT = 0; this.clearing = false; this.hintT = 0; this.particles = [];
-          const n = 16 + Math.min(12, lv * 2);
-          const mode = (lv - 1) % 5;
-          if (mode === 4) {
-            // 5-Point Star continuous tracing path!
-            const verts = [];
-            for (let k = 0; k <= 5; k++) {
-              const ang = -Math.PI / 2 + (k * 2 % 5) * (Math.PI * 2 / 5);
-              verts.push({ x: 0.5 + Math.cos(ang) * 0.30, y: 0.54 + Math.sin(ang) * 0.31 });
-            }
-            const perSeg = Math.max(3, Math.round(n / 5));
-            for (let s = 0; s < 5; s++) {
-              const a = verts[s], b = verts[s + 1];
-              for (let j = 0; j < perSeg; j++) {
-                const u = j / perSeg;
-                this.pts.push({ nx: a.x + (b.x - a.x) * u, ny: a.y + (b.y - a.y) * u, done: this.pts.length === 0 });
-              }
-            }
-            this.pts.push({ nx: verts[5].x, ny: verts[5].y, done: false });
-          } else {
-            for (let i = 0; i < n; i++) {
-              const u = i / (n - 1);
-              let nx = 0.15 + u * 0.70, ny = 0.54;
-              if (mode === 0) ny = 0.54 + Math.sin(u * Math.PI * 2) * 0.25;
-              else if (mode === 1) { const ang = u * Math.PI * 2; nx = 0.5 + Math.cos(ang) * 0.32; ny = 0.54 + Math.sin(ang * 2) * 0.24; }
-              else if (mode === 2) { const ang = u * Math.PI * 3.4; const rr = 0.07 + u * 0.27; nx = 0.5 + Math.cos(ang) * rr; ny = 0.54 + Math.sin(ang) * rr * 0.88; }
-              else ny = 0.30 + ((i % 2 === 0) ? 0.04 : 0.44);
-              this.pts.push({ nx, ny, done: i === 0 });
+        pts: [], nextIdx: 1, paceFloat: 1.6, dragging: false, offTrackT: 0, boostT: 0, gateBlockT: 0,
+        clearing: false, hintT: 0, levelTime: 0, particles: [], shipTier: 0,
+        modeNames: [
+          '正弦波浪轨', '无限8字轨', '闪电山峰轨', '五角星轨',
+          '星际螺旋轨', '爱心光轨', '三叶草轨', '钻石菱环轨',
+          '皇冠山脉轨', '双峰过山车', '蝴蝶结轨', '超级六芒星'
+        ],
+        buildPolyline(verts, ptsPerSeg) {
+          const out = [];
+          for (let s = 0; s < verts.length - 1; s++) {
+            const a = verts[s], b = verts[s + 1];
+            for (let j = 0; j < ptsPerSeg; j++) {
+              const u = j / ptsPerSeg;
+              out.push({ nx: a.x + (b.x - a.x) * u, ny: a.y + (b.y - a.y) * u });
             }
           }
-          host.setLevelMeta(`第 ${lv} 关 · ${this.modeNames[mode]}`, 75);
+          out.push({ nx: verts[verts.length - 1].x, ny: verts[verts.length - 1].y });
+          return out;
+        },
+        loadLevel(lv) {
+          this.pts = []; this.nextIdx = 1; this.paceFloat = 1.6;
+          this.dragging = false; this.offTrackT = 0; this.boostT = 0; this.gateBlockT = 0;
+          this.clearing = false; this.hintT = 0; this.levelTime = 0; this.particles = [];
+          this.shipTier = Math.min(2, Math.floor((lv - 1) / 4));
+          const mode = (lv - 1) % 12;
+          const cycle = Math.floor((lv - 1) / 12);
+          const n = 18 + Math.min(10, Math.floor(lv * 0.8));
+          let raw = [];
+
+          if (mode === 0) {
+            for (let i = 0; i < n; i++) { const u = i / (n - 1); raw.push({ nx: 0.14 + u * 0.72, ny: 0.54 + Math.sin(u * Math.PI * 2) * 0.25 }); }
+          } else if (mode === 1) {
+            for (let i = 0; i < n; i++) { const a = (i / (n - 1)) * Math.PI * 2; raw.push({ nx: 0.5 + Math.cos(a) * 0.33, ny: 0.54 + Math.sin(a * 2) * 0.24 }); }
+          } else if (mode === 2) {
+            const v = [
+              { x: 0.14, y: 0.72 }, { x: 0.28, y: 0.26 }, { x: 0.42, y: 0.74 },
+              { x: 0.58, y: 0.24 }, { x: 0.72, y: 0.74 }, { x: 0.86, y: 0.30 }
+            ];
+            raw = this.buildPolyline(v, 4);
+          } else if (mode === 3) {
+            const v = [];
+            for (let k = 0; k <= 5; k++) { const a = -Math.PI / 2 + ((k * 2) % 5) * (Math.PI * 2 / 5); v.push({ x: 0.5 + Math.cos(a) * 0.30, y: 0.55 + Math.sin(a) * 0.31 }); }
+            raw = this.buildPolyline(v, 4);
+          } else if (mode === 4) {
+            for (let i = 0; i < n + 4; i++) { const u = i / (n + 3); const a = u * Math.PI * 3.5; const rr = 0.06 + u * 0.28; raw.push({ nx: 0.5 + Math.cos(a) * rr, ny: 0.54 + Math.sin(a) * rr * 0.88 }); }
+          } else if (mode === 5) {
+            // Heart Loop
+            for (let i = 0; i < n + 4; i++) {
+              const t = (i / (n + 3)) * Math.PI * 2;
+              const hx = 16 * Math.pow(Math.sin(t), 3) / 16;
+              const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) / 16;
+              raw.push({ nx: 0.5 + hx * 0.31, ny: 0.52 + hy * 0.29 });
+            }
+          } else if (mode === 6) {
+            // 3-Leaf Clover Rose Curve
+            for (let i = 0; i < n + 6; i++) {
+              const a = (i / (n + 5)) * Math.PI * 2;
+              const rr = 0.08 + 0.24 * Math.abs(Math.sin(1.5 * a));
+              raw.push({ nx: 0.5 + Math.cos(a) * rr * 1.08, ny: 0.54 + Math.sin(a) * rr });
+            }
+          } else if (mode === 7) {
+            // Double Diamond Crest
+            const v = [
+              { x: 0.16, y: 0.54 }, { x: 0.34, y: 0.24 }, { x: 0.50, y: 0.54 },
+              { x: 0.66, y: 0.24 }, { x: 0.84, y: 0.54 }, { x: 0.66, y: 0.82 },
+              { x: 0.50, y: 0.54 }, { x: 0.34, y: 0.82 }, { x: 0.16, y: 0.54 }
+            ];
+            raw = this.buildPolyline(v, 3);
+          } else if (mode === 8) {
+            // Royal Crown
+            const v = [
+              { x: 0.16, y: 0.76 }, { x: 0.14, y: 0.32 }, { x: 0.32, y: 0.54 },
+              { x: 0.50, y: 0.22 }, { x: 0.68, y: 0.54 }, { x: 0.86, y: 0.32 },
+              { x: 0.84, y: 0.76 }, { x: 0.16, y: 0.76 }
+            ];
+            raw = this.buildPolyline(v, 3);
+          } else if (mode === 9) {
+            // Twin-Peak Roller Coaster
+            for (let i = 0; i < n + 4; i++) {
+              const u = i / (n + 3);
+              const nx = 0.14 + u * 0.72;
+              const ny = 0.56 - Math.sin(u * Math.PI * 3) * 0.22 - Math.sin(u * Math.PI) * 0.08;
+              raw.push({ nx, ny });
+            }
+          } else if (mode === 10) {
+            // Butterfly Bowtie
+            for (let i = 0; i < n + 4; i++) {
+              const a = (i / (n + 3)) * Math.PI * 2;
+              raw.push({ nx: 0.5 + Math.sin(a) * 0.33, ny: 0.54 + Math.sin(a) * Math.cos(a) * 0.56 });
+            }
+          } else {
+            // Hexagram Star (6-point continuous path)
+            const v = [
+              { x: 0.50, y: 0.22 }, { x: 0.78, y: 0.70 }, { x: 0.22, y: 0.70 }, { x: 0.50, y: 0.22 },
+              { x: 0.50, y: 0.84 }, { x: 0.22, y: 0.36 }, { x: 0.78, y: 0.36 }, { x: 0.50, y: 0.84 }
+            ];
+            raw = this.buildPolyline(v, 3);
+          }
+
+          // Mirror / reverse on cycle >= 1 so Lv13+ stays fresh!
+          if (cycle % 2 === 1) raw = raw.map(p => ({ nx: 1 - p.nx, ny: p.ny })).reverse();
+          else if (cycle >= 2) raw = raw.reverse();
+
+          const len = raw.length;
+          const boostIdx = lv >= 2 ? Math.floor(len * 0.34) : -1;
+          const gateIdx = lv >= 3 ? Math.floor(len * 0.62) : -1;
+          const bonusIdx = lv >= 4 ? Math.floor(len * 0.82) : -1;
+          this.pts = raw.map((p, i) => ({
+            nx: p.nx, ny: p.ny, done: i === 0,
+            kind: i === boostIdx ? 'boost' : (i === gateIdx ? 'gate' : (i === bonusIdx ? 'bonus' : 'normal'))
+          }));
+          const extraTag = lv >= 3 ? ' · 绿灯闸门' : (lv >= 2 ? ' · 加速门' : '');
+          host.setLevelMeta(`第 ${lv} 关 · ${this.modeNames[mode]}${cycle > 0 ? '镜像' : ''}${extraTag}`, 75);
+        },
+        isGateOpen() {
+          // Gentle 3.3s cycle: 2.2s GREEN (open) + 1.1s RED (closed)
+          return (this.levelTime % 3.3) < 2.2;
         },
         onHint() { this.hintT = 2.5; SoundFX.tone(660, 0.1); },
-        spawnSpark(x, y) {
-          for (let k = 0; k < 8; k++) {
-            const a = (k / 8) * Math.PI * 2 + Math.random() * 0.3;
-            this.particles.push({ x, y, vx: Math.cos(a) * 110, vy: Math.sin(a) * 110, col: k % 2 ? '#facc15' : '#38bdf8', sz: 3.5 + Math.random() * 3, life: 0.42 });
+        spawnSpark(x, y, colA = '#facc15', colB = '#38bdf8', cnt = 8) {
+          for (let k = 0; k < cnt; k++) {
+            const a = (k / cnt) * Math.PI * 2 + Math.random() * 0.3;
+            const spd = 95 + Math.random() * 90;
+            this.particles.push({ x, y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, col: k % 2 ? colA : colB, sz: 3.5 + Math.random() * 3.5, life: 0.46 });
           }
         },
         update(dt) {
+          this.levelTime += dt;
           if (this.hintT > 0) this.hintT = Math.max(0, this.hintT - dt);
           if (this.offTrackT > 0) this.offTrackT = Math.max(0, this.offTrackT - dt);
-          // Smooth-pursuit pacer glides ahead of nextIdx by up to 1.8 beads so eye tracks steadily without rushing!
+          if (this.boostT > 0) this.boostT = Math.max(0, this.boostT - dt);
+          if (this.gateBlockT > 0) this.gateBlockT = Math.max(0, this.gateBlockT - dt);
           const tier = typeof getPrecisionTier === 'function' ? getPrecisionTier() : 1;
-          const paceSpeed = tier === 3 ? 3.2 : (tier === 2 ? 2.8 : 2.4);
-          const maxLead = Math.min(this.pts.length - 1, this.nextIdx + 1.6);
+          const baseSpd = tier === 3 ? 3.3 : (tier === 2 ? 2.9 : 2.5);
+          const paceSpeed = this.boostT > 0 ? baseSpd * 1.85 : baseSpd;
+          const maxLead = Math.min(this.pts.length - 1, this.nextIdx + (this.boostT > 0 ? 2.6 : 1.7));
           if (this.paceFloat < maxLead) {
             this.paceFloat = Math.min(maxLead, this.paceFloat + dt * paceSpeed);
           }
@@ -3439,27 +3525,44 @@
         },
         tryCollect(x, y, w, h) {
           if (this.clearing || this.nextIdx >= this.pts.length) return;
-          // Enforce smooth pursuit: can only collect up to the pacer's unlocked bead!
           if (this.nextIdx > Math.floor(this.paceFloat) + 1) return;
           const tier = typeof getPrecisionTier === 'function' ? getPrecisionTier() : 1;
-          // Tier 3 tightens hit precision significantly (0.054 vs 0.085) for real visual-motor acuity!
           const hitRad = Math.min(w, h) * (tier === 3 ? 0.054 : (tier === 2 ? 0.068 : 0.085));
           const target = this.pts[this.nextIdx];
           const tx = target.nx * w, ty = target.ny * h;
           const dist = Math.hypot(x - tx, y - ty);
           if (dist <= hitRad) {
+            // Check pulsing barrier gate (wait for GREEN light!)
+            if (target.kind === 'gate' && !this.isGateOpen()) {
+              if (this.gateBlockT <= 0) {
+                this.gateBlockT = 0.45;
+                SoundFX.tone(260, 0.10);
+              }
+              return;
+            }
             target.done = true;
             this.nextIdx++;
             this.offTrackT = 0;
-            this.spawnSpark(tx, ty);
-            host.addStars(1); SoundFX.ok();
+            if (target.kind === 'boost') {
+              this.boostT = 2.4;
+              this.spawnSpark(tx, ty, '#c084fc', '#fde047', 16);
+              host.addStars(3); SoundFX.ok();
+            } else if (target.kind === 'gate') {
+              this.spawnSpark(tx, ty, '#4ade80', '#ffffff', 16);
+              host.addStars(3); SoundFX.ok();
+            } else if (target.kind === 'bonus') {
+              this.spawnSpark(tx, ty, '#facc15', '#fb7185', 18);
+              host.addStars(4); SoundFX.ok();
+            } else {
+              this.spawnSpark(tx, ty);
+              host.addStars(1); SoundFX.ok();
+            }
             if (this.nextIdx >= this.pts.length) {
               this.clearing = true;
               SoundFX.levelUp();
               setTimeout(() => host.clearLevel(), 360);
             }
           } else if (dist > hitRad * 2.1) {
-            // Gentle visual guide cue when finger drifts off-track
             this.offTrackT = 0.45;
           }
         },
@@ -3469,7 +3572,7 @@
         render(ctx, w, h, t) {
           const tier = typeof getPrecisionTier === 'function' ? getPrecisionTier() : 1;
           const szScale = tier === 3 ? 0.72 : (tier === 2 ? 0.85 : 1.0);
-          // 100% UNOBSTRUCTED 8-mode high-contrast dynamic CAM grating (no dark obscuring plate!)
+          // 100% UNOBSTRUCTED 8-mode high-contrast dynamic CAM grating
           drawGrating(ctx, w, h, t, Math.floor(t / 6), Math.min(1.5, 1 + host.level * 0.05));
 
           // Top Zero-Reading Progress Bar
@@ -3477,73 +3580,102 @@
           const bw = Math.min(w * 0.50, 340), bh = 16, bx = (w - bw) / 2, by = h * 0.048;
           ctx.fillStyle = 'rgba(15,23,42,0.88)'; ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 8); ctx.fill();
           if (prog > 0) {
-            ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.roundRect(bx + 3, by + 3, (bw - 6) * prog, bh - 6, 5); ctx.fill();
+            ctx.fillStyle = this.boostT > 0 ? '#c084fc' : '#38bdf8';
+            ctx.beginPath(); ctx.roundRect(bx + 3, by + 3, (bw - 6) * prog, bh - 6, 5); ctx.fill();
           }
           ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2.5;
           ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 8); ctx.stroke();
           drawStarShape(ctx, bx + bw + 14, by + bh / 2, 11, '#facc15');
 
-          // High-contrast double-bordered track rail (pops crisply over any grating color!)
+          // High-contrast double-bordered track rail
           const railW = Math.round(14 * szScale);
           ctx.save();
           ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-          // Outer dark border
           ctx.strokeStyle = '#0f172a'; ctx.lineWidth = railW + 8;
           ctx.beginPath(); this.pts.forEach((p, i) => i ? ctx.lineTo(p.nx * w, p.ny * h) : ctx.moveTo(p.nx * w, p.ny * h)); ctx.stroke();
-          // Inner crisp white unlit rail
           ctx.strokeStyle = '#ffffff'; ctx.lineWidth = railW;
           ctx.beginPath(); this.pts.forEach((p, i) => i ? ctx.lineTo(p.nx * w, p.ny * h) : ctx.moveTo(p.nx * w, p.ny * h)); ctx.stroke();
-          // Lit cyan-gold completed rail
-          ctx.strokeStyle = '#0ea5e9'; ctx.lineWidth = railW;
+          ctx.strokeStyle = this.boostT > 0 ? '#c084fc' : '#0ea5e9'; ctx.lineWidth = railW;
           ctx.beginPath(); for (let i = 0; i < this.nextIdx; i++) { const p = this.pts[i]; i ? ctx.lineTo(p.nx * w, p.ny * h) : ctx.moveTo(p.nx * w, p.ny * h); } ctx.stroke();
           ctx.restore();
 
-          // Precision Star Beads
-          const r = Math.min(w, h) * 0.026 * szScale;
+          // Precision Star Beads + Special Interactive Nodes (Boost Gate, Pulsing Green/Red Gate, Bonus Star!)
+          const r = Math.min(w, h) * 0.025 * szScale;
+          const gateOpen = this.isGateOpen();
           this.pts.forEach((p, i) => {
             const isNext = i === this.nextIdx;
             const px = p.nx * w, py = p.ny * h;
-            ctx.fillStyle = p.done ? '#38bdf8' : (isNext ? '#facc15' : '#fef08a');
-            ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.5;
-            ctx.beginPath(); ctx.arc(px, py, isNext ? r * (1.28 + 0.2 * Math.sin(t * 7)) : r * 0.88, 0, Math.PI * 2);
-            ctx.fill(); ctx.stroke();
+            if (!p.done && p.kind === 'boost') {
+              // Purple-Gold Boost Gate ring
+              ctx.strokeStyle = '#c084fc'; ctx.lineWidth = 5;
+              ctx.beginPath(); ctx.arc(px, py, r * (1.85 + 0.18 * Math.sin(t * 9)), 0, Math.PI * 2); ctx.stroke();
+              ctx.fillStyle = '#fde047'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.5;
+              ctx.beginPath(); ctx.arc(px, py, r * 1.15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            } else if (!p.done && p.kind === 'gate') {
+              // Pulsing Traffic Barrier Gate (Green = Go, Red = Wait!)
+              ctx.fillStyle = gateOpen ? '#22c55e' : '#ef4444';
+              ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3.5;
+              ctx.beginPath(); ctx.arc(px, py, r * 1.55, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+              ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3.5;
+              if (gateOpen) {
+                // Crisp open checkmark / ring
+                ctx.beginPath(); ctx.arc(px, py, r * 0.78, 0, Math.PI * 2); ctx.stroke();
+              } else {
+                // Crisp stop bar
+                ctx.beginPath(); ctx.moveTo(px - r * 0.8, py); ctx.lineTo(px + r * 0.8, py); ctx.stroke();
+              }
+            } else if (!p.done && p.kind === 'bonus') {
+              drawStarShape(ctx, px, py, r * (1.85 + 0.2 * Math.sin(t * 8)), '#facc15');
+            } else {
+              ctx.fillStyle = p.done ? '#38bdf8' : (isNext ? '#facc15' : '#fef08a');
+              ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.5;
+              ctx.beginPath(); ctx.arc(px, py, isNext ? r * (1.28 + 0.2 * Math.sin(t * 7)) : r * 0.86, 0, Math.PI * 2);
+              ctx.fill(); ctx.stroke();
+            }
             if (isNext) {
-              // Glowing smooth-pursuit target ring (amber pulse if finger drifts off-track)
-              ctx.strokeStyle = this.offTrackT > 0 ? '#f97316' : '#facc15';
-              ctx.lineWidth = this.offTrackT > 0 ? 4.5 : 3.5;
-              ctx.beginPath(); ctx.arc(px, py, r * (1.9 + 0.32 * Math.sin(t * 7)), 0, Math.PI * 2); ctx.stroke();
+              ctx.strokeStyle = this.gateBlockT > 0 ? '#ef4444' : (this.offTrackT > 0 ? '#f97316' : '#facc15');
+              ctx.lineWidth = (this.offTrackT > 0 || this.gateBlockT > 0) ? 4.5 : 3.5;
+              ctx.beginPath(); ctx.arc(px, py, r * (2.0 + 0.32 * Math.sin(t * 7)), 0, Math.PI * 2); ctx.stroke();
             }
           });
 
-          // Smooth-Pursuit Golden Pacer Ring gliding ahead along the rail!
+          // Smooth-Pursuit Golden Pacer Ring
           const pi = Math.min(this.pts.length - 1, Math.floor(this.paceFloat));
           const pi2 = Math.min(this.pts.length - 1, pi + 1);
           const frac = this.paceFloat - pi;
           const pacerX = (this.pts[pi].nx + (this.pts[pi2].nx - this.pts[pi].nx) * frac) * w;
           const pacerY = (this.pts[pi].ny + (this.pts[pi2].ny - this.pts[pi].ny) * frac) * h;
           if (!this.clearing) {
-            ctx.strokeStyle = '#fde047'; ctx.lineWidth = 3;
-            ctx.beginPath(); ctx.arc(pacerX, pacerY, r * 1.45, 0, Math.PI * 2); ctx.stroke();
+            ctx.strokeStyle = this.boostT > 0 ? '#c084fc' : '#fde047'; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.arc(pacerX, pacerY, r * 1.48, 0, Math.PI * 2); ctx.stroke();
           }
 
-          // Vector Star-Glider oriented along track direction!
+          // 3-Tier Upgrading Vector Armor Star-Glider (Lv1-4 Flame Red -> Lv5-8 Ice Cyan -> Lv9+ Emperor Gold!)
           const curIdx = Math.max(0, this.nextIdx - 1);
           const cur = this.pts[curIdx];
           const nxt = this.pts[Math.min(this.pts.length - 1, curIdx + 1)];
           const ang = Math.atan2((nxt.ny - cur.ny) * h, (nxt.nx - cur.nx) * w);
-          const gx = cur.nx * w, gy = cur.ny * h, gr = r * 1.85;
+          const gx = cur.nx * w, gy = cur.ny * h, gr = r * 1.95;
+          const shipCols = ['#f97316', '#0ea5e9', '#eab308'];
           ctx.save();
           ctx.translate(gx, gy); ctx.rotate(ang);
-          ctx.fillStyle = '#f97316'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3;
+          ctx.fillStyle = shipCols[this.shipTier]; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3;
           ctx.beginPath();
-          ctx.moveTo(gr, 0); ctx.lineTo(-gr * 0.72, -gr * 0.72); ctx.lineTo(-gr * 0.35, 0); ctx.lineTo(-gr * 0.72, gr * 0.72);
+          ctx.moveTo(gr * 1.05, 0); ctx.lineTo(-gr * 0.72, -gr * 0.78);
+          ctx.lineTo(-gr * 0.32, 0); ctx.lineTo(-gr * 0.72, gr * 0.78);
           ctx.closePath(); ctx.fill(); ctx.stroke();
-          ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.arc(gr * 0.1, 0, gr * 0.28, 0, Math.PI * 2); ctx.fill();
+          if (this.shipTier >= 1) {
+            // Twin side wing pods for upgraded ships
+            ctx.fillStyle = this.shipTier === 2 ? '#fef08a' : '#7dd3fc';
+            ctx.beginPath(); ctx.arc(-gr * 0.35, -gr * 0.42, gr * 0.22, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(-gr * 0.35, gr * 0.42, gr * 0.22, 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(gr * 0.14, 0, gr * 0.26, 0, Math.PI * 2); ctx.fill();
           ctx.restore();
 
           // Sparkle particles
           this.particles.forEach(p => {
-            ctx.fillStyle = p.col; ctx.globalAlpha = Math.max(0, p.life / 0.42);
+            ctx.fillStyle = p.col; ctx.globalAlpha = Math.max(0, p.life / 0.46);
             ctx.beginPath(); ctx.arc(p.x, p.y, p.sz, 0, Math.PI * 2); ctx.fill();
           });
           ctx.globalAlpha = 1;
