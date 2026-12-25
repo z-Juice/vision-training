@@ -291,7 +291,7 @@
       <header class="topbar">
         <div class="brand">
           <span id="day-badge-label" class="badge">DAY 001</span>
-          <span class="ver-badge" id="app-ver-badge">v6.11.0</span>
+          <span class="ver-badge" id="app-ver-badge">v6.12.0</span>
           <h1 id="day-heading" class="title">视力训练</h1>
         </div>
         <div class="topbar-actions">
@@ -479,7 +479,7 @@
   <script>
     (function () {
       'use strict';
-      const DAY_OBJ = {"day":13,"code":"day-013","label":"DAY 013","tabletTitle":"铠甲红蓝双瞳抓娃娃","tabletShort":"红蓝抓娃娃","tabletType":"claw","tabletTags":["红蓝分视","不挡手滑控","1:1红蓝互换"],"tabletDesc":"纯白+中性灰阶零漏色娃娃机：戴好左红右蓝眼镜，一只眼看铠甲机械爪与垂线、另一只眼看底部铠甲扭蛋，滑动底部轨道对准后点击抓取，每局1:1红蓝眼互换。","tabletHint":"戴好左红右蓝眼镜，滑动底部滑轨把机械爪对准扭蛋正上方，点抓钩按钮抓起扭蛋！","vrTitle":"冬日冰雪圣诞夜空","vrShort":"圣诞冰雪夜","vrTheme":13,"vrTags":["5幕铠甲集结","10×10 60%马赛克","圣诞极光烟花"],"vrDesc":"终极帝皇、雪獒与炎龙铠甲齐贺圣诞夜：采用10×10 60%透明度彩窗马赛克4秒平台交替（清晰眼无遮挡）×圣诞星光灯笼与极光烟花，快乐脱抑制训练。"};
+      const DAY_OBJ = {"day":13,"code":"day-013","label":"DAY 013","tabletTitle":"红蓝双瞳抓娃娃","tabletShort":"红蓝抓娃娃","tabletType":"claw","tabletTags":["纯白零漏色","底部独立滑控","传送带+双层+挡板"],"tabletDesc":"纯白+中性灰阶零漏色红蓝娃娃机：严格锁死底部独立滑轨与大抓取键（上部零误触），一只眼看机械爪、另一只眼看扭蛋与星光礼盒，Lv2起传送带动态追视、Lv3起双层高低架、Lv4起巡逻灰阶挡板与双层重蛋，3档精细自动缩短瞄准线逼出双眼融合！","tabletHint":"戴好左红右蓝眼镜！只在最下方滑轨左右移动机械爪，对准目标后点右下角▼键下爪抓取！","vrTitle":"冬日冰雪圣诞夜空","vrShort":"圣诞冰雪夜","vrTheme":13,"vrTags":["原创5幕圣诞奇观","10×10彩窗脱抑制","满10分钟配音"],"vrDesc":"彻底不套旧模具的5幕圣诞立体奇观：3D旋转魔法水晶球雪村、10×10彩窗雪屋4秒交替脱抑制、驯鹿雪橇斜向掠月远近视差、螺旋点亮圣诞树垂直扫视与冰湖极光倒影雪夜，左右眼各1位半尺寸铠甲30秒互换。"};
       
 
       const CAL_KEY = 'vt_anaglyph_cal_v1';
@@ -739,7 +739,7 @@
 
     /* ================= VR STORY THEATER & AUDIO ENGINE ================= */
     const VR_THEME_META = {
-      13: { name: "冬日冰雪圣诞夜空", chapters: ["雪夜铃铛响起","彩窗魔法雪屋","驯鹿雪橇伴飞","圣诞树星冠点亮","冰雪平安夜烟花"], egg: '金色能量星', storyLines: ["叮叮当，叮叮当！圣诞夜空飘起雪花，终极帝皇铠甲和雪獒铠甲来给你送惊喜啦！","魔法雪屋的十乘十彩色玻璃窗亮起来，左右眼每四秒轮流透过彩窗和清晰夜空看星星，眼睛越看越亮！","金色驯鹿拉着礼物雪橇滑过极光，炎龙铠甲在旁边点亮温暖的红灯笼。","大家一起把最闪亮的金色大星星挂上圣诞树顶，整片冰雪森林都亮起来啦！","平安夜盛大3D烟花绽放！祝最勇敢的小英雄圣诞快乐，视力越来越棒！"] },
+      13: { name: "冬日冰雪圣诞夜空", chapters: ["魔法水晶球 · 立体旋转融合","彩窗圣诞雪屋 · 脱抑制交替","驯鹿雪橇掠月 · 斜向远近视差","螺旋点亮圣诞树 · 垂直扫视凝视","冰湖极光雪夜 · 柔和双目放松"], forestStory: true, egg: '圣诞金星', storyLines: ["透明魔法水晶球里藏着360度旋转的迷你圣诞雪村！","魔法雪屋开启10×10彩色玻璃窗，左右眼每4秒轮流清晰交替！","金色驯鹿拉着圣诞雪橇由远及近斜向掠过满月！","彩灯丝带沿圣诞树螺旋攀升，点亮树顶最闪亮的金色五角星！","平安夜极光倒映在冰湖湖面，帝皇与炎龙铠甲祝楚宁圣诞快乐！"] },
       1: {
         name: '太空虫洞大冒险', egg: '金色小火箭',
         chapters: ['起飞进入星际虫洞', '穿越旋转彩虹星环', '遇见发光土星与飞碟', '流星雨极速冲刺', '太空烟花大派对'],
@@ -1073,7 +1073,7 @@
       voicesReady: false,
       studioFullTrack: './audio/day013_full.mp3',
       storyAudio: null,
-      useFallbackTTS: true,
+      useFallbackTTS: false,
       lastWatchdogMs: 0,
       ensureStoryAudio() {
         if (!this.storyAudio) {
@@ -1101,7 +1101,7 @@
         } catch (_) {}
         try {
           const a = this.ensureStoryAudio();
-          if (!a.src || !a.src.includes('day006_full.mp3')) a.src = this.studioFullTrack;
+          if (!a.src || !a.src.includes('day013_full.mp3')) a.src = this.studioFullTrack;
           if (!a.paused) { try { a.pause(); } catch (_) {} }
           try { if (a.readyState > 0 && a.currentTime > 0.1) a.currentTime = 0; } catch (_) {}
           a.muted = false;
@@ -1277,7 +1277,7 @@
           this.lastChapter = ch;
           if (ch > 0) this.chimeStar();
         }
-        if (meta.forestStory && this.enabled && !this.useFallbackTTS && this.storyAudio && this.storyAudio.paused && !this.storyAudio.ended && t > 2 && t < 555) {
+        if (meta.forestStory && this.enabled && !this.useFallbackTTS && this.storyAudio && this.storyAudio.paused && !this.storyAudio.ended && t > 2 && t < 595) {
           const nowMs = Date.now();
           if (nowMs - this.lastWatchdogMs > 3000) {
             this.lastWatchdogMs = nowMs;
@@ -2567,6 +2567,267 @@
 
 
 
+
+    // === BRAND-NEW NON-TEMPLATE DAY 013 VR: CHRISTMAS WINTER WONDERLAND (v6.12.0) ===
+    function drawWinterSky13(ctx, x0, y0, box, t, bottomCol) {
+      const g = ctx.createLinearGradient(x0, y0, x0, y0 + box);
+      g.addColorStop(0, '#020617'); g.addColorStop(0.55, '#0f172a'); g.addColorStop(1, bottomCol || '#1e3a8a');
+      ctx.fillStyle = g; ctx.fillRect(x0, y0, box, box);
+      for (let i = 0; i < 24; i++) {
+        const sx = x0 + ((i * 69 + 13) % 96) / 96 * box;
+        const sy = y0 + ((i * 43 + 7) % 52) / 100 * box;
+        const tw = 0.35 + 0.65 * Math.abs(Math.sin(t * (1.2 + (i % 3) * 0.4) + i));
+        ctx.fillStyle = `rgba(254,249,195,${tw.toFixed(2)})`;
+        ctx.beginPath(); ctx.arc(sx, sy, i % 3 === 0 ? 2.0 : 1.2, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+
+    function drawPineTree13(ctx, cx, by, w, h, col) {
+      ctx.fillStyle = '#78350f';
+      ctx.fillRect(cx - w * 0.12, by - h * 0.16, w * 0.24, h * 0.16);
+      ctx.fillStyle = col || '#15803d';
+      for (let k = 0; k < 3; k++) {
+        const yBot = by - h * (0.14 + k * 0.24);
+        const yTop = yBot - h * (0.38 - k * 0.04);
+        const halfW = w * (0.50 - k * 0.11);
+        ctx.beginPath(); ctx.moveTo(cx, yTop); ctx.lineTo(cx - halfW, yBot); ctx.lineTo(cx + halfW, yBot); ctx.closePath(); ctx.fill();
+      }
+    }
+
+    function drawSnowGlobe13(ctx, cx, cy, r, t, eyeSign) {
+      // Golden carved pedestal base
+      ctx.fillStyle = '#b45309'; ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.roundRect(cx - r * 0.66, cy + r * 0.72, r * 1.32, r * 0.26, 8); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#facc15';
+      ctx.beginPath(); ctx.roundRect(cx - r * 0.44, cy + r * 0.80, r * 0.88, r * 0.09, 4); ctx.fill();
+
+      // Clip inside crystal glass sphere
+      ctx.save();
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.clip();
+      const sg = ctx.createRadialGradient(cx - r * 0.25, cy - r * 0.25, r * 0.1, cx, cy, r);
+      sg.addColorStop(0, '#1e3a8a'); sg.addColorStop(0.7, '#0f172a'); sg.addColorStop(1, '#020617');
+      ctx.fillStyle = sg; ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+      // Snow ground mound inside globe
+      ctx.fillStyle = '#f1f5f9';
+      ctx.beginPath(); ctx.ellipse(cx, cy + r * 0.68, r * 0.95, r * 0.42, 0, 0, Math.PI * 2); ctx.fill();
+
+      // 360-degree rotating miniature snow village (cabin + twin pines orbiting in 3D!)
+      const items = [
+        { type: 'cabin', ang: t * 0.55, rad: r * 0.24 },
+        { type: 'pine', ang: t * 0.55 + 2.1, rad: r * 0.36 },
+        { type: 'pine', ang: t * 0.55 + 4.2, rad: r * 0.36 }
+      ].map(it => ({ ...it, z: Math.sin(it.ang), x: Math.cos(it.ang) * it.rad }))
+       .sort((a, b) => a.z - b.z); // far to near painter's order
+
+      items.forEach(it => {
+        const sc = 0.82 + 0.24 * ((it.z + 1) / 2);
+        const ix = cx + it.x + eyeSign * r * 0.09 * it.z;
+        const iy = cy + r * 0.42 + it.z * r * 0.08;
+        if (it.type === 'cabin') {
+          const cw = r * 0.42 * sc, ch = r * 0.32 * sc;
+          ctx.fillStyle = '#92400e'; ctx.fillRect(ix - cw / 2, iy - ch, cw, ch);
+          ctx.fillStyle = '#fef08a'; ctx.fillRect(ix - cw * 0.22, iy - ch * 0.62, cw * 0.44, ch * 0.38);
+          ctx.fillStyle = '#dc2626';
+          ctx.beginPath(); ctx.moveTo(ix, iy - ch * 1.55); ctx.lineTo(ix - cw * 0.66, iy - ch); ctx.lineTo(ix + cw * 0.66, iy - ch); ctx.closePath(); ctx.fill();
+          ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.moveTo(ix - cw * 0.62, iy - ch); ctx.lineTo(ix, iy - ch * 1.52); ctx.lineTo(ix + cw * 0.62, iy - ch); ctx.stroke();
+        } else {
+          drawPineTree13(ctx, ix, iy, r * 0.30 * sc, r * 0.56 * sc, '#16a34a');
+        }
+      });
+
+      // Swirling 3D snow particles inside globe
+      for (let s = 0; s < 18; s++) {
+        const ang = t * (0.9 + (s % 3) * 0.25) + s * 0.7;
+        const z = Math.sin(ang);
+        const sx = cx + Math.cos(ang) * r * (0.25 + (s % 5) * 0.14) + eyeSign * r * 0.08 * z;
+        const sy = cy - r * 0.75 + ((t * 0.22 + s * 0.13) % 1) * r * 1.45;
+        ctx.fillStyle = 'rgba(255,255,255,0.88)';
+        ctx.beginPath(); ctx.arc(sx, sy, (z > 0 ? 3.0 : 1.7), 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+
+      // Glossy glass sphere rim & specular arc
+      ctx.strokeStyle = 'rgba(186,230,253,0.82)'; ctx.lineWidth = Math.max(3, r * 0.045);
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = Math.max(2.5, r * 0.04); ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.arc(cx, cy, r * 0.88, Math.PI * 1.12, Math.PI * 1.42); ctx.stroke();
+    }
+
+    function drawReindeerSleigh13(ctx, x, y, sc, t) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(sc, sc);
+      // Golden sparkling stardust trail behind sleigh
+      for (let k = 1; k <= 5; k++) {
+        ctx.fillStyle = `rgba(254,240,138,${(0.75 - k * 0.13).toFixed(2)})`;
+        ctx.beginPath(); ctx.arc(-52 - k * 14, -k * 5 + Math.sin(t * 7 + k) * 4, 4.5 - k * 0.6, 0, Math.PI * 2); ctx.fill();
+      }
+      // Red & Gold Santa Sleigh
+      ctx.fillStyle = '#dc2626'; ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.roundRect(-48, -14, 44, 24, 6); ctx.fill(); ctx.stroke();
+      // Gift sack
+      ctx.fillStyle = '#22c55e'; ctx.beginPath(); ctx.arc(-32, -16, 11, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#facc15'; ctx.fillRect(-35, -26, 6, 20);
+      // Runners
+      ctx.strokeStyle = '#fde047'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(-52, 14); ctx.lineTo(2, 14); ctx.quadraticCurveTo(10, 14, 12, 6); ctx.stroke();
+      // Reins
+      ctx.strokeStyle = 'rgba(254,240,138,0.85)'; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(-4, -4); ctx.lineTo(48, -6); ctx.stroke();
+      // Twin prancing golden reindeer
+      [26, 52].forEach((rx, idx) => {
+        const hop = Math.sin(t * 7 + idx * 1.5) * 4;
+        ctx.fillStyle = '#d97706';
+        ctx.beginPath(); ctx.ellipse(rx, hop, 11, 6, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(rx + 10, hop - 7, 5, 0, Math.PI * 2); ctx.fill();
+        // Bright red Rudolf nose on lead reindeer!
+        if (idx === 1) { ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(rx + 15, hop - 7, 2.5, 0, Math.PI * 2); ctx.fill(); }
+        // Antlers
+        ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.moveTo(rx + 9, hop - 11); ctx.lineTo(rx + 7, hop - 19); ctx.moveTo(rx + 11, hop - 11); ctx.lineTo(rx + 15, hop - 18); ctx.stroke();
+      });
+      ctx.restore();
+    }
+
+    function drawChristmasVR13(ctx, x0, y0, cx, cy, box, t, ch, isLeft, eyeSign) {
+      const heroS = box * 0.048; // Compact half-scale dichoptic hero
+      const swap30 = Math.floor(t / 30) % 2 === 1;
+      const showLeftHero = isLeft ? !swap30 : swap30;
+
+      if (ch === 0) {
+        // ACT 1: Rotating 3D Magic Snow Globe (Binocular 3D Fusion)
+        drawWinterSky13(ctx, x0, y0, box, t, '#1e3a8a');
+        drawSnowGlobe13(ctx, cx, cy - box * 0.03, box * 0.28, t, eyeSign);
+        if (showLeftHero) drawVRArmorHero(ctx, cx - box * 0.37 + eyeSign * box * 0.010, cy + box * 0.08, heroS, 'emperor', t, 0.10, 0.30);
+        else drawVRArmorHero(ctx, cx + box * 0.37 + eyeSign * box * 0.010, cy + box * 0.08, heroS, 'snow', t + 0.4, -0.10, 0.30);
+      } else if (ch === 1) {
+        // ACT 2: Stained-Glass Christmas Snow Cabin + 10x10 60% 4-Second Plateau Alternation (Anti-Suppression!)
+        drawWinterSky13(ctx, x0, y0, box, t, '#14532d');
+        // Snow hill
+        ctx.fillStyle = '#e2e8f0';
+        ctx.beginPath(); ctx.ellipse(cx, y0 + box * 0.92, box * 0.65, box * 0.26, 0, 0, Math.PI * 2); ctx.fill();
+        // Flanking pine trees
+        drawPineTree13(ctx, cx - box * 0.24, y0 + box * 0.74, box * 0.15, box * 0.28, '#15803d');
+        drawPineTree13(ctx, cx + box * 0.24, y0 + box * 0.74, box * 0.15, box * 0.28, '#15803d');
+        // Warm gingerbread snow cabin in center
+        const cabX = cx + eyeSign * box * 0.012, cabY = y0 + box * 0.76, cw = box * 0.32, chH = box * 0.24;
+        ctx.fillStyle = '#92400e'; ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2;
+        ctx.fillRect(cabX - cw / 2, cabY - chH, cw, chH); ctx.strokeRect(cabX - cw / 2, cabY - chH, cw, chH);
+        // Glowing warm windows + door
+        ctx.fillStyle = '#fef08a';
+        ctx.fillRect(cabX - cw * 0.36, cabY - chH * 0.72, cw * 0.22, chH * 0.34);
+        ctx.fillRect(cabX + cw * 0.14, cabY - chH * 0.72, cw * 0.22, chH * 0.34);
+        ctx.fillStyle = '#dc2626';
+        ctx.beginPath(); ctx.roundRect(cabX - cw * 0.10, cabY - chH * 0.48, cw * 0.20, chH * 0.48, [8, 8, 0, 0]); ctx.fill();
+        // Snow-blanketed roof
+        ctx.fillStyle = '#dc2626';
+        ctx.beginPath(); ctx.moveTo(cabX, cabY - chH * 1.62); ctx.lineTo(cabX - cw * 0.64, cabY - chH); ctx.lineTo(cabX + cw * 0.64, cabY - chH); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = Math.max(4, box * 0.02); ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(cabX - cw * 0.62, cabY - chH); ctx.lineTo(cabX, cabY - chH * 1.60); ctx.lineTo(cabX + cw * 0.62, cabY - chH); ctx.stroke();
+
+        if (showLeftHero) drawVRArmorHero(ctx, cx - box * 0.37 + eyeSign * box * 0.010, cy + box * 0.06, heroS, 'emperor', t, 0.10, 0.32);
+        else drawVRArmorHero(ctx, cx + box * 0.37 + eyeSign * box * 0.010, cy + box * 0.06, heroS, 'snow', t + 0.4, -0.10, 0.32);
+        // 10x10 60% Stained-Glass Mosaic 4s Plateau Alternation
+        const cycleT = t % 8;
+        const leftM = cycleT < 3.2 ? 1 : (cycleT < 4.0 ? 1 - (cycleT - 3.2) / 0.8 : (cycleT < 7.2 ? 0 : (cycleT - 7.2) / 0.8));
+        drawParadeMosaic(ctx, x0, y0, box, t, isLeft ? leftM : (1 - leftM));
+      } else if (ch === 2) {
+        // ACT 3: Reindeer Sleigh Swooping Diagonally Across Full Winter Moon (Diagonal Depth Disparity!)
+        drawWinterSky13(ctx, x0, y0, box, t, '#1e3a8a');
+        // Luminous full winter moon
+        const mg = ctx.createRadialGradient(cx, cy - box * 0.08, box * 0.04, cx, cy - box * 0.08, box * 0.24);
+        mg.addColorStop(0, '#ffffff'); mg.addColorStop(0.65, '#fef08a'); mg.addColorStop(1, 'rgba(254,240,138,0)');
+        ctx.fillStyle = mg; ctx.beginPath(); ctx.arc(cx, cy - box * 0.08, box * 0.24, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fef9c3'; ctx.beginPath(); ctx.arc(cx, cy - box * 0.08, box * 0.16, 0, Math.PI * 2); ctx.fill();
+        // Snowy mountain ridge silhouette
+        ctx.fillStyle = '#1e293b';
+        ctx.beginPath(); ctx.moveTo(x0, y0 + box); ctx.lineTo(x0, y0 + box * 0.78);
+        ctx.lineTo(cx - box * 0.18, y0 + box * 0.62); ctx.lineTo(cx + box * 0.05, y0 + box * 0.74);
+        ctx.lineTo(cx + box * 0.26, y0 + box * 0.58); ctx.lineTo(x0 + box, y0 + box * 0.78);
+        ctx.lineTo(x0 + box, y0 + box); ctx.closePath(); ctx.fill();
+
+        // Diagonal swoop from far top-left (z=0.2) -> near bottom-right (z=1.0) with dynamic scale & binocular disparity!
+        const fly = ((t * 0.16) % 1);
+        const depth = 0.25 + fly * 0.85;
+        const sx = x0 + box * (0.12 + fly * 0.76) + eyeSign * box * 0.036 * depth;
+        const sy = y0 + box * (0.20 + fly * 0.44 - Math.sin(fly * Math.PI) * 0.12);
+        drawReindeerSleigh13(ctx, sx, sy, (box / 400) * (0.45 + 0.95 * depth), t);
+
+        if (showLeftHero) drawVRArmorHero(ctx, cx - box * 0.37 + eyeSign * box * 0.010, cy + box * 0.10, heroS, 'emperor', t, 0.10, 0.30);
+        else drawVRArmorHero(ctx, cx + box * 0.37 + eyeSign * box * 0.010, cy + box * 0.10, heroS, 'snow', t + 0.4, -0.10, 0.30);
+      } else if (ch === 3) {
+        // ACT 4: Spiraling Christmas Tree Lights -> Crown Star Fixation (Vertical Spiral Saccadic Pursuit!)
+        drawWinterSky13(ctx, x0, y0, box, t, '#064e3b');
+        // Grand 4-tier evergreen Christmas Tree in center
+        const treeBaseY = y0 + box * 0.84, treeTopY = y0 + box * 0.18, treeH = treeBaseY - treeTopY;
+        ctx.fillStyle = '#78350f'; ctx.fillRect(cx - box * 0.04, treeBaseY - box * 0.08, box * 0.08, box * 0.09);
+        for (let tier = 0; tier < 4; tier++) {
+          const yBot = treeBaseY - box * 0.06 - tier * (treeH * 0.19);
+          const yTop = yBot - treeH * 0.34;
+          const halfW = box * (0.28 - tier * 0.055);
+          ctx.fillStyle = tier % 2 === 0 ? '#15803d' : '#16a34a';
+          ctx.beginPath(); ctx.moveTo(cx, yTop); ctx.lineTo(cx - halfW, yBot); ctx.lineTo(cx + halfW, yBot); ctx.closePath(); ctx.fill();
+        }
+        // Climbing 3D helical light ribbon spiraling base -> apex every 10s!
+        const climbProg = ((t % 10) / 8.0); // 0..1 climbs, 1..1.25 holds at crown star!
+        const maxU = Math.min(1, climbProg);
+        const lCols = ['#fde047', '#f43f5e', '#38bdf8', '#4ade80'];
+        for (let k = 0; k < 28; k++) {
+          const u = k / 27;
+          if (u > maxU) break;
+          const ang = u * Math.PI * 6 + t * 0.8;
+          const z = Math.sin(ang);
+          const halfW = box * 0.25 * (1 - u * 0.85);
+          const lx = cx + Math.cos(ang) * halfW + eyeSign * box * 0.014 * z;
+          const ly = treeBaseY - box * 0.09 - u * (treeH * 0.82);
+          ctx.fillStyle = lCols[k % lCols.length];
+          ctx.beginPath(); ctx.arc(lx, ly, (z > 0 ? box * 0.015 : box * 0.009), 0, Math.PI * 2); ctx.fill();
+        }
+        // Pulsing Golden Crown Star at Tree Apex (extra radiant when spiral reaches top!)
+        const starBoost = climbProg >= 0.95 ? (1.28 + 0.18 * Math.sin(t * 10)) : 0.88;
+        drawStarShape(ctx, cx + eyeSign * box * 0.014, treeTopY, box * 0.068 * starBoost, '#facc15');
+        drawStarShape(ctx, cx + eyeSign * box * 0.014, treeTopY, box * 0.032 * starBoost, '#ffffff');
+
+        if (showLeftHero) drawVRArmorHero(ctx, cx - box * 0.37 + eyeSign * box * 0.010, cy + box * 0.08, heroS, 'emperor', t, 0.10, 0.34);
+        else drawVRArmorHero(ctx, cx + box * 0.37 + eyeSign * box * 0.010, cy + box * 0.08, heroS, 'snow', t + 0.4, -0.10, 0.34);
+      } else {
+        // ACT 5: Frozen Alpine Lake with Symmetrical Aurora Curtain Reflection + Layered Snowfall (NO fireworks!)
+        drawWinterSky13(ctx, x0, y0, box, t, '#0f172a');
+        const horizonY = y0 + box * 0.56;
+        // Mirror ice lake surface
+        const lg = ctx.createLinearGradient(x0, horizonY, x0, y0 + box);
+        lg.addColorStop(0, '#0f172a'); lg.addColorStop(1, '#1e3a8a');
+        ctx.fillStyle = lg; ctx.fillRect(x0, horizonY, box, y0 + box - horizonY);
+        // Shimmering vertical Aurora Curtains in sky + mirrored reflection in ice lake!
+        for (let i = 0; i < 14; i++) {
+          const u = i / 13;
+          const ax = x0 + box * (0.08 + u * 0.84) + Math.sin(t * 0.7 + i * 0.5) * box * 0.03;
+          const curH = box * (0.20 + 0.10 * Math.sin(t * 1.1 + i * 0.6));
+          const col = i % 3 === 0 ? 'rgba(52,211,153,0.42)' : (i % 3 === 1 ? 'rgba(56,189,248,0.38)' : 'rgba(168,85,247,0.34)');
+          ctx.fillStyle = col;
+          ctx.fillRect(ax - box * 0.025, horizonY - curH - box * 0.08, box * 0.05, curH);
+          // Mirrored reflection on frozen lake
+          ctx.globalAlpha = 0.52;
+          ctx.fillRect(ax - box * 0.025, horizonY + box * 0.03, box * 0.05, curH * 0.72);
+          ctx.globalAlpha = 1;
+        }
+        // Subtle shoreline line
+        ctx.strokeStyle = 'rgba(186,230,253,0.45)'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(x0, horizonY); ctx.lineTo(x0 + box, horizonY); ctx.stroke();
+        // Soft 2-depth falling snowflakes (near & far disparity)
+        for (let s = 0; s < 20; s++) {
+          const near = s % 2 === 0;
+          const sx = x0 + ((s * 53 + Math.sin(t * 0.9 + s) * 28 + 1000) % 100) / 100 * box + eyeSign * box * (near ? 0.018 : -0.008);
+          const sy = y0 + ((t * (near ? 0.14 : 0.08) + s * 0.11) % 1) * box;
+          ctx.fillStyle = near ? 'rgba(255,255,255,0.90)' : 'rgba(224,242,254,0.55)';
+          ctx.beginPath(); ctx.arc(sx, sy, near ? 3.2 : 1.8, 0, Math.PI * 2); ctx.fill();
+        }
+        if (showLeftHero) drawVRArmorHero(ctx, cx - box * 0.37 + eyeSign * box * 0.010, cy + box * 0.02, heroS, 'emperor', t, 0.10, 0.34);
+        else drawVRArmorHero(ctx, cx + box * 0.37 + eyeSign * box * 0.010, cy + box * 0.02, heroS, 'flame', t + 0.4, -0.10, 0.32);
+      }
+    }
+
     function drawWeek2Eye(ctx, cx, cy, box, t, eyeSign, themeId) {
       const isLeft = eyeSign < 0;
       const x0 = cx - box / 2, y0 = cy - box / 2;
@@ -2611,7 +2872,9 @@
         const hy = cy + box * 0.06 + Math.sin(t * 1.4) * box * 0.04;
         if (firing) drawVREnergyBeam(ctx, hx, hy, cx, cy, beamProg, '#f97316', '#fef08a', Math.max(3, box * 0.012));
         drawVRArmorHero(ctx, hx, hy, box * 0.084, ch % 2 === 0 ? 'flame' : 'earth', t, -0.12, firing ? 0.45 : 0.2);
-      } else if (eff === 10 || eff === 13) {
+      } else if (eff === 13) {
+        drawChristmasVR13(ctx, x0, y0, cx, cy, box, t, ch, isLeft, eyeSign);
+      } else if (eff === 10) {
         // 10x10 60% Mosaic Plateau Alternation (3.2s hold + 0.8s crossfade, 100% clear fellow eye)
         const cycleT = t % 8;
         let leftMosaic = 0;
@@ -2683,7 +2946,7 @@
         drawVRArmorHero(ctx, hx, hy, box * 0.084, ch % 2 === 0 ? 'snow' : 'wind', t, -0.12, 0.28);
       }
 
-      if (ch === 4) draw3DFireworks(ctx, cx, cy, box, t, eyeSign);
+      if (ch === 4 && eff !== 13) draw3DFireworks(ctx, cx, cy, box, t, eyeSign);
 
       // Bottom Act Caption Pill
       const meta = VR_THEME_META[themeId] || { chapters: [] };
@@ -3380,95 +3643,219 @@
         }
       };
 
-      // === WEEK 2 DAY 013: 'claw' — 《铠甲红蓝双瞳抓娃娃》 (Red-Blue Dichoptic Zero-Bleed) ===
+      // === DAY 013 FLAGSHIP RED-BLUE ZERO-BLEED EDITION: 'claw' — 《红蓝双瞳抓娃娃》 (v6.12.0) ===
       if (type === 'claw') return {
-        clawX: 0.5, clawY: 0.18, state: 'idle', grabbed: null, prizes: [], dragging: false, swap: false, clearing: false,
+        clawX: 0.5, clawY: 0.17, targetY: 0.68, state: 'idle', grabbed: null, prizes: [],
+        dragging: false, swap: false, clearing: false, beltSpeed: 0, bumper: null, levelT: 0, sparks: [],
         loadLevel(lv) {
-          this.swap = (lv % 2 === 0); this.clawX = 0.5; this.clawY = 0.18; this.state = 'idle'; this.grabbed = null; this.clearing = false;
+          this.swap = (lv % 2 === 0);
+          this.clawX = 0.5; this.clawY = 0.17; this.targetY = 0.68;
+          this.state = 'idle'; this.grabbed = null; this.clearing = false; this.dragging = false;
+          this.levelT = 0; this.sparks = [];
+          // Lv2+ activates gentle moving neutral-gray conveyor belt!
+          this.beltSpeed = lv >= 2 ? (0.045 + Math.min(0.040, (lv - 2) * 0.010)) * (lv % 2 === 0 ? -1 : 1) : 0;
+          // Lv4+ activates patrolling neutral-gray mid-air bumper shield!
+          this.bumper = lv >= 4 ? { x: 0.5, y: 0.40, w: 0.14, dir: 1, spd: 0.16 + Math.min(0.10, (lv - 4) * 0.025) } : null;
+
           const cnt = Math.min(6, 3 + Math.floor(lv / 2));
-          this.prizes = Array.from({ length: cnt }, (_, i) => ({
-            x: 0.22 + (i + 0.5) * (0.56 / cnt) + (Math.random() - 0.5) * 0.04,
-            y: 0.68, alive: true
-          }));
-          host.setLevelMeta(`第 ${lv} 关 · ${this.swap ? '蓝爪红蛋' : '红爪蓝蛋'}`, 65);
+          const twoTier = lv >= 3;
+          this.prizes = Array.from({ length: cnt }, (_, i) => {
+            const upper = twoTier && (i % 2 === 1);
+            const isGift = lv >= 3 && i === 0;
+            const isArmored = lv >= 5 && i === cnt - 1;
+            return {
+              x: 0.22 + (i + 0.5) * (0.56 / cnt),
+              y: upper ? 0.54 : 0.68,
+              hp: isArmored ? 2 : 1,
+              maxHp: isArmored ? 2 : 1,
+              kind: isGift ? 'gift' : (isArmored ? 'armored' : 'capsule'),
+              alive: true, upper
+            };
+          });
+          const modeLabel = lv >= 4 ? '挡板+传送带' : (lv >= 3 ? '双层+星礼盒' : (lv >= 2 ? '动态传送带' : '静态热身'));
+          host.setLevelMeta(`第 ${lv} 关 · ${this.swap ? '蓝爪红蛋' : '红爪蓝蛋'} · ${modeLabel}`, 75);
         },
         onHint() {
           const p = this.prizes.find(k => k.alive);
-          if (p && this.state === 'idle') this.clawX = p.x;
+          if (p && this.state === 'idle') this.clawX = Math.max(0.18, Math.min(0.82, p.x));
           SoundFX.tone(660, 0.1);
         },
         dropClaw() {
           if (this.state !== 'idle' || this.clearing) return;
           this.state = 'down'; SoundFX.tone(480, 0.1);
         },
+        spawnGraySpark(x, y, n = 10) {
+          for (let k = 0; k < n; k++) {
+            const a = (k / n) * Math.PI * 2;
+            this.sparks.push({ x, y, vx: Math.cos(a) * 110, vy: Math.sin(a) * 110, life: 0.36 });
+          }
+        },
         update(dt) {
+          this.levelT += dt;
+          // Move conveyor-belt prizes smoothly (wrapping softly inside cabinet walls)
+          if (this.beltSpeed !== 0) {
+            this.prizes.forEach(p => {
+              if (!p.alive) return;
+              const spd = p.upper ? -this.beltSpeed * 0.85 : this.beltSpeed;
+              p.x += spd * dt;
+              if (p.x > 0.82) p.x = 0.18;
+              if (p.x < 0.18) p.x = 0.82;
+            });
+          }
+          // Move mid-air patrolling neutral-gray bumper
+          if (this.bumper) {
+            this.bumper.x += this.bumper.dir * this.bumper.spd * dt;
+            if (this.bumper.x > 0.74) { this.bumper.x = 0.74; this.bumper.dir = -1; }
+            if (this.bumper.x < 0.26) { this.bumper.x = 0.26; this.bumper.dir = 1; }
+          }
+          this.sparks.forEach(s => { s.x += s.vx * dt; s.y += s.vy * dt; s.life -= dt; });
+          this.sparks = this.sparks.filter(s => s.life > 0);
+
           if (this.clearing) return;
+          const tier = typeof getPrecisionTier === 'function' ? getPrecisionTier() : 1;
+          const grabTol = tier === 3 ? 0.050 : (tier === 2 ? 0.064 : 0.082);
+
           if (this.state === 'down') {
-            this.clawY += 0.82 * dt;
-            if (this.clawY >= 0.66) {
-              const hit = this.prizes.find(p => p.alive && Math.abs(p.x - this.clawX) < 0.085);
-              if (hit) { this.grabbed = hit; hit.alive = false; host.addStars(4); SoundFX.ok(); }
-              else SoundFX.tone(300, 0.12);
+            this.clawY += 1.05 * dt;
+            // Check neutral-gray mid-air bumper collision (gentle bounce back up!)
+            if (this.bumper && Math.abs(this.clawY - this.bumper.y) < 0.032 && Math.abs(this.clawX - this.bumper.x) < this.bumper.w * 0.56) {
+              SoundFX.tone(240, 0.12);
+              this.state = 'up';
+              return;
+            }
+            // Check hitting any alive prize at matching height
+            const hit = this.prizes.find(p => p.alive && Math.abs(p.y - this.clawY) < 0.045 && Math.abs(p.x - this.clawX) <= grabTol);
+            if (hit) {
+              if (hit.hp > 1) {
+                hit.hp--;
+                SoundFX.tone(380, 0.11);
+                this.state = 'up';
+                return;
+              }
+              this.grabbed = hit; hit.alive = false;
+              host.addStars(hit.kind === 'gift' ? 6 : (hit.kind === 'armored' ? 5 : 4));
+              SoundFX.ok();
+              this.state = 'up';
+              return;
+            }
+            if (this.clawY >= 0.70) {
+              SoundFX.tone(290, 0.10);
               this.state = 'up';
             }
           } else if (this.state === 'up') {
-            this.clawY -= 0.85 * dt;
-            if (this.clawY <= 0.18) {
-              this.clawY = 0.18; this.state = 'idle'; this.grabbed = null;
-              if (this.prizes.every(p => !p.alive)) { this.clearing = true; setTimeout(() => host.clearLevel(), 260); }
+            this.clawY -= 1.10 * dt;
+            if (this.clawY <= 0.17) {
+              this.clawY = 0.17; this.state = 'idle'; this.grabbed = null;
+              if (this.prizes.every(p => !p.alive)) {
+                this.clearing = true;
+                SoundFX.levelUp();
+                setTimeout(() => host.clearLevel(), 300);
+              }
             }
           }
         },
         onDown(x, y, w, h) {
           if (this.state !== 'idle' || this.clearing) return;
-          if (y > h * 0.78 && x > w * 0.74) { this.dropClaw(); return; }
+          // STRICT NON-OCCLUDING BOTTOM DOCK ONLY (y >= h * 0.78): ignore touches inside upper glass cabinet!
+          if (y < h * 0.78) return;
+          if (x >= w * 0.74) { this.dropClaw(); return; }
           this.dragging = true;
-          this.clawX = Math.max(0.18, Math.min(0.82, x / w));
+          this.clawX = Math.max(0.18, Math.min(0.82, (x - w * 0.12) / (w * 0.58) * 0.64 + 0.18));
         },
         onMove(x, y, w, h) {
           if (!this.dragging || this.state !== 'idle') return;
-          this.clawX = Math.max(0.18, Math.min(0.82, x / w));
+          this.clawX = Math.max(0.18, Math.min(0.82, (x - w * 0.12) / (w * 0.58) * 0.64 + 0.18));
         },
         onUp() { this.dragging = false; },
         render(ctx, w, h, t) {
-          // Pure #ffffff white + neutral grayscale machine frame (ZERO chromatic bleed!)
+          const tier = typeof getPrecisionTier === 'function' ? getPrecisionTier() : 1;
+          const pScale = tier === 3 ? 0.78 : (tier === 2 ? 0.88 : 1.0);
+          // 100% Pure #ffffff white + strictly neutral grayscale cabinet (ZERO chromatic bleed!)
           ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h);
-          ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 4;
-          ctx.strokeRect(w * 0.12, h * 0.10, w * 0.76, h * 0.66);
-          ctx.fillStyle = '#e2e8f0'; ctx.fillRect(w * 0.12, h * 0.10, w * 0.76, h * 0.05);
-          ctx.fillRect(w * 0.12, h * 0.72, w * 0.76, h * 0.04);
+          ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 4;
+          ctx.strokeRect(w * 0.12, h * 0.08, w * 0.76, h * 0.68);
+          // Top gantry bar + bottom shelf
+          ctx.fillStyle = '#e2e8f0'; ctx.fillRect(w * 0.12, h * 0.08, w * 0.76, h * 0.05);
+          ctx.fillStyle = '#cbd5e1'; ctx.fillRect(w * 0.12, h * 0.71, w * 0.76, h * 0.05);
+          // Moving belt chevron marks (neutral grayscale)
+          if (this.beltSpeed !== 0) {
+            ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2.5;
+            const shift = ((t * this.beltSpeed * 2.2) % 1 + 1) % 1;
+            for (let k = 0; k < 10; k++) {
+              const bx = w * (0.14 + ((k / 10 + shift) % 1) * 0.72);
+              ctx.beginPath(); ctx.moveTo(bx, h * 0.72); ctx.lineTo(bx + 6, h * 0.75); ctx.stroke();
+            }
+          }
+          // Upper shelf rail if two-tier level
+          if (this.prizes.some(p => p.upper)) {
+            ctx.fillStyle = '#e2e8f0'; ctx.fillRect(w * 0.15, h * 0.57, w * 0.70, h * 0.025);
+          }
+          // Mid-air patrolling neutral-gray bumper shield (Lv4+)
+          if (this.bumper) {
+            const bx = this.bumper.x * w, by = this.bumper.y * h, bw = this.bumper.w * w, bh = h * 0.036;
+            ctx.fillStyle = '#475569'; ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2.5;
+            ctx.beginPath(); ctx.roundRect(bx - bw / 2, by - bh / 2, bw, bh, 8); ctx.fill(); ctx.stroke();
+          }
 
           const cal = getAnaglyphCal();
           const clawCol = this.swap ? anaglyphBlueColor(cal) : anaglyphRedColor(cal);
           const prizeCol = this.swap ? anaglyphRedColor(cal) : anaglyphBlueColor(cal);
-          const r = Math.min(w, h) * 0.046;
+          const r = Math.min(w, h) * 0.044 * pScale;
           const cx = this.clawX * w, cy = this.clawY * h;
 
-          // Vertical laser guideline (claw eye)
-          ctx.save(); ctx.strokeStyle = clawCol; ctx.lineWidth = 3; ctx.setLineDash([8, 8]);
-          ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx, h * 0.72); ctx.stroke(); ctx.restore();
-          // Rope + Mechanical Claw (claw eye)
-          ctx.strokeStyle = clawCol; ctx.lineWidth = 5;
-          ctx.beginPath(); ctx.moveTo(cx, h * 0.15); ctx.lineTo(cx, cy); ctx.stroke();
-          ctx.beginPath(); ctx.moveTo(cx - r * 0.8, cy + r * 0.7); ctx.lineTo(cx - r * 0.5, cy); ctx.lineTo(cx + r * 0.5, cy); ctx.lineTo(cx + r * 0.8, cy + r * 0.7); ctx.stroke();
-          // Grabbed capsule
-          if (this.grabbed) {
-            ctx.fillStyle = prizeCol; ctx.beginPath(); ctx.arc(cx, cy + r * 0.55, r * 0.72, 0, Math.PI * 2); ctx.fill();
-          }
-          // Capsules on floor (prize eye)
-          this.prizes.forEach(p => {
-            if (!p.alive) return;
-            ctx.fillStyle = prizeCol;
-            ctx.beginPath(); ctx.arc(p.x * w, p.y * h, r * 0.78, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = '#ffffff'; ctx.fillRect(p.x * w - r * 0.75, p.y * h - 3, r * 1.5, 6);
-          });
+          // Precision-tier scaled aiming guideline (Tier 3 shows ONLY short claw-tip crosshair to force true red-blue alignment!)
+          ctx.save(); ctx.strokeStyle = clawCol; ctx.lineWidth = 2.5; ctx.setLineDash([7, 7]);
+          const guideEnd = tier === 3 ? (cy + h * 0.08) : (tier === 2 ? (cy + h * 0.24) : h * 0.71);
+          ctx.beginPath(); ctx.moveTo(cx, cy + r * 0.4); ctx.lineTo(cx, guideEnd); ctx.stroke(); ctx.restore();
 
-          // Non-occluding bottom slide rail + Claw grab button
-          ctx.fillStyle = '#e2e8f0'; ctx.beginPath(); ctx.roundRect(w * 0.14, h * 0.82, w * 0.56, h * 0.12, 16); ctx.fill();
-          ctx.fillStyle = '#475569'; ctx.beginPath(); ctx.arc(cx, h * 0.88, h * 0.042, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = '#334155'; ctx.beginPath(); ctx.roundRect(w * 0.74, h * 0.82, w * 0.16, h * 0.12, 16); ctx.fill();
-          ctx.fillStyle = '#ffffff'; ctx.font = `900 ${Math.round(h * 0.045)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-          ctx.fillText('▼', w * 0.82, h * 0.88);
+          // Rope + Mechanical Claw (claw eye)
+          ctx.strokeStyle = clawCol; ctx.lineWidth = 4.5;
+          ctx.beginPath(); ctx.moveTo(cx, h * 0.13); ctx.lineTo(cx, cy); ctx.stroke();
+          ctx.fillStyle = clawCol;
+          ctx.beginPath(); ctx.roundRect(cx - r * 0.45, cy - r * 0.35, r * 0.90, r * 0.40, 5); ctx.fill();
+          const spread = this.grabbed ? 0.58 : 0.92;
+          ctx.beginPath();
+          ctx.moveTo(cx - r * spread, cy + r * 0.80); ctx.lineTo(cx - r * 0.55, cy);
+          ctx.lineTo(cx + r * 0.55, cy); ctx.lineTo(cx + r * spread, cy + r * 0.80);
+          ctx.stroke();
+
+          // Helper to draw a prize in prizeCol (zero-bleed monochrome tint!)
+          const drawPrize = (px, py, p) => {
+            ctx.fillStyle = prizeCol;
+            if (p.kind === 'gift') {
+              // Square ribbon star gift box (+6 stars!)
+              ctx.beginPath(); ctx.roundRect(px - r * 0.78, py - r * 0.78, r * 1.56, r * 1.56, 6); ctx.fill();
+              ctx.fillStyle = '#ffffff';
+              ctx.fillRect(px - r * 0.78, py - 3, r * 1.56, 6);
+              ctx.fillRect(px - 3, py - r * 0.78, 6, r * 1.56);
+            } else {
+              // Round gacha capsule
+              ctx.beginPath(); ctx.arc(px, py, r * 0.80, 0, Math.PI * 2); ctx.fill();
+              ctx.fillStyle = '#ffffff'; ctx.fillRect(px - r * 0.78, py - 2.5, r * 1.56, 5);
+              ctx.beginPath(); ctx.arc(px, py, r * 0.22, 0, Math.PI * 2); ctx.fill();
+              if (p.hp > 1) {
+                // Outer armor ring (requires 2 grabs!)
+                ctx.strokeStyle = prizeCol; ctx.lineWidth = 3.5;
+                ctx.beginPath(); ctx.arc(px, py, r * 1.08, 0, Math.PI * 2); ctx.stroke();
+              }
+            }
+          };
+
+          if (this.grabbed) drawPrize(cx, cy + r * 0.65, this.grabbed);
+          this.prizes.forEach(p => { if (p.alive) drawPrize(p.x * w, p.y * h, p); });
+
+          // Strict Non-Occluding Bottom Control Dock (pure neutral grayscale!)
+          ctx.fillStyle = '#f1f5f9'; ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.roundRect(w * 0.12, h * 0.81, w * 0.58, h * 0.13, 18); ctx.fill(); ctx.stroke();
+          // Slider knob mapped cleanly to clawX
+          const knobX = w * (0.16 + ((this.clawX - 0.18) / 0.64) * 0.50);
+          ctx.fillStyle = '#475569'; ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.arc(knobX, h * 0.875, h * 0.045, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          // Big Drop-Claw Button on right
+          ctx.fillStyle = this.state === 'idle' ? '#334155' : '#94a3b8';
+          ctx.beginPath(); ctx.roundRect(w * 0.74, h * 0.81, w * 0.16, h * 0.13, 18); ctx.fill();
+          ctx.fillStyle = '#ffffff'; ctx.font = `900 ${Math.round(h * 0.05)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText('▼', w * 0.82, h * 0.875);
         }
       };
 
