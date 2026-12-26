@@ -291,7 +291,7 @@
       <header class="topbar">
         <div class="brand">
           <span id="day-badge-label" class="badge">DAY 001</span>
-          <span class="ver-badge" id="app-ver-badge">v6.12.0</span>
+          <span class="ver-badge" id="app-ver-badge">v6.13.0</span>
           <h1 id="day-heading" class="title">视力训练</h1>
         </div>
         <div class="topbar-actions">
@@ -464,7 +464,7 @@
   <script>
     (function () {
       'use strict';
-      const DAY_OBJ = {"day":14,"code":"day-014","label":"DAY 014","tabletTitle":"铠甲闪电切水果","tabletShort":"闪电切水果","tabletType":"slice","tabletTags":["8色光栅","动态追视","多目标连斩"],"tabletDesc":"第二周收官狂欢：在8模式动态高对比光栅背景下，发光星果与能量水晶划出弧线升空，手指任意划过触发铠甲光刃连斩与果汁星光爆发！","tabletHint":"手指在屏幕上划出光刃，把飞起来的发光水果和能量水晶全部切开，集满能量条过关！","vrTitle":"第二周超级奇观总巡游","vrShort":"第二周总巡游","vrTheme":14,"vrTags":["5幕五大铠甲","五大机制大满贯","终极3D烟花"],"vrDesc":"第二周视力训练大满贯收官：5幕串联极光冰川、火山熔岩、星际空间站（10×10 60%马赛克）、金字塔Gabor与圣诞极光烟花，五大铠甲总集结庆典！"};
+      const DAY_OBJ = {"day":14,"code":"day-014","label":"DAY 014","tabletTitle":"铠甲光刃切水果","tabletShort":"光刃切水果","tabletType":"slice","tabletTags":["8色无遮光栅","避炸弹精细辨认","切半飞溅+连斩"],"tabletDesc":"第二周收官升级版：100%无遮挡8模式高对比光栅下，高对比西瓜、菠萝、草莓、能量水晶升空并切开一分为二飞溅；Lv2起加入黑红刺刺炸弹逼迫看清再切，Lv3起双刀装甲椰子，Lv4起冰晶慢动作星果，Lv5起连斩浪潮，完整适配3档精细！","tabletHint":"看清目标再划动光刃！切开飞起的水果和能量水晶，千万避开带刺的黑红炸弹！","vrTitle":"第二周超级奇观总巡游","vrShort":"第二周总巡游","vrTheme":14,"vrTags":["原创5幕大满贯","五大铠甲轮护","满10分钟配音"],"vrDesc":"彻底告别旧模具的5幕收官奇观：极地冰川高空缆车景深融合、熔岩星河纵深隧道、10×10彩窗星际瞭望台4秒交替脱抑制、金字塔星盘同心聚光与银河港湾星空巡航柔和放松，左右眼各1位半尺寸铠甲30秒互换。"};
       
 
       const CAL_KEY = 'vt_anaglyph_cal_v1';
@@ -761,7 +761,7 @@
 
     /* ================= VR STORY THEATER & AUDIO ENGINE ================= */
     const VR_THEME_META = {
-      14: { name: "第二周超级奇观总巡游", chapters: ["第一站：极光冰川","第二站：火山矿洞","第三站：星际彩窗站","第四站：金字塔密室","终点站：冰雪圣诞烟花"], egg: '金色能量星', storyLines: ["第二周大满贯巡游正式发车！第一站极光冰川，雪獒铠甲带你穿过极地光栅雪原！","时空门开启！第二站火山能量矿洞，炎龙铠甲和熔岩光环正闪耀着温暖金光！","飞向太空！第三站星际空间站，十乘十彩窗马赛克每四秒左右眼交替，风鹰铠甲守护零重力舱！","降落黄金沙漠！第四站古代金字塔，黑金地虎铠甲与阶梯缩放条纹宝石一起闪耀！","终点站冰雪圣诞夜空！终极帝皇铠甲率领五大铠甲放飞满天3D烟花，恭喜完成第二周全部视力训练！"] },
+      14: { name: "第二周超级奇观总巡游", chapters: ["冰川高空缆车 · 景深立体融合","熔岩星河隧道 · 前向纵深视差","彩窗星际瞭望台 · 脱抑制交替","金字塔星盘聚光 · 同心精细扫视","银河港湾巡航 · 柔和双目放松"], forestStory: true, egg: '银河星辰徽章', storyLines: ["极地冰川高空缆车由远及近滑行，雪獒与风鹰铠甲守护景深融合！","飞进金色熔岩星河隧道，能量光环迎面放大掠过，炎龙与地虎护航！","太空瞭望台开启10×10彩窗马赛克，左右眼每4秒交替唤醒双眼！","金字塔星盘光束由外向内聚拢，跟着光点完成同心精细扫视！","星光帆船沿银河港湾柔和巡航，五大铠甲祝贺楚宁完成两周大冒险！"] },
       1: {
         name: '太空虫洞大冒险', egg: '金色小火箭',
         chapters: ['起飞进入星际虫洞', '穿越旋转彩虹星环', '遇见发光土星与飞碟', '流星雨极速冲刺', '太空烟花大派对'],
@@ -1095,7 +1095,7 @@
       voicesReady: false,
       studioFullTrack: './audio/day014_full.mp3',
       storyAudio: null,
-      useFallbackTTS: true,
+      useFallbackTTS: false,
       lastWatchdogMs: 0,
       ensureStoryAudio() {
         if (!this.storyAudio) {
@@ -1123,7 +1123,7 @@
         } catch (_) {}
         try {
           const a = this.ensureStoryAudio();
-          if (!a.src || !a.src.includes('day007_full.mp3')) a.src = this.studioFullTrack;
+          if (!a.src || !a.src.includes('day014_full.mp3')) a.src = this.studioFullTrack;
           if (!a.paused) { try { a.pause(); } catch (_) {} }
           try { if (a.readyState > 0 && a.currentTime > 0.1) a.currentTime = 0; } catch (_) {}
           a.muted = false;
@@ -2450,6 +2450,214 @@
     }
 
 
+
+    // === DAY 014 BESPOKE NON-TEMPLATE 5-ACT WEEK-2 FINALE VR (v6.13.0) ===
+    function drawStarfield14(ctx, x0, y0, box, t, topCol, botCol) {
+      const bg = ctx.createLinearGradient(x0, y0, x0, y0 + box);
+      bg.addColorStop(0, topCol); bg.addColorStop(1, botCol);
+      ctx.fillStyle = bg; ctx.fillRect(x0, y0, box, box);
+      for (let i = 0; i < 24; i++) {
+        const sx = x0 + ((i * 73 + 17) % 94 + 3) / 100 * box;
+        const sy = y0 + ((i * 41 + 11) % 62 + 4) / 100 * box;
+        const tw = 0.45 + 0.55 * Math.sin(t * 2.1 + i * 1.4);
+        ctx.fillStyle = `rgba(254,249,195,${tw.toFixed(2)})`;
+        ctx.beginPath(); ctx.arc(sx, sy, (i % 3 === 0 ? 2.4 : 1.3), 0, Math.PI * 2); ctx.fill();
+      }
+    }
+
+    function drawGrandFinaleVR14(ctx, x0, y0, cx, cy, box, t, ch, isLeft, eyeSign) {
+      const heroS = box * 0.048; // Half-scale dichoptic anchor
+      const swap30 = Math.floor(t / 30) % 2 === 1;
+      const showLeftHero = isLeft ? !swap30 : swap30;
+
+      if (ch === 0) {
+        // ACT 1: Polar Glacier Cable Car (Far-to-Near Depth Binocular Fusion)
+        drawStarfield14(ctx, x0, y0, box, t, '#061a3a', '#0ea5e9');
+        // Distant & mid glacier peaks (layered parallax!)
+        ctx.fillStyle = '#1e3a8a';
+        ctx.beginPath(); ctx.moveTo(x0, y0 + box); ctx.lineTo(x0, y0 + box * 0.62);
+        ctx.lineTo(cx - box * 0.22 + eyeSign * box * 0.008, y0 + box * 0.34);
+        ctx.lineTo(cx + box * 0.04 + eyeSign * box * 0.008, y0 + box * 0.58);
+        ctx.lineTo(cx + box * 0.28 + eyeSign * box * 0.008, y0 + box * 0.30);
+        ctx.lineTo(x0 + box, y0 + box * 0.64); ctx.lineTo(x0 + box, y0 + box); ctx.closePath(); ctx.fill();
+        // Near snowy valley walls
+        ctx.fillStyle = '#e0f2fe';
+        ctx.beginPath(); ctx.moveTo(x0, y0 + box); ctx.lineTo(x0, y0 + box * 0.72);
+        ctx.lineTo(cx - box * 0.14 + eyeSign * box * 0.018, y0 + box * 0.80);
+        ctx.lineTo(cx + box * 0.16 + eyeSign * box * 0.018, y0 + box * 0.82);
+        ctx.lineTo(x0 + box, y0 + box * 0.70); ctx.lineTo(x0 + box, y0 + box); ctx.closePath(); ctx.fill();
+        // Diagonal high-altitude cable line
+        ctx.strokeStyle = 'rgba(224,242,254,0.88)'; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(x0 + box * 0.06, y0 + box * 0.24); ctx.lineTo(x0 + box * 0.94, y0 + box * 0.50); ctx.stroke();
+        // Smooth oscillating crystal cable car (far top-left -> near bottom-right depth!)
+        const u = 0.5 + 0.42 * Math.sin(t * 0.55);
+        const depth = 0.35 + u * 0.75;
+        const carX = x0 + box * (0.14 + u * 0.72) + eyeSign * box * 0.032 * depth;
+        const carY = y0 + box * (0.26 + u * 0.22);
+        const cw = box * 0.15 * depth, chH = box * 0.11 * depth;
+        // Hanger arm
+        ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(carX, carY); ctx.lineTo(carX, carY + chH * 0.45); ctx.stroke();
+        // Illuminated cabin
+        ctx.fillStyle = '#0284c7'; ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.roundRect(carX - cw / 2, carY + chH * 0.45, cw, chH, 7); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#fef08a';
+        ctx.fillRect(carX - cw * 0.34, carY + chH * 0.62, cw * 0.26, chH * 0.42);
+        ctx.fillRect(carX + cw * 0.08, carY + chH * 0.62, cw * 0.26, chH * 0.42);
+
+        if (showLeftHero) drawVRArmorHero(ctx, cx - box * 0.37 + eyeSign * box * 0.010, cy + box * 0.08, heroS, 'snow', t, 0.10, 0.30);
+        else drawVRArmorHero(ctx, cx + box * 0.37 + eyeSign * box * 0.010, cy + box * 0.08, heroS, 'wind', t + 0.4, -0.10, 0.30);
+
+      } else if (ch === 1) {
+        // ACT 2: Molten Starlight Forward Tunnel (Forward Depth Disparity Rings)
+        drawStarfield14(ctx, x0, y0, box, t, '#1c0a05', '#451a03');
+        // Tunnel vanishing-point star core
+        const vpx = cx + Math.sin(t * 0.65) * box * 0.06;
+        const vpy = cy - box * 0.02 + Math.cos(t * 0.5) * box * 0.04;
+        const cg = ctx.createRadialGradient(vpx, vpy, box * 0.01, vpx, vpy, box * 0.18);
+        cg.addColorStop(0, '#ffffff'); cg.addColorStop(0.45, '#fde047'); cg.addColorStop(1, 'rgba(249,115,22,0)');
+        ctx.fillStyle = cg; ctx.beginPath(); ctx.arc(vpx, vpy, box * 0.18, 0, Math.PI * 2); ctx.fill();
+        // 10 receding-to-approaching glowing octagonal energy rings with binocular depth disparity
+        const ringCols = ['#f97316', '#facc15', '#fb923c', '#38bdf8', '#fde047'];
+        for (let k = 0; k < 10; k++) {
+          const z = ((t * 0.38 + k / 10) % 1); // 0=far -> 1=near
+          const rad = box * (0.04 + z * z * 0.48);
+          const rx = vpx + (cx - vpx) * z + eyeSign * box * 0.036 * z;
+          const ry = vpy + (cy - vpy) * z;
+          ctx.strokeStyle = ringCols[k % ringCols.length];
+          ctx.globalAlpha = Math.min(1, z * 1.4) * (1 - Math.max(0, (z - 0.88) / 0.12));
+          ctx.lineWidth = Math.max(1.5, box * 0.016 * z);
+          ctx.beginPath();
+          for (let v = 0; v < 8; v++) {
+            const ang = (v / 8) * Math.PI * 2 + t * 0.25 + k * 0.2;
+            const px = rx + Math.cos(ang) * rad, py = ry + Math.sin(ang) * rad;
+            v === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+          }
+          ctx.closePath(); ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+        if (showLeftHero) drawVRArmorHero(ctx, cx - box * 0.37 + eyeSign * box * 0.010, cy + box * 0.08, heroS, 'flame', t, 0.10, 0.32);
+        else drawVRArmorHero(ctx, cx + box * 0.37 + eyeSign * box * 0.010, cy + box * 0.08, heroS, 'earth', t + 0.4, -0.10, 0.32);
+
+      } else if (ch === 2) {
+        // ACT 3: Stained-Glass Orbital Observatory + 10x10 60% 4-Second Plateau Alternation
+        drawStarfield14(ctx, x0, y0, box, t, '#020617', '#1e1b4b');
+        // Curved blue Earth horizon at bottom
+        const eg = ctx.createRadialGradient(cx, y0 + box * 1.32, box * 0.45, cx, y0 + box * 1.32, box * 0.78);
+        eg.addColorStop(0, '#38bdf8'); eg.addColorStop(0.7, '#1d4ed8'); eg.addColorStop(1, 'rgba(30,58,138,0)');
+        ctx.fillStyle = eg; ctx.beginPath(); ctx.arc(cx, y0 + box * 1.32, box * 0.78, 0, Math.PI * 2); ctx.fill();
+        // Orbiting sleek shuttle + ringed space satellite in center
+        const sx = cx + Math.sin(t * 0.8) * box * 0.14 + eyeSign * box * 0.018;
+        const sy = cy - box * 0.04 + Math.cos(t * 1.1) * box * 0.06;
+        // Solar wings
+        ctx.fillStyle = '#38bdf8'; ctx.strokeStyle = '#e0f2fe'; ctx.lineWidth = 1.5;
+        ctx.fillRect(sx - box * 0.17, sy - box * 0.025, box * 0.34, box * 0.05);
+        ctx.strokeRect(sx - box * 0.17, sy - box * 0.025, box * 0.34, box * 0.05);
+        // Core module
+        ctx.fillStyle = '#f8fafc'; ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.roundRect(sx - box * 0.055, sy - box * 0.065, box * 0.11, box * 0.13, 10); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#0ea5e9'; ctx.beginPath(); ctx.arc(sx, sy - box * 0.01, box * 0.028, 0, Math.PI * 2); ctx.fill();
+
+        if (showLeftHero) drawVRArmorHero(ctx, cx - box * 0.37 + eyeSign * box * 0.010, cy + box * 0.08, heroS, 'wind', t, 0.10, 0.30);
+        else drawVRArmorHero(ctx, cx + box * 0.37 + eyeSign * box * 0.010, cy + box * 0.08, heroS, 'snow', t + 0.4, -0.10, 0.30);
+
+        const cycleT = t % 8;
+        const leftM = cycleT < 3.2 ? 1 : (cycleT < 4.0 ? 1 - (cycleT - 3.2) / 0.8 : (cycleT < 7.2 ? 0 : (cycleT - 7.2) / 0.8));
+        drawParadeMosaic(ctx, x0, y0, box, t, isLeft ? leftM : (1 - leftM));
+
+      } else if (ch === 3) {
+        // ACT 4: Golden Pyramid Astrolabe Focus (Concentric High-Contrast Saccadic Pursuit)
+        drawStarfield14(ctx, x0, y0, box, t, '#1c1917', '#422006');
+        // Golden pyramid silhouette at bottom
+        ctx.fillStyle = '#b45309';
+        ctx.beginPath(); ctx.moveTo(cx, y0 + box * 0.68); ctx.lineTo(cx - box * 0.36, y0 + box); ctx.lineTo(cx + box * 0.36, y0 + box); ctx.closePath(); ctx.fill();
+        // Upward golden spotlight beam from pyramid apex
+        const beam = ctx.createLinearGradient(cx, y0 + box * 0.68, cx, cy - box * 0.30);
+        beam.addColorStop(0, 'rgba(250,204,21,0.38)'); beam.addColorStop(1, 'rgba(250,204,21,0)');
+        ctx.fillStyle = beam;
+        ctx.beginPath(); ctx.moveTo(cx - box * 0.03, y0 + box * 0.68); ctx.lineTo(cx - box * 0.28, cy - box * 0.30); ctx.lineTo(cx + box * 0.28, cy - box * 0.30); ctx.lineTo(cx + box * 0.03, y0 + box * 0.68); ctx.closePath(); ctx.fill();
+        // Rotating 3-ring golden astrolabe with high-contrast tick marks & pulsing focus ring
+        const acy = cy - box * 0.06;
+        const focusPhase = (t % 9) / 9; // 0..1 sweeps outer -> inner -> hold!
+        const activeRing = focusPhase < 0.33 ? 2 : (focusPhase < 0.66 ? 1 : 0);
+        [0.10, 0.19, 0.28].forEach((rf, idx) => {
+          const rad = box * rf;
+          const isAct = idx === activeRing;
+          ctx.strokeStyle = isAct ? '#fef08a' : 'rgba(245,158,11,0.55)';
+          ctx.lineWidth = isAct ? 4 : 2;
+          ctx.beginPath(); ctx.arc(cx + eyeSign * box * 0.012 * (idx - 1), acy, rad, 0, Math.PI * 2); ctx.stroke();
+          // High-contrast degree ticks
+          const ticks = 12 + idx * 6;
+          for (let k = 0; k < ticks; k++) {
+            const a = (k / ticks) * Math.PI * 2 + t * (idx % 2 === 0 ? 0.35 : -0.25);
+            const r1 = rad - box * 0.014, r2 = rad + box * 0.014;
+            ctx.strokeStyle = k % 2 === 0 ? '#ffffff' : '#0f172a'; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * r1, acy + Math.sin(a) * r1);
+            ctx.lineTo(cx + Math.cos(a) * r2, acy + Math.sin(a) * r2); ctx.stroke();
+          }
+        });
+        // Orbiting golden pursuit bead on active ring + center cyan-gold core gem
+        const orbR = box * [0.10, 0.19, 0.28][activeRing];
+        const orbA = t * 1.4;
+        drawStarShape(ctx, cx + Math.cos(orbA) * orbR + eyeSign * box * 0.014, acy + Math.sin(orbA) * orbR, box * 0.030, '#fef08a');
+        ctx.fillStyle = '#38bdf8'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(cx + eyeSign * box * 0.014, acy - box * 0.048); ctx.lineTo(cx + box * 0.040 + eyeSign * box * 0.014, acy); ctx.lineTo(cx + eyeSign * box * 0.014, acy + box * 0.048); ctx.lineTo(cx - box * 0.040 + eyeSign * box * 0.014, acy); ctx.closePath(); ctx.fill(); ctx.stroke();
+
+        if (showLeftHero) drawVRArmorHero(ctx, cx - box * 0.37 + eyeSign * box * 0.010, cy + box * 0.08, heroS, 'earth', t, 0.10, 0.32);
+        else drawVRArmorHero(ctx, cx + box * 0.37 + eyeSign * box * 0.010, cy + box * 0.08, heroS, 'flame', t + 0.4, -0.10, 0.32);
+
+      } else {
+        // ACT 5: Starlight Galaxy Harbor Cruise (Gentle Horizontal Drift Binocular Relaxation — NO Fireworks!)
+        drawStarfield14(ctx, x0, y0, box, t, '#020617', '#1e3a8a');
+        const horY = y0 + box * 0.58;
+        // Soft Milky Way diagonal ribbon in sky
+        ctx.save();
+        ctx.strokeStyle = 'rgba(165,243,252,0.16)'; ctx.lineWidth = box * 0.16; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(x0, y0 + box * 0.32); ctx.quadraticCurveTo(cx, y0 + box * 0.14, x0 + box, y0 + box * 0.28); ctx.stroke();
+        ctx.restore();
+        // Calm mirror galaxy harbor water
+        const wg = ctx.createLinearGradient(x0, horY, x0, y0 + box);
+        wg.addColorStop(0, '#0f172a'); wg.addColorStop(1, '#1e1b4b');
+        ctx.fillStyle = wg; ctx.fillRect(x0, horY, box, y0 + box - horY);
+        // Gentle horizontal shimmer ripples
+        for (let r = 0; r < 10; r++) {
+          const ry = horY + box * (0.04 + r * 0.036);
+          const rx = x0 + ((r * 37 + t * 18) % 80 + 10) / 100 * box;
+          ctx.fillStyle = 'rgba(254,240,138,0.28)';
+          ctx.fillRect(rx - box * 0.06, ry, box * 0.12, 2);
+        }
+        // Starlight Sailboat gliding smoothly left <-> right along horizon
+        const bx = x0 + box * (0.5 + 0.30 * Math.sin(t * 0.32)) + eyeSign * box * 0.016;
+        const by = horY - box * 0.01 + Math.sin(t * 1.6) * box * 0.008;
+        // Warm glowing sail
+        ctx.fillStyle = '#fef08a';
+        ctx.beginPath(); ctx.moveTo(bx, by - box * 0.17); ctx.lineTo(bx + box * 0.11, by - box * 0.03); ctx.lineTo(bx, by - box * 0.03); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#fde68a';
+        ctx.beginPath(); ctx.moveTo(bx - box * 0.015, by - box * 0.14); ctx.lineTo(bx - box * 0.085, by - box * 0.03); ctx.lineTo(bx - box * 0.015, by - box * 0.03); ctx.closePath(); ctx.fill();
+        // Hull
+        ctx.fillStyle = '#d97706'; ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(bx - box * 0.11, by - box * 0.02); ctx.lineTo(bx + box * 0.12, by - box * 0.02); ctx.lineTo(bx + box * 0.08, by + box * 0.035); ctx.lineTo(bx - box * 0.08, by + box * 0.035); ctx.closePath(); ctx.fill(); ctx.stroke();
+        // Soft mirrored boat reflection
+        ctx.save(); ctx.globalAlpha = 0.30;
+        ctx.fillStyle = '#fef08a';
+        ctx.beginPath(); ctx.moveTo(bx, by + box * 0.16); ctx.lineTo(bx + box * 0.10, by + box * 0.04); ctx.lineTo(bx - box * 0.08, by + box * 0.04); ctx.closePath(); ctx.fill();
+        ctx.restore();
+        // Soft floating stardust
+        for (let s = 0; s < 16; s++) {
+          const near = s % 2 === 0;
+          const sx = x0 + ((s * 61 + Math.sin(t * 0.7 + s) * 24 + 1000) % 100) / 100 * box + eyeSign * box * (near ? 0.016 : -0.008);
+          const sy = y0 + ((t * (near ? 0.09 : 0.05) + s * 0.14) % 0.62) * box;
+          ctx.fillStyle = near ? 'rgba(254,249,195,0.85)' : 'rgba(186,230,253,0.50)';
+          ctx.beginPath(); ctx.arc(sx, sy, near ? 2.6 : 1.5, 0, Math.PI * 2); ctx.fill();
+        }
+        // Emperor Hero + rotating companion Hero every 30s
+        const companions = ['snow', 'flame', 'wind', 'earth'];
+        const comp = companions[Math.floor(t / 30) % companions.length];
+        if (showLeftHero) drawVRArmorHero(ctx, cx - box * 0.37 + eyeSign * box * 0.010, cy + box * 0.04, heroS, 'emperor', t, 0.10, 0.34);
+        else drawVRArmorHero(ctx, cx + box * 0.37 + eyeSign * box * 0.010, cy + box * 0.04, heroS, comp, t + 0.4, -0.10, 0.32);
+      }
+    }
+
     function drawWeek2Eye(ctx, cx, cy, box, t, eyeSign, themeId) {
       const isLeft = eyeSign < 0;
       const x0 = cx - box / 2, y0 = cy - box / 2;
@@ -2460,11 +2668,13 @@
       const beamProg = firing ? Math.min(1, (beamCycle - 1.8) / 0.85) : 0;
 
       // Determine effective visual mode (theme 14 rotates across 8,9,10,11,13 across its 5 acts!)
-      const eff = themeId === 14 ? [8, 9, 10, 11, 13][ch] : themeId;
+      const eff = themeId;
       ctx.save();
       ctx.beginPath(); ctx.roundRect(x0, y0, box, box, 18); ctx.clip();
 
-      if (eff === 8) {
+      if (eff === 14) {
+        drawGrandFinaleVR14(ctx, x0, y0, cx, cy, box, t, ch, isLeft, eyeSign);
+      } else if (eff === 8) {
         // Polar Aurora Glacier: radial grating x 3D crystal snowflakes (30s 1:1 swap)
         const bg = ctx.createLinearGradient(x0, y0, x0, y0 + box);
         bg.addColorStop(0, '#04122b'); bg.addColorStop(1, '#0c4a6e');
@@ -2566,7 +2776,7 @@
         drawVRArmorHero(ctx, hx, hy, box * 0.084, ch % 2 === 0 ? 'snow' : 'wind', t, -0.12, 0.28);
       }
 
-      if (ch === 4) draw3DFireworks(ctx, cx, cy, box, t, eyeSign);
+      if (ch === 4 && eff !== 14) draw3DFireworks(ctx, cx, cy, box, t, eyeSign);
 
       // Bottom Act Caption Pill
       const meta = VR_THEME_META[themeId] || { chapters: [] };
@@ -3358,75 +3568,261 @@
         }
       };
 
-      // === WEEK 2 DAY 014: 'slice' — 《铠甲闪电切水果》 ===
+      // === DAY 014 FLAGSHIP EDITION: 'slice' — 《铠甲光刃切水果》 (v6.13.0) ===
       if (type === 'slice') return {
-        fruits: [], trail: [], particles: [], score: 0, goal: 14, spawnT: 0.3, slicing: false, clearing: false,
-        colors: ['#ef4444', '#facc15', '#22c55e', '#38bdf8', '#f472b6'],
+        fruits: [], halves: [], trail: [], particles: [], score: 0, goal: 12,
+        spawnT: 0.3, slicing: false, clearing: false, slowT: 0, flashRed: 0,
+        comboCount: 0, comboTimer: 0, comboMsg: '',
         loadLevel(lv) {
-          this.fruits = []; this.trail = []; this.particles = []; this.score = 0; this.goal = 12 + Math.min(8, lv * 2);
+          this.fruits = []; this.halves = []; this.trail = []; this.particles = [];
+          this.score = 0; this.goal = 10 + Math.min(10, lv * 2);
           this.spawnT = 0.25; this.slicing = false; this.clearing = false;
-          host.setLevelMeta(`第 ${lv} 关 · 光刃连斩`, 60);
+          this.slowT = 0; this.flashRed = 0; this.comboCount = 0; this.comboTimer = 0; this.comboMsg = '';
+          const tag = lv >= 5 ? '连斩浪潮' : (lv >= 4 ? '冰晶慢镜' : (lv >= 3 ? '双刀装甲果' : (lv >= 2 ? '避炸弹辨认' : '高对比热身')));
+          host.setLevelMeta(`第 ${lv} 关 · ${tag}`, 70);
         },
         onHint() {
-          this.fruits.push({ x: 0.5, y: 0.92, vx: 0, vy: -1.05, r: 0.068, col: '#facc15', alive: true });
+          this.fruits.push({ x: 0.5, y: 0.90, vx: 0, vy: -1.02, r: 0.058, kind: 'crystal', hp: 1, rot: 0, vrot: 2, alive: true });
           SoundFX.tone(660, 0.1);
+        },
+        spawnWave(lv) {
+          const tier = typeof getPrecisionTier === 'function' ? getPrecisionTier() : 1;
+          const rScale = tier === 3 ? 0.78 : (tier === 2 ? 0.89 : 1.0);
+          const count = (lv >= 5 && Math.random() < 0.45) ? 3 : ((lv >= 2 && Math.random() < 0.5) ? 2 : 1);
+          const fruitKinds = ['watermelon', 'pineapple', 'strawberry', 'apple', 'crystal'];
+          for (let i = 0; i < count; i++) {
+            if (this.fruits.length >= 6) break;
+            const left = Math.random() < 0.5;
+            const roll = Math.random();
+            let kind = fruitKinds[Math.floor(Math.random() * fruitKinds.length)];
+            let hp = 1;
+            const bombChance = lv >= 2 ? Math.min(0.28, 0.14 + (lv - 2) * 0.03 + (tier === 3 ? 0.04 : 0)) : 0;
+            if (roll < bombChance) {
+              kind = 'bomb';
+            } else if (lv >= 4 && roll < bombChance + 0.14) {
+              kind = 'ice';
+            } else if (lv >= 3 && roll < bombChance + 0.30) {
+              kind = 'coconut'; hp = 2;
+            }
+            this.fruits.push({
+              x: left ? 0.18 + Math.random() * 0.26 : 0.56 + Math.random() * 0.26,
+              y: 0.96 + i * 0.06,
+              vx: (left ? 1 : -1) * (0.10 + Math.random() * 0.16),
+              vy: -(0.96 + Math.random() * 0.20),
+              r: 0.056 * rScale,
+              kind, hp, rot: Math.random() * 6, vrot: (Math.random() - 0.5) * 3.5, alive: true
+            });
+          }
         },
         update(dt) {
           if (this.clearing) return;
-          this.spawnT -= dt;
-          if (this.spawnT <= 0 && this.fruits.length < 5) {
-            const left = Math.random() < 0.5;
-            this.fruits.push({
-              x: left ? 0.18 + Math.random() * 0.25 : 0.57 + Math.random() * 0.25,
-              y: 0.96, vx: (left ? 1 : -1) * (0.12 + Math.random() * 0.16), vy: -(0.98 + Math.random() * 0.22),
-              r: 0.056, col: this.colors[Math.floor(Math.random() * this.colors.length)], alive: true
-            });
-            this.spawnT = Math.max(0.55, 1.15 - host.level * 0.06);
+          if (this.flashRed > 0) this.flashRed = Math.max(0, this.flashRed - dt);
+          if (this.comboTimer > 0) {
+            this.comboTimer -= dt;
+            if (this.comboTimer <= 0) { this.comboCount = 0; this.comboMsg = ''; }
           }
-          this.fruits.forEach(f => { f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 1.05 * dt; });
-          this.fruits = this.fruits.filter(f => f.alive && f.y < 1.12);
+          const timeScale = this.slowT > 0 ? 0.46 : 1.0;
+          if (this.slowT > 0) this.slowT = Math.max(0, this.slowT - dt);
+          const effDt = dt * timeScale;
+
+          this.spawnT -= effDt;
+          if (this.spawnT <= 0 && this.fruits.length < 5) {
+            this.spawnWave(host.level);
+            this.spawnT = Math.max(0.62, 1.18 - host.level * 0.05);
+          }
+          this.fruits.forEach(f => { f.x += f.vx * effDt; f.y += f.vy * effDt; f.vy += 1.00 * effDt; f.rot += f.vrot * effDt; });
+          this.fruits = this.fruits.filter(f => f.alive && f.y < 1.14);
+          this.halves.forEach(h => { h.x += h.vx * effDt; h.y += h.vy * effDt; h.vy += 1.25 * effDt; h.rot += h.vrot * effDt; h.life -= dt; });
+          this.halves = this.halves.filter(h => h.life > 0);
           this.trail.forEach(pt => pt.life -= dt);
           this.trail = this.trail.filter(pt => pt.life > 0);
-          this.particles.forEach(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 0.9 * dt; p.life -= dt; });
+          this.particles.forEach(p => { p.x += p.vx * effDt; p.y += p.vy * effDt; p.vy += 0.9 * effDt; p.life -= dt; });
           this.particles = this.particles.filter(p => p.life > 0);
+        },
+        spawnSplash(x, y, col, n = 10) {
+          for (let k = 0; k < n; k++) {
+            const a = (k / n) * Math.PI * 2;
+            this.particles.push({ x, y, vx: Math.cos(a) * 0.34, vy: Math.sin(a) * 0.34, col, life: 0.45 });
+          }
         },
         checkSlice(x, y, w, h) {
           const nx = x / w, ny = y / h;
           this.trail.push({ x, y, life: 0.18 });
+          const tier = typeof getPrecisionTier === 'function' ? getPrecisionTier() : 1;
+          const hitMul = tier === 3 ? 1.08 : (tier === 2 ? 1.22 : 1.38);
+
           for (const f of this.fruits) {
             if (!f.alive) continue;
-            if (Math.hypot(nx - f.x, ny - f.y) <= f.r * 1.45) {
-              f.alive = false; this.score = Math.min(this.goal, this.score + 1);
-              host.addStars(2); SoundFX.ok();
-              for (let k = 0; k < 10; k++) {
-                const a = (k / 10) * Math.PI * 2;
-                this.particles.push({ x: f.x, y: f.y, vx: Math.cos(a) * 0.35, vy: Math.sin(a) * 0.35, col: f.col, life: 0.45 });
+            if (Math.hypot(nx - f.x, ny - f.y) <= f.r * hitMul) {
+              if (f.kind === 'bomb') {
+                f.alive = false;
+                this.score = Math.max(0, this.score - 2);
+                this.flashRed = 0.38;
+                this.comboCount = 0; this.comboMsg = '避开刺刺炸弹！'; this.comboTimer = 0.9;
+                this.spawnSplash(f.x, f.y, '#1e293b', 14);
+                SoundFX.wrong();
+                continue;
               }
-              if (this.score >= this.goal) { this.clearing = true; setTimeout(() => host.clearLevel(), 260); }
+              if (f.hp > 1) {
+                f.hp--; f.vy = Math.min(f.vy, -0.45);
+                this.spawnSplash(f.x, f.y, '#fef08a', 8);
+                SoundFX.tone(420, 0.09);
+                continue;
+              }
+              f.alive = false;
+              const pts = f.kind === 'crystal' ? 2 : 1;
+              this.score = Math.min(this.goal, this.score + pts);
+              this.comboCount++; this.comboTimer = 0.65;
+              if (this.comboCount >= 3) {
+                this.comboMsg = `${this.comboCount} 连斩！+3★`;
+                host.addStars(3);
+              }
+              if (f.kind === 'ice') {
+                this.slowT = 3.2;
+                this.comboMsg = '冰晶慢动作！'; this.comboTimer = 1.1;
+              }
+              host.addStars(f.kind === 'crystal' ? 4 : (f.kind === 'coconut' ? 4 : 2));
+              SoundFX.ok();
+              // Split fruit into 2 flying halves!
+              const colMap = { watermelon: '#ef4444', pineapple: '#facc15', strawberry: '#f43f5e', apple: '#22c55e', crystal: '#38bdf8', coconut: '#a16207', ice: '#7dd3fc' };
+              const c = colMap[f.kind] || '#facc15';
+              this.halves.push({ x: f.x, y: f.y, vx: f.vx - 0.16, vy: f.vy - 0.10, r: f.r, kind: f.kind, col: c, side: -1, rot: f.rot, vrot: -4.2, life: 0.72 });
+              this.halves.push({ x: f.x, y: f.y, vx: f.vx + 0.16, vy: f.vy - 0.10, r: f.r, kind: f.kind, col: c, side: 1, rot: f.rot, vrot: 4.2, life: 0.72 });
+              this.spawnSplash(f.x, f.y, c, 10);
+              if (this.score >= this.goal) {
+                this.clearing = true; SoundFX.levelUp();
+                setTimeout(() => host.clearLevel(), 300);
+              }
             }
           }
         },
         onDown(x, y, w, h) { this.slicing = true; this.checkSlice(x, y, w, h); },
         onMove(x, y, w, h) { if (this.slicing) this.checkSlice(x, y, w, h); },
         onUp() { this.slicing = false; },
+        drawTarget(ctx, px, py, r, f) {
+          ctx.save(); ctx.translate(px, py); ctx.rotate(f.rot || 0);
+          if (f.kind === 'bomb') {
+            // High-contrast spiked black-red bomb (must NOT slice!)
+            ctx.fillStyle = '#0f172a'; ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 3.5;
+            ctx.beginPath();
+            for (let k = 0; k < 16; k++) {
+              const a = (k / 16) * Math.PI * 2;
+              const rad = k % 2 === 0 ? r * 1.12 : r * 0.78;
+              k === 0 ? ctx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad) : ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+            }
+            ctx.closePath(); ctx.fill(); ctx.stroke();
+            // Red X warning mark
+            ctx.strokeStyle = '#ef4444'; ctx.lineWidth = Math.max(3, r * 0.16); ctx.lineCap = 'round';
+            ctx.beginPath(); ctx.moveTo(-r * 0.34, -r * 0.34); ctx.lineTo(r * 0.34, r * 0.34);
+            ctx.moveTo(r * 0.34, -r * 0.34); ctx.lineTo(-r * 0.34, r * 0.34); ctx.stroke();
+          } else if (f.kind === 'watermelon') {
+            ctx.fillStyle = '#15803d'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3.5;
+            ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(0, 0, r * 0.78, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#0f172a';
+            for (let s = 0; s < 5; s++) { const a = (s / 5) * Math.PI * 2; ctx.beginPath(); ctx.arc(Math.cos(a) * r * 0.42, Math.sin(a) * r * 0.42, r * 0.08, 0, Math.PI * 2); ctx.fill(); }
+          } else if (f.kind === 'pineapple') {
+            ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3.5;
+            ctx.beginPath(); ctx.ellipse(0, r * 0.08, r * 0.80, r * 0.92, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#16a34a';
+            ctx.beginPath(); ctx.moveTo(0, -r * 1.15); ctx.lineTo(-r * 0.38, -r * 0.68); ctx.lineTo(r * 0.38, -r * 0.68); ctx.closePath(); ctx.fill();
+            ctx.strokeStyle = '#b45309'; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(-r * 0.4, -r * 0.3); ctx.lineTo(r * 0.4, r * 0.5); ctx.moveTo(r * 0.4, -r * 0.3); ctx.lineTo(-r * 0.4, r * 0.5); ctx.stroke();
+          } else if (f.kind === 'strawberry') {
+            ctx.fillStyle = '#f43f5e'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3.5;
+            ctx.beginPath(); ctx.moveTo(0, r); ctx.quadraticCurveTo(r * 1.05, 0, r * 0.62, -r * 0.62); ctx.quadraticCurveTo(0, -r * 0.92, -r * 0.62, -r * 0.62); ctx.quadraticCurveTo(-r * 1.05, 0, 0, r); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#fef08a';
+            [[-0.25, -0.1], [0.25, -0.1], [0, 0.32]].forEach(([sx, sy]) => { ctx.beginPath(); ctx.arc(sx * r, sy * r, r * 0.09, 0, Math.PI * 2); ctx.fill(); });
+          } else if (f.kind === 'apple') {
+            ctx.fillStyle = '#22c55e'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3.5;
+            ctx.beginPath(); ctx.arc(0, r * 0.05, r * 0.88, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#ffffff'; ctx.globalAlpha = 0.5; ctx.beginPath(); ctx.arc(-r * 0.28, -r * 0.22, r * 0.24, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1;
+          } else if (f.kind === 'crystal') {
+            ctx.fillStyle = '#38bdf8'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3.5;
+            ctx.beginPath(); ctx.moveTo(0, -r * 1.05); ctx.lineTo(r * 0.85, 0); ctx.lineTo(0, r * 1.05); ctx.lineTo(-r * 0.85, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+            drawStarShape(ctx, 0, 0, r * 0.42, '#fef08a');
+          } else if (f.kind === 'ice') {
+            ctx.fillStyle = '#7dd3fc'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3.5;
+            ctx.beginPath(); ctx.arc(0, 0, r * 0.92, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.5;
+            for (let k = 0; k < 3; k++) { const a = (k / 3) * Math.PI; ctx.beginPath(); ctx.moveTo(Math.cos(a) * r * 0.65, Math.sin(a) * r * 0.65); ctx.lineTo(-Math.cos(a) * r * 0.65, -Math.sin(a) * r * 0.65); ctx.stroke(); }
+          } else {
+            // Armored coconut (hp === 2 shows golden armor ring!)
+            ctx.fillStyle = '#92400e'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3.5;
+            ctx.beginPath(); ctx.arc(0, 0, r * 0.92, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#fef9c3'; ctx.beginPath(); ctx.arc(0, 0, r * 0.56, 0, Math.PI * 2); ctx.fill();
+            if (f.hp > 1) {
+              ctx.strokeStyle = '#facc15'; ctx.lineWidth = 4.5;
+              ctx.beginPath(); ctx.arc(0, 0, r * 1.14, 0, Math.PI * 2); ctx.stroke();
+            }
+          }
+          ctx.restore();
+        },
         render(ctx, w, h, t) {
+          // 100% Unobstructed 8-Mode Dynamic High-Contrast CAM Grating
           drawGrating(ctx, w, h, t, Math.floor(t / 6), Math.min(1.5, 1 + host.level * 0.05));
-          // Glowing energy bar
-          const bw = Math.min(w * 0.56, 360), bh = 14, bx = (w - bw) / 2, by = h * 0.06;
-          ctx.fillStyle = 'rgba(15,23,42,0.82)'; ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 7); ctx.fill();
-          ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.roundRect(bx + 2, by + 2, (bw - 4) * (this.score / this.goal), bh - 4, 5); ctx.fill();
-          ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 7); ctx.stroke();
+
+          // Slow-motion frost border cue
+          if (this.slowT > 0) {
+            ctx.strokeStyle = 'rgba(125,211,252,0.75)'; ctx.lineWidth = 10;
+            ctx.strokeRect(5, 5, w - 10, h - 10);
+          }
+          // Brief red edge flash if bomb sliced
+          if (this.flashRed > 0) {
+            ctx.strokeStyle = `rgba(239,68,68,${(this.flashRed / 0.38).toFixed(2)})`; ctx.lineWidth = 14;
+            ctx.strokeRect(7, 7, w - 14, h - 14);
+          }
+
+          // Top Energy Bar
+          const bw = Math.min(w * 0.56, 360), bh = 16, bx = (w - bw) / 2, by = h * 0.055;
+          ctx.fillStyle = 'rgba(15,23,42,0.85)'; ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 8); ctx.fill();
+          ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.roundRect(bx + 2, by + 2, (bw - 4) * (this.score / this.goal), bh - 4, 6); ctx.fill();
+          ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 8); ctx.stroke();
 
           const s = Math.min(w, h);
-          this.fruits.forEach(f => {
-            ctx.fillStyle = f.col; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 4;
-            ctx.beginPath(); ctx.arc(f.x * w, f.y * h, f.r * s, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-            ctx.fillStyle = 'rgba(255,255,255,0.45)'; ctx.beginPath(); ctx.arc(f.x * w - f.r * s * 0.28, f.y * h - f.r * s * 0.28, f.r * s * 0.28, 0, Math.PI * 2); ctx.fill();
+          // Sliced flying halves
+          this.halves.forEach(hf => {
+            ctx.save(); ctx.translate(hf.x * w, hf.y * h); ctx.rotate(hf.rot);
+            ctx.globalAlpha = Math.max(0, Math.min(1, hf.life / 0.72));
+            ctx.fillStyle = hf.col; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3;
+            ctx.beginPath();
+            if (hf.side < 0) ctx.arc(0, 0, hf.r * s, Math.PI * 0.5, Math.PI * 1.5);
+            else ctx.arc(0, 0, hf.r * s, -Math.PI * 0.5, Math.PI * 0.5);
+            ctx.closePath(); ctx.fill(); ctx.stroke();
+            ctx.restore();
           });
-          this.particles.forEach(p => { ctx.fillStyle = p.col; ctx.beginPath(); ctx.arc(p.x * w, p.y * h, 5, 0, Math.PI * 2); ctx.fill(); });
+
+          // Active targets
+          this.fruits.forEach(f => this.drawTarget(ctx, f.x * w, f.y * h, f.r * s, f));
+
+          // Juice & crystal particles
+          this.particles.forEach(p => {
+            ctx.fillStyle = p.col;
+            ctx.beginPath(); ctx.arc(p.x * w, p.y * h, 5.5, 0, Math.PI * 2); ctx.fill();
+          });
+
+          // Glowing Armor Blade Trail
           if (this.trail.length > 1) {
-            ctx.save(); ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 7; ctx.lineCap = 'round';
-            ctx.beginPath(); this.trail.forEach((pt, i) => i ? ctx.lineTo(pt.x, pt.y) : ctx.moveTo(pt.x, pt.y)); ctx.stroke(); ctx.restore();
+            ctx.save();
+            ctx.strokeStyle = this.slowT > 0 ? '#7dd3fc' : '#fef08a';
+            ctx.lineWidth = 8; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+            ctx.beginPath(); this.trail.forEach((pt, i) => i ? ctx.lineTo(pt.x, pt.y) : ctx.moveTo(pt.x, pt.y)); ctx.stroke();
+            ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3;
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // Combo / Ice / Bomb feedback badge
+          if (this.comboMsg && this.comboTimer > 0) {
+            ctx.save();
+            ctx.font = `900 ${Math.round(Math.min(w, h) * 0.042)}px sans-serif`;
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            const tw = ctx.measureText(this.comboMsg).width + 32;
+            ctx.fillStyle = 'rgba(15,23,42,0.86)';
+            ctx.beginPath(); ctx.roundRect(w / 2 - tw / 2, by + 26, tw, 36, 18); ctx.fill();
+            ctx.fillStyle = '#fef08a';
+            ctx.fillText(this.comboMsg, w / 2, by + 44);
+            ctx.restore();
           }
         }
       };

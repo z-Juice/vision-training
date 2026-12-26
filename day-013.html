@@ -291,7 +291,7 @@
       <header class="topbar">
         <div class="brand">
           <span id="day-badge-label" class="badge">DAY 001</span>
-          <span class="ver-badge" id="app-ver-badge">v6.12.0</span>
+          <span class="ver-badge" id="app-ver-badge">v6.13.0</span>
           <h1 id="day-heading" class="title">视力训练</h1>
         </div>
         <div class="topbar-actions">
@@ -3687,7 +3687,7 @@
         spawnGraySpark(x, y, n = 10) {
           for (let k = 0; k < n; k++) {
             const a = (k / n) * Math.PI * 2;
-            this.sparks.push({ x, y, vx: Math.cos(a) * 110, vy: Math.sin(a) * 110, life: 0.36 });
+            this.sparks.push({ x, y, vx: Math.cos(a) * 0.22, vy: Math.sin(a) * 0.22, life: 0.36 });
           }
         },
         update(dt) {
@@ -3719,7 +3719,7 @@
             this.clawY += 1.05 * dt;
             // Check neutral-gray mid-air bumper collision (gentle bounce back up!)
             if (this.bumper && Math.abs(this.clawY - this.bumper.y) < 0.032 && Math.abs(this.clawX - this.bumper.x) < this.bumper.w * 0.56) {
-              SoundFX.tone(240, 0.12);
+              this.spawnGraySpark(this.clawX, this.clawY, 8); SoundFX.tone(240, 0.12);
               this.state = 'up';
               return;
             }
@@ -3728,13 +3728,13 @@
             if (hit) {
               if (hit.hp > 1) {
                 hit.hp--;
-                SoundFX.tone(380, 0.11);
+                this.spawnGraySpark(hit.x, hit.y, 10); SoundFX.tone(380, 0.11);
                 this.state = 'up';
                 return;
               }
               this.grabbed = hit; hit.alive = false;
               host.addStars(hit.kind === 'gift' ? 6 : (hit.kind === 'armored' ? 5 : 4));
-              SoundFX.ok();
+              this.spawnGraySpark(hit.x, hit.y, 12); SoundFX.ok();
               this.state = 'up';
               return;
             }
@@ -3760,11 +3760,11 @@
           if (y < h * 0.78) return;
           if (x >= w * 0.74) { this.dropClaw(); return; }
           this.dragging = true;
-          this.clawX = Math.max(0.18, Math.min(0.82, (x - w * 0.12) / (w * 0.58) * 0.64 + 0.18));
+          this.clawX = Math.max(0.18, Math.min(0.82, (x - w * 0.16) / (w * 0.50) * 0.64 + 0.18));
         },
         onMove(x, y, w, h) {
           if (!this.dragging || this.state !== 'idle') return;
-          this.clawX = Math.max(0.18, Math.min(0.82, (x - w * 0.12) / (w * 0.58) * 0.64 + 0.18));
+          this.clawX = Math.max(0.18, Math.min(0.82, (x - w * 0.16) / (w * 0.50) * 0.64 + 0.18));
         },
         onUp() { this.dragging = false; },
         render(ctx, w, h, t) {
@@ -3843,6 +3843,11 @@
 
           if (this.grabbed) drawPrize(cx, cy + r * 0.65, this.grabbed);
           this.prizes.forEach(p => { if (p.alive) drawPrize(p.x * w, p.y * h, p); });
+          // Neutral-grayscale grab/bounce spark feedback (zero chromatic bleed)
+          this.sparks.forEach(sp => {
+            ctx.fillStyle = `rgba(71,85,105,${Math.max(0, Math.min(1, sp.life / 0.36)).toFixed(2)})`;
+            ctx.beginPath(); ctx.arc(sp.x * w, sp.y * h, Math.max(2.5, r * 0.14), 0, Math.PI * 2); ctx.fill();
+          });
 
           // Strict Non-Occluding Bottom Control Dock (pure neutral grayscale!)
           ctx.fillStyle = '#f1f5f9'; ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 2;
