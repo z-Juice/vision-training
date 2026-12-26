@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0ea5a0" />
+
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <title>视力训练 · 180天系统</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --ink: #162235;
+      --muted: #5a6a82;
+      --teal: #0ea5a0;
+      --indigo: #4f46e5;
+      --amber: #f59e0b;
+      --border: #dde6f0;
+      --radius: 20px;
+      --shadow: 0 12px 32px rgba(22, 34, 53, 0.08);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+      background: var(--bg); color: var(--ink);
+      font-family: "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+    }
+    .screen { position: fixed; inset: 0; display: none; flex-direction: column; width: 100%; height: 100%; overflow: hidden; }
+    .screen.active { display: flex; }
+
+    /* HOME & HUB */
+    .scroll-screen {
+      background: radial-gradient(circle at 12% 12%, #dff8f5 0%, transparent 42%),
+                  radial-gradient(circle at 88% 15%, #e4e8ff 0%, transparent 45%),
+                  var(--bg);
+      overflow-y: auto;
+    }
+    .wrap { width: 100%; max-width: 1040px; margin: 0 auto; padding: 18px 18px 32px; display: flex; flex-direction: column; gap: 18px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .badge {
+      background: linear-gradient(135deg, #0ea5a0, #0284c7); color: #fff;
+      font-weight: 800; font-size: 13px; letter-spacing: 0.04em;
+      padding: 6px 13px; border-radius: 999px; box-shadow: 0 6px 16px rgba(14,165,160,0.24);
+    }
+    .title { font-size: clamp(20px, 3vw, 25px); font-weight: 800; margin: 0; letter-spacing: -0.01em; }
+    .topbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pill-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      border: 1px solid var(--border); background: var(--surface); color: var(--ink);
+      font-size: 13px; font-weight: 700; padding: 8px 13px; border-radius: 999px;
+      cursor: pointer; text-decoration: none; transition: background 0.15s, transform 0.12s;
+    }
+    .pill-btn:hover { background: #eef4fa; }
+    .pill-btn:active { transform: scale(0.97); }
+
+    /* WEEK STRIP */
+    .week-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+    .day-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+      padding: 15px; box-shadow: 0 6px 20px rgba(22,34,53,0.06);
+      display: flex; flex-direction: column; gap: 10px; cursor: pointer;
+      text-decoration: none; color: inherit; transition: transform 0.18s, box-shadow 0.18s, border-color 0.18s;
+    }
+    .day-card:hover { transform: translateY(-2px); box-shadow: 0 14px 28px rgba(22,34,53,0.11); border-color: #93c5fd; }
+    .day-card-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .day-num { font-size: 12px; font-weight: 800; color: #0284c7; background: #e0f2fe; padding: 3px 9px; border-radius: 999px; }
+    .day-status { font-size: 11px; font-weight: 700; color: #64748b; background: #f1f5f9; padding: 3px 8px; border-radius: 999px; }
+    .day-status.done { color: #047857; background: #d1fae5; }
+    .day-card h3 { margin: 0; font-size: 16px; font-weight: 800; }
+    .day-sub { font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+
+    /* TWO-CARD DAY LAUNCHER */
+    .cards-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    @media (max-width: 720px) { .cards-grid { grid-template-columns: 1fr; } }
+    .mode-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      box-shadow: var(--shadow); padding: 16px; display: flex; flex-direction: column; gap: 12px;
+    }
+    .card-preview {
+      position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 14px;
+      overflow: hidden; background: #0f172a; border: 1px solid rgba(22,34,53,0.08);
+    }
+    .card-preview canvas { width: 100%; height: 100%; display: block; }
+    .card-tag {
+      position: absolute; top: 10px; left: 10px; background: rgba(15,23,42,0.78); color: #fff;
+      font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+    }
+    .card-duration {
+      position: absolute; top: 10px; right: 10px; background: rgba(255,255,255,0.92); color: var(--ink);
+      font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+    }
+    .card-title { margin: 0; font-size: 18px; font-weight: 800; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .done-pill { font-size: 12px; font-weight: 700; color: #047857; background: #d1fae5; padding: 3px 9px; border-radius: 999px; display: none; }
+    .done-pill.show { display: inline-block; }
+    .card-desc { margin: 0; font-size: 13.5px; line-height: 1.55; color: var(--muted); flex: 1; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip { font-size: 12px; font-weight: 600; color: #334155; background: #eef3f9; padding: 4px 9px; border-radius: 8px; }
+    .primary-btn {
+      width: 100%; border: none; border-radius: 14px; padding: 13px 16px;
+      font-size: 15.5px; font-weight: 800; color: #fff; cursor: pointer;
+      transition: transform 0.14s, filter 0.14s;
+    }
+    .primary-btn:hover { filter: brightness(1.06); }
+    .primary-btn:active { transform: scale(0.985); }
+    .btn-tablet { background: linear-gradient(135deg, #0ea5a0, #0284c7); box-shadow: 0 8px 18px rgba(2,132,199,0.24); }
+    .btn-vr { background: linear-gradient(135deg, #4f46e5, #7c3aed); box-shadow: 0 8px 18px rgba(79,70,229,0.24); }
+    .note { text-align: center; font-size: 13px; color: var(--muted); margin: 2px 0 0; }
+
+    /* TABLET STAGE */
+    #tablet-screen { background: #111827; }
+    .hud-bar {
+      position: relative; z-index: 20; height: 56px; padding: 0 10px;
+      background: rgba(15,23,42,0.9); backdrop-filter: blur(8px);
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      color: #fff; border-bottom: 1px solid rgba(255,255,255,0.12); flex-shrink: 0;
+      transition: height 0.2s, opacity 0.2s;
+    }
+    #tablet-screen.immersive .hud-bar { display: none; }
+    .immersive-restore {
+      position: fixed; top: 10px; right: 10px; z-index: 35; display: none;
+      border: 1px solid rgba(255,255,255,0.3); background: rgba(15,23,42,0.75); color: #fff;
+      padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    #tablet-screen.immersive .immersive-restore { display: inline-flex; align-items: center; gap: 5px; }
+    .hud-group { display: flex; align-items: center; gap: 6px; min-width: 0; }
+    .hud-btn {
+      border: none; background: rgba(255,255,255,0.14); color: #fff;
+      height: 36px; padding: 0 11px; border-radius: 10px; font-size: 12.5px; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 4px; white-space: nowrap;
+    }
+    .hud-btn:hover { background: rgba(255,255,255,0.24); }
+    .hud-btn.accent { background: #f59e0b; color: #111827; }
+    .hud-stat {
+      display: inline-flex; align-items: center; gap: 4px; background: rgba(255,255,255,0.12);
+      padding: 6px 10px; border-radius: 10px; font-size: 12.5px; font-weight: 700; white-space: nowrap;
+    }
+    .hud-timer {
+      font-size: 19px; font-weight: 800; font-variant-numeric: tabular-nums;
+      padding: 4px 12px; border-radius: 10px;
+      background: rgba(14,165,160,0.28); border: 1px solid rgba(94,234,212,0.35); color: #ccfbf1;
+    }
+    .stage { position: relative; flex: 1; width: 100%; min-height: 0; overflow: hidden; }
+    #tablet-canvas { width: 100%; height: 100%; display: block; touch-action: none; }
+    .level-banner {
+      position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%) scale(0.9);
+      z-index: 25; background: rgba(15,23,42,0.92); color: #fff; padding: 18px 30px;
+      border-radius: 20px; border: 2px solid #fbbf24; text-align: center; pointer-events: none;
+      opacity: 0; transition: opacity 0.25s, transform 0.25s; box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+    }
+    .level-banner.show { opacity: 1; transform: translate(-50%,-50%) scale(1); }
+    .level-banner .big { font-size: 26px; font-weight: 900; color: #fde047; margin-bottom: 4px; }
+    .level-banner .sub { font-size: 15px; font-weight: 700; color: #f8fafc; }
+
+    /* VR STAGE */
+    #vr-screen { background: #000; }
+    #vr-canvas { width: 100%; height: 100%; display: block; }
+    .vr-corner { position: fixed; top: 12px; right: 12px; z-index: 30; display: flex; gap: 8px; }
+    .vr-pill {
+      border: 1px solid rgba(255,255,255,0.28); background: rgba(15,23,42,0.72); color: #fff;
+      height: 36px; padding: 0 13px; border-radius: 999px; font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .vr-pill.close { background: rgba(14,165,160,0.9); }
+
+    /* MODALS */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 40; background: rgba(15,23,42,0.74);
+      backdrop-filter: blur(5px); display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%; max-width: 470px; background: #fff; color: var(--ink);
+      border-radius: 22px; padding: 20px; box-shadow: 0 24px 60px rgba(0,0,0,0.35);
+      display: flex; flex-direction: column; gap: 13px; text-align: center;
+    }
+    .modal-title { margin: 0; font-size: 20px; font-weight: 800; }
+    .modal-text { margin: 0; font-size: 13.5px; line-height: 1.6; color: var(--muted); }
+    .demo-box { width: 100%; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; border: 2px solid #e2e8f0; background: #0f172a; }
+    .demo-box canvas { width: 100%; height: 100%; display: block; }
+    .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .stat-box { background: #f1f5f9; border-radius: 12px; padding: 10px 6px; }
+    .stat-box .num { font-size: 21px; font-weight: 900; }
+    .stat-box .lbl { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .modal-actions { display: flex; gap: 10px; margin-top: 2px; }
+    .secondary-btn {
+      flex: 1; border: 1px solid var(--border); background: #f8fafc; color: var(--ink);
+      border-radius: 14px; padding: 12px 14px; font-size: 14.5px; font-weight: 700; cursor: pointer;
+    }
+    .modal-actions .primary-btn { flex: 1.25; }
+    @media (max-width: 640px) {
+      .hud-btn { padding: 0 8px; font-size: 12px; height: 33px; }
+      .hud-stat { padding: 5px 7px; font-size: 12px; }
+      .hud-timer { font-size: 15.5px; padding: 4px 8px; }
+      .hide-xs { display: none; }
+    }
+    .mode-card { cursor: pointer; transition: transform .15s ease, box-shadow .15s ease; }
+    .mode-card:active { transform: scale(0.985); }
+    .card-play-badge { position: absolute; right: 12px; bottom: 10px; padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 800; color: #fff; background: rgba(14,165,160,0.92); box-shadow: 0 4px 12px rgba(0,0,0,0.28); backdrop-filter: blur(4px); pointer-events: none; }
+    .card-play-badge.vr { background: rgba(79,70,229,0.92); }
+    @media (max-height: 520px) {
+      .wrap { padding: 10px 14px 18px; gap: 10px; }
+      .mode-card { padding: 12px; gap: 8px; }
+      .card-preview { height: 148px; }
+      .card-desc { font-size: 12.5px; line-height: 1.4; }
+    }
+    html, body { width: 100%; height: 100vh; height: 100lvh; min-height: 100%; background: var(--bg); }
+    html.dark-stage, html.dark-stage body { background: #020617; }
+    .screen { position: fixed; inset: 0; width: 100%; height: 100vh; height: 100lvh; }
+    .wrap {
+      padding-left: max(16px, env(safe-area-inset-left));
+      padding-right: max(16px, env(safe-area-inset-right));
+      padding-top: max(14px, env(safe-area-inset-top));
+      padding-bottom: max(24px, env(safe-area-inset-bottom));
+    }
+    .hud-bar {
+      height: calc(54px + env(safe-area-inset-top));
+      padding-top: env(safe-area-inset-top);
+      padding-left: max(10px, env(safe-area-inset-left));
+      padding-right: max(10px, env(safe-area-inset-right));
+    }
+    .vr-corner, .immersive-restore {
+      top: max(10px, env(safe-area-inset-top));
+      right: max(12px, env(safe-area-inset-right));
+    }
+    @media (max-height: 540px) {
+      .modal-backdrop { padding: 8px; }
+      .modal-card { max-height: calc(100dvh - 16px); overflow-y: auto; padding: 12px 16px; gap: 8px; border-radius: 16px; max-width: 520px; }
+      .modal-title { font-size: 16.5px; }
+      .modal-text { font-size: 12.5px; line-height: 1.42; }
+      .demo-box { aspect-ratio: auto; height: 108px; }
+      .stat-box { padding: 6px 4px; }
+      .stat-box .num { font-size: 17px; }
+      .secondary-btn, .modal-actions .primary-btn { padding: 9px 12px; font-size: 13.5px; border-radius: 11px; }
+    }
+    #app-root {
+      position: fixed; inset: 0; width: 100%; height: 100%;
+      overflow: hidden;
+    }
+    #app-root .screen { position: absolute; inset: 0; width: 100%; height: 100%; }
+    #app-root .modal-backdrop { position: absolute; inset: 0; width: 100%; height: 100%; }
+    #app-root.rot-land {
+      inset: auto;
+      transform-origin: 0 0;
+      transform: rotate(90deg);
+    }
+    #app-root.rot-land .hud-bar { height: 48px; padding-top: 0; padding-left: max(12px, env(safe-area-inset-top)); padding-right: max(12px, env(safe-area-inset-bottom)); }
+    #app-root.rot-land .vr-corner, #app-root.rot-land .immersive-restore { position: absolute; top: 10px; right: max(12px, env(safe-area-inset-bottom)); }
+    #app-root.rot-land .modal-backdrop { padding: 10px; }
+    #app-root.rot-land .modal-card { max-width: 500px; max-height: calc(100% - 16px); overflow-y: auto; padding: 12px 16px; gap: 7px; border-radius: 16px; }
+    #app-root.rot-land .modal-title { font-size: 16px; }
+    #app-root.rot-land .modal-text { font-size: 12px; line-height: 1.4; }
+    #app-root.rot-land .demo-box { aspect-ratio: auto; height: 96px; }
+    #app-root.rot-land .stat-box { padding: 6px 4px; }
+    #app-root.rot-land .stat-box .num { font-size: 16px; }
+    #app-root.rot-land .secondary-btn, #app-root.rot-land .modal-actions .primary-btn { padding: 8px 12px; font-size: 13px; border-radius: 10px; }
+    .ptr-indicator {
+      position: fixed; top: max(8px, env(safe-area-inset-top)); left: 50%;
+      transform: translate(-50%, -64px); z-index: 60;
+      padding: 6px 14px; border-radius: 999px;
+      background: rgba(15,23,42,0.88); color: #fff;
+      font-size: 12.5px; font-weight: 700; box-shadow: 0 8px 20px rgba(0,0,0,0.22);
+      transition: transform 0.16s ease, opacity 0.16s ease; opacity: 0; pointer-events: none;
+    }
+    .ptr-indicator.visible { opacity: 1; }
+    .ptr-indicator.ready { background: #0ea5a0; }
+    .cal-stage {
+      width: 100%; background: #ffffff; border: 2px solid #cbd5e1; border-radius: 14px;
+      padding: 14px 10px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: center;
+    }
+    .cal-item { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .cal-label { font-size: 11.5px; font-weight: 700; color: #475569; }
+    .cal-sliders { display: flex; flex-direction: column; gap: 8px; text-align: left; }
+    .cal-row { display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 700; color: #334155; }
+    .cal-row input[type="range"] { flex: 1; accent-color: #0ea5a0; }
+    .pill-btn.cal-done { border-color: #10b981; color: #047857; background: #ecfdf5; }
+
+    .ver-badge { display: inline-flex; align-items: center; font-size: 11px; font-weight: 800; color: #475569; background: #e2e8f0; border: 1px solid #cbd5e1; padding: 3px 8px; border-radius: 999px; letter-spacing: 0.02em; vertical-align: middle; margin-left: 6px; }
+  </style>
+</head>
+<body>
+  <div id="app-root">
+  
+  <section id="day-screen" class="screen scroll-screen">
+    <div class="wrap">
+      <header class="topbar">
+        <div class="brand">
+          <span id="day-badge-label" class="badge">DAY 001</span>
+          <span class="ver-badge" id="app-ver-badge">v7.0.0</span>
+          <h1 id="day-heading" class="title">视力训练</h1>
+        </div>
+        <div class="topbar-actions">
+          <a class="pill-btn" href="./index.html">← 返回主站</a>
+          <button id="tier-btn" class="pill-btn" type="button">🎯 精细度：基础</button>
+          <button id="cal-open-btn" class="pill-btn" type="button">🔴🔵 红蓝校准</button>
+          <button class="pill-btn js-fs" type="button"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg> 全屏</button>
+        </div>
+      </header>
+
+      <div class="cards-grid">
+        <article id="tablet-mode-card" class="mode-card">
+          <div class="card-preview">
+            <canvas id="preview-t-canvas"></canvas>
+            <span class="card-tag">平板 / 手机互动</span>
+            <span class="card-duration">10 分钟</span>
+            <span class="card-play-badge">点击进入 ▶</span>
+          </div>
+          <h2 class="card-title"><span id="t-card-title"></span><span id="t-done-badge" class="done-pill">已完成</span></h2>
+          <p id="t-card-desc" class="card-desc"></p>
+          <div id="t-card-chips" class="chips"></div>
+          <div class="rb-glasses-alert" style="display:none">
+            <svg width="56" height="24" viewBox="0 0 112 48" aria-hidden="true" style="flex-shrink:0"><rect x="4" y="6" width="44" height="34" rx="10" fill="#ef4444" stroke="#1e293b" stroke-width="5"/><rect x="64" y="6" width="44" height="34" rx="10" fill="#0ea5e9" stroke="#1e293b" stroke-width="5"/><path d="M48 20 Q56 13 64 20" fill="none" stroke="#1e293b" stroke-width="5" stroke-linecap="round"/></svg>
+            <div class="rb-glasses-text">
+              <div class="rb-glasses-title">本关需佩戴红蓝眼镜！</div>
+              <div class="rb-glasses-sub">🔴 左眼红片 · 🔵 右眼蓝片 · 调高亮度</div>
+            </div>
+          </div>
+          <button id="enter-tablet-btn" class="primary-btn btn-tablet" type="button">进入平板训练</button>
+        </article>
+
+        <article id="vr-mode-card" class="mode-card">
+          <div class="card-preview">
+            <canvas id="preview-v-canvas"></canvas>
+            <span class="card-tag">VR 简易头盔</span>
+            <span class="card-duration">10 分钟</span>
+            <span class="card-play-badge vr">点击进入 ▶</span>
+          </div>
+          <h2 class="card-title"><span id="v-card-title"></span><span id="v-done-badge" class="done-pill">已完成</span></h2>
+          <p id="v-card-desc" class="card-desc"></p>
+          <div id="v-card-chips" class="chips"></div>
+          <button id="enter-vr-btn" class="primary-btn btn-vr" type="button">进入 VR 观看</button>
+        </article>
+      </div>
+      <p class="note">提示：请按日常医嘱佩戴眼镜并保持舒适视距；平板与 VR 的先后顺序及中间休息时间由家长自行安排。</p>
+    </div>
+  </section>
+
+  <section id="tablet-screen" class="screen">
+    <div class="hud-bar">
+      <div class="hud-group">
+        <button id="tablet-exit-btn" class="hud-btn" type="button">← 退出</button>
+        <span class="hud-stat">⭐ <span id="hud-stars">0</span></span>
+        <span class="hud-stat">第 <span id="hud-level">1</span> 关 <span id="hud-shape" class="hide-xs"></span></span>
+      </div>
+      <div id="tablet-timer" class="hud-timer">10:00</div>
+      <div class="hud-group">
+        <button id="tablet-hint-btn" class="hud-btn accent" type="button">💡 提示</button>
+        <button id="tablet-demo-btn" class="hud-btn" type="button">? 示范</button>
+        <button id="tablet-sound-btn" class="hud-btn" type="button">🔊</button>
+        <button id="tablet-pause-btn" class="hud-btn" type="button">⏸</button>
+        <button id="tablet-land-btn" class="hud-btn" type="button">横屏</button>
+        <button id="tablet-immersive-btn" class="hud-btn hide-xs" type="button">沉浸</button>
+        <button class="hud-btn hide-xs js-fs" type="button" aria-label="全屏"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg></button>
+      </div>
+    </div>
+    <button id="immersive-restore-btn" class="immersive-restore" type="button">显示工具栏</button>
+    <div class="stage">
+      <canvas id="tablet-canvas"></canvas>
+      <div id="level-banner" class="level-banner">
+        <div id="banner-big" class="big">恭喜过关</div>
+        <div id="banner-sub" class="sub">LV UP</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="vr-screen" class="screen">
+    <canvas id="vr-canvas"></canvas>
+    <div class="vr-corner">
+      <button id="vr-sound-btn" class="vr-pill" type="button" aria-label="音效与旁白">🔊</button>
+      <button id="vr-next-btn" class="vr-pill" type="button" title="跳到下一幕预览">⏭</button>
+      <button id="vr-help-btn" class="vr-pill" type="button">?</button>
+      <button class="vr-pill js-fs" type="button" aria-label="全屏"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg></button>
+      <button id="vr-exit-btn" class="vr-pill close" type="button">关闭</button>
+    </div>
+  </section>
+
+  <div id="tablet-demo-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <h3 id="demo-title" class="modal-title">动作示范</h3>
+      <div class="demo-box"><canvas id="demo-anim-canvas"></canvas></div>
+      <p id="demo-desc" class="modal-text"></p>
+      <div class="rb-glasses-alert" style="display:none">
+        <svg width="56" height="24" viewBox="0 0 112 48" aria-hidden="true" style="flex-shrink:0"><rect x="4" y="6" width="44" height="34" rx="10" fill="#ef4444" stroke="#1e293b" stroke-width="5"/><rect x="64" y="6" width="44" height="34" rx="10" fill="#0ea5e9" stroke="#1e293b" stroke-width="5"/><path d="M48 20 Q56 13 64 20" fill="none" stroke="#1e293b" stroke-width="5" stroke-linecap="round"/></svg>
+        <div class="rb-glasses-text">
+          <div class="rb-glasses-title">先戴好红蓝眼镜再点开始！</div>
+          <div class="rb-glasses-sub">🔴 左眼红片 · 🔵 右眼蓝片 · 距离 40–60 cm</div>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button id="demo-back-btn" class="secondary-btn" type="button">返回</button>
+        <button id="demo-start-btn" class="primary-btn btn-tablet" type="button">开始训练</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="tablet-pause-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <h3 class="modal-title">训练已暂停</h3>
+      <div class="stats-row">
+        <div class="stat-box"><div id="pause-indep" class="num">0</div><div class="lbl">独立完成</div></div>
+        <div class="stat-box"><div id="pause-hinted" class="num">0</div><div class="lbl">提示后完成</div></div>
+        <div class="stat-box"><div id="pause-timeout" class="num">0</div><div class="lbl">超时完成</div></div>
+      </div>
+      <div class="modal-actions">
+        <button id="pause-exit-btn" class="secondary-btn" type="button">退出返回</button>
+        <button id="pause-resume-btn" class="primary-btn btn-tablet" type="button">继续训练</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="tablet-finish-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <h3 class="modal-title">🎉 平板训练已完成</h3>
+      <p class="modal-text">共获得 <strong id="finish-stars">0</strong> 颗星星，闯到第 <strong id="finish-level">1</strong> 关。</p>
+      <div class="stats-row">
+        <div class="stat-box"><div id="finish-indep" class="num">0</div><div class="lbl">独立正确</div></div>
+        <div class="stat-box"><div id="finish-hinted" class="num">0</div><div class="lbl">提示后正确</div></div>
+        <div class="stat-box"><div id="finish-timeout" class="num">0</div><div class="lbl">超时</div></div>
+      </div>
+      <div class="modal-actions">
+        <button id="finish-home-btn" class="secondary-btn" type="button">返回当日主页</button>
+        <button id="finish-replay-btn" class="primary-btn btn-tablet" type="button">再练一轮</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="vr-intro-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <h3 id="vr-intro-title" class="modal-title">VR 沉浸故事剧场 · 自动播放</h3>
+      <p id="vr-intro-desc" class="modal-text">请将手机横屏放入 VR 简易头盔，孩子平视前方观看动画即可，全程无需触屏或转头。<br/>共 <strong>5 个章节</strong>（每 2 分钟点亮 1 颗大星星），途中会出现<strong>金色小彩蛋</strong>可以大声喊给爸爸妈妈听，集齐 5 颗星最后有 <strong>3D 烟花大派对</strong>！</p>
+      <div class="modal-actions">
+        <button id="vr-intro-back-btn" class="secondary-btn" type="button">返回</button>
+        <button id="vr-intro-start-btn" class="primary-btn btn-vr" type="button">开始冒险</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="anaglyph-cal-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <h3 class="modal-title">🔴🔵 红蓝眼镜防漏光校准</h3>
+      <p class="modal-text">适配<strong>左红右蓝</strong>眼镜（请先关闭设备护眼模式/原彩显示）。家长戴上眼镜<strong>轮流闭一只眼</strong>，拖动滑块让对应图案刚好融入白底消失即可。</p>
+      <div class="cal-stage">
+        <div class="cal-item">
+          <svg width="72" height="72" viewBox="0 0 100 100"><polygon id="cal-red-shape" points="50,8 63,36 94,39 70,59 77,90 50,74 23,90 30,59 6,39 37,36" fill="rgb(255,40,40)"/></svg>
+          <span class="cal-label">闭右眼（左眼红片）调至消失</span>
+        </div>
+        <div class="cal-item">
+          <svg width="72" height="72" viewBox="0 0 100 100"><circle id="cal-blue-shape" cx="50" cy="50" r="38" fill="rgb(0,145,255)"/></svg>
+          <span class="cal-label">闭左眼（右眼蓝片）调至消失</span>
+        </div>
+      </div>
+      <div class="cal-sliders">
+        <label class="cal-row">红层亮度 <input id="cal-r-range" type="range" min="0" max="245" value="35" /></label>
+        <label class="cal-row">蓝层亮度 <input id="cal-b-range" type="range" min="0" max="245" value="30" /></label>
+      </div>
+      <div class="modal-actions">
+        <button id="cal-reset-btn" class="secondary-btn" type="button">恢复默认</button>
+        <button id="cal-save-btn" class="primary-btn btn-tablet" type="button">保存生效</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="vr-finish-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <h3 class="modal-title">✨ 今日 VR 观看已完成</h3>
+      <p class="modal-text">已完成 10 分钟左右分屏自动视觉观看，现在可以取下头盔放松眼睛。</p>
+      <div class="modal-actions">
+        <button id="vr-finish-home-btn" class="primary-btn btn-vr" type="button">返回当日主页</button>
+      </div>
+    </div>
+  </div>
+
+  </div>
+    <script src="./app/config.js?v=7000"></script>
+  <script src="./app/core.js?v=7000"></script>
+  <script src="./app/vr-scenes.js?v=7000"></script>
+  <script src="./app/tablet-games.js?v=7000"></script>
+  <script src="./app/runtime.js?v=7000"></script>
+</body>
+</html>

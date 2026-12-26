@@ -1,14 +1,20 @@
-// vision-training-v6.13.1
+const CACHE = 'vt-v7.0.0';
 self.addEventListener('install', () => self.skipWaiting());
-self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+self.addEventListener('activate', (e) => {
+  e.waitUntil(
+    caches.keys()
+      .then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
+  );
+});
 self.addEventListener('fetch', (e) => {
   const req = e.request;
-  const isHtml = req.mode === 'navigate' || (req.url && req.url.includes('.html'));
-  if (isHtml) {
+  const isCodeOrDoc = req.mode === 'navigate' || /\.(html|js)(\?|$)/i.test(req.url);
+  if (isCodeOrDoc) {
     e.respondWith(
       fetch(new Request(req, { cache: 'no-store' })).catch(() => caches.match(req))
     );
-    return;
+  } else {
+    e.respondWith(fetch(req).catch(() => caches.match(req)));
   }
-  e.respondWith(fetch(req).catch(() => caches.match(req)));
 });
