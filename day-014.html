@@ -291,7 +291,7 @@
       <header class="topbar">
         <div class="brand">
           <span id="day-badge-label" class="badge">DAY 001</span>
-          <span class="ver-badge" id="app-ver-badge">v6.13.0</span>
+          <span class="ver-badge" id="app-ver-badge">v6.13.1</span>
           <h1 id="day-heading" class="title">视力训练</h1>
         </div>
         <div class="topbar-actions">
@@ -3571,12 +3571,12 @@
       // === DAY 014 FLAGSHIP EDITION: 'slice' — 《铠甲光刃切水果》 (v6.13.0) ===
       if (type === 'slice') return {
         fruits: [], halves: [], trail: [], particles: [], score: 0, goal: 12,
-        spawnT: 0.3, slicing: false, clearing: false, slowT: 0, flashRed: 0,
+        spawnT: 0.3, slicing: false, clearing: false, slowT: 0, flashRed: 0, prevX: null, prevY: null,
         comboCount: 0, comboTimer: 0, comboMsg: '',
         loadLevel(lv) {
           this.fruits = []; this.halves = []; this.trail = []; this.particles = [];
           this.score = 0; this.goal = 10 + Math.min(10, lv * 2);
-          this.spawnT = 0.25; this.slicing = false; this.clearing = false;
+          this.spawnT = 0.25; this.slicing = false; this.clearing = false; this.prevX = null; this.prevY = null;
           this.slowT = 0; this.flashRed = 0; this.comboCount = 0; this.comboTimer = 0; this.comboMsg = '';
           const tag = lv >= 5 ? '连斩浪潮' : (lv >= 4 ? '冰晶慢镜' : (lv >= 3 ? '双刀装甲果' : (lv >= 2 ? '避炸弹辨认' : '高对比热身')));
           host.setLevelMeta(`第 ${lv} 关 · ${tag}`, 70);
@@ -3610,7 +3610,7 @@
               vx: (left ? 1 : -1) * (0.10 + Math.random() * 0.16),
               vy: -(0.96 + Math.random() * 0.20),
               r: 0.056 * rScale,
-              kind, hp, rot: Math.random() * 6, vrot: (Math.random() - 0.5) * 3.5, alive: true
+              kind, hp, hitCd: 0, rot: Math.random() * 6, vrot: (Math.random() - 0.5) * 3.5, alive: true
             });
           }
         },
@@ -3630,7 +3630,7 @@
             this.spawnWave(host.level);
             this.spawnT = Math.max(0.62, 1.18 - host.level * 0.05);
           }
-          this.fruits.forEach(f => { f.x += f.vx * effDt; f.y += f.vy * effDt; f.vy += 1.00 * effDt; f.rot += f.vrot * effDt; });
+          this.fruits.forEach(f => { f.x += f.vx * effDt; f.y += f.vy * effDt; f.vy += 1.00 * effDt; f.rot += f.vrot * effDt; if (f.hitCd > 0) f.hitCd = Math.max(0, f.hitCd - dt); });
           this.fruits = this.fruits.filter(f => f.alive && f.y < 1.14);
           this.halves.forEach(h => { h.x += h.vx * effDt; h.y += h.vy * effDt; h.vy += 1.25 * effDt; h.rot += h.vrot * effDt; h.life -= dt; });
           this.halves = this.halves.filter(h => h.life > 0);
@@ -3645,15 +3645,27 @@
             this.particles.push({ x, y, vx: Math.cos(a) * 0.34, vy: Math.sin(a) * 0.34, col, life: 0.45 });
           }
         },
+        distPointToSeg(px, py, x1, y1, x2, y2) {
+          const dx = x2 - x1, dy = y2 - y1;
+          const len2 = dx * dx + dy * dy;
+          if (len2 <= 1e-6) return Math.hypot(px - x1, py - y1);
+          const u = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / len2));
+          return Math.hypot(px - (x1 + u * dx), py - (y1 + u * dy));
+        },
         checkSlice(x, y, w, h) {
-          const nx = x / w, ny = y / h;
+          const x1 = this.prevX === null ? x : this.prevX;
+          const y1 = this.prevY === null ? y : this.prevY;
+          this.prevX = x; this.prevY = y;
           this.trail.push({ x, y, life: 0.18 });
           const tier = typeof getPrecisionTier === 'function' ? getPrecisionTier() : 1;
-          const hitMul = tier === 3 ? 1.08 : (tier === 2 ? 1.22 : 1.38);
+          const hitMul = tier === 3 ? 1.06 : (tier === 2 ? 1.18 : 1.32);
+          const s = Math.min(w, h);
 
           for (const f of this.fruits) {
-            if (!f.alive) continue;
-            if (Math.hypot(nx - f.x, ny - f.y) <= f.r * hitMul) {
+            if (!f.alive || f.hitCd > 0) continue;
+            const fx = f.x * w, fy = f.y * h;
+            const pxR = f.r * s * (f.kind === 'bomb' ? 0.92 : hitMul);
+            if (this.distPointToSeg(fx, fy, x1, y1, x, y) <= pxR) {
               if (f.kind === 'bomb') {
                 f.alive = false;
                 this.score = Math.max(0, this.score - 2);
@@ -3664,7 +3676,7 @@
                 continue;
               }
               if (f.hp > 1) {
-                f.hp--; f.vy = Math.min(f.vy, -0.45);
+                f.hp--; f.hitCd = 0.28; f.vy = Math.min(f.vy, -0.45);
                 this.spawnSplash(f.x, f.y, '#fef08a', 8);
                 SoundFX.tone(420, 0.09);
                 continue;
@@ -3683,7 +3695,6 @@
               }
               host.addStars(f.kind === 'crystal' ? 4 : (f.kind === 'coconut' ? 4 : 2));
               SoundFX.ok();
-              // Split fruit into 2 flying halves!
               const colMap = { watermelon: '#ef4444', pineapple: '#facc15', strawberry: '#f43f5e', apple: '#22c55e', crystal: '#38bdf8', coconut: '#a16207', ice: '#7dd3fc' };
               const c = colMap[f.kind] || '#facc15';
               this.halves.push({ x: f.x, y: f.y, vx: f.vx - 0.16, vy: f.vy - 0.10, r: f.r, kind: f.kind, col: c, side: -1, rot: f.rot, vrot: -4.2, life: 0.72 });
@@ -3696,9 +3707,9 @@
             }
           }
         },
-        onDown(x, y, w, h) { this.slicing = true; this.checkSlice(x, y, w, h); },
+        onDown(x, y, w, h) { this.slicing = true; this.prevX = x; this.prevY = y; this.checkSlice(x, y, w, h); },
         onMove(x, y, w, h) { if (this.slicing) this.checkSlice(x, y, w, h); },
-        onUp() { this.slicing = false; },
+        onUp() { this.slicing = false; this.prevX = null; this.prevY = null; },
         drawTarget(ctx, px, py, r, f) {
           ctx.save(); ctx.translate(px, py); ctx.rotate(f.rot || 0);
           if (f.kind === 'bomb') {
