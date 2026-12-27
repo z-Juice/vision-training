@@ -1,6 +1,180 @@
 /* Vision Training v7.0.0 — 14 Authoritative VR Scenes & Previews */
 'use strict';
+    
+    // === TEMPLATE 01 FLAGSHIP NON-TEMPLATE 5-ACT VR: drawSpaceWormholeVR1 (v7.1.0) ===
+    function drawSpaceSky1(ctx, x0, y0, box, t, topCol, botCol) {
+      const bg = ctx.createLinearGradient(x0, y0, x0, y0 + box);
+      bg.addColorStop(0, topCol); bg.addColorStop(1, botCol);
+      ctx.fillStyle = bg; ctx.fillRect(x0, y0, box, box);
+      for (let i = 0; i < 24; i++) {
+        const sx = x0 + ((i * 71 + 13) % 94 + 3) / 100 * box;
+        const sy = y0 + ((i * 43 + 9) % 88 + 4) / 100 * box;
+        const tw = 0.45 + 0.55 * Math.sin(t * 2.2 + i * 1.3);
+        ctx.fillStyle = `rgba(248,250,252,${tw.toFixed(2)})`;
+        ctx.beginPath(); ctx.arc(sx, sy, (i % 4 === 0 ? 2.3 : 1.2), 0, Math.PI * 2); ctx.fill();
+      }
+    }
+
+    function drawSpaceWormholeVR1(ctx, cx, cy, box, t, eyeSign) {
+      const isLeft = eyeSign < 0;
+      const x0 = cx - box / 2, y0 = cy - box / 2;
+      const ch = Math.min(4, Math.floor(t / 120));
+      const heroS = box * 0.048; // Compact half-scale dichoptic anchor
+      const swap30 = Math.floor(t / 30) % 2 === 1;
+      const showLeftHero = isLeft ? !swap30 : swap30;
+
+      ctx.save();
+      ctx.beginPath(); ctx.roundRect(x0, y0, box, box, 18); ctx.clip();
+
+      if (ch === 0) {
+        // ACT 1: Deep Space Wormhole Depth Rings (Binocular Depth Fusion)
+        drawSpaceSky1(ctx, x0, y0, box, t, '#020617', '#0f172a');
+        const vpx = cx + Math.sin(t * 0.6) * box * 0.05;
+        const vpy = cy - box * 0.03 + Math.cos(t * 0.5) * box * 0.04;
+        for (let k = 0; k < 12; k++) {
+          const z = ((t * 0.34 + k / 12) % 1);
+          const rad = box * (0.04 + z * z * 0.52);
+          const rx = vpx + (cx - vpx) * z + eyeSign * box * 0.034 * z;
+          const ry = vpy + (cy - vpy) * z;
+          ctx.strokeStyle = k % 2 === 0 ? '#f8fafc' : '#38bdf8';
+          ctx.globalAlpha = Math.min(1, z * 1.5) * (1 - Math.max(0, (z - 0.88) / 0.12));
+          ctx.lineWidth = Math.max(1.5, box * 0.018 * z);
+          ctx.beginPath(); ctx.arc(rx, ry, rad, 0, Math.PI * 2); ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+        // Center golden wormhole core star
+        drawStarShape(ctx, vpx + eyeSign * box * 0.010, vpy, box * (0.055 + 0.012 * Math.sin(t * 4)), '#facc15');
+        drawStarShape(ctx, vpx + eyeSign * box * 0.010, vpy, box * 0.025, '#ffffff');
+        if (showLeftHero) drawVRArmorHero(ctx, cx - box * 0.37 + eyeSign * box * 0.010, cy + box * 0.08, heroS, 'flame', t, 0.10, 0.30);
+        else drawVRArmorHero(ctx, cx + box * 0.37 + eyeSign * box * 0.010, cy + box * 0.08, heroS, 'wind', t + 0.4, -0.10, 0.30);
+
+      } else if (ch === 1) {
+        // ACT 2: Tilted 3D Saturn Rings Dual-Probe Flyby (Diagonal Depth Disparity)
+        drawSpaceSky1(ctx, x0, y0, box, t, '#090d24', '#1e1b4b');
+        const px = cx, py = cy - box * 0.03;
+        const pAng = t * 0.85;
+        const probeZ = Math.sin(pAng);
+        const probeX = px + Math.cos(pAng) * box * 0.30 + eyeSign * box * 0.030 * probeZ;
+        const probeY = py + Math.sin(pAng) * box * 0.11 - Math.cos(pAng) * box * 0.09;
+
+        // Back half of Saturn ring
+        ctx.save(); ctx.translate(px, py); ctx.rotate(-0.32);
+        ctx.strokeStyle = 'rgba(254,240,138,0.68)'; ctx.lineWidth = box * 0.032;
+        ctx.beginPath(); ctx.ellipse(0, 0, box * 0.33, box * 0.095, 0, Math.PI, Math.PI * 2); ctx.stroke();
+        ctx.restore();
+        if (probeZ < 0) drawCuteRocket(ctx, probeX, probeY, box * (0.09 + 0.04 * (probeZ + 1)), t, false);
+        // Golden banded Saturn sphere
+        const sg = ctx.createRadialGradient(px - box * 0.05, py - box * 0.05, box * 0.02, px, py, box * 0.15);
+        sg.addColorStop(0, '#fef08a'); sg.addColorStop(0.55, '#f59e0b'); sg.addColorStop(1, '#92400e');
+        ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(px + eyeSign * box * 0.010, py, box * 0.145, 0, Math.PI * 2); ctx.fill();
+        // Front half of Saturn ring
+        ctx.save(); ctx.translate(px, py); ctx.rotate(-0.32);
+        ctx.strokeStyle = '#fde047'; ctx.lineWidth = box * 0.034;
+        ctx.beginPath(); ctx.ellipse(0, 0, box * 0.33, box * 0.095, 0, 0, Math.PI); ctx.stroke();
+        ctx.strokeStyle = 'rgba(56,189,248,0.75)'; ctx.lineWidth = box * 0.010;
+        ctx.beginPath(); ctx.ellipse(0, 0, box * 0.27, box * 0.075, 0, 0, Math.PI); ctx.stroke();
+        ctx.restore();
+        if (probeZ >= 0) drawCuteRocket(ctx, probeX, probeY, box * (0.09 + 0.04 * (probeZ + 1)), t, false);
+
+        if (showLeftHero) drawVRArmorHero(ctx, cx - box * 0.37 + eyeSign * box * 0.010, cy + box * 0.08, heroS, 'wind', t, 0.10, 0.30);
+        else drawVRArmorHero(ctx, cx + box * 0.37 + eyeSign * box * 0.010, cy + box * 0.08, heroS, 'snow', t + 0.4, -0.10, 0.30);
+
+      } else if (ch === 2) {
+        // ACT 3: Stained-Glass Space Cabin UFO Recon + 10x10 60% 4-Second Plateau Alternation
+        drawSpaceSky1(ctx, x0, y0, box, t, '#020617', '#1e293b');
+        const ux = cx + Math.sin(t * 0.9) * box * 0.14 + eyeSign * box * 0.018;
+        const uy = cy - box * 0.04 + Math.cos(t * 1.3) * box * 0.06;
+        drawCuteUFO(ctx, ux, uy, box * 0.22, t);
+        // Cabin frame corner brackets
+        ctx.strokeStyle = 'rgba(148,163,184,0.55)'; ctx.lineWidth = 3;
+        ctx.strokeRect(x0 + box * 0.06, y0 + box * 0.06, box * 0.88, box * 0.78);
+
+        if (showLeftHero) drawVRArmorHero(ctx, cx - box * 0.37 + eyeSign * box * 0.010, cy + box * 0.08, heroS, 'snow', t, 0.10, 0.30);
+        else drawVRArmorHero(ctx, cx + box * 0.37 + eyeSign * box * 0.010, cy + box * 0.08, heroS, 'earth', t + 0.4, -0.10, 0.30);
+
+        const cycleT = t % 8;
+        const leftM = cycleT < 3.2 ? 1 : (cycleT < 4.0 ? 1 - (cycleT - 3.2) / 0.8 : (cycleT < 7.2 ? 0 : (cycleT - 7.2) / 0.8));
+        drawParadeMosaic(ctx, x0, y0, box, t, isLeft ? leftM : (1 - leftM));
+
+      } else if (ch === 3) {
+        // ACT 4: Golden Hex-Shield Breathing Focus + Multi-Depth Meteor Shower
+        drawSpaceSky1(ctx, x0, y0, box, t, '#0f172a', '#1e1b4b');
+        // Multi-depth diagonal shooting stars
+        for (let m = 0; m < 10; m++) {
+          const near = m % 2 === 0;
+          const p = ((t * (near ? 0.42 : 0.24) + m * 0.17) % 1);
+          const mx = x0 + box * (0.08 + ((m * 29) % 70) / 100 + p * 0.35) + eyeSign * box * (near ? 0.022 : -0.008);
+          const my = y0 + box * (0.05 + p * 0.78);
+          ctx.strokeStyle = near ? 'rgba(254,240,138,0.88)' : 'rgba(125,211,252,0.50)';
+          ctx.lineWidth = near ? 3.2 : 1.6; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(mx - box * (near ? 0.08 : 0.04), my - box * (near ? 0.08 : 0.04)); ctx.stroke();
+        }
+        // Breathing high-contrast hexagonal energy shield in center (foveal acuity target!)
+        const sc = 0.82 + 0.24 * Math.sin(t * 0.9);
+        const hcx = cx + eyeSign * box * 0.014, hcy = cy - box * 0.04;
+        [0.24, 0.17, 0.10].forEach((rf, idx) => {
+          const rad = box * rf * sc;
+          ctx.strokeStyle = idx % 2 === 0 ? '#facc15' : '#ffffff';
+          ctx.lineWidth = idx === 0 ? 4 : 3;
+          ctx.beginPath();
+          for (let v = 0; v < 6; v++) {
+            const a = (v / 6) * Math.PI * 2 + t * (idx % 2 === 0 ? 0.25 : -0.35);
+            const vx = hcx + Math.cos(a) * rad, vy = hcy + Math.sin(a) * rad;
+            v === 0 ? ctx.moveTo(vx, vy) : ctx.lineTo(vx, vy);
+          }
+          ctx.closePath(); ctx.stroke();
+        });
+        ctx.fillStyle = '#38bdf8'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.arc(hcx, hcy, box * 0.042 * sc, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+        if (showLeftHero) drawVRArmorHero(ctx, cx - box * 0.37 + eyeSign * box * 0.010, cy + box * 0.08, heroS, 'earth', t, 0.10, 0.32);
+        else drawVRArmorHero(ctx, cx + box * 0.37 + eyeSign * box * 0.010, cy + box * 0.08, heroS, 'flame', t + 0.4, -0.10, 0.32);
+
+      } else {
+        // ACT 5: Blue Earth Orbital Relaxation Cruise (NO Fireworks!)
+        drawSpaceSky1(ctx, x0, y0, box, t, '#020617', '#0c4a6e');
+        // Serene curved blue Earth horizon
+        const eg = ctx.createRadialGradient(cx, y0 + box * 1.25, box * 0.42, cx, y0 + box * 1.25, box * 0.78);
+        eg.addColorStop(0, '#7dd3fc'); eg.addColorStop(0.55, '#0284c7'); eg.addColorStop(0.85, '#1e3a8a'); eg.addColorStop(1, 'rgba(2,6,23,0)');
+        ctx.fillStyle = eg; ctx.beginPath(); ctx.arc(cx, y0 + box * 1.25, box * 0.78, 0, Math.PI * 2); ctx.fill();
+        // Soft drifting white clouds on Earth curve
+        ctx.fillStyle = 'rgba(255,255,255,0.45)';
+        for (let c = 0; c < 4; c++) {
+          const clx = x0 + ((c * 28 + t * 4) % 90 + 5) / 100 * box;
+          ctx.beginPath(); ctx.ellipse(clx, y0 + box * (0.72 + (c % 2) * 0.06), box * 0.10, box * 0.025, 0, 0, Math.PI * 2); ctx.fill();
+        }
+        // Gentle orbital station gliding smoothly left <-> right
+        const sx = x0 + box * (0.5 + 0.28 * Math.sin(t * 0.30)) + eyeSign * box * 0.016;
+        const sy = cy - box * 0.08 + Math.sin(t * 1.2) * box * 0.015;
+        ctx.fillStyle = '#38bdf8'; ctx.strokeStyle = '#e0f2fe'; ctx.lineWidth = 1.5;
+        ctx.fillRect(sx - box * 0.14, sy - box * 0.02, box * 0.28, box * 0.04);
+        ctx.strokeRect(sx - box * 0.14, sy - box * 0.02, box * 0.28, box * 0.04);
+        ctx.fillStyle = '#fef08a'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.roundRect(sx - box * 0.045, sy - box * 0.05, box * 0.09, box * 0.10, 8); ctx.fill(); ctx.stroke();
+
+        if (showLeftHero) drawVRArmorHero(ctx, cx - box * 0.37 + eyeSign * box * 0.010, cy + box * 0.04, heroS, 'emperor', t, 0.10, 0.34);
+        else drawVRArmorHero(ctx, cx + box * 0.37 + eyeSign * box * 0.010, cy + box * 0.04, heroS, 'wind', t + 0.4, -0.10, 0.32);
+      }
+
+      // Unified Bottom Act Caption Pill
+      const meta = VR_THEME_META[1] || { chapters: [] };
+      const actLabel = `第 ${ch + 1} 幕 · ${(meta.chapters && meta.chapters[ch]) || ''}`;
+      ctx.save();
+      ctx.font = `800 ${Math.max(10, Math.round(box * 0.038))}px sans-serif`;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      const tw = ctx.measureText(actLabel).width + box * 0.06;
+      const th = Math.max(18, box * 0.070);
+      ctx.fillStyle = 'rgba(15,23,42,0.74)';
+      ctx.beginPath(); ctx.roundRect(cx - tw / 2, y0 + box - th - box * 0.028, tw, th, th / 2); ctx.fill();
+      ctx.fillStyle = '#fef08a';
+      ctx.fillText(actLabel, cx, y0 + box - th / 2 - box * 0.028);
+      ctx.restore();
+
+      ctx.restore();
+    }
+
     function drawThemeEye(ctx, cx, cy, box, t, themeId, eyeSign) {
+      if (themeId === 1) { drawSpaceWormholeVR1(ctx, cx, cy, box, t, eyeSign); return; }
       const x0 = cx - box / 2, y0 = cy - box / 2;
       const isLeft = eyeSign < 0;
       ctx.save(); ctx.beginPath(); ctx.rect(x0, y0, box, box); ctx.clip();

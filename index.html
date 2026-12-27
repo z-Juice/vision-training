@@ -219,7 +219,7 @@
       <div class="topbar">
         <div class="brand">
           <span class="badge">今日训练</span>
-          <span class="ver-badge" id="app-ver-badge">v7.0.0</span>
+          <span class="ver-badge" id="app-ver-badge">v7.1.0</span>
           <h1 class="title">视力训练</h1>
         </div>
         <button id="fs-btn" class="pill-btn" type="button">⛶ 全屏</button>
@@ -322,7 +322,7 @@
     </div>
   </div>
 
-  <script src="./app/config.js?v=7000"></script>
+  <script src="./app/config.js?v=7100"></script>
   <script>
     (function () {
       'use strict';
@@ -399,7 +399,7 @@
         vTag.textContent = st.vr ? '已完成 ✓' : '待完成';
 
         const startBtn = document.getElementById('today-start-btn');
-        startBtn.href = './train.html?day=' + d.day + '&d=' + info.todayStr + '&v=7000';
+        startBtn.href = './train.html?day=' + d.day + '&d=' + info.todayStr + '&v=7100';
         startBtn.textContent = cnt === 2 ? '✨ 再练一次今日课程' : cnt === 1 ? '🚀 继续今日训练' : '🚀 开始今日训练';
 
         // Populate parent drawer 180-day cycle tabs + 14-day grid
@@ -436,7 +436,7 @@
           const icnt = (ist.tablet ? 1 : 0) + (ist.vr ? 1 : 0);
           const a = document.createElement('a');
           a.className = 'day-card' + (item.day === d.day ? ' is-today' : '');
-          a.href = './train.html?day=' + item.day + '&manual=1&v=7000';
+          a.href = './train.html?day=' + item.day + '&manual=1&v=7100';
           a.innerHTML = '<div class="day-card-top"><span class="day-num">' + item.label + (item.day === d.day ? ' · 今日' : '') + '</span><span class="day-status ' + (icnt === 2 ? 'done' : '') + '">' + (icnt === 2 ? '已完成' : icnt === 1 ? '1/2' : '待开始') + '</span></div><h4>' + item.tabletShort + ' + ' + item.vrShort + '</h4><div class="day-sub">' + item.cycleLabel + (item.isRedBlue ? ' · 🔴🔵' : '') + '<br/>平板：' + item.tabletTitle + '<br/>VR：' + item.vrTitle + '</div>';
           grid.appendChild(a);
         }
