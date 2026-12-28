@@ -449,9 +449,252 @@
       ctx.restore();
     }
 
+    
+    // =========================================================================
+    // TEMPLATE 03 (v7.3.0): Non-Template 5-Act Dinosaur Valley Train VR
+    // =========================================================================
+    function drawDinoSky3(ctx, x0, y0, box, topCol, botCol) {
+      const g = ctx.createLinearGradient(x0, y0, x0, y0 + box);
+      g.addColorStop(0, topCol);
+      g.addColorStop(1, botCol);
+      ctx.fillStyle = g;
+      ctx.fillRect(x0, y0, box, box);
+    }
+
+    function drawDinoTrainVR3(ctx, cx, cy, box, t, eyeSign) {
+      const isLeft = eyeSign < 0;
+      const x0 = cx - box / 2, y0 = cy - box / 2;
+      const ch = Math.min(4, Math.floor(t / 120));
+      const heroS = box * 0.048; // Compact half-scale dichoptic anchor (<= 22px @ 1024x512)
+      const swap30 = Math.floor(t / 30) % 2 === 1;
+      const showLeftHero = isLeft ? !swap30 : swap30;
+
+      ctx.save();
+      ctx.beginPath(); ctx.roundRect(x0, y0, box, box, 18); ctx.clip();
+
+      if (ch === 0) {
+        // ACT 1: Armor Train Vortex Tunnel (Binocular Depth Fusion)
+        drawDinoSky3(ctx, x0, y0, box, '#0b1026', '#1e1b4b');
+        const vpx = cx + Math.sin(t * 0.55) * box * 0.04;
+        const vpy = cy - box * 0.04 + Math.cos(t * 0.45) * box * 0.03;
+        for (let k = 0; k < 12; k++) {
+          const z = (t * 0.34 + k / 12) % 1;
+          const rad = box * (0.04 + z * z * 0.52);
+          const disp = eyeSign * box * 0.022 * (z - 0.35);
+          ctx.save();
+          ctx.translate(vpx + disp, vpy);
+          ctx.rotate(t * 0.5 + k * 0.35);
+          ctx.strokeStyle = k % 3 === 0 ? 'rgba(250,204,21,' + (0.28 + z * 0.65).toFixed(2) + ')'
+            : k % 2 === 0 ? 'rgba(56,189,248,' + (0.28 + z * 0.65).toFixed(2) + ')'
+            : 'rgba(167,139,250,' + (0.24 + z * 0.60).toFixed(2) + ')';
+          ctx.lineWidth = Math.max(1.5, z * box * 0.016);
+          ctx.setLineDash([rad * 0.45, rad * 0.18]);
+          ctx.beginPath(); ctx.arc(0, 0, rad, 0, Math.PI * 2); ctx.stroke();
+          ctx.restore();
+        }
+        // Perspective glowing train rails converging to vanishing point
+        ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = Math.max(2, box * 0.01);
+        ctx.beginPath(); ctx.moveTo(x0 + box * 0.22, y0 + box); ctx.lineTo(vpx - box * 0.03, vpy + box * 0.04); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x0 + box * 0.78, y0 + box); ctx.lineTo(vpx + box * 0.03, vpy + box * 0.04); ctx.stroke();
+        // Moving sleepers
+        for (let s = 0; s < 6; s++) {
+          const sp = (t * 0.55 + s / 6) % 1;
+          const sy = vpy + box * 0.04 + sp * sp * (y0 + box - (vpy + box * 0.04));
+          const halfSpan = box * (0.03 + sp * sp * 0.27);
+          ctx.strokeStyle = 'rgba(253,224,71,' + (0.3 + sp * 0.6).toFixed(2) + ')';
+          ctx.lineWidth = Math.max(1.5, sp * 5);
+          ctx.beginPath(); ctx.moveTo(vpx - halfSpan, sy); ctx.lineTo(vpx + halfSpan, sy); ctx.stroke();
+        }
+        // Train headlight beacon at center bottom
+        const tx = cx + eyeSign * 4, ty = y0 + box * 0.80;
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath(); ctx.roundRect(tx - box * 0.08, ty - box * 0.04, box * 0.16, box * 0.08, 8); ctx.fill();
+        ctx.fillStyle = '#fef08a';
+        ctx.beginPath(); ctx.arc(tx, ty, box * 0.026, 0, Math.PI * 2); ctx.fill();
+      } else if (ch === 1) {
+        // ACT 2: Brontosaurus & Dual-Depth Pterosaurs (Stereopsis Pursuit)
+        drawDinoSky3(ctx, x0, y0, box, '#0ea5e9', '#bae6fd');
+        // Rolling emerald hills
+        ctx.fillStyle = '#15803d';
+        ctx.beginPath(); ctx.ellipse(x0 + box * 0.28, y0 + box * 0.92, box * 0.45, box * 0.24, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#22c55e';
+        ctx.beginPath(); ctx.ellipse(x0 + box * 0.75, y0 + box * 0.94, box * 0.48, box * 0.25, 0, 0, Math.PI * 2); ctx.fill();
+        // Friendly Brontosaurus on right-center gently swaying neck & blinking
+        const bx = cx + box * 0.12 - eyeSign * 4, by = y0 + box * 0.72;
+        const neckSway = Math.sin(t * 1.1) * box * 0.03;
+        ctx.fillStyle = '#16a34a';
+        ctx.beginPath(); ctx.ellipse(bx, by, box * 0.12, box * 0.065, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#16a34a'; ctx.lineWidth = Math.max(8, box * 0.042); ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(bx - box * 0.07, by - box * 0.02); ctx.quadraticCurveTo(bx - box * 0.12, by - box * 0.18, bx - box * 0.08 + neckSway, by - box * 0.30); ctx.stroke();
+        const hx = bx - box * 0.08 + neckSway, hy = by - box * 0.31;
+        ctx.fillStyle = '#22c55e';
+        ctx.beginPath(); ctx.ellipse(hx - box * 0.02, hy, box * 0.042, box * 0.028, 0, 0, Math.PI * 2); ctx.fill();
+        const blink = (t % 3.5) > 3.35;
+        ctx.fillStyle = '#0f172a';
+        if (blink) { ctx.fillRect(hx - box * 0.035, hy - 1, box * 0.018, 2); }
+        else { ctx.beginPath(); ctx.arc(hx - box * 0.028, hy - box * 0.004, box * 0.008, 0, Math.PI * 2); ctx.fill(); }
+        // Far counter-gliding green Pterosaurs (negative disparity)
+        const drawPtero = (px, py, ps, col, flap) => {
+          const wy = Math.sin(t * 4.5 + flap) * ps * 0.45;
+          ctx.save(); ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = Math.max(2, ps * 0.18);
+          ctx.beginPath(); ctx.moveTo(px - ps, py - wy); ctx.quadraticCurveTo(px - ps * 0.35, py - ps * 0.3, px, py);
+          ctx.quadraticCurveTo(px + ps * 0.35, py - ps * 0.3, px + ps, py - wy); ctx.stroke();
+          ctx.beginPath(); ctx.ellipse(px, py + ps * 0.08, ps * 0.28, ps * 0.14, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        };
+        drawPtero(cx - Math.sin(t * 0.48) * box * 0.30 - eyeSign * 5, y0 + box * 0.24, box * 0.055, '#10b981', 1.2);
+        // Near hero orange Pterosaur for smooth horizontal ocular pursuit (positive disparity)
+        const leadX = cx + Math.sin(t * 0.68) * box * 0.30 + eyeSign * 8;
+        const leadY = y0 + box * 0.34 + Math.cos(t * 1.4) * box * 0.05;
+        drawPtero(leadX, leadY, box * 0.095, '#f97316', 0);
+      } else if (ch === 2) {
+        // ACT 3: Train Window Volcano Bubble Valley (10x10 60% Mosaic 4s Alternation)
+        drawDinoSky3(ctx, x0, y0, box, '#1e1b4b', '#312e81');
+        const alt4 = Math.floor(t / 4) % 2 === 1;
+        const phase = isLeft ? (alt4 ? 1 : 0) : (alt4 ? 0 : 1);
+        const gridN = 10, winW = box * 0.68, winH = box * 0.56;
+        const wx0 = cx - winW / 2, wy0 = cy - winH / 2 - box * 0.03;
+        const cw = winW / gridN, chh = winH / gridN;
+        ctx.save();
+        ctx.beginPath(); ctx.roundRect(wx0, wy0, winW, winH, 20); ctx.clip();
+        for (let r = 0; r < gridN; r++) {
+          for (let c = 0; c < gridN; c++) {
+            const on = (r + c) % 2 === phase;
+            ctx.fillStyle = on ? 'rgba(251,146,60,0.60)' : 'rgba(15,23,42,0.58)';
+            ctx.fillRect(wx0 + c * cw, wy0 + r * chh, cw + 0.5, chh + 0.5);
+          }
+        }
+        // Cute rounded volcano inside window
+        ctx.fillStyle = '#78350f';
+        ctx.beginPath();
+        ctx.moveTo(cx - box * 0.18, wy0 + winH);
+        ctx.lineTo(cx - box * 0.05, wy0 + winH * 0.46);
+        ctx.lineTo(cx + box * 0.05, wy0 + winH * 0.46);
+        ctx.lineTo(cx + box * 0.18, wy0 + winH);
+        ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#fb923c';
+        ctx.beginPath(); ctx.ellipse(cx, wy0 + winH * 0.46, box * 0.052, box * 0.018, 0, 0, Math.PI * 2); ctx.fill();
+        // Colorful rising translucent bubbles from volcano
+        const bCols = ['#38bdf8', '#f472b6', '#facc15', '#4ade80', '#c084fc'];
+        for (let b = 0; b < 9; b++) {
+          const bp = (t * 0.28 + b * 0.11) % 1;
+          const bbx = cx + Math.sin(t * 2.1 + b * 1.3) * box * 0.16 + eyeSign * (b % 2 === 0 ? 6 : -4);
+          const bby = wy0 + winH * 0.45 - bp * winH * 0.48;
+          const bbr = box * (0.018 + (b % 3) * 0.008);
+          ctx.fillStyle = bCols[b % bCols.length]; ctx.globalAlpha = 0.72;
+          ctx.beginPath(); ctx.arc(bbx, bby, bbr, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.5; ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+        ctx.restore();
+        // Train window frame
+        ctx.strokeStyle = '#facc15'; ctx.lineWidth = Math.max(3, box * 0.016);
+        ctx.beginPath(); ctx.roundRect(wx0, wy0, winW, winH, 20); ctx.stroke();
+      } else if (ch === 3) {
+        // ACT 4: T-Rex Sonic Shield & Rainbow Dino Egg (Central Breathing Focus)
+        drawDinoSky3(ctx, x0, y0, box, '#0f172a', '#1e293b');
+        const breath = 0.80 + 0.22 * Math.sin(t * 1.15);
+        // Playful T-Rex silhouette on upper-left sending colorful sonic rings
+        const rx = cx - box * 0.24 - eyeSign * 4, ry = y0 + box * 0.30 + Math.sin(t * 1.5) * box * 0.02;
+        ctx.fillStyle = '#10b981';
+        ctx.beginPath(); ctx.roundRect(rx - box * 0.05, ry - box * 0.04, box * 0.10, box * 0.075, 10); ctx.fill();
+        ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(rx + box * 0.02, ry - box * 0.015, box * 0.011, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(rx + box * 0.023, ry - box * 0.015, box * 0.005, 0, Math.PI * 2); ctx.fill();
+        // Expanding sonic music rings from T-Rex toward center shield
+        for (let r = 0; r < 4; r++) {
+          const rp = (t * 0.45 + r * 0.25) % 1;
+          const sx = rx + (cx - rx) * rp * 0.70 + eyeSign * 4;
+          const sy = ry + (cy - ry) * rp * 0.70;
+          ctx.strokeStyle = r % 2 === 0 ? '#38bdf8' : '#f472b6'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(sx, sy, box * (0.016 + rp * 0.026), 0, Math.PI * 2); ctx.stroke();
+        }
+        // Breathing Golden Hexagonal Sonic Shield
+        const shieldR = box * 0.21 * breath;
+        ctx.save();
+        ctx.translate(cx + eyeSign * 5, cy + box * 0.03);
+        ctx.rotate(t * 0.16);
+        ctx.strokeStyle = '#facc15'; ctx.fillStyle = 'rgba(250,204,21,0.12)'; ctx.lineWidth = Math.max(2.5, box * 0.01);
+        ctx.beginPath();
+        for (let s = 0; s < 6; s++) {
+          const a = s * Math.PI / 3;
+          if (s === 0) ctx.moveTo(Math.cos(a) * shieldR, Math.sin(a) * shieldR);
+          else ctx.lineTo(Math.cos(a) * shieldR, Math.sin(a) * shieldR);
+        }
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.restore();
+        // Rainbow Armor Dino Egg + Pulsing Central Star Focus Target
+        const ex = cx + eyeSign * 5, ey = cy + box * 0.04;
+        const eg = ctx.createLinearGradient(ex, ey - box * 0.09, ex, ey + box * 0.09);
+        eg.addColorStop(0, '#f472b6'); eg.addColorStop(0.5, '#facc15'); eg.addColorStop(1, '#38bdf8');
+        ctx.fillStyle = eg;
+        ctx.beginPath(); ctx.ellipse(ex, ey, box * 0.068, box * 0.092, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.stroke();
+        drawStarShape(ctx, ex, ey, box * (0.038 * breath), '#ffffff');
+      } else {
+        // ACT 5: Sunset Dinosaur Lake Gentle Slow-Train Cruise (NO Fireworks!)
+        drawDinoSky3(ctx, x0, y0, box, '#312e81', '#fb923c');
+        // Warm setting sun
+        ctx.fillStyle = 'rgba(253,224,71,0.75)';
+        ctx.beginPath(); ctx.arc(cx - eyeSign * 3, y0 + box * 0.54, box * 0.11, 0, Math.PI * 2); ctx.fill();
+        // Shimmering peaceful lake
+        ctx.fillStyle = '#0369a1';
+        ctx.fillRect(x0, y0 + box * 0.56, box, box * 0.44);
+        ctx.fillStyle = 'rgba(253,224,71,0.35)';
+        for (let wv = 0; wv < 5; wv++) {
+          const wy = y0 + box * (0.62 + wv * 0.06);
+          const ww = box * (0.18 - wv * 0.02) + Math.sin(t * 1.4 + wv) * box * 0.02;
+          ctx.fillRect(cx - ww / 2, wy, ww, 3);
+        }
+        // Soft drifting sunset clouds
+        ctx.fillStyle = 'rgba(255,237,213,0.55)';
+        for (let cl = 0; cl < 3; cl++) {
+          const clx = x0 + ((t * 0.03 + cl * 0.34) % 1) * box;
+          ctx.beginPath(); ctx.ellipse(clx, y0 + box * (0.20 + cl * 0.08), box * 0.10, box * 0.026, 0, 0, Math.PI * 2); ctx.fill();
+        }
+        // Gentle gliding silhouette birds
+        for (let bd = 0; bd < 3; bd++) {
+          const bdx = x0 + ((t * 0.05 + bd * 0.28) % 1) * box + eyeSign * 4;
+          const bdy = y0 + box * (0.32 + bd * 0.05) + Math.sin(t * 2.2 + bd) * box * 0.015;
+          ctx.strokeStyle = '#fef3c7'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(bdx - 8, bdy - 3); ctx.quadraticCurveTo(bdx - 4, bdy - 7, bdx, bdy); ctx.quadraticCurveTo(bdx + 4, bdy - 7, bdx + 8, bdy - 3); ctx.stroke();
+        }
+      }
+
+      // Compact half-scale Armor Hero: EXACTLY 1 per eye on opposite flanks, 30s 1:1 swap
+      const heroPairs = [['flame', 'wind'], ['wind', 'snow'], ['snow', 'earth'], ['earth', 'emperor'], ['emperor', 'flame']];
+      const pair = heroPairs[ch];
+      const hType = showLeftHero ? pair[0] : pair[1];
+      const hx = showLeftHero ? (cx - box * 0.37 + eyeSign * box * 0.010) : (cx + box * 0.37 + eyeSign * box * 0.010);
+      const hy = cy + box * 0.06 + Math.sin(t * 2.0 + (showLeftHero ? 0 : 1.4)) * box * 0.02;
+      drawVRArmorHero(ctx, hx, hy, heroS, hType, t + (showLeftHero ? 0 : 0.4), showLeftHero ? 0.10 : -0.10, 0.34);
+
+      // Clinical-metric bottom caption pill
+      const captions = [
+        '第1幕 · 铠甲列车穿旋涡（纵深融像）',
+        '第2幕 · 长颈龙与翼龙谷（立体追视）',
+        '第3幕 · 车窗火山泡泡谷（4s脱抑制）',
+        '第4幕 · 霸王龙音波护盾（呼吸凝视）',
+        '第5幕 · 夕阳湖畔慢车（柔和放松）'
+      ];
+      const cap = captions[ch];
+      ctx.save();
+      ctx.font = `700 ${Math.max(10, Math.round(box * 0.036))}px sans-serif`;
+      const tw = ctx.measureText(cap).width + box * 0.08;
+      const th = Math.max(18, box * 0.068);
+      ctx.fillStyle = 'rgba(2,6,23,0.74)';
+      ctx.beginPath(); ctx.roundRect(cx - tw / 2, y0 + box - th - box * 0.028, tw, th, th / 2); ctx.fill();
+      ctx.fillStyle = '#fef08a';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(cap, cx, y0 + box - th / 2 - box * 0.028);
+      ctx.restore();
+
+      ctx.restore();
+    }
+
     function drawThemeEye(ctx, cx, cy, box, t, themeId, eyeSign) {
       if (themeId === 1) { drawSpaceWormholeVR1(ctx, cx, cy, box, t, eyeSign); return; }
       if (themeId === 2) { drawDeepSeaSubVR2(ctx, cx, cy, box, t, eyeSign); return; }
+      if (themeId === 3) { drawDinoTrainVR3(ctx, cx, cy, box, t, eyeSign); return; }
       const x0 = cx - box / 2, y0 = cy - box / 2;
       const isLeft = eyeSign < 0;
       ctx.save(); ctx.beginPath(); ctx.rect(x0, y0, box, box); ctx.clip();
