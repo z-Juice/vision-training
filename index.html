@@ -219,7 +219,7 @@
       <div class="topbar">
         <div class="brand">
           <span class="badge">今日训练</span>
-          <span class="ver-badge" id="app-ver-badge">v7.2.0</span>
+          <span class="ver-badge" id="app-ver-badge">v7.2.1</span>
           <h1 class="title">视力训练</h1>
         </div>
         <button id="fs-btn" class="pill-btn" type="button">⛶ 全屏</button>
@@ -262,7 +262,7 @@
               <div class="rb-glasses-sub">🔴 左眼红片 · 🔵 右眼蓝片 · 屏幕亮度调高</div>
             </div>
           </div>
-          <a id="today-start-btn" class="start-btn" href="./day-001.html">🚀 开始今日训练</a>
+          <a id="today-start-btn" class="start-btn" href="./train.html">🚀 开始今日训练</a>
         </div>
       </div>
 
@@ -322,7 +322,7 @@
     </div>
   </div>
 
-  <script src="./app/config.js?v=7200"></script>
+  <script src="./app/config.js?v=7210"></script>
   <script>
     (function () {
       'use strict';
@@ -356,6 +356,37 @@
         const logicalDay = VT_getExpectedDay();
         const dayObj = VT_resolveDayPlan(logicalDay);
         return { startStr, todayStr, logicalDay, dayObj };
+      }
+
+      function getAnaglyphCal() {
+        try {
+          const v = JSON.parse(localStorage.getItem(CAL_KEY) || 'null');
+          if (v && typeof v.rLift === 'number' && typeof v.bLift === 'number') return v;
+        } catch (_) {}
+        return { rLift: 35, bLift: 30, calibrated: false };
+      }
+      function anaglyphRedColor(cal) {
+        const c = cal || getAnaglyphCal();
+        const g = Math.min(250, Math.max(0, Math.round(c.rLift)));
+        const b = Math.min(242, Math.max(0, Math.round(c.rLift * 0.92)));
+        return `rgb(255, ${g}, ${b})`;
+      }
+      function anaglyphBlueColor(cal) {
+        const c = cal || getAnaglyphCal();
+        const g = Math.min(255, 120 + Math.round(c.bLift * 0.95));
+        const r = Math.min(245, Math.max(0, Math.round(c.bLift * 0.96)));
+        return `rgb(${r}, ${g}, 255)`;
+      }
+      function getPrecisionTier() {
+        try {
+          const n = parseInt(localStorage.getItem(TIER_KEY) || '1', 10);
+          return n >= 1 && n <= 3 ? n : 1;
+        } catch (_) { return 1; }
+      }
+      function setPrecisionTier(n) {
+        const clamped = Math.max(1, Math.min(3, n));
+        try { localStorage.setItem(TIER_KEY, String(clamped)); } catch (_) {}
+        return clamped;
       }
 
       function refreshCalAndTierButtons() {
@@ -399,7 +430,7 @@
         vTag.textContent = st.vr ? '已完成 ✓' : '待完成';
 
         const startBtn = document.getElementById('today-start-btn');
-        startBtn.href = './train.html?day=' + d.day + '&d=' + info.todayStr + '&v=7200';
+        startBtn.href = './train.html?day=' + d.day + '&d=' + info.todayStr + '&v=7210';
         startBtn.textContent = cnt === 2 ? '✨ 再练一次今日课程' : cnt === 1 ? '🚀 继续今日训练' : '🚀 开始今日训练';
 
         // Populate parent drawer 180-day cycle tabs + 14-day grid
@@ -436,7 +467,7 @@
           const icnt = (ist.tablet ? 1 : 0) + (ist.vr ? 1 : 0);
           const a = document.createElement('a');
           a.className = 'day-card' + (item.day === d.day ? ' is-today' : '');
-          a.href = './train.html?day=' + item.day + '&manual=1&v=7200';
+          a.href = './train.html?day=' + item.day + '&manual=1&v=7210';
           a.innerHTML = '<div class="day-card-top"><span class="day-num">' + item.label + (item.day === d.day ? ' · 今日' : '') + '</span><span class="day-status ' + (icnt === 2 ? 'done' : '') + '">' + (icnt === 2 ? '已完成' : icnt === 1 ? '1/2' : '待开始') + '</span></div><h4>' + item.tabletShort + ' + ' + item.vrShort + '</h4><div class="day-sub">' + item.cycleLabel + (item.isRedBlue ? ' · 🔴🔵' : '') + '<br/>平板：' + item.tabletTitle + '<br/>VR：' + item.vrTitle + '</div>';
           grid.appendChild(a);
         }
