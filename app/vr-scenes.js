@@ -173,8 +173,285 @@
       ctx.restore();
     }
 
+    
+    // =========================================================================
+    // TEMPLATE 02 (v7.2.0): Non-Template 5-Act Deep Sea Submarine VR
+    // =========================================================================
+    function drawOceanBg2(ctx, x0, y0, box, t, topCol, botCol) {
+      const g = ctx.createLinearGradient(x0, y0, x0, y0 + box);
+      g.addColorStop(0, topCol);
+      g.addColorStop(1, botCol);
+      ctx.fillStyle = g;
+      ctx.fillRect(x0, y0, box, box);
+      // Soft underwater caustic shimmer bands
+      ctx.save();
+      ctx.globalAlpha = 0.08;
+      ctx.fillStyle = '#7dd3fc';
+      for (let i = 0; i < 4; i++) {
+        const bx = x0 + box * (0.15 + i * 0.24) + Math.sin(t * 0.45 + i * 1.4) * box * 0.04;
+        ctx.beginPath();
+        ctx.moveTo(bx - box * 0.04, y0);
+        ctx.lineTo(bx + box * 0.04, y0);
+        ctx.lineTo(bx + box * 0.11, y0 + box);
+        ctx.lineTo(bx - box * 0.11, y0 + box);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function drawDeepSeaSubVR2(ctx, cx, cy, box, t, eyeSign) {
+      const isLeft = eyeSign < 0;
+      const x0 = cx - box / 2, y0 = cy - box / 2;
+      const ch = Math.min(4, Math.floor(t / 120));
+      const heroS = box * 0.048; // Compact half-scale dichoptic anchor (<= 22px @ 1024x512)
+      const swap30 = Math.floor(t / 30) % 2 === 1;
+      const showLeftHero = isLeft ? !swap30 : swap30;
+
+      ctx.save();
+      ctx.beginPath(); ctx.roundRect(x0, y0, box, box, 18); ctx.clip();
+
+      if (ch === 0) {
+        // ACT 1: Deep Sea Submarine Dive Rings (Binocular Depth Fusion)
+        drawOceanBg2(ctx, x0, y0, box, t, '#021526', '#062c43');
+        const vpx = cx + Math.sin(t * 0.55) * box * 0.045;
+        const vpy = cy - box * 0.02 + Math.cos(t * 0.45) * box * 0.035;
+        for (let k = 0; k < 12; k++) {
+          const z = (t * 0.30 + k / 12) % 1;
+          const rad = box * (0.04 + z * z * 0.52);
+          const disp = eyeSign * box * 0.022 * (z - 0.35);
+          ctx.strokeStyle = k % 3 === 0 ? 'rgba(250,204,21,' + (0.25 + z * 0.65).toFixed(2) + ')'
+            : k % 2 === 0 ? 'rgba(56,189,248,' + (0.25 + z * 0.65).toFixed(2) + ')'
+            : 'rgba(224,242,254,' + (0.2 + z * 0.55).toFixed(2) + ')';
+          ctx.lineWidth = Math.max(1.5, z * box * 0.015);
+          ctx.beginPath();
+          ctx.arc(vpx + disp, vpy, rad, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        // Dual-depth rising silver bubbles
+        for (let i = 0; i < 18; i++) {
+          const seed = i * 3.17;
+          const near = i % 2 === 0;
+          const prog = (t * (near ? 0.24 : 0.14) + (i * 0.19)) % 1;
+          const bx = x0 + box * (0.12 + ((i * 37) % 76) / 100) + Math.sin(t * 1.6 + seed) * box * 0.025 + eyeSign * (near ? 5 : -3);
+          const by = y0 + box * (1.05 - prog * 1.12);
+          const br = box * (near ? 0.018 : 0.010);
+          ctx.strokeStyle = near ? 'rgba(186,230,253,0.85)' : 'rgba(125,211,252,0.5)';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.arc(bx, by, br, 0, Math.PI * 2); ctx.stroke();
+          ctx.fillStyle = 'rgba(255,255,255,0.65)';
+          ctx.beginPath(); ctx.arc(bx - br * 0.3, by - br * 0.3, br * 0.28, 0, Math.PI * 2); ctx.fill();
+        }
+        // Subtle submarine bow beacon at bottom center
+        const subX = cx + eyeSign * 4, subY = y0 + box * 0.78 + Math.sin(t * 1.8) * box * 0.015;
+        ctx.fillStyle = '#facc15';
+        ctx.beginPath(); ctx.ellipse(subX, subY, box * 0.12, box * 0.055, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath(); ctx.arc(subX, subY, box * 0.028, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.stroke();
+      } else if (ch === 1) {
+        // ACT 2: Bioluminescent Jellyfish Maze (Multi-Depth Stereopsis Pursuit)
+        drawOceanBg2(ctx, x0, y0, box, t, '#071330', '#0c2340');
+        const drawJelly = (jx, jy, jr, col, phase) => {
+          const pulse = 1 + 0.12 * Math.sin(t * 3.2 + phase);
+          ctx.save();
+          ctx.fillStyle = col;
+          ctx.globalAlpha = 0.78;
+          ctx.beginPath();
+          ctx.ellipse(jx, jy, jr * pulse, jr * 0.72 / pulse, 0, Math.PI, 0);
+          ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = '#e0f2fe'; ctx.lineWidth = 1.6; ctx.stroke();
+          // Waving tentacles
+          ctx.strokeStyle = col; ctx.lineWidth = Math.max(1.2, jr * 0.11);
+          for (let k = -2; k <= 2; k++) {
+            ctx.beginPath();
+            ctx.moveTo(jx + k * jr * 0.32, jy);
+            const wx = Math.sin(t * 3.5 + phase + k) * jr * 0.25;
+            ctx.quadraticCurveTo(jx + k * jr * 0.32 + wx, jy + jr * 0.7, jx + k * jr * 0.26 - wx, jy + jr * 1.45);
+            ctx.stroke();
+          }
+          ctx.restore();
+        };
+        // Far counter-drifting jellyfish layer (negative disparity)
+        for (let i = 0; i < 4; i++) {
+          const jx = cx + Math.sin(t * 0.45 + i * 1.6) * box * 0.32 - eyeSign * 5;
+          const jy = y0 + box * (0.24 + (i % 2) * 0.38) + Math.cos(t * 0.9 + i) * box * 0.04;
+          drawJelly(jx, jy, box * 0.042, i % 2 === 0 ? '#38bdf8' : '#a78bfa', i * 1.4);
+        }
+        // Near hero jellyfish for smooth horizontal pursuit (positive disparity)
+        const leadX = cx + Math.sin(t * 0.65) * box * 0.28 + eyeSign * 8;
+        const leadY = cy - box * 0.04 + Math.cos(t * 1.3) * box * 0.06;
+        drawJelly(leadX, leadY, box * 0.082, '#f472b6', 0.2);
+        // Cute companion jellyfish
+        const compX = cx - Math.sin(t * 0.52) * box * 0.24 + eyeSign * 5;
+        const compY = cy + box * 0.16 + Math.sin(t * 1.4) * box * 0.04;
+        drawJelly(compX, compY, box * 0.055, '#2dd4bf', 2.1);
+      } else if (ch === 2) {
+        // ACT 3: Submarine Porthole Blue Whale Recon (10x10 60% Mosaic 4s Alternation)
+        drawOceanBg2(ctx, x0, y0, box, t, '#03192e', '#082f49');
+        const alt4 = Math.floor(t / 4) % 2 === 1;
+        const phase = isLeft ? (alt4 ? 1 : 0) : (alt4 ? 0 : 1);
+        const gridN = 10, winS = box * 0.64, wx0 = cx - winS / 2, wy0 = cy - winS / 2 - box * 0.02;
+        const cell = winS / gridN;
+        ctx.save();
+        ctx.beginPath(); ctx.arc(cx, cy - box * 0.02, winS * 0.52, 0, Math.PI * 2); ctx.clip();
+        // 10x10 60% brightness dichoptic mosaic
+        for (let r = 0; r < gridN; r++) {
+          for (let c = 0; c < gridN; c++) {
+            const on = (r + c) % 2 === phase;
+            ctx.fillStyle = on ? 'rgba(56,189,248,0.60)' : 'rgba(15,23,42,0.58)';
+            ctx.fillRect(wx0 + c * cell, wy0 + r * cell, cell + 0.5, cell + 0.5);
+          }
+        }
+        // Majestic Blue Whale gliding across the porthole
+        const whaleX = cx + Math.sin(t * 0.42) * box * 0.22 + eyeSign * 6;
+        const whaleY = cy - box * 0.02 + Math.cos(t * 0.85) * box * 0.04;
+        const dir = Math.cos(t * 0.42) >= 0 ? 1 : -1;
+        ctx.save();
+        ctx.translate(whaleX, whaleY);
+        ctx.scale(dir, 1);
+        ctx.fillStyle = '#0284c7';
+        ctx.beginPath(); ctx.ellipse(0, 0, box * 0.14, box * 0.068, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#bae6fd';
+        ctx.beginPath(); ctx.ellipse(box * 0.02, box * 0.028, box * 0.10, box * 0.032, 0, 0, Math.PI); ctx.fill();
+        // Tail fluke
+        ctx.fillStyle = '#0369a1';
+        ctx.beginPath();
+        ctx.moveTo(-box * 0.12, 0);
+        ctx.lineTo(-box * 0.20, -box * 0.055 + Math.sin(t * 4) * box * 0.015);
+        ctx.lineTo(-box * 0.18, 0);
+        ctx.lineTo(-box * 0.20, box * 0.055 + Math.sin(t * 4) * box * 0.015);
+        ctx.closePath(); ctx.fill();
+        // Friendly eye
+        ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(box * 0.08, -box * 0.012, box * 0.013, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(box * 0.083, -box * 0.012, box * 0.006, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+        // Golden scout fish
+        const fx = cx - Math.sin(t * 0.8) * box * 0.18 + eyeSign * 9;
+        const fy = cy + box * 0.11 + Math.sin(t * 2.1) * box * 0.025;
+        ctx.fillStyle = '#facc15';
+        ctx.beginPath(); ctx.ellipse(fx, fy, box * 0.032, box * 0.018, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+        // Metallic submarine porthole bezel
+        ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = Math.max(3, box * 0.016);
+        ctx.beginPath(); ctx.arc(cx, cy - box * 0.02, winS * 0.52, 0, Math.PI * 2); ctx.stroke();
+      } else if (ch === 3) {
+        // ACT 4: Treasure Chest Hex-Shield & Playful Octopus (Central Breathing Focus)
+        drawOceanBg2(ctx, x0, y0, box, t, '#091533', '#172554');
+        const breath = 0.80 + 0.22 * Math.sin(t * 1.15);
+        // Playful octopus waving tentacles on upper flank
+        const ox = cx + Math.sin(t * 0.55) * box * 0.24 - eyeSign * 5;
+        const oy = y0 + box * 0.24 + Math.cos(t * 1.1) * box * 0.03;
+        ctx.fillStyle = '#a855f7';
+        ctx.beginPath(); ctx.arc(ox, oy, box * 0.055, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#c084fc'; ctx.lineWidth = Math.max(2, box * 0.012);
+        for (let k = -2; k <= 2; k++) {
+          ctx.beginPath();
+          ctx.moveTo(ox + k * box * 0.018, oy + box * 0.04);
+          ctx.quadraticCurveTo(ox + k * box * 0.04 + Math.sin(t * 3 + k) * box * 0.02, oy + box * 0.09, ox + k * box * 0.05, oy + box * 0.13);
+          ctx.stroke();
+        }
+        // Colorful bubble-ink rings expanding from octopus & bouncing off shield
+        for (let b = 0; b < 5; b++) {
+          const bp = (t * 0.45 + b * 0.2) % 1;
+          const bx = ox + (cx - ox) * bp * 0.65 + eyeSign * 4;
+          const by = oy + (cy - oy) * bp * 0.65;
+          ctx.strokeStyle = b % 2 === 0 ? '#f472b6' : '#38bdf8';
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(bx, by, box * (0.014 + bp * 0.022), 0, Math.PI * 2); ctx.stroke();
+        }
+        // Breathing Golden Hexagonal Shield around Treasure Chest
+        const shieldR = box * 0.21 * breath;
+        ctx.save();
+        ctx.translate(cx + eyeSign * 5, cy + box * 0.03);
+        ctx.rotate(t * 0.18);
+        ctx.strokeStyle = '#facc15';
+        ctx.fillStyle = 'rgba(250,204,21,0.12)';
+        ctx.lineWidth = Math.max(2.5, box * 0.01);
+        ctx.beginPath();
+        for (let s = 0; s < 6; s++) {
+          const a = s * Math.PI / 3;
+          const px = Math.cos(a) * shieldR, py = Math.sin(a) * shieldR;
+          if (s === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.restore();
+        // Golden Treasure Chest + Pulsing Starfish Summoner Focus Target
+        const chestX = cx + eyeSign * 5, chestY = cy + box * 0.06;
+        ctx.fillStyle = '#d97706';
+        ctx.beginPath(); ctx.roundRect(chestX - box * 0.09, chestY - box * 0.04, box * 0.18, box * 0.10, 6); ctx.fill();
+        ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2.5; ctx.stroke();
+        drawStarShape(ctx, chestX, chestY - box * 0.02, box * (0.042 * breath), '#fde047');
+      } else {
+        // ACT 5: Glowing Coral Garden Gentle Relaxation Cruise (NO Fireworks!)
+        drawOceanBg2(ctx, x0, y0, box, t, '#062038', '#0c3b5e');
+        // Soft coral silhouettes along seabed
+        const corals = [
+          { x: 0.18, h: 0.16, col: '#fb7185' },
+          { x: 0.34, h: 0.12, col: '#34d399' },
+          { x: 0.66, h: 0.14, col: '#f472b6' },
+          { x: 0.82, h: 0.17, col: '#fbbf24' }
+        ];
+        corals.forEach((cr, idx) => {
+          const sway = Math.sin(t * 0.9 + idx) * box * 0.015;
+          const bx = x0 + box * cr.x + eyeSign * 3, by = y0 + box * 0.86;
+          ctx.strokeStyle = cr.col; ctx.lineWidth = Math.max(4, box * 0.022); ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(bx, by); ctx.quadraticCurveTo(bx + sway, by - box * cr.h * 0.5, bx + sway * 1.4, by - box * cr.h); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(bx, by - box * cr.h * 0.45); ctx.lineTo(bx - box * 0.04 + sway, by - box * cr.h * 0.8); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(bx, by - box * cr.h * 0.45); ctx.lineTo(bx + box * 0.04 + sway, by - box * cr.h * 0.82); ctx.stroke();
+        });
+        // Slow peaceful sea turtle gliding across the middle
+        const tx = cx + Math.sin(t * 0.32) * box * 0.22 + eyeSign * 5;
+        const ty = cy - box * 0.05 + Math.cos(t * 0.6) * box * 0.04;
+        ctx.fillStyle = '#10b981';
+        ctx.beginPath(); ctx.ellipse(tx, ty, box * 0.075, box * 0.048, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#a7f3d0'; ctx.lineWidth = 2; ctx.stroke();
+        ctx.fillStyle = '#34d399';
+        ctx.beginPath(); ctx.arc(tx + box * 0.085, ty - box * 0.005, box * 0.024, 0, Math.PI * 2); ctx.fill();
+        // Gentle school of pastel fish
+        for (let f = 0; f < 6; f++) {
+          const fx = x0 + ((t * 0.06 + f * 0.17) % 1) * box;
+          const fy = y0 + box * (0.28 + (f % 3) * 0.14) + Math.sin(t * 1.2 + f) * box * 0.02;
+          ctx.fillStyle = f % 2 === 0 ? 'rgba(186,230,253,0.75)' : 'rgba(253,224,71,0.70)';
+          ctx.beginPath(); ctx.ellipse(fx, fy, box * 0.020, box * 0.010, 0, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+
+      // Compact half-scale Armor Hero: EXACTLY 1 per eye on opposite flanks, 30s 1:1 swap
+      const heroPairs = [['flame', 'wind'], ['wind', 'snow'], ['snow', 'earth'], ['earth', 'emperor'], ['emperor', 'flame']];
+      const pair = heroPairs[ch];
+      const hType = showLeftHero ? pair[0] : pair[1];
+      const hx = showLeftHero ? (cx - box * 0.37 + eyeSign * box * 0.010) : (cx + box * 0.37 + eyeSign * box * 0.010);
+      const hy = cy + box * 0.06 + Math.sin(t * 2.0 + (showLeftHero ? 0 : 1.4)) * box * 0.02;
+      drawVRArmorHero(ctx, hx, hy, heroS, hType, t + (showLeftHero ? 0 : 0.4), showLeftHero ? 0.10 : -0.10, 0.34);
+
+      // Clinical-metric bottom caption pill
+      const captions = [
+        '第1幕 · 潜艇光环下潜（纵深融像）',
+        '第2幕 · 荧光水母迷阵（立体追视）',
+        '第3幕 · 舷窗蓝鲸侦察（4s脱抑制）',
+        '第4幕 · 宝箱护盾聚焦（呼吸凝视）',
+        '第5幕 · 发光珊瑚巡航（柔和放松）'
+      ];
+      const cap = captions[ch];
+      ctx.save();
+      ctx.font = `700 ${Math.max(10, Math.round(box * 0.036))}px sans-serif`;
+      const tw = ctx.measureText(cap).width + box * 0.08;
+      const th = Math.max(18, box * 0.068);
+      ctx.fillStyle = 'rgba(2,6,23,0.72)';
+      ctx.beginPath(); ctx.roundRect(cx - tw / 2, y0 + box - th - box * 0.028, tw, th, th / 2); ctx.fill();
+      ctx.fillStyle = '#e0f2fe';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(cap, cx, y0 + box - th / 2 - box * 0.028);
+      ctx.restore();
+
+      ctx.restore();
+    }
+
     function drawThemeEye(ctx, cx, cy, box, t, themeId, eyeSign) {
       if (themeId === 1) { drawSpaceWormholeVR1(ctx, cx, cy, box, t, eyeSign); return; }
+      if (themeId === 2) { drawDeepSeaSubVR2(ctx, cx, cy, box, t, eyeSign); return; }
       const x0 = cx - box / 2, y0 = cy - box / 2;
       const isLeft = eyeSign < 0;
       ctx.save(); ctx.beginPath(); ctx.rect(x0, y0, box, box); ctx.clip();

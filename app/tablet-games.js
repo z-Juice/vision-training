@@ -300,6 +300,12 @@
                 host.addStars(2);
                 SoundFX.tone(880, 0.2);
                 this.spawnBurst(this.px, 0.78, ['#38bdf8', '#bae6fd', '#ffffff'], '🛡️ 光影护盾!');
+              } else if (b.kind === 'gold') {
+                this.caught++; this.combo += 2;
+                host.addStars(6);
+                SoundFX.tone(1046.5, 0.22);
+                this.spawnBurst(b.x, b.y, ['#fde047', '#f59e0b', '#ffffff'], '🌟 双倍星核 +6⭐!');
+                if (this.caught >= this.goal) host.clearLevel();
               } else {
                 this.caught++; this.combo++;
                 host.addStars(3);
@@ -325,13 +331,13 @@
         render(ctx, w, h, t) {
           drawGrating(ctx, w, h, t, Math.floor(t / 6), Math.min(1.5, 1 + host.level * 0.05));
           const tier = getPrecisionTier();
-          const ballScale = tier === 3 ? 0.048 : tier === 2 ? 0.054 : 0.06;
+          const ballScale = tier === 3 ? 0.042 : tier === 2 ? 0.052 : 0.06;
           // Star-Ocean Armor Energy Deck
           ctx.fillStyle = 'rgba(15,23,42,0.88)'; ctx.fillRect(0, h * 0.88, w, h * 0.12);
           ctx.fillStyle = '#38bdf8'; ctx.fillRect(0, h * 0.88, w, Math.max(4, h * 0.012));
           // Balls (Energy Orbs, Shield Bubble, Shadow Lightning)
           this.balls.forEach(b => {
-            const bx = b.x * w, by = b.y * h, r = Math.min(w, h) * ballScale;
+            const bx = b.x * w, by = b.y * h, r = Math.min(w, h) * ballScale * (b.kind === 'gold' ? 0.84 : 1);
             if (this.hintOn && b.kind !== 'bad') {
               ctx.save(); ctx.strokeStyle = '#fde047'; ctx.lineWidth = 4; ctx.setLineDash([8, 6]);
               ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx, h * 0.84); ctx.stroke(); ctx.restore();
@@ -357,8 +363,13 @@
               ctx.font = `900 ${Math.round(r * 1.1)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
               ctx.fillText('🛡️', bx, by + 1);
             } else {
-              // Radiant energy star core
-              drawStarShape(ctx, bx, by, r * 0.52, '#ffffff');
+              // Radiant energy star core (double concentric star for gold core)
+              if (b.kind === 'gold') {
+                drawStarShape(ctx, bx, by, r * 0.72, '#fef08a');
+                drawStarShape(ctx, bx, by, r * 0.38, '#ffffff');
+              } else {
+                drawStarShape(ctx, bx, by, r * 0.52, '#ffffff');
+              }
             }
             ctx.restore();
           });
