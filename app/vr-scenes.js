@@ -451,14 +451,315 @@
 
     
     // =========================================================================
-    // TEMPLATE 03 (v7.3.0): Non-Template 5-Act Dinosaur Valley Train VR
+    // TEMPLATE 03 (v7.4.0): Storybook-Grade 5-Act Dinosaur Valley Train VR
     // =========================================================================
-    function drawDinoSky3(ctx, x0, y0, box, topCol, botCol) {
+    function drawDinoSky3(ctx, x0, y0, box, topCol, midCol, botCol) {
       const g = ctx.createLinearGradient(x0, y0, x0, y0 + box);
       g.addColorStop(0, topCol);
-      g.addColorStop(1, botCol);
+      if (botCol) {
+        g.addColorStop(0.55, midCol);
+        g.addColorStop(1, botCol);
+      } else {
+        g.addColorStop(1, midCol);
+      }
       ctx.fillStyle = g;
       ctx.fillRect(x0, y0, box, box);
+    }
+
+    function dvr3_fern(ctx, fx, fy, s, sway, col, colLight) {
+      ctx.save();
+      ctx.translate(fx, fy);
+      ctx.rotate(sway);
+      // Center stem
+      ctx.strokeStyle = colLight || '#4ade80';
+      ctx.lineWidth = Math.max(1.5, s * 0.08);
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(s * 0.08, -s * 0.55, 0, -s); ctx.stroke();
+      // Leaf fronds
+      ctx.fillStyle = col;
+      for (let i = 0; i < 4; i++) {
+        const yy = -s * (0.24 + i * 0.19);
+        const w = s * (0.34 - i * 0.05);
+        ctx.beginPath();
+        ctx.ellipse(-w * 0.55, yy, w * 0.62, s * 0.085, -0.35, 0, Math.PI * 2);
+        ctx.ellipse(w * 0.55, yy, w * 0.62, s * 0.085, 0.35, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function dvr3_bronto(ctx, bx, by, s, t, isSil, flip) {
+      ctx.save();
+      ctx.translate(bx, by);
+      if (flip) ctx.scale(-1, 1);
+      const bodyCol = isSil ? '#0f172a' : '#16a34a';
+      const bellyCol = isSil ? '#0f172a' : '#86efac';
+      const spotCol = isSil ? '#0f172a' : '#15803d';
+      const neckSway = Math.sin(t * 1.1) * s * 0.08;
+      const tailSway = Math.sin(t * 1.5) * s * 0.10;
+
+      // Tail
+      ctx.strokeStyle = bodyCol;
+      ctx.lineWidth = Math.max(4, s * 0.24);
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(s * 0.34, s * 0.05);
+      ctx.quadraticCurveTo(s * 0.78, s * 0.12, s * 1.15, s * 0.30 + tailSway);
+      ctx.stroke();
+
+      // Back legs
+      ctx.fillStyle = isSil ? '#0f172a' : '#15803d';
+      ctx.beginPath(); ctx.roundRect(-s * 0.36, s * 0.14, s * 0.22, s * 0.52, s * 0.08); ctx.fill();
+      ctx.beginPath(); ctx.roundRect(s * 0.18, s * 0.14, s * 0.22, s * 0.52, s * 0.08); ctx.fill();
+
+      // Long neck
+      ctx.strokeStyle = bodyCol;
+      ctx.lineWidth = Math.max(5, s * 0.26);
+      ctx.beginPath();
+      ctx.moveTo(-s * 0.32, -s * 0.02);
+      ctx.quadraticCurveTo(-s * 0.55, -s * 0.58, -s * 0.42 + neckSway, -s * 1.05);
+      ctx.stroke();
+
+      // Body
+      ctx.fillStyle = bodyCol;
+      ctx.beginPath(); ctx.ellipse(0, 0, s * 0.52, s * 0.30, 0, 0, Math.PI * 2); ctx.fill();
+      if (!isSil) {
+        ctx.fillStyle = bellyCol;
+        ctx.beginPath(); ctx.ellipse(0, s * 0.14, s * 0.36, s * 0.12, 0, 0, Math.PI); ctx.fill();
+        ctx.fillStyle = spotCol;
+        ctx.beginPath(); ctx.arc(-s * 0.12, -s * 0.10, s * 0.075, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(s * 0.14, -s * 0.06, s * 0.06, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(s * 0.26, s * 0.02, s * 0.045, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // Front legs
+      ctx.fillStyle = bodyCol;
+      ctx.beginPath(); ctx.roundRect(-s * 0.26, s * 0.18, s * 0.22, s * 0.50, s * 0.08); ctx.fill();
+      ctx.beginPath(); ctx.roundRect(s * 0.08, s * 0.18, s * 0.22, s * 0.50, s * 0.08); ctx.fill();
+
+      // Head
+      const hx = -s * 0.46 + neckSway, hy = -s * 1.08;
+      ctx.fillStyle = bodyCol;
+      ctx.beginPath(); ctx.ellipse(hx, hy, s * 0.22, s * 0.14, -0.15, 0, Math.PI * 2); ctx.fill();
+      if (!isSil) {
+        const blink = (t % 3.6) > 3.44;
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.arc(hx - s * 0.05, hy - s * 0.03, s * 0.055, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#0f172a';
+        if (blink) {
+          ctx.fillRect(hx - s * 0.09, hy - s * 0.035, s * 0.08, Math.max(1.5, s * 0.018));
+        } else {
+          ctx.beginPath(); ctx.arc(hx - s * 0.06, hy - s * 0.03, s * 0.028, 0, Math.PI * 2); ctx.fill();
+        }
+        // Friendly smile
+        ctx.strokeStyle = '#052e16'; ctx.lineWidth = Math.max(1.2, s * 0.02);
+        ctx.beginPath(); ctx.arc(hx - s * 0.10, hy + s * 0.03, s * 0.065, 0.2, 1.3); ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function dvr3_ptero(ctx, px, py, s, col, colDark, t, phase) {
+      ctx.save();
+      ctx.translate(px, py);
+      const wy = Math.sin(t * 4.4 + phase) * s * 0.48;
+      // Wings
+      ctx.fillStyle = col;
+      ctx.strokeStyle = colDark;
+      ctx.lineWidth = Math.max(1.2, s * 0.06);
+      ctx.beginPath();
+      ctx.moveTo(0, -s * 0.05);
+      ctx.quadraticCurveTo(-s * 0.45, -s * 0.35 - wy * 0.4, -s * 1.10, -wy);
+      ctx.quadraticCurveTo(-s * 0.65, s * 0.12 - wy * 0.2, -s * 0.18, s * 0.10);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(0, -s * 0.05);
+      ctx.quadraticCurveTo(s * 0.45, -s * 0.35 - wy * 0.4, s * 1.10, -wy);
+      ctx.quadraticCurveTo(s * 0.65, s * 0.12 - wy * 0.2, s * 0.18, s * 0.10);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+
+      // Body
+      ctx.fillStyle = colDark;
+      ctx.beginPath(); ctx.ellipse(0, s * 0.06, s * 0.18, s * 0.11, 0, 0, Math.PI * 2); ctx.fill();
+      // Crest & Beak
+      ctx.fillStyle = col;
+      ctx.beginPath(); ctx.moveTo(-s * 0.06, -s * 0.02); ctx.lineTo(-s * 0.24, -s * 0.22); ctx.lineTo(s * 0.08, -s * 0.05); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#fde047';
+      ctx.beginPath(); ctx.moveTo(s * 0.12, -s * 0.02); ctx.lineTo(s * 0.42, s * 0.05); ctx.lineTo(s * 0.12, s * 0.10); ctx.closePath(); ctx.fill();
+      // Eye
+      ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(s * 0.10, 0, s * 0.04, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(s * 0.11, 0, s * 0.02, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
+    function dvr3_trex(ctx, rx, ry, s, t) {
+      ctx.save();
+      ctx.translate(rx, ry);
+      const bob = Math.sin(t * 2.2) * s * 0.03;
+      const jawOpen = 0.08 + Math.max(0, Math.sin(t * 2.8)) * 0.18;
+      ctx.translate(0, bob);
+
+      // Tail
+      ctx.fillStyle = '#15803d';
+      ctx.beginPath();
+      ctx.moveTo(-s * 0.12, s * 0.08);
+      ctx.quadraticCurveTo(-s * 0.65, s * 0.02, -s * 0.96, s * 0.22 + Math.sin(t * 2.4) * s * 0.06);
+      ctx.quadraticCurveTo(-s * 0.55, s * 0.34, -s * 0.05, s * 0.34);
+      ctx.closePath(); ctx.fill();
+
+      // Muscular back leg
+      ctx.fillStyle = '#166534';
+      ctx.beginPath(); ctx.roundRect(-s * 0.22, s * 0.24, s * 0.24, s * 0.44, s * 0.09); ctx.fill();
+      // Front leg
+      ctx.fillStyle = '#16a34a';
+      ctx.beginPath(); ctx.roundRect(s * 0.02, s * 0.26, s * 0.24, s * 0.44, s * 0.09); ctx.fill();
+      // Feet claws
+      ctx.fillStyle = '#fef3c7';
+      ctx.beginPath(); ctx.arc(s * 0.24, s * 0.68, s * 0.05, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(s * 0.01, s * 0.66, s * 0.045, 0, Math.PI * 2); ctx.fill();
+
+      // Body
+      ctx.fillStyle = '#16a34a';
+      ctx.beginPath(); ctx.ellipse(0, s * 0.08, s * 0.34, s * 0.28, -0.35, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#86efac';
+      ctx.beginPath(); ctx.ellipse(s * 0.10, s * 0.14, s * 0.18, s * 0.18, -0.2, -0.8, 1.4); ctx.fill();
+
+      // Cute tiny arms
+      ctx.strokeStyle = '#15803d'; ctx.lineWidth = Math.max(3, s * 0.10); ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(s * 0.22, -s * 0.02); ctx.lineTo(s * 0.40, s * 0.08); ctx.stroke();
+
+      // Big expressive head
+      ctx.save();
+      ctx.translate(s * 0.18, -s * 0.26);
+      // Lower jaw
+      ctx.save();
+      ctx.rotate(jawOpen);
+      ctx.fillStyle = '#15803d';
+      ctx.beginPath(); ctx.roundRect(0, 0, s * 0.44, s * 0.14, s * 0.06); ctx.fill();
+      ctx.restore();
+      // Upper head
+      ctx.fillStyle = '#22c55e';
+      ctx.beginPath(); ctx.roundRect(-s * 0.12, -s * 0.24, s * 0.62, s * 0.28, s * 0.10); ctx.fill();
+      // Teeth ridge
+      ctx.fillStyle = '#ffffff';
+      for (let i = 0; i < 4; i++) {
+        ctx.beginPath();
+        ctx.moveTo(s * (0.14 + i * 0.085), s * 0.03);
+        ctx.lineTo(s * (0.175 + i * 0.085), s * 0.10);
+        ctx.lineTo(s * (0.21 + i * 0.085), s * 0.03);
+        ctx.closePath(); ctx.fill();
+      }
+      // Eye
+      ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(s * 0.10, -s * 0.12, s * 0.065, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(s * 0.12, -s * 0.12, s * 0.032, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+      ctx.restore();
+    }
+
+    function dvr3_steamTrain(ctx, tx, ty, s, t) {
+      ctx.save();
+      ctx.translate(tx, ty + Math.sin(t * 9) * s * 0.02);
+
+      // Headlight warm beam cones shooting forward into the valley
+      const beam = ctx.createRadialGradient(0, -s * 0.16, s * 0.06, 0, -s * 0.16, s * 1.15);
+      beam.addColorStop(0, 'rgba(254,240,138,0.42)');
+      beam.addColorStop(1, 'rgba(254,240,138,0)');
+      ctx.fillStyle = beam;
+      ctx.beginPath(); ctx.arc(0, -s * 0.16, s * 1.15, 0, Math.PI * 2); ctx.fill();
+
+      // Animated steam puffs rising from smokestack
+      for (let i = 0; i < 4; i++) {
+        const sp = (t * 0.85 + i * 0.25) % 1;
+        const sx = Math.sin(t * 2 + i * 1.7) * s * 0.16 * sp;
+        const sy = -s * 0.72 - sp * s * 0.82;
+        const sr = s * (0.12 + sp * 0.24);
+        ctx.fillStyle = 'rgba(241,245,249,' + ((1 - sp) * 0.72).toFixed(2) + ')';
+        ctx.beginPath(); ctx.arc(sx, sy, sr, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // Smokestack
+      ctx.fillStyle = '#334155';
+      ctx.beginPath();
+      ctx.moveTo(-s * 0.10, -s * 0.42); ctx.lineTo(-s * 0.16, -s * 0.70);
+      ctx.lineTo(s * 0.16, -s * 0.70); ctx.lineTo(s * 0.10, -s * 0.42);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#facc15';
+      ctx.fillRect(-s * 0.18, -s * 0.72, s * 0.36, s * 0.06);
+
+      // Locomotive Cab Roof & Glowing Windows
+      ctx.fillStyle = '#b91c1c';
+      ctx.beginPath(); ctx.roundRect(-s * 0.56, -s * 0.54, s * 1.12, s * 0.42, s * 0.10); ctx.fill();
+      ctx.fillStyle = '#facc15';
+      ctx.fillRect(-s * 0.62, -s * 0.58, s * 1.24, s * 0.08);
+      ctx.fillStyle = '#fef08a';
+      ctx.beginPath(); ctx.roundRect(-s * 0.44, -s * 0.44, s * 0.26, s * 0.22, s * 0.04); ctx.fill();
+      ctx.beginPath(); ctx.roundRect(s * 0.18, -s * 0.44, s * 0.26, s * 0.22, s * 0.04); ctx.fill();
+
+      // Main Round Boiler Face
+      ctx.fillStyle = '#ef4444';
+      ctx.beginPath(); ctx.roundRect(-s * 0.50, -s * 0.28, s * 1.00, s * 0.66, s * 0.22); ctx.fill();
+      ctx.strokeStyle = '#facc15'; ctx.lineWidth = Math.max(2, s * 0.05); ctx.stroke();
+
+      // Boiler Front Plate (Dark Slate Circle + Golden Center Lamp)
+      ctx.fillStyle = '#1e293b';
+      ctx.beginPath(); ctx.arc(0, -s * 0.06, s * 0.28, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = Math.max(2, s * 0.045); ctx.stroke();
+      ctx.fillStyle = '#fef08a';
+      ctx.beginPath(); ctx.arc(0, -s * 0.12, s * 0.11, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.arc(-s * 0.03, -s * 0.14, s * 0.045, 0, Math.PI * 2); ctx.fill();
+
+      // Cowcatcher Grille
+      ctx.fillStyle = '#475569';
+      ctx.beginPath();
+      ctx.moveTo(-s * 0.52, s * 0.34); ctx.lineTo(s * 0.52, s * 0.34);
+      ctx.lineTo(s * 0.64, s * 0.58); ctx.lineTo(-s * 0.64, s * 0.58);
+      ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = '#facc15'; ctx.lineWidth = Math.max(1.5, s * 0.035);
+      for (let g = -2; g <= 2; g++) {
+        ctx.beginPath();
+        ctx.moveTo(g * s * 0.16, s * 0.34);
+        ctx.lineTo(g * s * 0.22, s * 0.58);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function dvr3_sideTrain(ctx, x, y, s, t) {
+      ctx.save();
+      ctx.translate(x, y);
+      // Puffing steam
+      for (let i = 0; i < 3; i++) {
+        const sp = (t * 0.7 + i * 0.33) % 1;
+        ctx.fillStyle = 'rgba(255,255,255,' + ((1 - sp) * 0.65).toFixed(2) + ')';
+        ctx.beginPath(); ctx.arc(s * 0.52 - sp * s * 0.7, -s * 0.42 - sp * s * 0.32, s * (0.08 + sp * 0.12), 0, Math.PI * 2); ctx.fill();
+      }
+      // Engine
+      ctx.fillStyle = '#ef4444';
+      ctx.beginPath(); ctx.roundRect(s * 0.18, -s * 0.24, s * 0.44, s * 0.28, 4); ctx.fill();
+      ctx.fillStyle = '#b91c1c';
+      ctx.fillRect(s * 0.18, -s * 0.38, s * 0.20, s * 0.16);
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(s * 0.48, -s * 0.40, s * 0.08, s * 0.18);
+      ctx.fillStyle = '#fef08a';
+      ctx.fillRect(s * 0.22, -s * 0.34, s * 0.12, s * 0.10);
+      // Passenger cars
+      ctx.fillStyle = '#f59e0b';
+      ctx.beginPath(); ctx.roundRect(-s * 0.34, -s * 0.26, s * 0.44, s * 0.30, 4); ctx.fill();
+      ctx.fillStyle = '#fef08a';
+      ctx.fillRect(-s * 0.28, -s * 0.20, s * 0.12, s * 0.10);
+      ctx.fillRect(-s * 0.10, -s * 0.20, s * 0.12, s * 0.10);
+      // Car 2
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath(); ctx.roundRect(-s * 0.84, -s * 0.26, s * 0.44, s * 0.30, 4); ctx.fill();
+      ctx.fillStyle = '#fef08a';
+      ctx.fillRect(-s * 0.78, -s * 0.20, s * 0.12, s * 0.10);
+      ctx.fillRect(-s * 0.60, -s * 0.20, s * 0.12, s * 0.10);
+      // Wheels
+      ctx.fillStyle = '#0f172a';
+      for (const wx of [-0.72, -0.52, -0.22, -0.02, 0.26, 0.50]) {
+        ctx.beginPath(); ctx.arc(s * wx, s * 0.06, s * 0.065, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
     }
 
     function drawDinoTrainVR3(ctx, cx, cy, box, t, eyeSign) {
@@ -466,153 +767,225 @@
       const x0 = cx - box / 2, y0 = cy - box / 2;
       const ch = Math.max(0, Math.min(4, Math.floor(Math.max(0, t) / 120)));
       const heroS = box * 0.048; // Compact half-scale dichoptic anchor (<= 22px @ 1024x512)
-      const swap30 = Math.floor(t / 30) % 2 === 1;
+      const swap30 = Math.floor(Math.max(0, t) / 30) % 2 === 1;
       const showLeftHero = isLeft ? !swap30 : swap30;
 
       ctx.save();
       ctx.beginPath(); ctx.roundRect(x0, y0, box, box, 18); ctx.clip();
 
       if (ch === 0) {
-        // ACT 1: Armor Train Vortex Tunnel (Binocular Depth Fusion)
-        drawDinoSky3(ctx, x0, y0, box, '#0b1026', '#1e1b4b');
-        const vpx = cx + Math.sin(t * 0.55) * box * 0.04;
-        const vpy = cy - box * 0.04 + Math.cos(t * 0.45) * box * 0.03;
-        for (let k = 0; k < 12; k++) {
-          const z = (t * 0.34 + k / 12) % 1;
-          const rad = box * (0.04 + z * z * 0.52);
-          const disp = eyeSign * box * 0.022 * (z - 0.35);
-          ctx.save();
-          ctx.translate(vpx + disp, vpy);
-          ctx.rotate(t * 0.5 + k * 0.35);
-          ctx.strokeStyle = k % 3 === 0 ? 'rgba(250,204,21,' + (0.28 + z * 0.65).toFixed(2) + ')'
-            : k % 2 === 0 ? 'rgba(56,189,248,' + (0.28 + z * 0.65).toFixed(2) + ')'
-            : 'rgba(167,139,250,' + (0.24 + z * 0.60).toFixed(2) + ')';
-          ctx.lineWidth = Math.max(1.5, z * box * 0.016);
-          ctx.setLineDash([rad * 0.45, rad * 0.18]);
-          ctx.beginPath(); ctx.arc(0, 0, rad, 0, Math.PI * 2); ctx.stroke();
-          ctx.restore();
+        // ACT 1: Tunnel Portal Opening Directly Into Lush Dinosaur Valley + Detailed Steam Train!
+        drawDinoSky3(ctx, x0, y0, box, '#0f172a', '#1e293b');
+        const vpx = cx + Math.sin(t * 0.45) * box * 0.03;
+        const vpy = cy - box * 0.08 + Math.cos(t * 0.35) * box * 0.02;
+
+        // Arched stone & crystal tunnel depth rings
+        for (let k = 0; k < 10; k++) {
+          const z = (t * 0.26 + k / 10) % 1;
+          const rad = box * (0.14 + z * z * 0.50);
+          const disp = eyeSign * box * 0.018 * (z - 0.3);
+          ctx.strokeStyle = k % 2 === 0 ? 'rgba(250,204,21,' + (0.22 + z * 0.55).toFixed(2) + ')' : 'rgba(56,189,248,' + (0.22 + z * 0.55).toFixed(2) + ')';
+          ctx.lineWidth = Math.max(2, z * box * 0.024);
+          ctx.beginPath(); ctx.arc(vpx + disp, vpy + box * 0.08, rad, Math.PI * 0.92, Math.PI * 2.08); ctx.stroke();
         }
-        // Perspective glowing train rails converging to vanishing point
-        ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = Math.max(2, box * 0.01);
-        ctx.beginPath(); ctx.moveTo(x0 + box * 0.22, y0 + box); ctx.lineTo(vpx - box * 0.03, vpy + box * 0.04); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(x0 + box * 0.78, y0 + box); ctx.lineTo(vpx + box * 0.03, vpy + box * 0.04); ctx.stroke();
-        // Moving sleepers
-        for (let s = 0; s < 6; s++) {
-          const sp = (t * 0.55 + s / 6) % 1;
-          const sy = vpy + box * 0.04 + sp * sp * (y0 + box - (vpy + box * 0.04));
-          const halfSpan = box * (0.03 + sp * sp * 0.27);
-          ctx.strokeStyle = 'rgba(253,224,71,' + (0.3 + sp * 0.6).toFixed(2) + ')';
-          ctx.lineWidth = Math.max(1.5, sp * 5);
-          ctx.beginPath(); ctx.moveTo(vpx - halfSpan, sy); ctx.lineTo(vpx + halfSpan, sy); ctx.stroke();
-        }
-        // Train headlight beacon at center bottom
-        const tx = cx + eyeSign * 4, ty = y0 + box * 0.80;
-        ctx.fillStyle = '#ef4444';
-        ctx.beginPath(); ctx.roundRect(tx - box * 0.08, ty - box * 0.04, box * 0.16, box * 0.08, 8); ctx.fill();
-        ctx.fillStyle = '#fef08a';
-        ctx.beginPath(); ctx.arc(tx, ty, box * 0.026, 0, Math.PI * 2); ctx.fill();
-      } else if (ch === 1) {
-        // ACT 2: Brontosaurus & Dual-Depth Pterosaurs (Stereopsis Pursuit)
-        drawDinoSky3(ctx, x0, y0, box, '#0ea5e9', '#bae6fd');
-        // Rolling emerald hills
-        ctx.fillStyle = '#15803d';
-        ctx.beginPath(); ctx.ellipse(x0 + box * 0.28, y0 + box * 0.92, box * 0.45, box * 0.24, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#22c55e';
-        ctx.beginPath(); ctx.ellipse(x0 + box * 0.75, y0 + box * 0.94, box * 0.48, box * 0.25, 0, 0, Math.PI * 2); ctx.fill();
-        // Friendly Brontosaurus on right-center gently swaying neck & blinking
-        const bx = cx + box * 0.12 - eyeSign * 4, by = y0 + box * 0.72;
-        const neckSway = Math.sin(t * 1.1) * box * 0.03;
-        ctx.fillStyle = '#16a34a';
-        ctx.beginPath(); ctx.ellipse(bx, by, box * 0.12, box * 0.065, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = '#16a34a'; ctx.lineWidth = Math.max(8, box * 0.042); ctx.lineCap = 'round';
-        ctx.beginPath(); ctx.moveTo(bx - box * 0.07, by - box * 0.02); ctx.quadraticCurveTo(bx - box * 0.12, by - box * 0.18, bx - box * 0.08 + neckSway, by - box * 0.30); ctx.stroke();
-        const hx = bx - box * 0.08 + neckSway, hy = by - box * 0.31;
-        ctx.fillStyle = '#22c55e';
-        ctx.beginPath(); ctx.ellipse(hx - box * 0.02, hy, box * 0.042, box * 0.028, 0, 0, Math.PI * 2); ctx.fill();
-        const blink = (t % 3.5) > 3.35;
-        ctx.fillStyle = '#0f172a';
-        if (blink) { ctx.fillRect(hx - box * 0.035, hy - 1, box * 0.018, 2); }
-        else { ctx.beginPath(); ctx.arc(hx - box * 0.028, hy - box * 0.004, box * 0.008, 0, Math.PI * 2); ctx.fill(); }
-        // Far counter-gliding green Pterosaurs (negative disparity)
-        const drawPtero = (px, py, ps, col, flap) => {
-          const wy = Math.sin(t * 4.5 + flap) * ps * 0.45;
-          ctx.save(); ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = Math.max(2, ps * 0.18);
-          ctx.beginPath(); ctx.moveTo(px - ps, py - wy); ctx.quadraticCurveTo(px - ps * 0.35, py - ps * 0.3, px, py);
-          ctx.quadraticCurveTo(px + ps * 0.35, py - ps * 0.3, px + ps, py - wy); ctx.stroke();
-          ctx.beginPath(); ctx.ellipse(px, py + ps * 0.08, ps * 0.28, ps * 0.14, 0, 0, Math.PI * 2); ctx.fill();
-          ctx.restore();
-        };
-        drawPtero(cx - Math.sin(t * 0.48) * box * 0.30 - eyeSign * 5, y0 + box * 0.24, box * 0.055, '#10b981', 1.2);
-        // Near hero orange Pterosaur for smooth horizontal ocular pursuit (positive disparity)
-        const leadX = cx + Math.sin(t * 0.68) * box * 0.30 + eyeSign * 8;
-        const leadY = y0 + box * 0.34 + Math.cos(t * 1.4) * box * 0.05;
-        drawPtero(leadX, leadY, box * 0.095, '#f97316', 0);
-      } else if (ch === 2) {
-        // ACT 3: Train Window Volcano Bubble Valley (10x10 60% Mosaic 4s Alternation)
-        drawDinoSky3(ctx, x0, y0, box, '#1e1b4b', '#312e81');
-        const alt4 = Math.floor(t / 4) % 2 === 1;
-        const phase = isLeft ? (alt4 ? 1 : 0) : (alt4 ? 0 : 1);
-        const gridN = 10, winW = box * 0.68, winH = box * 0.56;
-        const wx0 = cx - winW / 2, wy0 = cy - winH / 2 - box * 0.03;
-        const cw = winW / gridN, chh = winH / gridN;
+
+        // Bright Dinosaur Valley Portal Visible at Tunnel Exit!
         ctx.save();
-        ctx.beginPath(); ctx.roundRect(wx0, wy0, winW, winH, 20); ctx.clip();
-        for (let r = 0; r < gridN; r++) {
-          for (let c = 0; c < gridN; c++) {
-            const on = (r + c) % 2 === phase;
-            ctx.fillStyle = on ? 'rgba(251,146,60,0.60)' : 'rgba(15,23,42,0.58)';
-            ctx.fillRect(wx0 + c * cw, wy0 + r * chh, cw + 0.5, chh + 0.5);
-          }
-        }
-        // Cute rounded volcano inside window
-        ctx.fillStyle = '#78350f';
+        const pr = box * 0.24;
+        ctx.beginPath(); ctx.arc(vpx, vpy + box * 0.06, pr, 0, Math.PI * 2); ctx.clip();
+        drawDinoSky3(ctx, vpx - pr, vpy + box * 0.06 - pr, pr * 2, '#0284c7', '#7dd3fc', '#fef08a');
+        // Far smoking volcano in valley
+        ctx.fillStyle = '#475569';
         ctx.beginPath();
-        ctx.moveTo(cx - box * 0.18, wy0 + winH);
-        ctx.lineTo(cx - box * 0.05, wy0 + winH * 0.46);
-        ctx.lineTo(cx + box * 0.05, wy0 + winH * 0.46);
-        ctx.lineTo(cx + box * 0.18, wy0 + winH);
+        ctx.moveTo(vpx - pr * 0.55, vpy + box * 0.14);
+        ctx.lineTo(vpx - pr * 0.12, vpy - pr * 0.55);
+        ctx.lineTo(vpx + pr * 0.12, vpy - pr * 0.55);
+        ctx.lineTo(vpx + pr * 0.55, vpy + box * 0.14);
         ctx.closePath(); ctx.fill();
         ctx.fillStyle = '#fb923c';
-        ctx.beginPath(); ctx.ellipse(cx, wy0 + winH * 0.46, box * 0.052, box * 0.018, 0, 0, Math.PI * 2); ctx.fill();
-        // Colorful rising translucent bubbles from volcano
+        ctx.beginPath(); ctx.ellipse(vpx, vpy - pr * 0.54, pr * 0.13, pr * 0.05, 0, 0, Math.PI * 2); ctx.fill();
+        // Green valley hills + peeking Brontosaurus!
+        ctx.fillStyle = '#15803d';
+        ctx.beginPath(); ctx.ellipse(vpx - pr * 0.35, vpy + pr * 0.55, pr * 0.85, pr * 0.45, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#22c55e';
+        ctx.beginPath(); ctx.ellipse(vpx + pr * 0.45, vpy + pr * 0.58, pr * 0.85, pr * 0.45, 0, 0, Math.PI * 2); ctx.fill();
+        dvr3_bronto(ctx, vpx + pr * 0.22, vpy + pr * 0.22, pr * 0.34, t, false, false);
+        ctx.restore();
+        // Golden tunnel arch rim glow
+        ctx.strokeStyle = '#fde047'; ctx.lineWidth = Math.max(2.5, box * 0.012);
+        ctx.beginPath(); ctx.arc(vpx, vpy + box * 0.06, pr, 0, Math.PI * 2); ctx.stroke();
+
+        // Gravel track bed + wooden sleepers + converging rails
+        ctx.fillStyle = '#1f2937';
+        ctx.beginPath();
+        ctx.moveTo(vpx - box * 0.06, vpy + box * 0.20);
+        ctx.lineTo(vpx + box * 0.06, vpy + box * 0.20);
+        ctx.lineTo(x0 + box * 0.90, y0 + box);
+        ctx.lineTo(x0 + box * 0.10, y0 + box);
+        ctx.closePath(); ctx.fill();
+
+        for (let s = 0; s < 8; s++) {
+          const sp = (t * 0.55 + s / 8) % 1;
+          const sy = vpy + box * 0.20 + sp * sp * (y0 + box - (vpy + box * 0.20));
+          const hw = box * (0.05 + sp * sp * 0.33);
+          ctx.fillStyle = '#78350f';
+          ctx.fillRect(vpx - hw, sy, hw * 2, Math.max(3, sp * 8));
+        }
+        ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = Math.max(2.5, box * 0.012);
+        ctx.beginPath(); ctx.moveTo(x0 + box * 0.20, y0 + box); ctx.lineTo(vpx - box * 0.04, vpy + box * 0.20); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x0 + box * 0.80, y0 + box); ctx.lineTo(vpx + box * 0.04, vpy + box * 0.20); ctx.stroke();
+
+        // Foreground lush ferns framing tunnel entrance
+        dvr3_fern(ctx, x0 + box * 0.09, y0 + box * 0.96, box * 0.24, Math.sin(t * 1.4) * 0.08, '#15803d', '#4ade80');
+        dvr3_fern(ctx, x0 + box * 0.91, y0 + box * 0.96, box * 0.24, -Math.sin(t * 1.4) * 0.08, '#15803d', '#4ade80');
+
+        // Detailed Steam Locomotive on track!
+        dvr3_steamTrain(ctx, cx + eyeSign * 4, y0 + box * 0.72, box * 0.21, t);
+      } else if (ch === 1) {
+        // ACT 2: Sunlit Dinosaur Valley — Complete Brontosaurus, Elevated Viaduct Train & Dual-Depth Pterosaurs
+        drawDinoSky3(ctx, x0, y0, box, '#0284c7', '#7dd3fc', '#fef9c3');
+        // Fluffy drifting clouds
+        ctx.fillStyle = 'rgba(255,255,255,0.82)';
+        for (let cl = 0; cl < 3; cl++) {
+          const clx = x0 + ((t * 0.03 + cl * 0.36) % 1) * box;
+          const cly = y0 + box * (0.14 + cl * 0.07);
+          ctx.beginPath(); ctx.arc(clx, cly, box * 0.05, 0, Math.PI * 2); ctx.arc(clx + box * 0.05, cly + 4, box * 0.04, 0, Math.PI * 2); ctx.arc(clx - box * 0.05, cly + 4, box * 0.038, 0, Math.PI * 2); ctx.fill();
+        }
+        // Distant misty mountain range
+        ctx.fillStyle = '#0ea5e9';
+        ctx.beginPath(); ctx.moveTo(x0, y0 + box * 0.62); ctx.lineTo(x0 + box * 0.22, y0 + box * 0.36); ctx.lineTo(x0 + box * 0.45, y0 + box * 0.56); ctx.lineTo(x0 + box * 0.72, y0 + box * 0.32); ctx.lineTo(x0 + box, y0 + box * 0.58); ctx.lineTo(x0 + box, y0 + box); ctx.lineTo(x0, y0 + box); ctx.closePath(); ctx.fill();
+
+        // Stone Arched Train Viaduct + Side Train gliding across
+        const byBridge = y0 + box * 0.56;
+        ctx.fillStyle = '#94a3b8';
+        ctx.fillRect(x0, byBridge, box, box * 0.05);
+        for (let a = 0; a < 5; a++) {
+          const ax = x0 + box * (a * 0.22);
+          ctx.fillRect(ax, byBridge + box * 0.05, box * 0.045, box * 0.24);
+        }
+        const txTrain = x0 + ((t * 0.11) % 1.35 - 0.18) * box;
+        dvr3_sideTrain(ctx, txTrain, byBridge - box * 0.005, box * 0.14, t);
+
+        // Rolling Emerald Hills
+        ctx.fillStyle = '#15803d';
+        ctx.beginPath(); ctx.ellipse(x0 + box * 0.24, y0 + box * 0.88, box * 0.48, box * 0.26, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#22c55e';
+        ctx.beginPath(); ctx.ellipse(x0 + box * 0.78, y0 + box * 0.90, box * 0.50, box * 0.28, 0, 0, Math.PI * 2); ctx.fill();
+
+        // Lush ferns
+        dvr3_fern(ctx, x0 + box * 0.12, y0 + box * 0.92, box * 0.22, Math.sin(t * 1.5) * 0.07, '#14532d', '#4ade80');
+        dvr3_fern(ctx, x0 + box * 0.88, y0 + box * 0.92, box * 0.20, -Math.sin(t * 1.3) * 0.07, '#14532d', '#4ade80');
+
+        // Complete Friendly Brontosaurus
+        dvr3_bronto(ctx, cx + box * 0.04 - eyeSign * 4, y0 + box * 0.68, box * 0.22, t, false, false);
+
+        // Dual-Depth Pterosaurs
+        dvr3_ptero(ctx, cx - Math.sin(t * 0.46) * box * 0.30 - eyeSign * 6, y0 + box * 0.22, box * 0.068, '#2dd4bf', '#0f766e', t, 1.3);
+        dvr3_ptero(ctx, cx + Math.sin(t * 0.65) * box * 0.28 + eyeSign * 8, y0 + box * 0.32 + Math.cos(t * 1.3) * box * 0.04, box * 0.105, '#f97316', '#9a3412', t, 0);
+      } else if (ch === 2) {
+        // ACT 3: Panoramic Train Observation Window — Volcano Bubble Valley (10x10 60% Mosaic 4s Alternation)
+        drawDinoSky3(ctx, x0, y0, box, '#451a03', '#78350f'); // Warm wood carriage interior
+        const alt4 = Math.floor(Math.max(0, t) / 4) % 2 === 1;
+        const phase = isLeft ? (alt4 ? 1 : 0) : (alt4 ? 0 : 1);
+        const gridN = 10, winW = box * 0.72, winH = box * 0.58;
+        const wx0 = cx - winW / 2, wy0 = cy - winH / 2 - box * 0.02;
+        const cw = winW / gridN, chh = winH / gridN;
+
+        ctx.save();
+        ctx.beginPath(); ctx.roundRect(wx0, wy0, winW, winH, 24); ctx.clip();
+        drawDinoSky3(ctx, wx0, wy0, winW, '#312e81', '#7c2d12', '#fb923c');
+
+        // Detailed Volcano Cone + Glowing Lava Rim & Smoke Plume
+        const vx = cx, vyTop = wy0 + winH * 0.42;
+        for (let sm = 0; sm < 3; sm++) {
+          const sp = (t * 0.45 + sm * 0.33) % 1;
+          ctx.fillStyle = 'rgba(226,232,240,' + ((1 - sp) * 0.45).toFixed(2) + ')';
+          ctx.beginPath(); ctx.arc(vx + Math.sin(t + sm) * 14 * sp, vyTop - sp * winH * 0.36, box * (0.04 + sp * 0.07), 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.fillStyle = '#57534e';
+        ctx.beginPath();
+        ctx.moveTo(cx - winW * 0.34, wy0 + winH);
+        ctx.lineTo(cx - winW * 0.08, vyTop);
+        ctx.lineTo(cx + winW * 0.08, vyTop);
+        ctx.lineTo(cx + winW * 0.34, wy0 + winH);
+        ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#f97316';
+        ctx.beginPath(); ctx.ellipse(cx, vyTop, winW * 0.085, winH * 0.04, 0, 0, Math.PI * 2); ctx.fill();
+        // Lava rivers
+        ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = Math.max(2, box * 0.012);
+        ctx.beginPath(); ctx.moveTo(cx - 4, vyTop); ctx.quadraticCurveTo(cx - 18, vyTop + winH * 0.18, cx - 10, vyTop + winH * 0.36); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(cx + 6, vyTop); ctx.quadraticCurveTo(cx + 20, vyTop + winH * 0.16, cx + 12, vyTop + winH * 0.32); ctx.stroke();
+
+        // Cute green hills & tiny Brontosaurus watching bubbles
+        ctx.fillStyle = '#15803d';
+        ctx.beginPath(); ctx.ellipse(wx0 + winW * 0.18, wy0 + winH, winW * 0.40, winH * 0.25, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(wx0 + winW * 0.82, wy0 + winH, winW * 0.40, winH * 0.25, 0, 0, Math.PI * 2); ctx.fill();
+        dvr3_bronto(ctx, wx0 + winW * 0.20, wy0 + winH * 0.84, box * 0.095, t, false, true);
+
+        // Translucent glossy rising rainbow bubbles
         const bCols = ['#38bdf8', '#f472b6', '#facc15', '#4ade80', '#c084fc'];
         for (let b = 0; b < 9; b++) {
           const bp = (t * 0.28 + b * 0.11) % 1;
-          const bbx = cx + Math.sin(t * 2.1 + b * 1.3) * box * 0.16 + eyeSign * (b % 2 === 0 ? 6 : -4);
-          const bby = wy0 + winH * 0.45 - bp * winH * 0.48;
-          const bbr = box * (0.018 + (b % 3) * 0.008);
+          const bbx = cx + Math.sin(t * 1.9 + b * 1.3) * winW * 0.28 + eyeSign * (b % 2 === 0 ? 5 : -4);
+          const bby = vyTop - bp * winH * 0.40;
+          const bbr = box * (0.020 + (b % 3) * 0.009);
           ctx.fillStyle = bCols[b % bCols.length]; ctx.globalAlpha = 0.72;
           ctx.beginPath(); ctx.arc(bbx, bby, bbr, 0, Math.PI * 2); ctx.fill();
-          ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.5; ctx.stroke();
+          ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.6; ctx.stroke();
+          ctx.fillStyle = 'rgba(255,255,255,0.8)';
+          ctx.beginPath(); ctx.arc(bbx - bbr * 0.32, bby - bbr * 0.32, bbr * 0.24, 0, Math.PI * 2); ctx.fill();
         }
         ctx.globalAlpha = 1;
-        ctx.restore();
-        // Train window frame
-        ctx.strokeStyle = '#facc15'; ctx.lineWidth = Math.max(3, box * 0.016);
-        ctx.beginPath(); ctx.roundRect(wx0, wy0, winW, winH, 20); ctx.stroke();
-      } else if (ch === 3) {
-        // ACT 4: T-Rex Sonic Shield & Rainbow Dino Egg (Central Breathing Focus)
-        drawDinoSky3(ctx, x0, y0, box, '#0f172a', '#1e293b');
-        const breath = 0.80 + 0.22 * Math.sin(t * 1.15);
-        // Playful T-Rex silhouette on upper-left sending colorful sonic rings
-        const rx = cx - box * 0.24 - eyeSign * 4, ry = y0 + box * 0.30 + Math.sin(t * 1.5) * box * 0.02;
-        ctx.fillStyle = '#10b981';
-        ctx.beginPath(); ctx.roundRect(rx - box * 0.05, ry - box * 0.04, box * 0.10, box * 0.075, 10); ctx.fill();
-        ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(rx + box * 0.02, ry - box * 0.015, box * 0.011, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(rx + box * 0.023, ry - box * 0.015, box * 0.005, 0, Math.PI * 2); ctx.fill();
-        // Expanding sonic music rings from T-Rex toward center shield
-        for (let r = 0; r < 4; r++) {
-          const rp = (t * 0.45 + r * 0.25) % 1;
-          const sx = rx + (cx - rx) * rp * 0.70 + eyeSign * 4;
-          const sy = ry + (cy - ry) * rp * 0.70;
-          ctx.strokeStyle = r % 2 === 0 ? '#38bdf8' : '#f472b6'; ctx.lineWidth = 2;
-          ctx.beginPath(); ctx.arc(sx, sy, box * (0.016 + rp * 0.026), 0, Math.PI * 2); ctx.stroke();
+
+        // 10x10 60% brightness dichoptic checkerboard overlay (4s alternation)
+        for (let r = 0; r < gridN; r++) {
+          for (let c = 0; c < gridN; c++) {
+            const on = (r + c) % 2 === phase;
+            ctx.fillStyle = on ? 'rgba(251,146,60,0.42)' : 'rgba(15,23,42,0.48)';
+            ctx.fillRect(wx0 + c * cw, wy0 + r * chh, cw + 0.5, chh + 0.5);
+          }
         }
+        ctx.restore();
+
+        // Ornate brass-rimmed train window frame
+        ctx.strokeStyle = '#facc15'; ctx.lineWidth = Math.max(4, box * 0.018);
+        ctx.beginPath(); ctx.roundRect(wx0, wy0, winW, winH, 24); ctx.stroke();
+      } else if (ch === 3) {
+        // ACT 4: Starlit Clearing — Complete Friendly T-Rex, Sonic Hex-Shield & Rainbow Dino Egg in Nest
+        drawDinoSky3(ctx, x0, y0, box, '#0f172a', '#1e1b4b', '#312e81');
+        // Twinkling stars
+        for (let st = 0; st < 16; st++) {
+          const sx = x0 + ((st * 41) % 92 + 4) / 100 * box;
+          const sy = y0 + ((st * 29) % 44 + 4) / 100 * box;
+          ctx.fillStyle = 'rgba(254,240,138,' + (0.4 + 0.5 * Math.sin(t * 2.5 + st)).toFixed(2) + ')';
+          ctx.beginPath(); ctx.arc(sx, sy, 2 + (st % 2), 0, Math.PI * 2); ctx.fill();
+        }
+        // Canyon cliffs & clearing ground
+        ctx.fillStyle = '#0f291e';
+        ctx.fillRect(x0, y0 + box * 0.68, box, box * 0.32);
+        dvr3_fern(ctx, x0 + box * 0.08, y0 + box * 0.78, box * 0.18, Math.sin(t * 1.4) * 0.06, '#14532d', '#4ade80');
+        dvr3_fern(ctx, x0 + box * 0.92, y0 + box * 0.78, box * 0.18, -Math.sin(t * 1.4) * 0.06, '#14532d', '#4ade80');
+
+        // Complete standing T-Rex on left-center sending gentle sonic music rings
+        dvr3_trex(ctx, cx - box * 0.24 - eyeSign * 4, y0 + box * 0.56, box * 0.18, t);
+        for (let r = 0; r < 3; r++) {
+          const rp = (t * 0.45 + r * 0.33) % 1;
+          const sx = (cx - box * 0.10) + rp * box * 0.18;
+          const sy = y0 + box * 0.48 + rp * box * 0.04;
+          ctx.strokeStyle = r % 2 === 0 ? '#38bdf8' : '#f472b6';
+          ctx.globalAlpha = 1 - rp * 0.7;
+          ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.arc(sx, sy, box * (0.02 + rp * 0.03), -0.8, 0.8); ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+
         // Breathing Golden Hexagonal Sonic Shield
-        const shieldR = box * 0.21 * breath;
+        const breath = 0.82 + 0.18 * Math.sin(t * 1.15);
+        const ex = cx + box * 0.10 + eyeSign * 5, ey = cy + box * 0.05;
+        const shieldR = box * 0.19 * breath;
         ctx.save();
-        ctx.translate(cx + eyeSign * 5, cy + box * 0.03);
-        ctx.rotate(t * 0.16);
+        ctx.translate(ex, ey);
+        ctx.rotate(t * 0.14);
         ctx.strokeStyle = '#facc15'; ctx.fillStyle = 'rgba(250,204,21,0.12)'; ctx.lineWidth = Math.max(2.5, box * 0.01);
         ctx.beginPath();
         for (let s = 0; s < 6; s++) {
@@ -622,39 +995,57 @@
         }
         ctx.closePath(); ctx.fill(); ctx.stroke();
         ctx.restore();
-        // Rainbow Armor Dino Egg + Pulsing Central Star Focus Target
-        const ex = cx + eyeSign * 5, ey = cy + box * 0.04;
-        const eg = ctx.createLinearGradient(ex, ey - box * 0.09, ex, ey + box * 0.09);
+
+        // Twig-woven dinosaur nest
+        ctx.fillStyle = '#78350f';
+        ctx.beginPath(); ctx.ellipse(ex, ey + box * 0.08, box * 0.11, box * 0.04, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#a16207'; ctx.lineWidth = 2.5; ctx.stroke();
+
+        // Glowing Rainbow Dino Egg with central focus star
+        const eg = ctx.createLinearGradient(ex, ey - box * 0.09, ex, ey + box * 0.08);
         eg.addColorStop(0, '#f472b6'); eg.addColorStop(0.5, '#facc15'); eg.addColorStop(1, '#38bdf8');
         ctx.fillStyle = eg;
-        ctx.beginPath(); ctx.ellipse(ex, ey, box * 0.068, box * 0.092, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(ex, ey + box * 0.01, box * 0.064, box * 0.088, 0, 0, Math.PI * 2); ctx.fill();
         ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.stroke();
-        drawStarShape(ctx, ex, ey, box * (0.038 * breath), '#ffffff');
+        drawStarShape(ctx, ex, ey + box * 0.01, box * (0.036 * breath), '#ffffff');
       } else {
         // ACT 5: Sunset Dinosaur Lake Gentle Slow-Train Cruise (NO Fireworks!)
-        drawDinoSky3(ctx, x0, y0, box, '#312e81', '#fb923c');
-        // Warm setting sun
-        ctx.fillStyle = 'rgba(253,224,71,0.75)';
+        drawDinoSky3(ctx, x0, y0, box, '#312e81', '#be185d', '#fb923c');
+        // Setting warm sun
+        ctx.fillStyle = 'rgba(253,224,71,0.82)';
         ctx.beginPath(); ctx.arc(cx - eyeSign * 3, y0 + box * 0.54, box * 0.11, 0, Math.PI * 2); ctx.fill();
-        // Shimmering peaceful lake
-        ctx.fillStyle = '#0369a1';
-        ctx.fillRect(x0, y0 + box * 0.56, box, box * 0.44);
-        ctx.fillStyle = 'rgba(253,224,71,0.35)';
+        // Distant mountain ridge silhouette
+        ctx.fillStyle = '#4c1d95';
+        ctx.beginPath(); ctx.moveTo(x0, y0 + box * 0.58); ctx.lineTo(x0 + box * 0.25, y0 + box * 0.38); ctx.lineTo(x0 + box * 0.52, y0 + box * 0.54); ctx.lineTo(x0 + box * 0.78, y0 + box * 0.35); ctx.lineTo(x0 + box, y0 + box * 0.58); ctx.closePath(); ctx.fill();
+        // Shimmering tranquil lake
+        drawDinoSky3(ctx, x0, y0 + box * 0.56, box * 0.44, '#0369a1', '#082f49');
+        ctx.fillStyle = 'rgba(253,224,71,0.40)';
         for (let wv = 0; wv < 5; wv++) {
-          const wy = y0 + box * (0.62 + wv * 0.06);
-          const ww = box * (0.18 - wv * 0.02) + Math.sin(t * 1.4 + wv) * box * 0.02;
+          const wy = y0 + box * (0.61 + wv * 0.06);
+          const ww = box * (0.19 - wv * 0.025) + Math.sin(t * 1.4 + wv) * box * 0.02;
           ctx.fillRect(cx - ww / 2, wy, ww, 3);
         }
-        // Soft drifting sunset clouds
-        ctx.fillStyle = 'rgba(255,237,213,0.55)';
+        // Slow evening train gliding across the low lakeside bridge
+        const stx = x0 + ((t * 0.06) % 1.35 - 0.18) * box;
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(x0, y0 + box * 0.56, box, box * 0.02);
+        dvr3_sideTrain(ctx, stx, y0 + box * 0.555, box * 0.10, t);
+
+        // Peaceful lakeside Brontosaurus silhouettes (parent & baby!)
+        dvr3_bronto(ctx, x0 + box * 0.22, y0 + box * 0.72, box * 0.14, t, true, true);
+        dvr3_bronto(ctx, x0 + box * 0.36, y0 + box * 0.76, box * 0.085, t + 1.2, true, true);
+        // Foreground swaying ferns framing edges
+        dvr3_fern(ctx, x0 + box * 0.08, y0 + box * 0.96, box * 0.22, Math.sin(t * 1.1) * 0.05, '#0f172a', '#1e293b');
+        dvr3_fern(ctx, x0 + box * 0.92, y0 + box * 0.96, box * 0.22, -Math.sin(t * 1.1) * 0.05, '#0f172a', '#1e293b');
+        // Soft clouds & gliding birds
+        ctx.fillStyle = 'rgba(255,237,213,0.48)';
         for (let cl = 0; cl < 3; cl++) {
-          const clx = x0 + ((t * 0.03 + cl * 0.34) % 1) * box;
-          ctx.beginPath(); ctx.ellipse(clx, y0 + box * (0.20 + cl * 0.08), box * 0.10, box * 0.026, 0, 0, Math.PI * 2); ctx.fill();
+          const clx = x0 + ((t * 0.025 + cl * 0.35) % 1) * box;
+          ctx.beginPath(); ctx.ellipse(clx, y0 + box * (0.20 + cl * 0.07), box * 0.10, box * 0.024, 0, 0, Math.PI * 2); ctx.fill();
         }
-        // Gentle gliding silhouette birds
         for (let bd = 0; bd < 3; bd++) {
-          const bdx = x0 + ((t * 0.05 + bd * 0.28) % 1) * box + eyeSign * 4;
-          const bdy = y0 + box * (0.32 + bd * 0.05) + Math.sin(t * 2.2 + bd) * box * 0.015;
+          const bdx = x0 + ((t * 0.045 + bd * 0.28) % 1) * box + eyeSign * 4;
+          const bdy = y0 + box * (0.30 + bd * 0.05) + Math.sin(t * 2.0 + bd) * box * 0.015;
           ctx.strokeStyle = '#fef3c7'; ctx.lineWidth = 2;
           ctx.beginPath(); ctx.moveTo(bdx - 8, bdy - 3); ctx.quadraticCurveTo(bdx - 4, bdy - 7, bdx, bdy); ctx.quadraticCurveTo(bdx + 4, bdy - 7, bdx + 8, bdy - 3); ctx.stroke();
         }
@@ -670,7 +1061,7 @@
 
       // Clinical-metric bottom caption pill
       const captions = [
-        '第1幕 · 铠甲列车穿旋涡（纵深融像）',
+        '第1幕 · 铠甲列车入恐龙谷（纵深融像）',
         '第2幕 · 长颈龙与翼龙谷（立体追视）',
         '第3幕 · 车窗火山泡泡谷（4s脱抑制）',
         '第4幕 · 霸王龙音波护盾（呼吸凝视）',
