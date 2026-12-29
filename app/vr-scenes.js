@@ -18,7 +18,7 @@
     function drawSpaceWormholeVR1(ctx, cx, cy, box, t, eyeSign) {
       const isLeft = eyeSign < 0;
       const x0 = cx - box / 2, y0 = cy - box / 2;
-      const ch = Math.min(4, Math.floor(t / 120));
+      const ch = Math.max(0, Math.min(4, Math.floor(Math.max(0, t) / 120)));
       const heroS = box * 0.048; // Compact half-scale dichoptic anchor
       const swap30 = Math.floor(t / 30) % 2 === 1;
       const showLeftHero = isLeft ? !swap30 : swap30;
@@ -203,7 +203,7 @@
     function drawDeepSeaSubVR2(ctx, cx, cy, box, t, eyeSign) {
       const isLeft = eyeSign < 0;
       const x0 = cx - box / 2, y0 = cy - box / 2;
-      const ch = Math.min(4, Math.floor(t / 120));
+      const ch = Math.max(0, Math.min(4, Math.floor(Math.max(0, t) / 120)));
       const heroS = box * 0.048; // Compact half-scale dichoptic anchor (<= 22px @ 1024x512)
       const swap30 = Math.floor(t / 30) % 2 === 1;
       const showLeftHero = isLeft ? !swap30 : swap30;
@@ -464,7 +464,7 @@
     function drawDinoTrainVR3(ctx, cx, cy, box, t, eyeSign) {
       const isLeft = eyeSign < 0;
       const x0 = cx - box / 2, y0 = cy - box / 2;
-      const ch = Math.min(4, Math.floor(t / 120));
+      const ch = Math.max(0, Math.min(4, Math.floor(Math.max(0, t) / 120)));
       const heroS = box * 0.048; // Compact half-scale dichoptic anchor (<= 22px @ 1024x512)
       const swap30 = Math.floor(t / 30) % 2 === 1;
       const showLeftHero = isLeft ? !swap30 : swap30;
@@ -1350,7 +1350,7 @@
     function drawParadeEye(ctx, cx, cy, box, t, eyeSign) {
       const isLeft = eyeSign < 0;
       const x0 = cx - box / 2, y0 = cy - box / 2;
-      const ch = Math.min(4, Math.floor(t / 120));
+      const ch = Math.max(0, Math.min(4, Math.floor(Math.max(0, t) / 120)));
       const heroDisp = eyeSign * box * 0.015;
       const beamCycle = t % 6.0;
       const firing = beamCycle > 1.8 && beamCycle < 4.4;
@@ -1543,7 +1543,7 @@
     function drawGlacierEye(ctx, cx, cy, box, t, eyeSign) {
       const isLeft = eyeSign < 0;
       const x0 = cx - box / 2, y0 = cy - box / 2;
-      const ch = Math.min(4, Math.floor(t / 120));
+      const ch = Math.max(0, Math.min(4, Math.floor(Math.max(0, t) / 120)));
       const heroDisp = eyeSign * box * 0.015;
       const beamCycle = t % 6.0;
       const firing = beamCycle > 1.8 && beamCycle < 4.4;
@@ -2051,7 +2051,7 @@
     function drawVolcanoEye(ctx, cx, cy, box, t, eyeSign) {
       const isLeft = eyeSign < 0;
       const x0 = cx - box / 2, y0 = cy - box / 2;
-      const ch = Math.min(4, Math.floor(t / 120));
+      const ch = Math.max(0, Math.min(4, Math.floor(Math.max(0, t) / 120)));
       const swap30 = Math.floor(t / 30) % 2 === 1;
       const heroS = box * 0.048; // Compact half-scale flank anchor — central stimulus stays dominant
       const showLeftHero = isLeft ? !swap30 : swap30; // 1 unique Armor Hero per eye on opposite flanks, 30s swap
@@ -3515,7 +3515,7 @@
     function drawWeek2Eye(ctx, cx, cy, box, t, eyeSign, themeId) {
       const isLeft = eyeSign < 0;
       const x0 = cx - box / 2, y0 = cy - box / 2;
-      const ch = Math.min(4, Math.floor(t / 120));
+      const ch = Math.max(0, Math.min(4, Math.floor(Math.max(0, t) / 120)));
       ctx.save();
       ctx.beginPath(); ctx.roundRect(x0, y0, box, box, 18); ctx.clip();
 
@@ -3553,11 +3553,12 @@
     }
 
     function renderVRFrame(ctx, w, h, t, totalSec, themeId) {
+      t = Math.max(0, Number(t) || 0);
       const halfW = w / 2, lcx = halfW / 2, rcx = halfW + halfW / 2, cy = h * 0.54;
       const box = Math.min(halfW * 0.82, h * 0.78);
       const prog = Math.min(1, t / totalSec);
-      const starsEarned = Math.min(5, Math.floor(t / 120) + (t >= 595 ? 1 : 0));
-      const effTheme = themeId === 7 ? [1, 2, 3, 4, 5][Math.min(4, Math.floor(t / 120))] : themeId;
+      const starsEarned = Math.max(0, Math.min(5, Math.floor(t / 120) + (t >= 595 ? 1 : 0)));
+      const effTheme = themeId === 7 ? [1, 2, 3, 4, 5][Math.max(0, Math.min(4, Math.floor(Math.max(0, t) / 120)))] : themeId;
 
       ctx.fillStyle = '#020617';
       ctx.fillRect(0, 0, w, h);

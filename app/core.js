@@ -858,7 +858,7 @@ function drawArmorHero(ctx, x, y, size, t, ch) {
         } catch (_) {}
       },
       tick(t, themeId) {
-        const ch = Math.min(4, Math.floor(t / 120));
+        const ch = Math.max(0, Math.min(4, Math.floor(Math.max(0, t) / 120)));
         if (ch !== this.lastChapter) {
           this.lastChapter = ch;
           if (ch > 0) this.chimeStar();

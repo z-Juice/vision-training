@@ -161,7 +161,7 @@
         if (this.tRaf) cancelAnimationFrame(this.tRaf);
         const loop = (now) => {
           if (!this.tRun) return;
-          const dt = Math.min(0.1, (now - this.tLast) / 1000); this.tLast = now;
+          const dt = Math.max(0, Math.min(0.1, (now - this.tLast) / 1000)); this.tLast = now;
           if (!this.tPause) {
             this.tAnim += dt;
             this.tRem = Math.max(0, this.tRem - dt);
@@ -283,9 +283,9 @@
         if (this.vRaf) cancelAnimationFrame(this.vRaf);
         const loop = (now) => {
           if (!this.vRun) return;
-          const dt = Math.min(0.1, (now - this.vLast) / 1000); this.vLast = now;
+          const dt = Math.max(0, Math.min(0.1, (now - this.vLast) / 1000)); this.vLast = now;
           if (!this.vPause) {
-            this.vElapsed = Math.min(600, this.vElapsed + dt);
+            this.vElapsed = Math.max(0, Math.min(600, this.vElapsed + dt));
             VRAudio.tick(this.vElapsed, this.currentDay.vrTheme);
             renderVRFrame(this.vCtx, this.vCanvas.width, this.vCanvas.height, this.vElapsed, 600, this.currentDay.vrTheme);
             if (this.vElapsed >= 600) {
