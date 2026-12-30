@@ -1082,10 +1082,316 @@
       ctx.restore();
     }
 
+    
+    // =========================================================================
+    // TEMPLATE 04 (v7.5.0): Storybook-Grade 5-Act Crystal City VR
+    // =========================================================================
+    function dvr4_crystalCluster(ctx, x, y, s, col, colLight, tilt) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(tilt || 0);
+      const specs = [[-0.28, 0.72, -0.22], [0, 1.0, 0], [0.28, 0.68, 0.24]];
+      specs.forEach(([ox, h, ang]) => {
+        ctx.save();
+        ctx.translate(ox * s, 0);
+        ctx.rotate(ang);
+        ctx.fillStyle = col;
+        ctx.beginPath();
+        ctx.moveTo(-s * 0.16, 0); ctx.lineTo(-s * 0.12, -s * h * 0.76);
+        ctx.lineTo(0, -s * h); ctx.lineTo(s * 0.12, -s * h * 0.76);
+        ctx.lineTo(s * 0.16, 0); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = colLight;
+        ctx.beginPath();
+        ctx.moveTo(0, 0); ctx.lineTo(0, -s * h); ctx.lineTo(s * 0.12, -s * h * 0.76); ctx.lineTo(s * 0.16, 0); ctx.closePath(); ctx.fill();
+        ctx.restore();
+      });
+      ctx.restore();
+    }
+
+    function dvr4_spire(ctx, x, y, w, h, col, glow) {
+      ctx.save();
+      ctx.fillStyle = col;
+      ctx.beginPath();
+      ctx.moveTo(x - w / 2, y); ctx.lineTo(x - w * 0.34, y - h * 0.72);
+      ctx.lineTo(x, y - h); ctx.lineTo(x + w * 0.34, y - h * 0.72);
+      ctx.lineTo(x + w / 2, y); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = glow; ctx.lineWidth = 1.6; ctx.stroke();
+      // Glowing spire windows
+      ctx.fillStyle = '#fef08a';
+      for (let i = 0; i < 3; i++) {
+        ctx.fillRect(x - w * 0.12, y - h * (0.25 + i * 0.16), w * 0.24, h * 0.08);
+      }
+      ctx.restore();
+    }
+
+    function dvr4_airship(ctx, x, y, s, col, colLight, t, dir) {
+      ctx.save();
+      ctx.translate(x, y + Math.sin(t * 2.5) * s * 0.06);
+      ctx.scale(dir || 1, 1);
+      // Thruster flame
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath(); ctx.moveTo(-s * 0.68, 0); ctx.lineTo(-s * (1.05 + Math.sin(t * 20) * 0.14), -s * 0.08); ctx.lineTo(-s * (1.05 + Math.sin(t * 20) * 0.14), s * 0.08); ctx.closePath(); ctx.fill();
+      // Crystal Balloon Hull
+      ctx.fillStyle = col;
+      ctx.beginPath(); ctx.ellipse(0, -s * 0.14, s * 0.72, s * 0.32, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = colLight;
+      ctx.beginPath(); ctx.ellipse(0, -s * 0.24, s * 0.56, s * 0.11, 0, 0, Math.PI * 2); ctx.fill();
+      // Gondola cabin
+      ctx.fillStyle = '#1e293b';
+      ctx.beginPath(); ctx.roundRect(-s * 0.32, s * 0.16, s * 0.64, s * 0.22, 6); ctx.fill();
+      ctx.fillStyle = '#fef08a';
+      ctx.fillRect(-s * 0.22, s * 0.21, s * 0.14, s * 0.10);
+      ctx.fillRect(s * 0.04, s * 0.21, s * 0.14, s * 0.10);
+      // Spinning propeller
+      const propH = Math.abs(Math.sin(t * 24)) * s * 0.24 + s * 0.04;
+      ctx.strokeStyle = '#e0f2fe'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(s * 0.74, -s * 0.14 - propH); ctx.lineTo(s * 0.74, -s * 0.14 + propH); ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawCrystalCityVR4(ctx, cx, cy, box, t, eyeSign) {
+      t = Math.max(0, Number(t) || 0);
+      const isLeft = eyeSign < 0;
+      const x0 = cx - box / 2, y0 = cy - box / 2;
+      const ch = Math.max(0, Math.min(4, Math.floor(t / 120)));
+      const heroS = box * 0.048;
+      const swap30 = Math.floor(t / 30) % 2 === 1;
+      const showLeftHero = isLeft ? !swap30 : swap30;
+
+      ctx.save();
+      ctx.beginPath(); ctx.roundRect(x0, y0, box, box, 18); ctx.clip();
+
+      if (ch === 0) {
+        // ACT 1: Crystal Minecart Entering Floating Crystal City Portal (Depth Fusion)
+        drawDinoSky3(ctx, x0, y0, box, '#0f0a2a', '#1e1b4b', '#312e81');
+        const vpx = cx + Math.sin(t * 0.45) * box * 0.03;
+        const vpy = cy - box * 0.08 + Math.cos(t * 0.35) * box * 0.02;
+
+        // Glowing amethyst cavern depth arches
+        for (let k = 0; k < 10; k++) {
+          const z = (t * 0.28 + k / 10) % 1;
+          const rad = box * (0.14 + z * z * 0.50);
+          const disp = eyeSign * box * 0.020 * (z - 0.3);
+          ctx.strokeStyle = k % 2 === 0 ? 'rgba(192,132,252,' + (0.24 + z * 0.58).toFixed(2) + ')' : 'rgba(56,189,248,' + (0.24 + z * 0.58).toFixed(2) + ')';
+          ctx.lineWidth = Math.max(2, z * box * 0.022);
+          ctx.beginPath(); ctx.arc(vpx + disp, vpy + box * 0.06, rad, Math.PI * 0.90, Math.PI * 2.10); ctx.stroke();
+        }
+        // Floating Crystal City Portal at tunnel exit
+        const pr = box * 0.24;
+        ctx.save();
+        ctx.beginPath(); ctx.arc(vpx, vpy + box * 0.05, pr, 0, Math.PI * 2); ctx.clip();
+        drawDinoSky3(ctx, vpx - pr, vpy + box * 0.05 - pr, pr * 2, '#0284c7', '#7dd3fc', '#e0f2fe');
+        dvr4_spire(ctx, vpx - pr * 0.32, vpy + pr * 0.48, pr * 0.32, pr * 0.85, '#38bdf8', '#e0f2fe');
+        dvr4_spire(ctx, vpx, vpy + pr * 0.45, pr * 0.40, pr * 1.10, '#818cf8', '#fef08a');
+        dvr4_spire(ctx, vpx + pr * 0.34, vpy + pr * 0.48, pr * 0.30, pr * 0.80, '#22d3ee', '#e0f2fe');
+        ctx.restore();
+        ctx.strokeStyle = '#67e8f9'; ctx.lineWidth = Math.max(2.5, box * 0.012);
+        ctx.beginPath(); ctx.arc(vpx, vpy + box * 0.05, pr, 0, Math.PI * 2); ctx.stroke();
+
+        // Converging crystal minecart tracks
+        ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = Math.max(2.5, box * 0.012);
+        ctx.beginPath(); ctx.moveTo(x0 + box * 0.20, y0 + box); ctx.lineTo(vpx - box * 0.04, vpy + box * 0.20); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x0 + box * 0.80, y0 + box); ctx.lineTo(vpx + box * 0.04, vpy + box * 0.20); ctx.stroke();
+        for (let s = 0; s < 7; s++) {
+          const sp = (t * 0.55 + s / 7) % 1;
+          const sy = vpy + box * 0.20 + sp * sp * (y0 + box - (vpy + box * 0.20));
+          const hw = box * (0.04 + sp * sp * 0.30);
+          ctx.fillStyle = '#475569'; ctx.fillRect(vpx - hw, sy, hw * 2, Math.max(2.5, sp * 6));
+        }
+        // Cavern crystal clusters on left & right walls
+        dvr4_crystalCluster(ctx, x0 + box * 0.12, y0 + box * 0.94, box * 0.22, '#9333ea', '#e879f9', 0.15);
+        dvr4_crystalCluster(ctx, x0 + box * 0.88, y0 + box * 0.94, box * 0.22, '#0284c7', '#67e8f9', -0.15);
+
+        // Detailed Crystal Minecart filled with glowing gems + headlamp
+        const mx = cx + eyeSign * 4, my = y0 + box * 0.74 + Math.sin(t * 8) * box * 0.008;
+        const ms = box * 0.18;
+        dvr4_crystalCluster(ctx, mx, my - ms * 0.18, ms * 0.85, '#38bdf8', '#fef08a', 0);
+        ctx.fillStyle = '#475569';
+        ctx.beginPath();
+        ctx.moveTo(mx - ms * 0.65, my - ms * 0.22); ctx.lineTo(mx + ms * 0.65, my - ms * 0.22);
+        ctx.lineTo(mx + ms * 0.48, my + ms * 0.35); ctx.lineTo(mx - ms * 0.48, my + ms * 0.35);
+        ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2.5; ctx.stroke();
+        ctx.fillStyle = '#fef08a';
+        ctx.beginPath(); ctx.arc(mx, my + ms * 0.06, ms * 0.14, 0, Math.PI * 2); ctx.fill();
+      } else if (ch === 1) {
+        // ACT 2: Floating Crystal Spires, Rainbow Light Bridges & Dual-Depth Airships (Stereopsis Pursuit)
+        drawDinoSky3(ctx, x0, y0, box, '#0369a1', '#38bdf8', '#e0f2fe');
+        // Rainbow light bridges connecting spires
+        const bridgeY = y0 + box * 0.54;
+        ctx.strokeStyle = 'rgba(253,224,71,0.72)'; ctx.lineWidth = Math.max(3, box * 0.015);
+        ctx.beginPath(); ctx.moveTo(x0 + box * 0.18, bridgeY); ctx.quadraticCurveTo(cx, bridgeY - box * 0.08, x0 + box * 0.82, bridgeY); ctx.stroke();
+        ctx.strokeStyle = 'rgba(244,114,182,0.58)'; ctx.lineWidth = Math.max(2, box * 0.010);
+        ctx.beginPath(); ctx.moveTo(x0 + box * 0.18, bridgeY + 5); ctx.quadraticCurveTo(cx, bridgeY - box * 0.05, x0 + box * 0.82, bridgeY + 5); ctx.stroke();
+
+        // Floating Crystal Islands & Spires
+        dvr4_spire(ctx, x0 + box * 0.22 - eyeSign * 4, y0 + box * 0.78, box * 0.16, box * 0.44, '#0284c7', '#bae6fd');
+        dvr4_spire(ctx, cx - eyeSign * 3, y0 + box * 0.74, box * 0.22, box * 0.54, '#6366f1', '#fef08a');
+        dvr4_spire(ctx, x0 + box * 0.78 - eyeSign * 4, y0 + box * 0.78, box * 0.16, box * 0.42, '#0ea5e9', '#bae6fd');
+
+        // Far silver airship (negative disparity)
+        const farX = cx - Math.sin(t * 0.44) * box * 0.30 - eyeSign * 6;
+        const farDir = Math.cos(t * 0.44) <= 0 ? 1 : -1;
+        dvr4_airship(ctx, farX, y0 + box * 0.24, box * 0.095, '#94a3b8', '#f8fafc', t, farDir);
+
+        // Near hero blue-gold Armor Airship (positive disparity for pursuit)
+        const nearX = cx + Math.sin(t * 0.62) * box * 0.28 + eyeSign * 8;
+        const nearDir = Math.cos(t * 0.62) >= 0 ? 1 : -1;
+        dvr4_airship(ctx, nearX, y0 + box * 0.38 + Math.cos(t * 1.2) * box * 0.04, box * 0.145, '#2563eb', '#93c5fd', t, nearDir);
+      } else if (ch === 2) {
+        // ACT 3: Grand Crystal Cathedral Arched Window + Crystal Whale (10x10 60% 4s Alternation)
+        drawDinoSky3(ctx, x0, y0, box, '#1e1b4b', '#312e81');
+        const alt4 = Math.floor(t / 4) % 2 === 1;
+        const phase = isLeft ? (alt4 ? 1 : 0) : (alt4 ? 0 : 1);
+        const gridN = 10, winW = box * 0.68, winH = box * 0.64;
+        const wx0 = cx - winW / 2, wy0 = cy - winH / 2 - box * 0.02;
+        const cw = winW / gridN, chh = winH / gridN;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(wx0, wy0 + winH); ctx.lineTo(wx0, wy0 + winH * 0.40);
+        ctx.quadraticCurveTo(wx0, wy0, cx, wy0);
+        ctx.quadraticCurveTo(wx0 + winW, wy0, wx0 + winW, wy0 + winH * 0.40);
+        ctx.lineTo(wx0 + winW, wy0 + winH); ctx.closePath(); ctx.clip();
+
+        drawDinoSky3(ctx, wx0, wy0, winH, '#020617', '#0f172a', '#1e3a8a');
+        // Luminous Crystal Whale gliding past window
+        const wx = cx + Math.sin(t * 0.42) * winW * 0.28 + eyeSign * 6;
+        const wy = cy - box * 0.04 + Math.cos(t * 0.8) * box * 0.04;
+        const wDir = Math.cos(t * 0.42) >= 0 ? 1 : -1;
+        ctx.save();
+        ctx.translate(wx, wy); ctx.scale(wDir, 1);
+        ctx.fillStyle = 'rgba(103,232,249,0.82)';
+        ctx.beginPath(); ctx.ellipse(0, 0, box * 0.14, box * 0.065, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(-box * 0.12, 0); ctx.lineTo(-box * 0.21, -box * 0.055 + Math.sin(t * 3.5) * 6); ctx.lineTo(-box * 0.18, 0); ctx.lineTo(-box * 0.21, box * 0.055 + Math.sin(t * 3.5) * 6); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.arc(box * 0.08, -box * 0.01, box * 0.012, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+
+        // 10x10 60% brightness dichoptic overlay
+        for (let r = 0; r < gridN; r++) {
+          for (let c = 0; c < gridN; c++) {
+            const on = (r + c) % 2 === phase;
+            ctx.fillStyle = on ? 'rgba(56,189,248,0.42)' : 'rgba(15,23,42,0.50)';
+            ctx.fillRect(wx0 + c * cw, wy0 + r * chh, cw + 0.5, chh + 0.5);
+          }
+        }
+        ctx.restore();
+        // Golden cathedral arch frame
+        ctx.strokeStyle = '#facc15'; ctx.lineWidth = Math.max(3.5, box * 0.016);
+        ctx.beginPath();
+        ctx.moveTo(wx0, wy0 + winH); ctx.lineTo(wx0, wy0 + winH * 0.40);
+        ctx.quadraticCurveTo(wx0, wy0, cx, wy0);
+        ctx.quadraticCurveTo(wx0 + winW, wy0, wx0 + winW, wy0 + winH * 0.40);
+        ctx.lineTo(wx0 + winW, wy0 + winH); ctx.closePath(); ctx.stroke();
+      } else if (ch === 3) {
+        // ACT 4: Emperor Crystal Core Resonance (Breathing Gyroscope Rings + Converging Shards)
+        drawDinoSky3(ctx, x0, y0, box, '#090d26', '#1e1b4b', '#312e81');
+        const breath = 0.82 + 0.20 * Math.sin(t * 1.15);
+        const coreX = cx + eyeSign * 5, coreY = cy - box * 0.02;
+
+        // Converging crystal energy motes
+        for (let i = 0; i < 12; i++) {
+          const p = 1 - ((t * 0.35 + i / 12) % 1);
+          const ang = i * (Math.PI * 2 / 12) + t * 0.3;
+          const dist = box * (0.08 + p * 0.36);
+          ctx.fillStyle = i % 2 === 0 ? '#67e8f9' : '#fde047';
+          ctx.beginPath(); ctx.arc(coreX + Math.cos(ang) * dist, coreY + Math.sin(ang) * dist, box * (0.012 + (1 - p) * 0.01), 0, Math.PI * 2); ctx.fill();
+        }
+        // Rotating dual gyroscopic golden rings
+        ctx.save();
+        ctx.translate(coreX, coreY);
+        ctx.strokeStyle = '#facc15'; ctx.lineWidth = Math.max(2.5, box * 0.01);
+        ctx.save(); ctx.rotate(t * 0.4); ctx.beginPath(); ctx.ellipse(0, 0, box * 0.24 * breath, box * 0.11 * breath, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+        ctx.save(); ctx.rotate(-t * 0.35 + 1.0); ctx.strokeStyle = '#38bdf8'; ctx.beginPath(); ctx.ellipse(0, 0, box * 0.24 * breath, box * 0.11 * breath, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+
+        // Multi-faceted Emperor Crystal Core
+        const cr = box * 0.14 * breath;
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath(); ctx.moveTo(0, -cr); ctx.lineTo(cr * 0.72, 0); ctx.lineTo(0, cr); ctx.lineTo(-cr * 0.72, 0); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#bae6fd';
+        ctx.beginPath(); ctx.moveTo(0, -cr); ctx.lineTo(cr * 0.72, 0); ctx.lineTo(0, 0); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.stroke();
+        drawStarShape(ctx, 0, 0, cr * 0.45, '#fef08a');
+        ctx.restore();
+      } else {
+        // ACT 5: Aurora Crystal Lake Gentle Skiff Return (NO Fireworks!)
+        drawDinoSky3(ctx, x0, y0, box, '#020617', '#1e1b4b', '#0f766e');
+        // Soft swaying emerald-violet aurora ribbon
+        ctx.save();
+        ctx.globalAlpha = 0.38;
+        ctx.strokeStyle = '#34d399'; ctx.lineWidth = box * 0.07; ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(x0, y0 + box * 0.26);
+        ctx.bezierCurveTo(x0 + box * 0.33, y0 + box * (0.14 + Math.sin(t * 0.5) * 0.05), x0 + box * 0.66, y0 + box * (0.34 - Math.sin(t * 0.5) * 0.05), x0 + box, y0 + box * 0.20);
+        ctx.stroke();
+        ctx.restore();
+
+        // Distant silhouette Crystal City on horizon
+        dvr4_spire(ctx, cx - box * 0.16, y0 + box * 0.56, box * 0.09, box * 0.22, '#312e81', '#67e8f9');
+        dvr4_spire(ctx, cx, y0 + box * 0.56, box * 0.12, box * 0.30, '#3730a3', '#fef08a');
+        dvr4_spire(ctx, cx + box * 0.16, y0 + box * 0.56, box * 0.09, box * 0.20, '#312e81', '#67e8f9');
+
+        // Calm starlight lake + reflections
+        drawDinoSky3(ctx, x0, y0 + box * 0.56, box * 0.44, '#0c4a6e', '#082f49');
+        ctx.fillStyle = 'rgba(103,232,249,0.28)';
+        for (let wv = 0; wv < 5; wv++) {
+          const wy = y0 + box * (0.62 + wv * 0.06);
+          const ww = box * (0.22 - wv * 0.025) + Math.sin(t * 1.2 + wv) * box * 0.02;
+          ctx.fillRect(cx - ww / 2, wy, ww, 3);
+        }
+        // Peaceful glowing crystal skiff gliding across lake
+        const bx = cx + Math.sin(t * 0.32) * box * 0.22 + eyeSign * 5;
+        const by = y0 + box * 0.72 + Math.cos(t * 1.2) * box * 0.012;
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath(); ctx.moveTo(bx - box * 0.09, by); ctx.lineTo(bx + box * 0.09, by); ctx.lineTo(bx + box * 0.06, by + box * 0.04); ctx.lineTo(bx - box * 0.06, by + box * 0.04); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.arc(bx, by - box * 0.015, box * 0.018, 0, Math.PI * 2); ctx.fill();
+
+        // Gentle drifting firefly motes
+        for (let f = 0; f < 8; f++) {
+          const fx = x0 + ((f * 13 + t * 4) % 90 + 5) / 100 * box;
+          const fy = y0 + box * (0.30 + (f % 4) * 0.12) + Math.sin(t * 1.5 + f) * box * 0.02;
+          ctx.fillStyle = 'rgba(254,240,138,' + (0.4 + 0.45 * Math.sin(t * 2 + f)).toFixed(2) + ')';
+          ctx.beginPath(); ctx.arc(fx, fy, 3, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+
+      // Compact half-scale Armor Hero: EXACTLY 1 per eye on opposite flanks, 30s 1:1 swap
+      const heroPairs = [['flame', 'wind'], ['wind', 'snow'], ['snow', 'earth'], ['earth', 'emperor'], ['emperor', 'flame']];
+      const pair = heroPairs[ch];
+      const hType = showLeftHero ? pair[0] : pair[1];
+      const hx = showLeftHero ? (cx - box * 0.37 + eyeSign * box * 0.010) : (cx + box * 0.37 + eyeSign * box * 0.010);
+      const hy = cy + box * 0.06 + Math.sin(t * 2.0 + (showLeftHero ? 0 : 1.4)) * box * 0.02;
+      drawVRArmorHero(ctx, hx, hy, heroS, hType, t + (showLeftHero ? 0 : 0.4), showLeftHero ? 0.10 : -0.10, 0.34);
+
+      // Clinical-metric bottom caption pill
+      const captions = [
+        '第1幕 · 水晶矿车入城（纵深融像）',
+        '第2幕 · 双层飞艇巡航（立体追视）',
+        '第3幕 · 水晶殿堂彩窗（4s脱抑制）',
+        '第4幕 · 帝皇晶核共振（呼吸凝视）',
+        '第5幕 · 星光水晶湖返航（柔和放松）'
+      ];
+      const cap = captions[ch];
+      ctx.save();
+      ctx.font = `700 ${Math.max(10, Math.round(box * 0.036))}px sans-serif`;
+      const tw = ctx.measureText(cap).width + box * 0.08;
+      const th = Math.max(18, box * 0.068);
+      ctx.fillStyle = 'rgba(2,6,23,0.74)';
+      ctx.beginPath(); ctx.roundRect(cx - tw / 2, y0 + box - th - box * 0.028, tw, th, th / 2); ctx.fill();
+      ctx.fillStyle = '#bae6fd';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(cap, cx, y0 + box - th / 2 - box * 0.028);
+      ctx.restore();
+
+      ctx.restore();
+    }
+
     function drawThemeEye(ctx, cx, cy, box, t, themeId, eyeSign) {
       if (themeId === 1) { drawSpaceWormholeVR1(ctx, cx, cy, box, t, eyeSign); return; }
       if (themeId === 2) { drawDeepSeaSubVR2(ctx, cx, cy, box, t, eyeSign); return; }
       if (themeId === 3) { drawDinoTrainVR3(ctx, cx, cy, box, t, eyeSign); return; }
+      if (themeId === 4) { drawCrystalCityVR4(ctx, cx, cy, box, t, eyeSign); return; }
       const x0 = cx - box / 2, y0 = cy - box / 2;
       const isLeft = eyeSign < 0;
       ctx.save(); ctx.beginPath(); ctx.rect(x0, y0, box, box); ctx.clip();

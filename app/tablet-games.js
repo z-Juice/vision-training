@@ -1268,615 +1268,447 @@
 
       // === TEMPLATE 04: 'pipes' ===
       if (type === 'pipes') return {
-        grid: [], emptyIdx: 0, solMove: -1, previewT: 2.6, rolling: false, rollT: 0, path: [],
-        slideAnim: null, dragState: null, particles: [], shockwaves: [], floats: [],
-        levelIdx: 0, movesMade: 0, targetMoves: 1, poweredCount: 1,
-        nudgeT: 0, nudgeTxt: '', celebrateT: 0,
-        heroThemes: [
-          { name: '火焰铠甲', main: '#ef4444', glow: '#fde047', pipe: '#dc2626', accent: '#f97316', tileTop: '#7f1d1d', tileBot: '#450a0a' },
-          { name: '风鹰铠甲', main: '#0284c7', glow: '#67e8f9', pipe: '#2563eb', accent: '#38bdf8', tileTop: '#0c4a6e', tileBot: '#082f49' },
-          { name: '雪獒铠甲', main: '#6366f1', glow: '#a5f3fc', pipe: '#4f46e5', accent: '#818cf8', tileTop: '#312e81', tileBot: '#1e1b4b' },
-          { name: '黑犀铠甲', main: '#9333ea', glow: '#fef08a', pipe: '#7e22ce', accent: '#c084fc', tileTop: '#581c87', tileBot: '#3b0764' },
-          { name: '帝皇铠甲', main: '#eab308', glow: '#fef9c3', pipe: '#d97706', accent: '#fbbf24', tileTop: '#713f12', tileBot: '#422006' }
+        cols: 4, rows: 3, cells: [], pathIdx: [], powered: new Set(), starsHit: new Set(),
+        bossIdx: 0, bossHp: 3, bossMaxHp: 3, emperorCrystals: 0,
+        laserAnim: 0, bossHitT: 0, bossDeadT: 0, shakeT: 0, idleT: 0, guideIdx: -1,
+        particles: [], floats: [], scaleNotes: [523.3, 587.3, 659.3, 698.5, 784.0, 880.0, 987.8, 1046.5],
+        BOSSES: [
+          { name: '冰晶巨蝎', col: '#0284c7', dark: '#0c4a6e', eye: '#fef08a', accent: '#67e8f9', kind: 'scorpion' },
+          { name: '熔岩晶魔', col: '#dc2626', dark: '#7f1d1d', eye: '#fde047', accent: '#fb923c', kind: 'golem' },
+          { name: '暗影晶王', col: '#7e22ce', dark: '#3b0764', eye: '#f43f5e', accent: '#c084fc', kind: 'king' }
         ],
-        OPEN: {
-          'V': ['U', 'D'], 'H': ['L', 'R'],
-          'TR': ['U', 'R'], 'TL': ['U', 'L'], 'BR': ['D', 'R'], 'BL': ['D', 'L'],
-          'SD': ['D'], 'SR': ['R'], 'SU': ['U'], 'SL': ['L'],
-          'EU': ['U'], 'EL': ['L'], 'ED': ['D'], 'ER': ['R'],
-          'B': [], '': []
-        },
-        OPP: { U: 'D', D: 'U', L: 'R', R: 'L' },
-        DIRS: { U: [-1, 0], D: [1, 0], L: [0, -1], R: [0, 1] },
-        isFixed(tp) { return tp.startsWith('S') || tp.startsWith('E'); },
-        LEVEL_SPECS: [
-          // 1-move warmups (Lv 1-2)
-          { name: '水晶入门 L道', grid: ['SD','B','B','B', 'V','B','B','B', 'V','','B','B', 'TR','H','H','EL'], empty: 9, rev: [13] },
-          { name: '星光右上折线', grid: ['SR','H','H','BL', 'B','B','','V', 'B','B','B','V', 'B','B','B','EU'], empty: 6, rev: [7] },
-          // 2-move fun (Lv 3-5)
-          { name: '双弯星轨', grid: ['SD','B','B','B', 'TR','H','BL','B', 'B','','V','B', 'B','B','TR','EL'], empty: 9, rev: [10, 14] },
-          { name: '阶梯水晶道', grid: ['SR','BL','B','B', 'B','TR','BL','B', 'B','','V','B', 'B','B','TR','EL'], empty: 9, rev: [10, 6] },
-          { name: '中路能源桥', grid: ['B','SD','B','B', 'B','V','','B', 'B','TR','H','BL', 'B','B','B','EU'], empty: 6, rev: [10, 9] },
-          // 3-move challenges (Lv 6-9)
-          { name: '水晶 S形廊', grid: ['SD','B','B','B', 'TR','H','BL','B', 'B','B','V','', 'B','B','TR','EL'], empty: 11, rev: [10, 6, 5] },
-          { name: '铠甲回旋湾', grid: ['SR','H','BL','B', 'B','','V','B', 'B','B','V','B', 'B','B','TR','EL'], empty: 5, rev: [6, 10, 14] },
-          { name: '星芒中转站', grid: ['B','B','SD','B', 'B','BR','TL','B', 'B','V','','B', 'B','TR','H','EL'], empty: 10, rev: [9, 13, 14] },
-          { name: '对角晶石阵', grid: ['SR','BL','B','B', 'B','V','','B', 'B','TR','BL','B', 'B','B','TR','EL'], empty: 6, rev: [10, 9, 5] },
-          // 4-move mastery (Lv 10-14)
-          { name: '皇冠长廊', grid: ['SD','B','B','B', 'V','B','B','B', 'TR','H','BL','', 'B','B','TR','EL'], empty: 11, rev: [10, 9, 8, 4] },
-          { name: '双折光影道', grid: ['SR','H','H','BL', 'B','B','','V', 'B','BR','H','TL', 'B','TR','H','EL'], empty: 6, rev: [7, 11, 10, 9] },
-          { name: '高塔能源管', grid: ['B','SD','B','B', 'B','V','B','B', 'B','TR','BL','', 'B','B','TR','EL'], empty: 11, rev: [10, 9, 5, 6] },
-          { name: '折纸风车路', grid: ['SR','BL','B','B', 'B','TR','H','BL', 'B','','B','V', 'B','B','B','EU'], empty: 9, rev: [5, 6, 7, 11] },
-          { name: '水晶堡秘道', grid: ['SD','B','B','B', 'TR','BL','','B', 'B','TR','BL','B', 'B','B','TR','EL'], empty: 6, rev: [5, 9, 10, 14] },
-          // 5-move champion (Lv 15-20)
-          { name: '帝皇星门 I', grid: ['SD','B','B','B', 'V','B','B','B', 'V','','B','B', 'TR','H','H','EL'], empty: 9, rev: [8, 12, 13, 14, 10] },
-          { name: '帝皇星门 II', grid: ['SR','H','BL','B', 'B','B','V','B', 'B','','TR','BL', 'B','B','B','EU'], empty: 9, rev: [10, 6, 2, 1, 5] },
-          { name: '帝皇星门 III', grid: ['B','B','SD','B', 'B','BR','TL','B', 'B','V','','B', 'B','TR','H','EL'], empty: 10, rev: [6, 5, 9, 13, 14] },
-          { name: '帝皇星门 IV', grid: ['SR','BL','B','B', 'B','TR','BL','B', 'B','','V','B', 'B','B','TR','EL'], empty: 9, rev: [5, 6, 10, 14, 13] },
-          { name: '帝皇星门 V', grid: ['SD','B','B','B', 'TR','H','BL','B', 'B','','V','B', 'B','B','TR','EL'], empty: 9, rev: [5, 6, 10, 14, 13] },
-          { name: '终极水晶总管', grid: ['SR','H','H','BL', 'B','B','','V', 'B','BR','H','TL', 'B','TR','H','EL'], empty: 6, rev: [2, 3, 7, 11, 10] }
-        ],
-        findConnectedPath(g) {
-          const grid = g || this.grid;
-          const sIdx = grid.findIndex(tp => tp.startsWith('S'));
-          if (sIdx < 0) return null;
-          let cur = sIdx, prevDir = null;
-          const visited = new Set([cur]);
-          const path = [[Math.floor(cur / 4), cur % 4]];
-          for (let step = 0; step < 18; step++) {
-            const tp = grid[cur];
-            if (tp.startsWith('E')) return path;
-            const outs = (this.OPEN[tp] || []).filter(d => d !== prevDir);
-            if (!outs.length) return null;
-            const dir = outs[0];
-            const [dr, dc] = this.DIRS[dir];
-            const nr = Math.floor(cur / 4) + dr, nc = (cur % 4) + dc;
-            if (nr < 0 || nr > 3 || nc < 0 || nc > 3) return null;
-            const nIdx = nr * 4 + nc;
-            if (visited.has(nIdx)) return null;
-            const nTp = grid[nIdx];
-            const need = this.OPP[dir];
-            if (!(this.OPEN[nTp] || []).includes(need)) return null;
-            visited.add(nIdx);
-            path.push([nr, nc]);
-            cur = nIdx;
-            prevDir = need;
+        // Bitmask connections: U=1, R=2, D=4, L=8
+        rotMask(mask, turns) {
+          let m = mask;
+          for (let i = 0; i < ((turns % 4) + 4) % 4; i++) {
+            m = ((m & 1) << 1) | ((m & 2) << 1) | ((m & 4) << 1) | ((m & 8) >> 3);
           }
-          return null;
+          return m;
         },
-        findPoweredSet(g) {
-          const grid = g || this.grid;
-          const sIdx = grid.findIndex(tp => tp.startsWith('S'));
-          const powered = new Set();
-          if (sIdx < 0) return powered;
-          let cur = sIdx, prevDir = null;
-          powered.add(cur);
-          for (let step = 0; step < 18; step++) {
-            const tp = grid[cur];
-            if (tp.startsWith('E')) break;
-            const outs = (this.OPEN[tp] || []).filter(d => d !== prevDir);
-            if (!outs.length) break;
-            const dir = outs[0];
-            const [dr, dc] = this.DIRS[dir];
-            const nr = Math.floor(cur / 4) + dr, nc = (cur % 4) + dc;
-            if (nr < 0 || nr > 3 || nc < 0 || nc > 3) break;
-            const nIdx = nr * 4 + nc;
-            if (powered.has(nIdx)) break;
-            const need = this.OPP[dir];
-            if (!(this.OPEN[grid[nIdx]] || []).includes(need)) break;
-            powered.add(nIdx);
-            cur = nIdx;
-            prevDir = need;
+        buildSolvableBoard(lv) {
+          const tier = getPrecisionTier();
+          this.cols = (lv >= 5 || tier === 3) ? 5 : 4;
+          this.rows = lv >= 3 ? 4 : 3;
+          const C = this.cols, R = this.rows;
+          // Build a clean monotone-rightward winding path from col 0 to col C-1
+          const startR = (lv - 1) % R;
+          let r = startR, c = 0;
+          const path = [[r, c]];
+          const visited = new Set([r * C + c]);
+          while (c < C - 1) {
+            const opts = [];
+            if (r > 0 && !visited.has((r - 1) * C + c) && path.length < C + R + 1) opts.push([r - 1, c]);
+            if (r < R - 1 && !visited.has((r + 1) * C + c) && path.length < C + R + 1) opts.push([r + 1, c]);
+            opts.push([r, c + 1]);
+            if (c < C - 2) opts.push([r, c + 1]); // Bias slightly rightward for crisp readable flow
+            const pick = opts[Math.floor(Math.random() * opts.length)];
+            r = pick[0]; c = pick[1];
+            path.push([r, c]);
+            visited.add(r * C + c);
           }
-          return powered;
+          this.pathIdx = path.map(([pr, pc]) => pr * C + pc);
+          const cells = [];
+          for (let i = 0; i < R * C; i++) {
+            // Decorative non-path crystal conduits
+            const baseShapes = [5, 10, 3, 6, 12, 9];
+            cells.push({
+              baseMask: baseShapes[Math.floor(Math.random() * baseShapes.length)],
+              rot: Math.floor(Math.random() * 4),
+              solRot: 0,
+              fixed: false,
+              role: 'decoy',
+              hasStar: false,
+              pulse: 0
+            });
+          }
+          // Populate exact solution path masks
+          for (let i = 0; i < path.length; i++) {
+            const [pr, pc] = path[i];
+            const idx = pr * C + pc;
+            let mask = 0;
+            if (i === 0) mask |= 8; // Entry from left core
+            if (i === path.length - 1) mask |= 2; // Exit to right cannon
+            if (i > 0) {
+              const [ar, ac] = path[i - 1];
+              if (ar < pr) mask |= 1; else if (ac > pc) mask |= 2; else if (ar > pr) mask |= 4; else if (ac < pc) mask |= 8;
+            }
+            if (i < path.length - 1) {
+              const [br, bc] = path[i + 1];
+              if (br < pr) mask |= 1; else if (bc > pc) mask |= 2; else if (br > pr) mask |= 4; else if (bc < pc) mask |= 8;
+            }
+            const isEnd = (i === 0 || i === path.length - 1);
+            cells[idx] = {
+              baseMask: mask,
+              rot: 0,
+              solRot: 0,
+              fixed: isEnd,
+              role: i === 0 ? 'start' : (i === path.length - 1 ? 'end' : 'path'),
+              hasStar: false,
+              pulse: 0
+            };
+          }
+          // Embed 1-2 glowing Star-Cores along interior path
+          const midIndices = this.pathIdx.slice(1, -1);
+          if (midIndices.length >= 1) cells[midIndices[Math.floor(midIndices.length / 2)]].hasStar = true;
+          if (midIndices.length >= 3 && lv >= 2) cells[midIndices[midIndices.length - 1]].hasStar = true;
+
+          // Scramble 2..5 interior path tiles so the puzzle is always fun & immediately playable
+          const scrambleCount = Math.min(midIndices.length, Math.max(2, Math.min(5, 1 + Math.ceil(lv / 2))));
+          const shuffled = midIndices.slice().sort(() => Math.random() - 0.5);
+          for (let k = 0; k < scrambleCount; k++) {
+            const idx = shuffled[k];
+            const m = cells[idx].baseMask;
+            const isStraight = (m === 5 || m === 10);
+            cells[idx].rot = isStraight ? 1 : (1 + Math.floor(Math.random() * 3));
+          }
+          this.cells = cells;
         },
-        solveNextMove() {
-          const startKey = this.grid.join(',');
-          const queue = [{ g: this.grid.slice(), e: this.emptyIdx, first: -1, d: 0 }];
-          const seen = new Set([startKey]);
-          while (queue.length) {
-            const cur = queue.shift();
-            if (cur.d >= 7) continue;
-            const er = Math.floor(cur.e / 4), ec = cur.e % 4;
-            for (const [dr, dc] of [[-1,0],[1,0],[0,-1],[0,1]]) {
-              const nr = er + dr, nc = ec + dc;
-              if (nr < 0 || nr > 3 || nc < 0 || nc > 3) continue;
-              const nIdx = nr * 4 + nc;
-              if (this.isFixed(cur.g[nIdx])) continue;
-              const ng = cur.g.slice();
-              ng[cur.e] = ng[nIdx]; ng[nIdx] = '';
-              const firstMove = cur.first === -1 ? nIdx : cur.first;
-              if (this.findConnectedPath(ng)) return firstMove;
-              const key = ng.join(',');
-              if (!seen.has(key)) {
-                seen.add(key);
-                queue.push({ g: ng, e: nIdx, first: firstMove, d: cur.d + 1 });
+        recomputeFlow(silent) {
+          const C = this.cols, R = this.rows;
+          const prevSize = this.powered.size;
+          const nextPow = new Set();
+          const startIdx = this.pathIdx[0];
+          const endIdx = this.pathIdx[this.pathIdx.length - 1];
+          const q = [startIdx];
+          nextPow.add(startIdx);
+          const dirs = [[-1, 0, 1, 4], [0, 1, 2, 8], [1, 0, 4, 1], [0, -1, 8, 2]];
+          while (q.length) {
+            const cur = q.shift();
+            const cr = Math.floor(cur / C), cc = cur % C;
+            const cm = this.rotMask(this.cells[cur].baseMask, this.cells[cur].rot);
+            for (const [dr, dc, bit, opp] of dirs) {
+              if (!(cm & bit)) continue;
+              const nr = cr + dr, nc = cc + dc;
+              if (nr < 0 || nr >= R || nc < 0 || nc >= C) continue;
+              const nIdx = nr * C + nc;
+              if (nextPow.has(nIdx)) continue;
+              const nm = this.rotMask(this.cells[nIdx].baseMask, this.cells[nIdx].rot);
+              if (nm & opp) {
+                nextPow.add(nIdx);
+                q.push(nIdx);
               }
             }
+          }
+          this.powered = nextPow;
+          if (!silent && nextPow.size > prevSize) {
+            const note = this.scaleNotes[Math.min(this.scaleNotes.length - 1, nextPow.size - 1)];
+            SoundFX.tone(note, 0.14, 'triangle', 0.16);
+          }
+          // Collect any newly energized star-cores!
+          for (const idx of nextPow) {
+            if (this.cells[idx].hasStar && !this.starsHit.has(idx)) {
+              this.starsHit.add(idx);
+              if (!silent) {
+                host.addStars(2);
+                SoundFX.tone(1046.5, 0.16, 'sine', 0.18);
+                const r = Math.floor(idx / C), c = idx % C;
+                this.spawnFX(0.2 + (c + 0.5) / C * 0.6, 0.36 + (r + 0.5) / R * 0.52, ['#fde047', '#38bdf8', '#ffffff'], '⭐ 星核充能 +2!');
+              }
+            }
+          }
+          // Check if Crystal Cannon is energized!
+          if (nextPow.has(endIdx) && this.laserAnim <= 0) {
+            this.triggerCannonBlast();
+          }
+        },
+        triggerCannonBlast() {
+          this.laserAnim = 1.35;
+          this.bossHitT = 0.75;
+          this.shakeT = 0.45;
+          this.guideIdx = -1;
+          this.bossHp = Math.max(0, this.bossHp - 1);
+          const bossDefeated = this.bossHp === 0;
+          if (bossDefeated) {
+            this.bossDeadT = 1.25;
+            this.emperorCrystals = Math.min(5, this.emperorCrystals + 1);
+            host.addStars(6);
+            SoundFX.tone(523.3, 0.10, 'sawtooth', 0.14);
+            setTimeout(() => SoundFX.tone(784.0, 0.14, 'triangle', 0.18), 90);
+            setTimeout(() => SoundFX.tone(1046.5, 0.24, 'triangle', 0.20), 200);
+            const msg = this.emperorCrystals >= 5
+              ? '👑 帝皇终极合体必杀! +6⭐'
+              : `💥 击破${this.BOSSES[this.bossIdx].name}! +1💎`;
+            this.spawnFX(0.5, 0.18, ['#fde047', '#38bdf8', '#f472b6', '#ffffff'], msg, 32);
+          } else {
+            host.addStars(3);
+            SoundFX.tone(660, 0.10, 'sawtooth', 0.14);
+            setTimeout(() => SoundFX.tone(880, 0.18, 'triangle', 0.16), 80);
+            this.spawnFX(0.5, 0.18, ['#fde047', '#38bdf8', '#ffffff'], `⚡ 激光命中! 护盾 -1`, 20);
+          }
+        },
+        spawnFX(nx, ny, cols, txt, count = 16) {
+          for (let i = 0; i < count; i++) {
+            const a = Math.random() * Math.PI * 2, sp = 0.14 + Math.random() * 0.34;
+            this.particles.push({ x: nx, y: ny, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 0.06, r: 4 + Math.random() * 5, col: cols[i % cols.length], life: 0.65, maxLife: 0.65 });
+          }
+          if (txt) this.floats.push({ x: nx, y: ny, txt, life: 1.15, maxLife: 1.15 });
+        },
+        findNextGuideTile() {
+          for (const idx of this.pathIdx) {
+            const cell = this.cells[idx];
+            if (cell.fixed) continue;
+            const curM = this.rotMask(cell.baseMask, cell.rot);
+            if (curM !== cell.baseMask) return idx;
           }
           return -1;
         },
         loadLevel(lv) {
-          this.levelIdx = (lv - 1) % this.LEVEL_SPECS.length;
-          const spec = this.LEVEL_SPECS[this.levelIdx];
-          this.grid = spec.grid.slice();
-          this.emptyIdx = spec.empty;
-          this.path = this.findConnectedPath(this.grid) || [[0,0],[3,3]];
-          for (const tileIdx of spec.rev) {
-            const r1 = Math.floor(tileIdx / 4), c1 = tileIdx % 4;
-            const r2 = Math.floor(this.emptyIdx / 4), c2 = this.emptyIdx % 4;
-            if (Math.abs(r1 - r2) + Math.abs(c1 - c2) === 1 && !this.isFixed(this.grid[tileIdx])) {
-              this.grid[this.emptyIdx] = this.grid[tileIdx];
-              this.grid[tileIdx] = '';
-              this.emptyIdx = tileIdx;
-            }
-          }
-          this.previewT = 2.6;
-          this.rolling = false;
-          this.rollT = 0;
-          this.celebrateT = 0;
-          this.solMove = -1;
-          this.slideAnim = null;
-          this.dragState = null;
-          this.particles = [];
-          this.shockwaves = [];
-          this.floats = [];
-          this.nudgeT = 0;
-          this.nudgeTxt = '';
-          this.movesMade = 0;
-          this.targetMoves = spec.rev.length;
-          this.poweredCount = this.findPoweredSet().size;
-          const hero = this.heroThemes[this.levelIdx % this.heroThemes.length];
-          host.setLevelMeta(`第${lv}关 · ${hero.name} · ${spec.name}`, 65);
+          const bossCycle = Math.floor((lv - 1) / 3);
+          this.bossIdx = bossCycle % this.BOSSES.length;
+          const stageInBoss = (lv - 1) % 3;
+          this.bossMaxHp = 3;
+          this.bossHp = 3 - stageInBoss;
+          if (this.emperorCrystals >= 5 && stageInBoss === 0) this.emperorCrystals = 0;
+          this.laserAnim = 0; this.bossHitT = 0; this.bossDeadT = 0; this.shakeT = 0;
+          this.idleT = 0; this.guideIdx = -1;
+          this.particles = []; this.floats = []; this.starsHit = new Set(); this.powered = new Set();
+          this.buildSolvableBoard(lv);
+          this.recomputeFlow(true);
+          const bName = this.BOSSES[this.bossIdx].name;
+          host.setLevelMeta(`激战${bName} · 护盾${this.bossHp}/3`, 65);
         },
         onHint() {
-          const mv = this.solveNextMove();
-          if (mv >= 0) {
-            this.solMove = mv;
-            this.previewT = Math.max(this.previewT, 1.8);
-            SoundFX.tone(660, 0.12);
-          }
+          this.guideIdx = this.findNextGuideTile();
+          this.idleT = 0;
+          SoundFX.tone(740, 0.14);
         },
-        box(w, h) {
-          const s = Math.min(w * 0.84, h * 0.72);
-          return { x: (w - s) / 2, y: (h - s) / 2 + h * 0.045, s, cell: s / 4 };
-        },
-        trySlideTile(idx, b) {
-          const tp = this.grid[idx];
-          if (!tp || this.isFixed(tp)) return false;
-          const r = Math.floor(idx / 4), c = idx % 4;
-          const er = Math.floor(this.emptyIdx / 4), ec = this.emptyIdx % 4;
-          if (Math.abs(r - er) + Math.abs(c - ec) !== 1) return false;
-          const toIdx = this.emptyIdx;
-          this.grid[toIdx] = tp;
-          this.grid[idx] = '';
-          this.emptyIdx = idx;
-          this.solMove = -1;
-          this.movesMade++;
-          this.slideAnim = { idx: toIdx, fromR: r, fromC: c, toR: er, toC: ec, p: 0 };
-
-          const newPowered = this.findPoweredSet().size;
-          const hero = this.heroThemes[this.levelIdx % this.heroThemes.length];
-          if (newPowered > this.poweredCount) {
-            // Instant rising crystal chime + energy burst when extending the live circuit!
-            SoundFX.tone(587 + Math.min(6, newPowered) * 55, 0.12, 'triangle', 0.15);
-            if (b) {
-              const px = b.x + (ec + 0.5) * b.cell, py = b.y + (er + 0.5) * b.cell;
-              for (let k = 0; k < 10; k++) {
-                const a = Math.random() * Math.PI * 2, sp = 40 + Math.random() * 85;
-                this.particles.push({ x: px, y: py, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0.45, col: hero.glow });
-              }
-            }
-          } else {
-            SoundFX.ok();
-          }
-          this.poweredCount = newPowered;
-
-          const solvedPath = this.findConnectedPath();
-          if (solvedPath) {
-            this.path = solvedPath;
-            this.rolling = true;
-            this.rollT = 0;
-            this.previewT = 0;
-            this.celebrateT = 0;
-            SoundFX.tone(784, 0.11, 'triangle', 0.16);
-            setTimeout(() => SoundFX.tone(1046.5, 0.16, 'triangle', 0.16), 90);
-          }
-          return true;
+        getBoardRect(w, h) {
+          const tier = getPrecisionTier();
+          const topY = h * 0.30;
+          const availH = h * 0.64;
+          const availW = w * (tier === 3 ? 0.68 : tier === 2 ? 0.74 : 0.80);
+          const cellSize = Math.min(availW / this.cols, availH / this.rows);
+          const bw = cellSize * this.cols, bh = cellSize * this.rows;
+          return { bx: (w - bw) / 2, by: topY + (availH - bh) / 2, bw, bh, cellSize };
         },
         onDown(x, y, w, h) {
-          if (this.rolling || this.celebrateT > 0) return;
-          const b = this.box(w, h);
-          const c = Math.floor((x - b.x) / b.cell), r = Math.floor((y - b.y) / b.cell);
-          if (c < 0 || c > 3 || r < 0 || r > 3) return;
-          const idx = r * 4 + c;
-          const tp = this.grid[idx];
-          if (!tp) return;
-          if (this.isFixed(tp)) {
-            this.nudgeT = 0.95;
-            this.nudgeTxt = '起点和奖杯是固定的，移动旁边的方块哦！';
-            SoundFX.tone(280, 0.07, 'sine', 0.08);
-            return;
-          }
-          const er = Math.floor(this.emptyIdx / 4), ec = this.emptyIdx % 4;
-          if (Math.abs(r - er) + Math.abs(c - ec) === 1) {
-            // Track drag so both swipe-to-slide and instant tap-to-slide feel effortless
-            this.dragState = { idx, startX: x, startY: y, er, ec, r, c, moved: false, b };
-          } else {
-            this.nudgeT = 0.95;
-            this.nudgeTxt = '点或滑紧挨着空位的方块哦！';
-            SoundFX.tone(250, 0.06, 'sine', 0.08);
-          }
+          if (this.laserAnim > 0) return;
+          const { bx, by, cellSize } = this.getBoardRect(w, h);
+          const c = Math.floor((x - bx) / cellSize);
+          const r = Math.floor((y - by) / cellSize);
+          if (c < 0 || c >= this.cols || r < 0 || r >= this.rows) return;
+          const idx = r * this.cols + c;
+          const cell = this.cells[idx];
+          if (cell.fixed) { SoundFX.tone(300, 0.06); return; }
+          cell.rot = (cell.rot + 1) % 4;
+          cell.pulse = 1;
+          this.idleT = 0;
+          if (this.guideIdx === idx && this.rotMask(cell.baseMask, cell.rot) === cell.baseMask) this.guideIdx = -1;
+          SoundFX.tone(440, 0.07, 'sine', 0.11);
+          this.recomputeFlow(false);
         },
-        onMove(x, y) {
-          if (!this.dragState || this.dragState.moved || this.rolling) return;
-          const d = this.dragState;
-          const dx = x - d.startX, dy = y - d.startY;
-          const needDx = d.ec - d.c, needDy = d.er - d.r;
-          const proj = dx * needDx + dy * needDy;
-          if (proj > 16) {
-            d.moved = true;
-            this.trySlideTile(d.idx, d.b);
-          }
-        },
-        onUp() {
-          if (!this.dragState) return;
-          const d = this.dragState;
-          this.dragState = null;
-          if (!d.moved && !this.rolling) {
-            this.trySlideTile(d.idx, d.b);
-          }
-        },
+        onMove() {}, onUp() {},
         update(dt) {
-          if (this.previewT > 0) this.previewT = Math.max(0, this.previewT - dt);
-          if (this.nudgeT > 0) this.nudgeT = Math.max(0, this.nudgeT - dt);
-          if (this.slideAnim) {
-            this.slideAnim.p = Math.min(1, this.slideAnim.p + dt * 9.5);
-            if (this.slideAnim.p >= 1) this.slideAnim = null;
-          }
-          if (this.rolling) {
-            this.rollT += dt * 3.1;
-            if (this.rollT >= this.path.length - 1) {
-              this.rolling = false;
-              this.celebrateT = 0.55;
-              const endCell = this.path[this.path.length - 1];
-              this.shockwaves.push({ r: endCell[0], c: endCell[1], p: 0 });
-              this.floats.push({ r: endCell[0], c: endCell[1], txt: '⚡ 能量贯通 +10⭐', life: 0.95, maxLife: 0.95 });
-              host.addStars(10);
-              SoundFX.ok();
-            }
-          } else if (this.celebrateT > 0) {
-            this.celebrateT -= dt;
-            if (this.celebrateT <= 0) {
+          if (this.shakeT > 0) this.shakeT = Math.max(0, this.shakeT - dt);
+          if (this.bossHitT > 0) this.bossHitT = Math.max(0, this.bossHitT - dt);
+          if (this.bossDeadT > 0) this.bossDeadT = Math.max(0, this.bossDeadT - dt);
+          this.cells.forEach(c => { if (c.pulse > 0) c.pulse = Math.max(0, c.pulse - dt * 3.5); });
+          if (this.laserAnim > 0) {
+            this.laserAnim -= dt;
+            if (this.laserAnim <= 0) {
+              this.laserAnim = 0;
               host.clearLevel();
               return;
             }
-          }
-          for (let i = this.shockwaves.length - 1; i >= 0; i--) {
-            this.shockwaves[i].p += dt * 2.4;
-            if (this.shockwaves[i].p >= 1) this.shockwaves.splice(i, 1);
+          } else {
+            this.idleT += dt;
+            if (this.idleT >= 8 && this.guideIdx === -1) {
+              this.guideIdx = this.findNextGuideTile();
+            }
           }
           for (let i = this.particles.length - 1; i >= 0; i--) {
-            const pt = this.particles[i];
-            pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.life -= dt;
-            if (pt.life <= 0) this.particles.splice(i, 1);
+            const p = this.particles[i]; p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt;
+            if (p.life <= 0) this.particles.splice(i, 1);
           }
           for (let i = this.floats.length - 1; i >= 0; i--) {
-            this.floats[i].life -= dt;
-            if (this.floats[i].life <= 0) this.floats.splice(i, 1);
+            const f = this.floats[i]; f.y -= dt * 0.07; f.life -= dt;
+            if (f.life <= 0) this.floats.splice(i, 1);
           }
         },
-        drawPipeGroove(ctx, tp, tx, ty, cell, strokeCol, glowCol, powered, t) {
-          const cx = tx + cell / 2, cy = ty + cell / 2;
-          const outs = this.OPEN[tp] || [];
-          if (!outs.length) return;
+        drawBoss(ctx, bx, by, s, t, boss) {
           ctx.save();
-          ctx.lineCap = 'round';
-          ctx.lineJoin = 'round';
-          // Outer recessed crystal channel
-          ctx.strokeStyle = strokeCol;
-          ctx.lineWidth = cell * 0.36;
+          ctx.translate(bx, by + Math.sin(t * 3.2) * s * 0.06);
+          if (this.bossHitT > 0) ctx.translate((Math.random() - 0.5) * 10, (Math.random() - 0.5) * 6);
+          const deadScale = this.bossDeadT > 0 ? Math.max(0.05, this.bossDeadT / 1.25) : 1;
+          ctx.scale(deadScale, deadScale);
+
+          // Menacing shadow aura
+          ctx.fillStyle = this.bossHitT > 0 ? 'rgba(255,255,255,0.65)' : 'rgba(15,23,42,0.55)';
+          ctx.beginPath(); ctx.ellipse(0, 0, s * 1.05, s * 0.72, 0, 0, Math.PI * 2); ctx.fill();
+
+          // Armored Crystal Body
+          ctx.fillStyle = this.bossHitT > 0 ? '#ffffff' : boss.col;
+          ctx.strokeStyle = boss.accent; ctx.lineWidth = 3;
           ctx.beginPath();
-          if (outs.length === 2) {
-            const p1 = this.edgePt(outs[0], tx, ty, cell), p2 = this.edgePt(outs[1], tx, ty, cell);
-            ctx.moveTo(p1[0], p1[1]);
-            ctx.quadraticCurveTo(cx, cy, p2[0], p2[1]);
-          } else {
-            const p1 = this.edgePt(outs[0], tx, ty, cell);
-            ctx.moveTo(cx, cy); ctx.lineTo(p1[0], p1[1]);
-          }
-          ctx.stroke();
+          ctx.moveTo(-s * 0.78, -s * 0.10); ctx.lineTo(-s * 0.52, -s * 0.62);
+          ctx.lineTo(0, -s * 0.78); ctx.lineTo(s * 0.52, -s * 0.62);
+          ctx.lineTo(s * 0.78, -s * 0.10); ctx.lineTo(s * 0.58, s * 0.52);
+          ctx.lineTo(-s * 0.58, s * 0.52); ctx.closePath();
+          ctx.fill(); ctx.stroke();
 
-          // Inner glowing energy rail
-          if (powered) {
-            ctx.shadowColor = glowCol;
-            ctx.shadowBlur = 12;
-          }
-          ctx.strokeStyle = glowCol;
-          ctx.lineWidth = cell * (powered ? 0.16 : 0.11);
-          ctx.stroke();
+          // Animated Claws / Horns
+          const clawW = Math.sin(t * 5) * s * 0.08;
+          ctx.fillStyle = boss.dark;
+          ctx.beginPath(); ctx.moveTo(-s * 0.72, 0); ctx.lineTo(-s * 1.18, -s * 0.34 + clawW); ctx.lineTo(-s * 0.92, s * 0.25); ctx.closePath(); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(s * 0.72, 0); ctx.lineTo(s * 1.18, -s * 0.34 - clawW); ctx.lineTo(s * 0.92, s * 0.25); ctx.closePath(); ctx.fill();
 
-          // Animated flowing energy pulses on live-powered circuit tiles!
-          if (powered) {
-            ctx.shadowBlur = 0;
-            ctx.strokeStyle = '#ffffff';
-            ctx.lineWidth = cell * 0.065;
-            ctx.setLineDash([cell * 0.14, cell * 0.22]);
-            ctx.lineDashOffset = -t * 48;
-            ctx.stroke();
+          // Glowing Eyes
+          ctx.fillStyle = boss.eye;
+          ctx.beginPath(); ctx.moveTo(-s * 0.38, -s * 0.16); ctx.lineTo(-s * 0.10, -s * 0.05); ctx.lineTo(-s * 0.32, s * 0.06); ctx.closePath(); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(s * 0.38, -s * 0.16); ctx.lineTo(s * 0.10, -s * 0.05); ctx.lineTo(s * 0.32, s * 0.06); ctx.closePath(); ctx.fill();
+
+          // Protective Crystal Shield Ring when HP > 0
+          if (this.bossHp > 0) {
+            ctx.strokeStyle = this.bossHp === 1 ? '#f43f5e' : '#38bdf8';
+            ctx.lineWidth = 3;
+            ctx.setLineDash(this.bossHp === 1 ? [8, 8] : []);
+            ctx.beginPath(); ctx.arc(0, 0, s * 1.14, 0, Math.PI * 2); ctx.stroke();
             ctx.setLineDash([]);
           }
           ctx.restore();
         },
-        edgePt(dir, tx, ty, cell) {
-          const cx = tx + cell / 2, cy = ty + cell / 2;
-          if (dir === 'U') return [cx, ty];
-          if (dir === 'D') return [cx, ty + cell];
-          if (dir === 'L') return [tx, cy];
-          return [tx + cell, cy];
-        },
         render(ctx, w, h, t) {
-          // 8-mode dynamic clinical grating background for continuous fine-stimulation
-          drawGrating(ctx, w, h, t, Math.floor(t / 7), 0.92);
-          ctx.fillStyle = 'rgba(7,11,24,0.58)';
-          ctx.fillRect(0, 0, w, h);
+          // 100% Unobstructed 8-Mode Dynamic CAM Grating
+          drawGrating(ctx, w, h, t, Math.floor(t / 6), Math.min(1.5, 1 + host.level * 0.05));
 
-          const hero = this.heroThemes[this.levelIdx % this.heroThemes.length];
-          const b = this.box(w, h);
-          const poweredSet = this.findPoweredSet();
-          const er = Math.floor(this.emptyIdx / 4), ec = this.emptyIdx % 4;
-
-          // Top Sleek Crystal HUD Pill
           ctx.save();
-          const hudW = Math.min(w * 0.9, b.s + 24);
-          const hudH = Math.max(34, Math.min(46, b.y - 18));
-          const hudX = (w - hudW) / 2;
-          const hudY = Math.max(8, b.y - hudH - 14);
+          if (this.shakeT > 0) {
+            ctx.translate((Math.random() - 0.5) * this.shakeT * 18, (Math.random() - 0.5) * this.shakeT * 14);
+          }
+
+          // 1. Top Boss Arena Banner
+          const boss = this.BOSSES[this.bossIdx];
+          const bossX = w * 0.5, bossY = h * 0.145, bossS = Math.min(w, h) * 0.095;
+          // Boss HP Bar + Name
+          ctx.save();
+          const barW = Math.min(w * 0.38, 260), barH = 14, barX = bossX - barW / 2, barY = h * 0.245;
           ctx.fillStyle = 'rgba(15,23,42,0.86)';
-          ctx.strokeStyle = this.nudgeT > 0 ? '#fde047' : 'rgba(148,163,184,0.45)';
-          ctx.lineWidth = 2;
-          ctx.beginPath(); ctx.roundRect(hudX, hudY, hudW, hudH, 12); ctx.fill(); ctx.stroke();
-          ctx.fillStyle = this.nudgeT > 0 ? '#fde047' : '#f8fafc';
-          ctx.font = `800 ${Math.max(13, Math.round(hudH * 0.42))}px sans-serif`;
-          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-          const hudMsg = this.nudgeT > 0
-            ? `👆 ${this.nudgeTxt}`
-            : this.rolling
-            ? `⚡ ${hero.name}能量全速冲刺！`
-            : `已走 ${this.movesMade} 步 · 点击或滑动空位旁的水晶块接通轨道`;
-          ctx.fillText(hudMsg, w * 0.5, hudY + hudH * 0.5);
+          ctx.beginPath(); ctx.roundRect(barX - 6, barY - 4, barW + 12, barH + 8, 10); ctx.fill();
+          for (let hp = 0; hp < this.bossMaxHp; hp++) {
+            const segW = (barW - 8) / this.bossMaxHp;
+            ctx.fillStyle = hp < this.bossHp ? '#38bdf8' : 'rgba(255,255,255,0.16)';
+            ctx.beginPath(); ctx.roundRect(barX + hp * (segW + 4), barY, segW, barH, 5); ctx.fill();
+          }
           ctx.restore();
+          this.drawBoss(ctx, bossX, bossY, bossS, t, boss);
 
-          // Crystal board outer glowing frame
+          // Emperor Crystal 5-Slot Collector (top-right inside stage)
           ctx.save();
-          ctx.shadowColor = hero.glow; ctx.shadowBlur = 18;
-          ctx.fillStyle = 'rgba(15,23,42,0.90)';
-          ctx.strokeStyle = hero.glow;
-          ctx.lineWidth = 4;
-          ctx.beginPath();
-          ctx.roundRect(b.x - 12, b.y - 12, b.s + 24, b.s + 24, 18);
-          ctx.fill(); ctx.stroke();
+          const slotW = Math.min(w * 0.24, 170), slotH = 30, slotX = w - slotW - 16, slotY = h * 0.05;
+          ctx.fillStyle = 'rgba(15,23,42,0.82)';
+          ctx.beginPath(); ctx.roundRect(slotX, slotY, slotW, slotH, 15); ctx.fill();
+          ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2; ctx.stroke();
+          for (let k = 0; k < 5; k++) {
+            const cxS = slotX + 20 + k * ((slotW - 40) / 4), cyS = slotY + slotH / 2;
+            drawStarShape(ctx, cxS, cyS, 9, k < this.emperorCrystals ? '#fde047' : 'rgba(255,255,255,0.20)');
+          }
           ctx.restore();
 
-          // Render 4x4 3D crystal tiles
-          for (let i = 0; i < 16; i++) {
-            const r = Math.floor(i / 4), c = i % 4;
-            const tp = this.grid[i];
-            let tx = b.x + c * b.cell, ty = b.y + r * b.cell;
-            if (tp === '') {
-              // Recessed crystal empty slot with subtle neighbor direction indicators
-              ctx.save();
-              ctx.fillStyle = 'rgba(2,6,23,0.85)';
-              ctx.beginPath();
-              ctx.roundRect(tx + 4, ty + 4, b.cell - 8, b.cell - 8, 11);
-              ctx.fill();
-              ctx.strokeStyle = 'rgba(253,224,71,0.32)';
-              ctx.lineWidth = 2;
-              ctx.setLineDash([6, 5]);
-              ctx.stroke();
-              ctx.setLineDash([]);
-              // Draw tiny inward pulse triangles from movable neighbors
-              const pulse = 0.35 + 0.3 * Math.sin(t * 4.5);
-              ctx.fillStyle = `rgba(253,224,71,${pulse})`;
-              const cx = tx + b.cell / 2, cy = ty + b.cell / 2, off = b.cell * 0.34, sz = b.cell * 0.08;
-              for (const [dr, dc] of [[-1,0],[1,0],[0,-1],[0,1]]) {
-                const nr = r + dr, nc = c + dc;
-                if (nr < 0 || nr > 3 || nc < 0 || nc > 3) continue;
-                const ntp = this.grid[nr * 4 + nc];
-                if (!ntp || this.isFixed(ntp)) continue;
-                ctx.beginPath();
-                if (dr === -1) { ctx.moveTo(cx, cy - off + sz); ctx.lineTo(cx - sz, cy - off - sz * 0.5); ctx.lineTo(cx + sz, cy - off - sz * 0.5); }
-                else if (dr === 1) { ctx.moveTo(cx, cy + off - sz); ctx.lineTo(cx - sz, cy + off + sz * 0.5); ctx.lineTo(cx + sz, cy + off + sz * 0.5); }
-                else if (dc === -1) { ctx.moveTo(cx - off + sz, cy); ctx.lineTo(cx - off - sz * 0.5, cy - sz); ctx.lineTo(cx - off - sz * 0.5, cy + sz); }
-                else { ctx.moveTo(cx + off - sz, cy); ctx.lineTo(cx + off + sz * 0.5, cy - sz); ctx.lineTo(cx + off + sz * 0.5, cy + sz); }
-                ctx.closePath(); ctx.fill();
-              }
-              ctx.restore();
-              continue;
-            }
-            if (this.slideAnim && this.slideAnim.idx === i) {
-              const p = this.slideAnim.p;
-              const ease = p * (2 - p);
-              tx = b.x + (this.slideAnim.fromC + (this.slideAnim.toC - this.slideAnim.fromC) * ease) * b.cell;
-              ty = b.y + (this.slideAnim.fromR + (this.slideAnim.toR - this.slideAnim.fromR) * ease) * b.cell;
-            }
-            const fixed = this.isFixed(tp);
-            const isBlock = tp === 'B';
-            const isPowered = poweredSet.has(i);
-            const isMovable = !fixed && (Math.abs(r - er) + Math.abs(c - ec) === 1);
+          // 2. Crystal Conduit Energy Grid
+          const { bx, by, bw, bh, cellSize } = this.getBoardRect(w, h);
+          ctx.fillStyle = 'rgba(15,23,42,0.78)';
+          ctx.beginPath(); ctx.roundRect(bx - 10, by - 10, bw + 20, bh + 20, 18); ctx.fill();
+          ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3; ctx.stroke();
+
+          // Left Armor Hero Powering the Core + Right Crystal Cannon
+          const startIdx = this.pathIdx[0], endIdx = this.pathIdx[this.pathIdx.length - 1];
+          const sr = Math.floor(startIdx / this.cols), er = Math.floor(endIdx / this.cols);
+          const heroX = Math.max(42, bx - cellSize * 0.62), heroY = by + (sr + 0.5) * cellSize;
+          const canX = Math.min(w - 42, bx + bw + cellSize * 0.62), canY = by + (er + 0.5) * cellSize;
+          drawArmorHero(ctx, heroX, heroY, Math.min(w, h) * 0.14, t, (host.level - 1) % 5);
+
+          // Crystal Cannon Emitter on right side
+          ctx.save();
+          ctx.translate(canX, canY);
+          ctx.fillStyle = this.laserAnim > 0 ? '#fde047' : '#1e293b';
+          ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.arc(0, 0, cellSize * 0.34, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#fde047';
+          ctx.font = `900 ${Math.round(cellSize * 0.34)}px sans-serif`;
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText('🚀', 0, 1);
+          ctx.restore();
+
+          // Draw every conduit tile
+          const pipeW = Math.max(8, cellSize * 0.24);
+          for (let i = 0; i < this.cells.length; i++) {
+            const cell = this.cells[i];
+            const r = Math.floor(i / this.cols), c = i % this.cols;
+            const tx = bx + c * cellSize, ty = by + r * cellSize;
+            const cxT = tx + cellSize / 2, cyT = ty + cellSize / 2;
+            const isPow = this.powered.has(i);
+            const m = this.rotMask(cell.baseMask, cell.rot);
 
             ctx.save();
-            // 3D Crystal Gradient Body
-            const grad = ctx.createLinearGradient(tx, ty, tx, ty + b.cell);
-            if (fixed) {
-              grad.addColorStop(0, '#312e81'); grad.addColorStop(1, '#1e1b4b');
-            } else if (isBlock) {
-              grad.addColorStop(0, '#475569'); grad.addColorStop(1, '#1e293b');
-            } else if (isPowered) {
-              grad.addColorStop(0, hero.tileTop); grad.addColorStop(1, hero.tileBot);
-            } else {
-              grad.addColorStop(0, '#5b21b6'); grad.addColorStop(1, '#3b0764');
-            }
-            ctx.fillStyle = grad;
-            ctx.beginPath();
-            ctx.roundRect(tx + 3, ty + 3, b.cell - 6, b.cell - 6, 12);
-            ctx.fill();
-
-            // Specular crystal top sheen
-            ctx.fillStyle = 'rgba(255,255,255,0.09)';
-            ctx.beginPath();
-            ctx.roundRect(tx + 6, ty + 6, b.cell - 12, (b.cell - 12) * 0.36, 8);
-            ctx.fill();
-
-            // Border bevel (movable neighbor gets subtle warm shimmer!)
-            ctx.strokeStyle = fixed
-              ? '#facc15'
-              : isPowered
-              ? hero.glow
-              : isMovable
-              ? `rgba(253,224,71,${0.48 + 0.25 * Math.sin(t * 5)})`
-              : isBlock
-              ? 'rgba(148,163,184,0.38)'
-              : 'rgba(196,181,253,0.62)';
-            ctx.lineWidth = (fixed || isPowered) ? 3 : isMovable ? 2.6 : 1.8;
-            ctx.beginPath();
-            ctx.roundRect(tx + 3, ty + 3, b.cell - 6, b.cell - 6, 12);
+            const pad = Math.max(3, cellSize * 0.06);
+            ctx.fillStyle = cell.fixed ? 'rgba(30,58,138,0.88)' : (isPow ? 'rgba(14,116,144,0.68)' : 'rgba(30,41,59,0.88)');
+            ctx.beginPath(); ctx.roundRect(tx + pad, ty + pad, cellSize - pad * 2, cellSize - pad * 2, 10); ctx.fill();
+            ctx.strokeStyle = (this.guideIdx === i) ? '#fde047' : (isPow ? '#67e8f9' : 'rgba(148,163,184,0.45)');
+            ctx.lineWidth = (this.guideIdx === i) ? (4 + Math.sin(t * 8) * 1.5) : (isPow ? 2.8 : 1.6);
             ctx.stroke();
 
-            // Corner gold rivets on fixed Start / Trophy tiles
-            if (fixed) {
-              ctx.fillStyle = '#fde047';
-              for (const [rx, ry] of [[tx+10, ty+10], [tx+b.cell-10, ty+10], [tx+10, ty+b.cell-10], [tx+b.cell-10, ty+b.cell-10]]) {
-                ctx.beginPath(); ctx.arc(rx, ry, 2.5, 0, Math.PI * 2); ctx.fill();
-              }
+            // Pipe Arms
+            ctx.strokeStyle = isPow ? '#fde047' : '#94a3b8';
+            ctx.lineWidth = pipeW; ctx.lineCap = 'round';
+            const half = cellSize * 0.46;
+            if (m & 1) { ctx.beginPath(); ctx.moveTo(cxT, cyT); ctx.lineTo(cxT, cyT - half); ctx.stroke(); }
+            if (m & 2) { ctx.beginPath(); ctx.moveTo(cxT, cyT); ctx.lineTo(cxT + half, cyT); ctx.stroke(); }
+            if (m & 4) { ctx.beginPath(); ctx.moveTo(cxT, cyT); ctx.lineTo(cxT, cyT + half); ctx.stroke(); }
+            if (m & 8) { ctx.beginPath(); ctx.moveTo(cxT, cyT); ctx.lineTo(cxT - half, cyT); ctx.stroke(); }
+
+            // Inner flowing neon core when energized!
+            if (isPow) {
+              ctx.strokeStyle = '#ffffff'; ctx.lineWidth = pipeW * 0.36;
+              if (m & 1) { ctx.beginPath(); ctx.moveTo(cxT, cyT); ctx.lineTo(cxT, cyT - half); ctx.stroke(); }
+              if (m & 2) { ctx.beginPath(); ctx.moveTo(cxT, cyT); ctx.lineTo(cxT + half, cyT); ctx.stroke(); }
+              if (m & 4) { ctx.beginPath(); ctx.moveTo(cxT, cyT); ctx.lineTo(cxT, cyT + half); ctx.stroke(); }
+              if (m & 8) { ctx.beginPath(); ctx.moveTo(cxT, cyT); ctx.lineTo(cxT - half, cyT); ctx.stroke(); }
             }
 
-            if (isBlock) {
-              // Faceted crystal stone diamond
-              ctx.strokeStyle = 'rgba(148,163,184,0.28)';
-              ctx.lineWidth = 2;
-              ctx.beginPath();
-              ctx.moveTo(tx + b.cell * 0.3, ty + b.cell * 0.5);
-              ctx.lineTo(tx + b.cell * 0.5, ty + b.cell * 0.3);
-              ctx.lineTo(tx + b.cell * 0.7, ty + b.cell * 0.5);
-              ctx.lineTo(tx + b.cell * 0.5, ty + b.cell * 0.7);
-              ctx.closePath();
-              ctx.stroke();
-            } else {
-              const railGlow = (this.rolling || isPowered) ? hero.glow : 'rgba(232,121,249,0.72)';
-              this.drawPipeGroove(ctx, tp, tx, ty, b.cell, '#0f172a', railGlow, isPowered || this.rolling, t);
-            }
-
-            const cx = tx + b.cell / 2, cy = ty + b.cell / 2;
-            if (tp.startsWith('S')) {
-              ctx.fillStyle = hero.main;
-              ctx.beginPath(); ctx.arc(cx, cy, b.cell * 0.25, 0, Math.PI * 2); ctx.fill();
-              ctx.strokeStyle = hero.glow; ctx.lineWidth = 3; ctx.stroke();
-              ctx.fillStyle = '#ffffff';
-              ctx.font = `900 ${Math.round(b.cell * 0.25)}px sans-serif`;
-              ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-              ctx.fillText('⚡', cx, cy);
-            } else if (tp.startsWith('E')) {
-              ctx.fillStyle = isPowered ? 'rgba(250,204,21,0.42)' : 'rgba(250,204,21,0.20)';
-              ctx.beginPath(); ctx.arc(cx, cy, b.cell * 0.29, 0, Math.PI * 2); ctx.fill();
-              ctx.font = `900 ${Math.round(b.cell * 0.42)}px sans-serif`;
-              ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-              ctx.fillText('🏆', cx, cy);
-            }
-
-            // Optimal BFS Hint highlight
-            if (i === this.solMove) {
-              const pulse = 0.65 + 0.35 * Math.sin(t * 7);
-              ctx.strokeStyle = `rgba(253,224,71,${pulse})`;
-              ctx.lineWidth = 5;
-              ctx.beginPath();
-              ctx.roundRect(tx + 5, ty + 5, b.cell - 10, b.cell - 10, 10);
-              ctx.stroke();
-              const dx = ec - c, dy = er - r;
-              ctx.fillStyle = '#fde047';
-              ctx.font = `900 ${Math.round(b.cell * 0.36)}px sans-serif`;
-              ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-              const arrow = dx > 0 ? '➡️' : dx < 0 ? '⬅️' : dy > 0 ? '⬇️' : '⬆️';
-              ctx.fillText(arrow, cx, cy);
+            // Center Hub / Star-Core / Start-End Icons
+            ctx.fillStyle = isPow ? '#38bdf8' : '#475569';
+            ctx.beginPath(); ctx.arc(cxT, cyT, pipeW * 0.56, 0, Math.PI * 2); ctx.fill();
+            if (cell.role === 'start') {
+              ctx.fillStyle = '#fef08a'; ctx.font = `900 ${Math.round(cellSize * 0.30)}px sans-serif`;
+              ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('⚡', cxT, cyT + 1);
+            } else if (cell.role === 'end') {
+              ctx.fillStyle = '#fde047'; ctx.font = `900 ${Math.round(cellSize * 0.30)}px sans-serif`;
+              ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('🎯', cxT, cyT + 1);
+            } else if (cell.hasStar) {
+              drawStarShape(ctx, cxT, cyT, cellSize * (isPow ? 0.22 : 0.17), isPow ? '#fde047' : '#f59e0b');
             }
             ctx.restore();
           }
 
-          // Animated golden route preview at level start or hint
-          if (this.previewT > 0 && this.path.length > 1) {
+          // 3. Blazing Laser Cannon Beam Shooting Straight Into Boss!
+          if (this.laserAnim > 0) {
             ctx.save();
-            ctx.strokeStyle = `rgba(253,224,71,${Math.min(0.88, this.previewT * 0.7)})`;
-            ctx.lineWidth = b.cell * 0.16;
-            ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-            ctx.setLineDash([b.cell * 0.22, b.cell * 0.16]);
-            ctx.lineDashOffset = -t * 55;
-            ctx.beginPath();
-            this.path.forEach(([pr, pc], idx) => {
-              const px = b.x + (pc + 0.5) * b.cell, py = b.y + (pr + 0.5) * b.cell;
-              idx ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
-            });
-            ctx.stroke();
+            const p = Math.min(1, this.laserAnim / 1.1);
+            ctx.strokeStyle = this.emperorCrystals >= 5 ? '#facc15' : '#38bdf8';
+            ctx.lineWidth = Math.max(12, Math.min(w, h) * 0.045 * p);
+            ctx.lineCap = 'round';
+            ctx.beginPath(); ctx.moveTo(canX, canY); ctx.lineTo(bossX, bossY); ctx.stroke();
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = Math.max(5, Math.min(w, h) * 0.018 * p);
+            ctx.beginPath(); ctx.moveTo(canX, canY); ctx.lineTo(bossX, bossY); ctx.stroke();
             ctx.restore();
           }
 
-          // Rolling Armor Hero Crystal Energy Ball + Spark Trail
-          if (this.rolling && this.path.length > 1) {
-            const seg = Math.min(this.path.length - 2, Math.floor(this.rollT));
-            const frac = Math.min(1, this.rollT - seg);
-            const [r1, c1] = this.path[seg], [r2, c2] = this.path[seg + 1];
-            const bx = b.x + (c1 + (c2 - c1) * frac + 0.5) * b.cell;
-            const by = b.y + (r1 + (r2 - r1) * frac + 0.5) * b.cell;
-            if (Math.random() < 0.78) {
-              this.particles.push({
-                x: bx, y: by,
-                vx: (Math.random() - 0.5) * 110, vy: (Math.random() - 0.5) * 110,
-                life: 0.48, col: Math.random() < 0.5 ? hero.glow : hero.accent
-              });
-            }
-            ctx.save();
-            ctx.shadowColor = hero.glow; ctx.shadowBlur = 20;
-            ctx.fillStyle = hero.main;
-            ctx.beginPath(); ctx.arc(bx, by, b.cell * 0.23, 0, Math.PI * 2); ctx.fill();
-            ctx.strokeStyle = hero.glow; ctx.lineWidth = 3.5; ctx.stroke();
-            ctx.fillStyle = '#ffffff';
-            ctx.beginPath(); ctx.arc(bx - b.cell * 0.06, by - b.cell * 0.06, b.cell * 0.065, 0, Math.PI * 2); ctx.fill();
-            ctx.restore();
-          }
-
-          // Celebratory Trophy Shockwaves
-          this.shockwaves.forEach(sw => {
-            const sx = b.x + (sw.c + 0.5) * b.cell, sy = b.y + (sw.r + 0.5) * b.cell;
-            ctx.save();
-            ctx.globalAlpha = Math.max(0, 1 - sw.p);
-            ctx.strokeStyle = hero.glow;
-            ctx.lineWidth = 6 * (1 - sw.p * 0.5);
-            ctx.beginPath(); ctx.arc(sx, sy, b.cell * (0.25 + sw.p * 1.15), 0, Math.PI * 2); ctx.stroke();
+          // 4. Particles & Floating Combat Texts
+          this.particles.forEach(p => {
+            ctx.save(); ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+            ctx.fillStyle = p.col; ctx.beginPath(); ctx.arc(p.x * w, p.y * h, p.r, 0, Math.PI * 2); ctx.fill();
             ctx.restore();
           });
-
-          // Render spark particles
-          this.particles.forEach(pt => {
-            ctx.save();
-            ctx.globalAlpha = Math.max(0, pt.life * 2.1);
-            ctx.fillStyle = pt.col;
-            ctx.beginPath(); ctx.arc(pt.x, pt.y, 4.5, 0, Math.PI * 2); ctx.fill();
-            ctx.restore();
-          });
-
-          // Floating completion text
           this.floats.forEach(f => {
-            const fx = b.x + (f.c + 0.5) * b.cell;
-            const fy = b.y + (f.r + 0.5) * b.cell - (1 - f.life / f.maxLife) * 38;
-            ctx.save();
-            ctx.globalAlpha = Math.max(0, f.life / f.maxLife);
-            ctx.font = `900 ${Math.max(18, Math.round(b.cell * 0.28))}px sans-serif`;
-            ctx.textAlign = 'center';
-            ctx.lineWidth = 4; ctx.strokeStyle = '#0f172a';
-            ctx.strokeText(f.txt, fx, fy);
-            ctx.fillStyle = '#fde047';
-            ctx.fillText(f.txt, fx, fy);
+            ctx.save(); ctx.globalAlpha = Math.max(0, f.life / f.maxLife);
+            ctx.font = `900 ${Math.max(17, Math.round(Math.min(w, h) * 0.044))}px sans-serif`;
+            ctx.textAlign = 'center'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 4;
+            ctx.strokeText(f.txt, f.x * w, f.y * h);
+            ctx.fillStyle = '#fde047'; ctx.fillText(f.txt, f.x * w, f.y * h);
             ctx.restore();
           });
+          ctx.restore();
         }
       };
 
