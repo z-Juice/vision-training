@@ -3,8 +3,8 @@
   'use strict';
 
   const VT_CONFIG = {
-    VERSION: 'v7.5.0',
-    VER_NUM: '7500',
+    VERSION: 'v7.6.0',
+    VER_NUM: '7600',
     TOTAL_DAYS: 180,
     TEMPLATE_COUNT: 14,
     START_DATE_KEY: 'vt_start_date_v1',
@@ -404,7 +404,7 @@
       },
     5: {
         name: '彩虹云端飞行员', egg: '金色皇冠云', skyPilotStory: true,
-        chapters: ['螺旋桨起飞冲上云霄', '穿越棉花糖云环隧道', '彩虹太阳圈迷宫', '热气球云海大巡游', '高空彩虹烟花派对'],
+        chapters: ['双翼机冲出云海跑道', '棉花糖云环与彩虹滑翔', '云端拱窗与飞翔鲸鱼', '热气球舰队与皇冠云', '晚霞云海星光滑翔'],
         notes: [261.6, 329.6, 392.0, 440.0, 523.3, 440.0, 392.0, 329.6],
         bass: [130.8, 164.8, 196.0, 164.8]
       },

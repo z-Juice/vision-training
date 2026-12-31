@@ -1387,11 +1387,393 @@
       ctx.restore();
     }
 
+
+    /* ---- TEMPLATE 05: Storybook 5-Act Rainbow Sky Pilot VR (Flagship v7.6.0) ---- */
+    function drawSkyPilotVR5(ctx, cx, cy, box, t, eyeSign) {
+      t = Math.max(0, Number(t) || 0);
+      const ch = Math.max(0, Math.min(4, Math.floor(t / 120)));
+      const lt = t - ch * 120;
+      const x0 = cx - box / 2, y0 = cy - box / 2;
+      const isLeft = eyeSign < 0;
+      const disp = eyeSign * box * 0.015;
+
+      function drawFluffyCloud(px, py, sc, col = '#ffffff', shade = '#cbd5e1') {
+        ctx.save();
+        ctx.fillStyle = shade;
+        ctx.beginPath();
+        ctx.arc(px - sc * 0.72, py + sc * 0.14, sc * 0.44, 0, Math.PI * 2);
+        ctx.arc(px + sc * 0.72, py + sc * 0.14, sc * 0.42, 0, Math.PI * 2);
+        ctx.arc(px, py + sc * 0.18, sc * 0.56, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = col;
+        ctx.beginPath();
+        ctx.arc(px - sc * 0.65, py, sc * 0.42, 0, Math.PI * 2);
+        ctx.arc(px - sc * 0.12, py - sc * 0.22, sc * 0.54, 0, Math.PI * 2);
+        ctx.arc(px + sc * 0.46, py - sc * 0.06, sc * 0.46, 0, Math.PI * 2);
+        ctx.arc(px + sc * 0.78, py + sc * 0.08, sc * 0.34, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawStoryBiplane(px, py, sc, bank) {
+        ctx.save();
+        ctx.translate(px, py);
+        ctx.rotate(bank);
+        // Trailing wind scarf
+        ctx.strokeStyle = '#fde047'; ctx.lineWidth = Math.max(2, sc * 0.06); ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-sc * 0.06, -sc * 0.24);
+        ctx.quadraticCurveTo(-sc * 0.22, -sc * 0.34 + Math.sin(t * 10) * sc * 0.07, -sc * 0.40, -sc * 0.26 + Math.cos(t * 9) * sc * 0.08);
+        ctx.stroke();
+        // Lower wing
+        ctx.fillStyle = '#b91c1c'; ctx.strokeStyle = '#450a0a'; ctx.lineWidth = Math.max(1.5, sc * 0.03);
+        ctx.beginPath(); ctx.roundRect(-sc * 0.88, sc * 0.05, sc * 1.76, sc * 0.18, sc * 0.08); ctx.fill(); ctx.stroke();
+        // Wing struts
+        ctx.strokeStyle = '#fef3c7'; ctx.lineWidth = Math.max(1.6, sc * 0.035);
+        for (const sx of [-0.56, -0.28, 0.28, 0.56]) {
+          ctx.beginPath(); ctx.moveTo(sc * sx, -sc * 0.28); ctx.lineTo(sc * sx, sc * 0.14); ctx.stroke();
+        }
+        // Upper wing (crimson + golden star emblem)
+        ctx.fillStyle = '#ef4444'; ctx.strokeStyle = '#7f1d1d'; ctx.lineWidth = Math.max(1.5, sc * 0.03);
+        ctx.beginPath(); ctx.roundRect(-sc * 0.96, -sc * 0.34, sc * 1.92, sc * 0.20, sc * 0.09); ctx.fill(); ctx.stroke();
+        // Fuselage
+        ctx.fillStyle = '#f59e0b';
+        ctx.beginPath(); ctx.ellipse(0, -sc * 0.02, sc * 0.24, sc * 0.30, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        // Wooden nose & cowl
+        ctx.fillStyle = '#92400e';
+        ctx.beginPath(); ctx.arc(0, sc * 0.04, sc * 0.16, 0, Math.PI * 2); ctx.fill();
+        // Landing wheels
+        ctx.fillStyle = '#1e293b';
+        ctx.beginPath(); ctx.arc(-sc * 0.26, sc * 0.32, sc * 0.09, 0, Math.PI * 2); ctx.arc(sc * 0.26, sc * 0.32, sc * 0.09, 0, Math.PI * 2); ctx.fill();
+        // Spinning propeller blur + blades
+        ctx.save();
+        ctx.translate(0, sc * 0.04);
+        ctx.rotate(t * 24);
+        ctx.fillStyle = 'rgba(255,255,255,0.32)';
+        ctx.beginPath(); ctx.arc(0, 0, sc * 0.30, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fef08a';
+        ctx.beginPath(); ctx.ellipse(0, 0, sc * 0.32, sc * 0.045, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(0, 0, sc * 0.045, sc * 0.32, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#dc2626';
+        ctx.beginPath(); ctx.arc(0, 0, sc * 0.06, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+        ctx.restore();
+      }
+
+      ctx.save();
+      ctx.beginPath(); ctx.roundRect(x0, y0, box, box, 12); ctx.clip();
+
+      if (ch === 0) {
+        // ACT 1: Wooden Biplane taking off along Cloud Runway into Rainbow Sky Portal (Depth Fusion)
+        const sky = ctx.createLinearGradient(x0, y0, x0, y0 + box);
+        sky.addColorStop(0, '#0284c7'); sky.addColorStop(0.55, '#38bdf8'); sky.addColorStop(1, '#e0f2fe');
+        ctx.fillStyle = sky; ctx.fillRect(x0, y0, box, box);
+
+        // Radiant sun glow behind portal
+        const sunX = cx + disp * 0.3, sunY = y0 + box * 0.30;
+        const sg = ctx.createRadialGradient(sunX, sunY, box * 0.02, sunX, sunY, box * 0.32);
+        sg.addColorStop(0, 'rgba(254,240,138,0.95)'); sg.addColorStop(0.45, 'rgba(253,224,71,0.35)'); sg.addColorStop(1, 'rgba(253,224,71,0)');
+        ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(sunX, sunY, box * 0.32, 0, Math.PI * 2); ctx.fill();
+
+        // Rainbow Sky Gate arch in distance
+        const rbCols = ['#ef4444', '#f97316', '#facc15', '#22c55e', '#38bdf8', '#a855f7'];
+        rbCols.forEach((col, i) => {
+          ctx.strokeStyle = col; ctx.lineWidth = box * 0.016;
+          ctx.beginPath();
+          ctx.arc(cx + disp * 0.4, y0 + box * 0.48, box * (0.28 - i * 0.018), Math.PI, 0);
+          ctx.stroke();
+        });
+
+        // Golden cloud-sea runway perspective
+        ctx.fillStyle = '#f8fafc';
+        ctx.beginPath();
+        ctx.moveTo(x0, y0 + box * 0.56); ctx.lineTo(x0 + box, y0 + box * 0.56);
+        ctx.lineTo(x0 + box, y0 + box); ctx.lineTo(x0, y0 + box); ctx.closePath(); ctx.fill();
+
+        const vpX = cx + disp * 0.35, vpY = y0 + box * 0.48;
+        ctx.fillStyle = '#fde68a';
+        ctx.beginPath();
+        ctx.moveTo(vpX - box * 0.04, vpY); ctx.lineTo(vpX + box * 0.04, vpY);
+        ctx.lineTo(cx + box * 0.34, y0 + box); ctx.lineTo(cx - box * 0.34, y0 + box);
+        ctx.closePath(); ctx.fill();
+
+        // Moving runway dashes
+        for (let i = 0; i < 6; i++) {
+          const prog = ((i / 6) + (t * 0.55)) % 1;
+          const p2 = prog * prog;
+          const ry = vpY + p2 * (box * 0.52);
+          const rw = box * (0.015 + p2 * 0.04);
+          const rh = box * (0.012 + p2 * 0.045);
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(vpX - rw / 2, ry, rw, rh);
+        }
+
+        // Flanking passing clouds with stereo parallax
+        for (let i = 0; i < 4; i++) {
+          const prog = ((i / 4) + t * 0.25) % 1;
+          const side = i % 2 === 0 ? -1 : 1;
+          const clx = vpX + side * box * (0.14 + prog * 0.38) + disp * (0.5 + prog);
+          const cly = vpY + prog * box * 0.36;
+          drawFluffyCloud(clx, cly, box * (0.04 + prog * 0.08));
+        }
+
+        // Hero Biplane soaring at center-lower
+        const bx = cx + Math.sin(t * 1.1) * box * 0.06 + disp * 1.1;
+        const by = y0 + box * 0.62 + Math.cos(t * 1.6) * box * 0.03;
+        drawStoryBiplane(bx, by, box * 0.19, Math.sin(t * 1.1) * 0.14);
+
+      } else if (ch === 1) {
+        // ACT 2: Marshmallow Cloud-Ring Tunnel & Dual-Depth Rainbow Hang-Gliders (Dynamic Stereo Pursuit)
+        const sky = ctx.createLinearGradient(x0, y0, x0, y0 + box);
+        sky.addColorStop(0, '#1d4ed8'); sky.addColorStop(0.5, '#38bdf8'); sky.addColorStop(1, '#bae6fd');
+        ctx.fillStyle = sky; ctx.fillRect(x0, y0, box, box);
+
+        // Concentric fluffy marshmallow cloud rings receding in depth
+        for (let r = 6; r >= 0; r--) {
+          const prog = ((r / 7) + (t * 0.22)) % 1;
+          const rad = box * (0.08 + prog * 0.44);
+          const rx = cx + Math.sin(t * 0.7 + r) * box * 0.04 + disp * (1.2 - prog * 0.8);
+          const ry = cy + Math.cos(t * 0.6 + r) * box * 0.03;
+          ctx.save();
+          ctx.globalAlpha = 0.25 + prog * 0.7;
+          const puffs = 10;
+          for (let k = 0; k < puffs; k++) {
+            const ang = (k / puffs) * Math.PI * 2 + t * 0.2 * (r % 2 ? 1 : -1);
+            const px = rx + Math.cos(ang) * rad;
+            const py = ry + Math.sin(ang) * rad;
+            ctx.fillStyle = k % 2 === 0 ? '#ffffff' : '#fef9c3';
+            ctx.beginPath(); ctx.arc(px, py, box * (0.025 + prog * 0.035), 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        // Dual-depth Rainbow Hang-Gliders (near & far stereo disparity)
+        const gliders = [
+          { ang: t * 0.85, radX: 0.24, radY: 0.14, sc: 0.11, dMul: 0.4, c1: '#f43f5e', c2: '#fbbf24' },
+          { ang: -t * 1.05 + 2.1, radX: 0.29, radY: 0.18, sc: 0.15, dMul: 1.5, c1: '#10b981', c2: '#38bdf8' }
+        ];
+        gliders.forEach(g => {
+          const gx = cx + Math.cos(g.ang) * box * g.radX + disp * g.dMul;
+          const gy = cy + Math.sin(g.ang) * box * g.radY;
+          const gs = box * g.sc;
+          ctx.save();
+          ctx.translate(gx, gy);
+          ctx.rotate(Math.sin(g.ang) * 0.22);
+          ctx.fillStyle = g.c1; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(0, -gs * 0.45); ctx.lineTo(gs * 0.95, gs * 0.25); ctx.lineTo(0, gs * 0.06); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = g.c2;
+          ctx.beginPath(); ctx.moveTo(0, -gs * 0.45); ctx.lineTo(-gs * 0.95, gs * 0.25); ctx.lineTo(0, gs * 0.06); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#fef08a';
+          ctx.beginPath(); ctx.arc(0, gs * 0.22, gs * 0.14, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        });
+
+      } else if (ch === 2) {
+        // ACT 3: Sunlit Cloud Arch Window & Luminous Sky Whale (10x10 60% 4s Binocular Alternation)
+        const sky = ctx.createLinearGradient(x0, y0, x0, y0 + box);
+        sky.addColorStop(0, '#0f172a'); sky.addColorStop(0.5, '#1e3a8a'); sky.addColorStop(1, '#38bdf8');
+        ctx.fillStyle = sky; ctx.fillRect(x0, y0, box, box);
+
+        // Ornate arched window clip
+        const archX = x0 + box * 0.15, archY = y0 + box * 0.12, archW = box * 0.70, archH = box * 0.74;
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(archX, archY + archH);
+        ctx.lineTo(archX, archY + archW * 0.5);
+        ctx.arc(cx, archY + archW * 0.5, archW * 0.5, Math.PI, 0);
+        ctx.lineTo(archX + archW, archY + archH);
+        ctx.closePath();
+        ctx.clip();
+
+        // 10x10 60% 4-second binocular alternation checkerboard inside the cloud window
+        const phase4s = Math.floor(t / 4) % 2 === 0;
+        const eyeBright = isLeft ? phase4s : !phase4s;
+        const cells = 10;
+        const cw = archW / cells, chh = archH / cells;
+        for (let r = 0; r < cells; r++) {
+          for (let c = 0; c < cells; c++) {
+            const alt = (r + c) % 2 === 0;
+            const hi = eyeBright ? alt : !alt;
+            ctx.fillStyle = hi ? 'rgba(224,242,254,0.84)' : 'rgba(14,116,144,0.52)';
+            ctx.fillRect(archX + c * cw, archY + r * chh, cw + 0.6, chh + 0.6);
+          }
+        }
+
+        // Luminous Sky-Whale swimming gracefully across the window!
+        const wx = cx + Math.sin(t * 0.55) * box * 0.18 + disp * 0.9;
+        const wy = cy + Math.cos(t * 0.9) * box * 0.08;
+        const ws = box * 0.16;
+        const dir = Math.cos(t * 0.55) >= 0 ? 1 : -1;
+        ctx.save();
+        ctx.translate(wx, wy);
+        ctx.scale(dir, 1);
+        const tailWag = Math.sin(t * 4.5) * ws * 0.16;
+        ctx.fillStyle = '#38bdf8'; ctx.strokeStyle = '#e0f2fe'; ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, ws * 1.15, ws * 0.58, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        // Tail fluke
+        ctx.beginPath();
+        ctx.moveTo(-ws * 1.0, 0);
+        ctx.lineTo(-ws * 1.55, -ws * 0.42 + tailWag);
+        ctx.lineTo(-ws * 1.38, tailWag * 0.5);
+        ctx.lineTo(-ws * 1.55, ws * 0.36 + tailWag);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        // Belly & friendly eye
+        ctx.fillStyle = '#e0f2fe';
+        ctx.beginPath(); ctx.ellipse(ws * 0.2, ws * 0.24, ws * 0.72, ws * 0.24, 0, 0, Math.PI); ctx.fill();
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath(); ctx.arc(ws * 0.62, -ws * 0.08, ws * 0.10, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+
+        // Rising rainbow cloud bubbles
+        for (let b = 0; b < 7; b++) {
+          const bProg = ((b / 7) + t * 0.18) % 1;
+          const bx = archX + archW * (0.18 + (b * 0.11) % 0.66) + Math.sin(t * 2 + b) * 6;
+          const by = archY + archH * (1 - bProg);
+          ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(bx, by, box * (0.014 + (b % 3) * 0.006), 0, Math.PI * 2); ctx.stroke();
+        }
+        ctx.restore();
+
+        // Golden Arch Frame
+        ctx.strokeStyle = '#fde047'; ctx.lineWidth = Math.max(4, box * 0.018);
+        ctx.beginPath();
+        ctx.moveTo(archX, archY + archH);
+        ctx.lineTo(archX, archY + archW * 0.5);
+        ctx.arc(cx, archY + archW * 0.5, archW * 0.5, Math.PI, 0);
+        ctx.lineTo(archX + archW, archY + archH);
+        ctx.stroke();
+
+      } else if (ch === 3) {
+        // ACT 4: Hot-Air Balloon Fleet & Breathing Golden Crown Cloud (Near-Far Stereo Vergence)
+        const sky = ctx.createLinearGradient(x0, y0, x0, y0 + box);
+        sky.addColorStop(0, '#0369a1'); sky.addColorStop(0.55, '#38bdf8'); sky.addColorStop(1, '#fef3c7');
+        ctx.fillStyle = sky; ctx.fillRect(x0, y0, box, box);
+
+        // Background golden cloud sea
+        for (let i = 0; i < 5; i++) {
+          drawFluffyCloud(x0 + box * (0.1 + i * 0.22), y0 + box * 0.84 + Math.sin(t + i) * 4, box * 0.12, '#fef9c3', '#fde68a');
+        }
+
+        // Fleet of 4 storybook hot-air balloons
+        const balloons = [
+          { x: 0.22, y: 0.36, r: 0.075, c1: '#ef4444', c2: '#fde047', ph: 0, d: 0.5 },
+          { x: 0.78, y: 0.34, r: 0.080, c1: '#8b5cf6', c2: '#67e8f9', ph: 1.5, d: 0.6 },
+          { x: 0.26, y: 0.66, r: 0.062, c1: '#10b981', c2: '#fef08a', ph: 3.1, d: -0.4 },
+          { x: 0.74, y: 0.64, r: 0.066, c1: '#f97316', c2: '#ffffff', ph: 4.4, d: -0.3 }
+        ];
+        balloons.forEach(bl => {
+          const bx = x0 + box * bl.x + disp * bl.d;
+          const by = y0 + box * bl.y + Math.sin(t * 1.1 + bl.ph) * box * 0.03;
+          const br = box * bl.r;
+          ctx.save();
+          ctx.fillStyle = bl.c1; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(bx, by, br, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = bl.c2;
+          ctx.beginPath(); ctx.ellipse(bx, by, br * 0.45, br, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#78350f'; ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.moveTo(bx - br * 0.3, by + br * 0.9); ctx.lineTo(bx - br * 0.2, by + br * 1.32);
+          ctx.moveTo(bx + br * 0.3, by + br * 0.9); ctx.lineTo(bx + br * 0.2, by + br * 1.32); ctx.stroke();
+          ctx.fillStyle = '#92400e';
+          ctx.fillRect(bx - br * 0.26, by + br * 1.30, br * 0.52, br * 0.32);
+          ctx.restore();
+        });
+
+        // Centerpiece: Breathing Golden Crown Cloud (14s near-far stereo vergence!)
+        const breath = 0.78 + 0.34 * (0.5 + 0.5 * Math.sin(t * (Math.PI / 7)));
+        const crownX = cx + eyeSign * box * 0.032 * breath;
+        const crownY = cy - box * 0.02;
+        const cSc = box * 0.13 * breath;
+        drawFluffyCloud(crownX, crownY + cSc * 0.35, cSc, '#fef08a', '#f59e0b');
+        // Golden Crown perched on top of cloud
+        ctx.save();
+        ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#92400e'; ctx.lineWidth = Math.max(2, box * 0.008);
+        ctx.beginPath();
+        ctx.moveTo(crownX - cSc * 0.58, crownY - cSc * 0.06);
+        ctx.lineTo(crownX - cSc * 0.70, crownY - cSc * 0.62);
+        ctx.lineTo(crownX - cSc * 0.26, crownY - cSc * 0.32);
+        ctx.lineTo(crownX, crownY - cSc * 0.78);
+        ctx.lineTo(crownX + cSc * 0.26, crownY - cSc * 0.32);
+        ctx.lineTo(crownX + cSc * 0.70, crownY - cSc * 0.62);
+        ctx.lineTo(crownX + cSc * 0.58, crownY - cSc * 0.06);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        // Crown jewels
+        ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(crownX, crownY - cSc * 0.26, cSc * 0.11, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath(); ctx.arc(crownX - cSc * 0.34, crownY - cSc * 0.22, cSc * 0.08, 0, Math.PI * 2);
+        ctx.arc(crownX + cSc * 0.34, crownY - cSc * 0.22, cSc * 0.08, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+
+      } else {
+        // ACT 5: Sunset Cloud Sea Gentle Gliding & Starlight Fireflies (NO FIREWORKS — calm relaxation)
+        const sky = ctx.createLinearGradient(x0, y0, x0, y0 + box);
+        sky.addColorStop(0, '#1e1b4b'); sky.addColorStop(0.42, '#7c3aed'); sky.addColorStop(0.74, '#fb923c'); sky.addColorStop(1, '#fde68a');
+        ctx.fillStyle = sky; ctx.fillRect(x0, y0, box, box);
+
+        // Warm setting sun half-dipped into cloud horizon
+        ctx.fillStyle = 'rgba(254,240,138,0.88)';
+        ctx.beginPath(); ctx.arc(cx + disp * 0.2, y0 + box * 0.64, box * 0.14, 0, Math.PI * 2); ctx.fill();
+
+        // Soft drifting sunset cloud sea
+        for (let i = 0; i < 6; i++) {
+          const sx = x0 + ((i * box * 0.24 + t * 8) % (box * 1.25)) - box * 0.12;
+          drawFluffyCloud(sx, y0 + box * (0.72 + (i % 2) * 0.11), box * 0.12, '#fed7aa', '#c084fc');
+        }
+
+        // Peaceful gliding silhouette biplane (slow, soothing)
+        const gx = cx + Math.sin(t * 0.35) * box * 0.08 + disp * 0.5;
+        const gy = y0 + box * 0.44 + Math.cos(t * 0.45) * box * 0.03;
+        drawStoryBiplane(gx, gy, box * 0.14, Math.sin(t * 0.35) * 0.06);
+
+        // Gentle starlight firefly motes
+        for (let i = 0; i < 16; i++) {
+          const fx = x0 + box * ((i * 0.19 + 0.07) % 0.88) + Math.sin(t * 0.6 + i) * 10;
+          const fy = y0 + box * ((i * 0.23 + 0.10) % 0.65) + Math.cos(t * 0.5 + i) * 8;
+          const al = 0.28 + 0.55 * (0.5 + 0.5 * Math.sin(t * 1.6 + i * 1.3));
+          ctx.fillStyle = `rgba(254,249,195,${al.toFixed(2)})`;
+          ctx.beginPath(); ctx.arc(fx, fy, box * 0.011, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+
+      // Standardized Half-Scale Armor Hero (box * 0.048) on opposite flanks with 30-second 1:1 swap!
+      const heroPairs = [
+        ['wind', 'flame'], ['flame', 'snow'], ['snow', 'earth'], ['earth', 'emperor'], ['emperor', 'wind']
+      ];
+      const pair = heroPairs[ch] || ['wind', 'flame'];
+      const swap30 = Math.floor(t / 30) % 2 === 1;
+      const myHero = isLeft ? (swap30 ? pair[1] : pair[0]) : (swap30 ? pair[0] : pair[1]);
+      const flankX = isLeft ? (x0 + box * 0.145) : (x0 + box * 0.855);
+      const flankY = cy + Math.sin(t * 1.7 + (isLeft ? 0 : 1.5)) * box * 0.035;
+      drawVRArmorHero(ctx, flankX, flankY, box * 0.048, myHero, t, (isLeft ? 0.08 : -0.08), lt * 0.5);
+
+      // Bottom clinical training metric caption pill
+      const captions = [
+        '第1幕 · 双翼机冲出云海跑道（纵深融像）',
+        '第2幕 · 棉花糖云环滑翔（动态视差追踪）',
+        '第3幕 · 云端拱窗与飞翔鲸鱼（10×10 4秒交替）',
+        '第4幕 · 热气球舰队与皇冠云（近远立体聚散）',
+        '第5幕 · 晚霞云海星光滑翔（轻柔放松）'
+      ];
+      ctx.save();
+      const capW = box * 0.82, capH = Math.max(22, box * 0.072);
+      const capX = cx - capW / 2, capY = y0 + box - capH - box * 0.032;
+      ctx.fillStyle = 'rgba(15,23,42,0.72)';
+      ctx.beginPath(); ctx.roundRect(capX, capY, capW, capH, capH / 2); ctx.fill();
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = `700 ${Math.max(10, Math.round(capH * 0.46))}px sans-serif`;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(captions[ch], cx, capY + capH * 0.52);
+      ctx.restore();
+
+      ctx.restore();
+    }
+
     function drawThemeEye(ctx, cx, cy, box, t, themeId, eyeSign) {
       if (themeId === 1) { drawSpaceWormholeVR1(ctx, cx, cy, box, t, eyeSign); return; }
       if (themeId === 2) { drawDeepSeaSubVR2(ctx, cx, cy, box, t, eyeSign); return; }
       if (themeId === 3) { drawDinoTrainVR3(ctx, cx, cy, box, t, eyeSign); return; }
       if (themeId === 4) { drawCrystalCityVR4(ctx, cx, cy, box, t, eyeSign); return; }
+      if (themeId === 5) { drawSkyPilotVR5(ctx, cx, cy, box, t, eyeSign); return; }
       const x0 = cx - box / 2, y0 = cy - box / 2;
       const isLeft = eyeSign < 0;
       ctx.save(); ctx.beginPath(); ctx.rect(x0, y0, box, box); ctx.clip();

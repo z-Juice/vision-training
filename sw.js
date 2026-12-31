@@ -1,4 +1,4 @@
-const CACHE = 'vt-v7.5.0';
+const CACHE = 'vt-v7.6.0';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => {
   e.waitUntil(
