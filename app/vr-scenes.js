@@ -1768,12 +1768,416 @@
       ctx.restore();
     }
 
+
+    /* ---- TEMPLATE 06: Storybook 5-Act Fairy Forest Day & Night VR (Flagship v7.7.0) ---- */
+    function drawFairyForestVR6(ctx, cx, cy, box, t, eyeSign) {
+      t = Math.max(0, Number(t) || 0);
+      const ch = Math.max(0, Math.min(4, Math.floor(t / 120)));
+      const lt = t - ch * 120;
+      const x0 = cx - box / 2, y0 = cy - box / 2;
+      const isLeft = eyeSign < 0;
+      const disp = eyeSign * box * 0.015;
+
+      function drawPineTree(tx, ty, sc, colDark, colLight) {
+        ctx.save();
+        ctx.fillStyle = '#5c3a21';
+        ctx.fillRect(tx - sc * 0.14, ty - sc * 0.25, sc * 0.28, sc * 0.45);
+        for (let tier = 0; tier < 3; tier++) {
+          const w = sc * (0.78 - tier * 0.16);
+          const yBot = ty - sc * (0.18 + tier * 0.34);
+          const yTop = yBot - sc * 0.52;
+          ctx.fillStyle = tier % 2 === 0 ? colDark : colLight;
+          ctx.beginPath();
+          ctx.moveTo(tx, yTop);
+          ctx.lineTo(tx - w, yBot);
+          ctx.lineTo(tx + w, yBot);
+          ctx.closePath(); ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function drawStoryCottage(px, py, sc, isNight) {
+        ctx.save();
+        // Chimney + gentle smoke puffs
+        ctx.fillStyle = '#78350f';
+        ctx.fillRect(px + sc * 0.24, py - sc * 0.72, sc * 0.16, sc * 0.36);
+        for (let k = 0; k < 3; k++) {
+          const prog = ((t * 0.35 + k * 0.33) % 1);
+          ctx.fillStyle = `rgba(255,255,255,${(0.55 * (1 - prog)).toFixed(2)})`;
+          ctx.beginPath();
+          ctx.arc(px + sc * 0.32 + Math.sin(t * 2 + k) * sc * 0.08, py - sc * 0.76 - prog * sc * 0.42, sc * (0.06 + prog * 0.09), 0, Math.PI * 2);
+          ctx.fill();
+        }
+        // Timber walls
+        ctx.fillStyle = isNight ? '#92400e' : '#f59e0b';
+        ctx.strokeStyle = '#451a03'; ctx.lineWidth = Math.max(1.5, sc * 0.03);
+        ctx.beginPath(); ctx.roundRect(px - sc * 0.48, py - sc * 0.32, sc * 0.96, sc * 0.62, sc * 0.06); ctx.fill(); ctx.stroke();
+        // Pitched storybook roof
+        ctx.fillStyle = isNight ? '#991b1b' : '#dc2626';
+        ctx.beginPath();
+        ctx.moveTo(px - sc * 0.62, py - sc * 0.28);
+        ctx.lineTo(px, py - sc * 0.84);
+        ctx.lineTo(px + sc * 0.62, py - sc * 0.28);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        // Arched wooden door
+        ctx.fillStyle = '#78350f';
+        ctx.beginPath();
+        ctx.moveTo(px - sc * 0.14, py + sc * 0.30);
+        ctx.lineTo(px - sc * 0.14, py + sc * 0.02);
+        ctx.arc(px, py + sc * 0.02, sc * 0.14, Math.PI, 0);
+        ctx.lineTo(px + sc * 0.14, py + sc * 0.30);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        // Glowing round window
+        ctx.fillStyle = '#fef08a';
+        ctx.beginPath(); ctx.arc(px + sc * 0.28, py - sc * 0.04, sc * 0.11, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.arc(px - sc * 0.28, py - sc * 0.04, sc * 0.11, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawFireflyJar(jx, jy, sc, glowCol) {
+        ctx.save();
+        // Soft radial lantern aura
+        const g = ctx.createRadialGradient(jx, jy, sc * 0.12, jx, jy, sc * 1.45);
+        g.addColorStop(0, glowCol); g.addColorStop(1, 'rgba(254,240,138,0)');
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(jx, jy, sc * 1.45, 0, Math.PI * 2); ctx.fill();
+        // Glass jar body
+        ctx.fillStyle = 'rgba(224,242,254,0.34)';
+        ctx.strokeStyle = '#e0f2fe'; ctx.lineWidth = Math.max(2, sc * 0.07);
+        ctx.beginPath(); ctx.roundRect(jx - sc * 0.52, jy - sc * 0.62, sc * 1.04, sc * 1.28, sc * 0.28); ctx.fill(); ctx.stroke();
+        // Cork / brass lid
+        ctx.fillStyle = '#d97706'; ctx.strokeStyle = '#78350f'; ctx.lineWidth = Math.max(1.5, sc * 0.05);
+        ctx.beginPath(); ctx.roundRect(jx - sc * 0.36, jy - sc * 0.80, sc * 0.72, sc * 0.22, sc * 0.06); ctx.fill(); ctx.stroke();
+        // Glowing fireflies inside jar
+        for (let k = 0; k < 5; k++) {
+          const fx = jx + Math.sin(t * 2.4 + k * 1.7) * sc * 0.26;
+          const fy = jy + Math.cos(t * 2.1 + k * 1.3) * sc * 0.32;
+          ctx.fillStyle = k % 2 === 0 ? '#fef08a' : '#67e8f9';
+          ctx.beginPath(); ctx.arc(fx, fy, sc * 0.10, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function drawWoodlandFox(fx, fy, sc) {
+        ctx.save();
+        ctx.translate(fx, fy);
+        // Fluffy tail
+        ctx.fillStyle = '#ea580c';
+        ctx.beginPath(); ctx.ellipse(-sc * 0.68, sc * 0.18, sc * 0.45, sc * 0.22, -0.35, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fff7ed';
+        ctx.beginPath(); ctx.arc(-sc * 0.98, sc * 0.08, sc * 0.16, 0, Math.PI * 2); ctx.fill();
+        // Body & head
+        ctx.fillStyle = '#f97316';
+        ctx.beginPath(); ctx.ellipse(0, sc * 0.22, sc * 0.46, sc * 0.36, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(0, -sc * 0.18, sc * 0.38, 0, Math.PI * 2); ctx.fill();
+        // Pointed ears
+        ctx.beginPath(); ctx.moveTo(-sc * 0.32, -sc * 0.34); ctx.lineTo(-sc * 0.42, -sc * 0.74); ctx.lineTo(-sc * 0.08, -sc * 0.48); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(sc * 0.32, -sc * 0.34); ctx.lineTo(sc * 0.42, -sc * 0.74); ctx.lineTo(sc * 0.08, -sc * 0.48); ctx.fill();
+        // White cheeks & eyes
+        ctx.fillStyle = '#fff7ed';
+        ctx.beginPath(); ctx.ellipse(0, -sc * 0.06, sc * 0.28, sc * 0.16, 0, 0, Math.PI); ctx.fill();
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath(); ctx.arc(-sc * 0.14, -sc * 0.22, sc * 0.06, 0, Math.PI * 2); ctx.arc(sc * 0.14, -sc * 0.22, sc * 0.06, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(0, -sc * 0.08, sc * 0.055, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+
+      ctx.save();
+      ctx.beginPath(); ctx.roundRect(x0, y0, box, box, 12); ctx.clip();
+
+      if (ch === 0) {
+        // ACT 1: Morning Fairy Cottage & Forest Trail (Depth Fusion)
+        const sky = ctx.createLinearGradient(x0, y0, x0, y0 + box * 0.65);
+        sky.addColorStop(0, '#38bdf8'); sky.addColorStop(0.65, '#bae6fd'); sky.addColorStop(1, '#fef9c3');
+        ctx.fillStyle = sky; ctx.fillRect(x0, y0, box, box);
+
+        // Warm morning sun + diagonal sunbeams
+        const sunX = x0 + box * 0.76 + disp * 0.25, sunY = y0 + box * 0.20;
+        ctx.fillStyle = '#fde047';
+        ctx.beginPath(); ctx.arc(sunX, sunY, box * 0.085, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(254,240,138,0.16)';
+        for (let b = 0; b < 3; b++) {
+          ctx.beginPath();
+          ctx.moveTo(sunX, sunY);
+          ctx.lineTo(x0 + box * (0.1 + b * 0.25), y0 + box * 0.85);
+          ctx.lineTo(x0 + box * (0.22 + b * 0.25), y0 + box * 0.85);
+          ctx.closePath(); ctx.fill();
+        }
+
+        // Rolling sunlit forest hills
+        ctx.fillStyle = '#16a34a';
+        ctx.beginPath(); ctx.ellipse(cx, y0 + box * 0.72, box * 0.75, box * 0.26, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#22c55e';
+        ctx.fillRect(x0, y0 + box * 0.62, box, box * 0.38);
+
+        // Winding stone garden path converging toward cottage (depth fusion!)
+        const vpX = cx + disp * 0.35, vpY = y0 + box * 0.56;
+        ctx.fillStyle = '#fde68a';
+        ctx.beginPath();
+        ctx.moveTo(vpX - box * 0.04, vpY); ctx.lineTo(vpX + box * 0.04, vpY);
+        ctx.lineTo(cx + box * 0.24, y0 + box); ctx.lineTo(cx - box * 0.24, y0 + box);
+        ctx.closePath(); ctx.fill();
+        for (let i = 0; i < 6; i++) {
+          const prog = ((i / 6) + t * 0.22) % 1;
+          const p2 = prog * prog;
+          ctx.fillStyle = '#d97706';
+          ctx.beginPath();
+          ctx.ellipse(vpX, vpY + p2 * box * 0.44, box * (0.025 + p2 * 0.065), box * (0.008 + p2 * 0.018), 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Background pine grove + storybook timber cottage
+        drawPineTree(x0 + box * 0.20 + disp * 0.3, y0 + box * 0.64, box * 0.16, '#15803d', '#166534');
+        drawPineTree(x0 + box * 0.80 + disp * 0.3, y0 + box * 0.64, box * 0.17, '#15803d', '#166534');
+        drawStoryCottage(cx + disp * 0.5, y0 + box * 0.52, box * 0.24, false);
+
+        // Fluttering morning butterflies
+        for (let k = 0; k < 3; k++) {
+          const bx = cx + Math.sin(t * 1.2 + k * 2.1) * box * 0.26 + disp * 1.1;
+          const by = y0 + box * (0.36 + k * 0.12) + Math.cos(t * 1.8 + k) * box * 0.04;
+          const wing = Math.abs(Math.sin(t * 9 + k)) * box * 0.028 + box * 0.008;
+          ctx.fillStyle = k === 0 ? '#f472b6' : k === 1 ? '#fde047' : '#38bdf8';
+          ctx.beginPath(); ctx.ellipse(bx - wing * 0.6, by, wing, box * 0.018, -0.3, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.ellipse(bx + wing * 0.6, by, wing, box * 0.018, 0.3, 0, Math.PI * 2); ctx.fill();
+        }
+
+      } else if (ch === 1) {
+        // ACT 2: Sunlit Meadow & Floating Firefly Jars with Fox Cub (Dynamic Stereo Pursuit)
+        const sky = ctx.createLinearGradient(x0, y0, x0, y0 + box);
+        sky.addColorStop(0, '#0284c7'); sky.addColorStop(0.45, '#7dd3fc'); sky.addColorStop(0.55, '#4ade80'); sky.addColorStop(1, '#15803d');
+        ctx.fillStyle = sky; ctx.fillRect(x0, y0, box, box);
+
+        // Distant meadow pines
+        for (let i = 0; i < 5; i++) {
+          drawPineTree(x0 + box * (0.12 + i * 0.19) + disp * 0.2, y0 + box * 0.56, box * 0.13, '#166534', '#15803d');
+        }
+        // Colorful wildflowers across meadow
+        const fCols = ['#fde047', '#f472b6', '#fb923c', '#ffffff'];
+        for (let i = 0; i < 14; i++) {
+          const fx = x0 + box * ((i * 0.17 + 0.06) % 0.90);
+          const fy = y0 + box * (0.60 + (i % 4) * 0.085);
+          ctx.fillStyle = fCols[i % fCols.length];
+          ctx.beginPath(); ctx.arc(fx, fy, box * 0.012, 0, Math.PI * 2); ctx.fill();
+        }
+
+        // Playful Woodland Fox Cub hopping along meadow
+        const foxX = cx + Math.sin(t * 0.75) * box * 0.22 + disp * 0.7;
+        const foxY = y0 + box * 0.74 - Math.abs(Math.sin(t * 3.0)) * box * 0.04;
+        drawWoodlandFox(foxX, foxY, box * 0.11);
+
+        // Dual-depth floating Firefly Jars (near & far stereo disparity pursuit)
+        const j1x = cx + Math.cos(t * 0.85) * box * 0.24 + disp * 1.4;
+        const j1y = y0 + box * 0.42 + Math.sin(t * 1.3) * box * 0.08;
+        drawFireflyJar(j1x, j1y, box * 0.075, 'rgba(253,224,71,0.55)');
+
+        const j2x = cx - Math.cos(t * 0.65 + 1.2) * box * 0.22 + disp * 0.4;
+        const j2y = y0 + box * 0.34 + Math.cos(t * 1.1) * box * 0.06;
+        drawFireflyJar(j2x, j2y, box * 0.056, 'rgba(103,232,249,0.50)');
+
+      } else if (ch === 2) {
+        // ACT 3: Ancient Owl Oak Arch Window (10x10 60% 4s Binocular Alternation)
+        const bg = ctx.createLinearGradient(x0, y0, x0, y0 + box);
+        bg.addColorStop(0, '#1e293b'); bg.addColorStop(0.5, '#3f2e18'); bg.addColorStop(1, '#14532d');
+        ctx.fillStyle = bg; ctx.fillRect(x0, y0, box, box);
+
+        // Ancient oak tree hollow arched window
+        const archX = x0 + box * 0.16, archY = y0 + box * 0.13, archW = box * 0.68, archH = box * 0.72;
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(archX, archY + archH);
+        ctx.lineTo(archX, archY + archW * 0.5);
+        ctx.arc(cx, archY + archW * 0.5, archW * 0.5, Math.PI, 0);
+        ctx.lineTo(archX + archW, archY + archH);
+        ctx.closePath();
+        ctx.clip();
+
+        // 10x10 60% 4-second binocular alternation grid
+        const phase4s = Math.floor(t / 4) % 2 === 0;
+        const eyeBright = isLeft ? phase4s : !phase4s;
+        const cells = 10;
+        const cw = archW / cells, chh = archH / cells;
+        for (let r = 0; r < cells; r++) {
+          for (let c = 0; c < cells; c++) {
+            const alt = (r + c) % 2 === 0;
+            const hi = eyeBright ? alt : !alt;
+            ctx.fillStyle = hi ? 'rgba(254,243,199,0.84)' : 'rgba(21,128,61,0.52)';
+            ctx.fillRect(archX + c * cw, archY + r * chh, cw + 0.6, chh + 0.6);
+          }
+        }
+
+        // Branch perch + Friendly Blinking Forest Owl!
+        const ox = cx + disp * 0.85, oy = cy + box * 0.04;
+        const os = box * 0.15;
+        ctx.strokeStyle = '#78350f'; ctx.lineWidth = box * 0.032; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(archX, oy + os * 0.92); ctx.lineTo(archX + archW, oy + os * 0.86); ctx.stroke();
+
+        ctx.save();
+        ctx.translate(ox, oy + Math.sin(t * 1.8) * box * 0.012);
+        // Owl body & wings
+        ctx.fillStyle = '#92400e'; ctx.strokeStyle = '#451a03'; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.ellipse(0, 0, os * 0.72, os * 0.88, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        // Belly feathers
+        ctx.fillStyle = '#fef3c7';
+        ctx.beginPath(); ctx.ellipse(0, os * 0.24, os * 0.44, os * 0.50, 0, 0, Math.PI * 2); ctx.fill();
+        // Ear tufts
+        ctx.fillStyle = '#78350f';
+        ctx.beginPath(); ctx.moveTo(-os * 0.46, -os * 0.65); ctx.lineTo(-os * 0.62, -os * 1.05); ctx.lineTo(-os * 0.18, -os * 0.78); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(os * 0.46, -os * 0.65); ctx.lineTo(os * 0.62, -os * 1.05); ctx.lineTo(os * 0.18, -os * 0.78); ctx.fill();
+        // Big golden eyes with periodic blink
+        const blink = (t % 4.2) > 4.02;
+        for (const sx of [-0.26, 0.26]) {
+          ctx.fillStyle = '#fef08a'; ctx.strokeStyle = '#451a03'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(os * sx, -os * 0.28, os * 0.24, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          if (blink) {
+            ctx.beginPath(); ctx.moveTo(os * (sx - 0.16), -os * 0.28); ctx.lineTo(os * (sx + 0.16), -os * 0.28); ctx.stroke();
+          } else {
+            ctx.fillStyle = '#0f172a';
+            ctx.beginPath(); ctx.arc(os * sx, -os * 0.28, os * 0.11, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath(); ctx.arc(os * sx - os * 0.04, -os * 0.32, os * 0.04, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+        // Cute beak
+        ctx.fillStyle = '#f59e0b';
+        ctx.beginPath(); ctx.moveTo(-os * 0.10, -os * 0.12); ctx.lineTo(os * 0.10, -os * 0.12); ctx.lineTo(0, os * 0.06); ctx.closePath(); ctx.fill();
+        ctx.restore();
+        ctx.restore();
+
+        // Warm bark arch frame + leafy vines
+        ctx.strokeStyle = '#b45309'; ctx.lineWidth = Math.max(5, box * 0.022);
+        ctx.beginPath();
+        ctx.moveTo(archX, archY + archH);
+        ctx.lineTo(archX, archY + archW * 0.5);
+        ctx.arc(cx, archY + archW * 0.5, archW * 0.5, Math.PI, 0);
+        ctx.lineTo(archX + archW, archY + archH);
+        ctx.stroke();
+
+      } else if (ch === 3) {
+        // ACT 4: Aurora Starry Night & Breathing Twin-Light Firefly Jar (Near-Far Stereo Vergence)
+        const sky = ctx.createLinearGradient(x0, y0, x0, y0 + box);
+        sky.addColorStop(0, '#020617'); sky.addColorStop(0.55, '#0f172a'); sky.addColorStop(1, '#14532d');
+        ctx.fillStyle = sky; ctx.fillRect(x0, y0, box, box);
+
+        // Twinkling stars
+        for (let i = 0; i < 24; i++) {
+          const sx = x0 + box * ((i * 0.173 + 0.05) % 0.92);
+          const sy = y0 + box * ((i * 0.127 + 0.04) % 0.52);
+          const al = 0.35 + 0.65 * Math.abs(Math.sin(t * 2 + i));
+          ctx.fillStyle = `rgba(254,249,195,${al.toFixed(2)})`;
+          ctx.beginPath(); ctx.arc(sx, sy, box * 0.007, 0, Math.PI * 2); ctx.fill();
+        }
+
+        // Flowing Emerald & Violet Aurora Ribbons
+        for (let a = 0; a < 2; a++) {
+          ctx.strokeStyle = a === 0 ? 'rgba(52,211,153,0.42)' : 'rgba(167,139,250,0.34)';
+          ctx.lineWidth = box * 0.075; ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(x0, y0 + box * (0.22 + a * 0.10));
+          ctx.quadraticCurveTo(cx, y0 + box * (0.10 + a * 0.10 + Math.sin(t * 0.7 + a) * 0.07), x0 + box, y0 + box * (0.24 + a * 0.08));
+          ctx.stroke();
+        }
+
+        // Silhouette pine ridge
+        for (let i = 0; i < 6; i++) {
+          drawPineTree(x0 + box * (0.08 + i * 0.17), y0 + box * 0.88, box * 0.15, '#052e16', '#14532d');
+        }
+
+        // Centerpiece: Breathing Twin-Light Firefly Jar (14s near-far stereo vergence!)
+        const breath = 0.76 + 0.36 * (0.5 + 0.5 * Math.sin(t * (Math.PI / 7)));
+        const jx = cx + eyeSign * box * 0.032 * breath;
+        const jy = cy + Math.sin(t * 1.1) * box * 0.025;
+        drawFireflyJar(jx, jy, box * 0.125 * breath, 'rgba(253,224,71,0.68)');
+
+        // Orbiting firefly sparkles
+        for (let k = 0; k < 8; k++) {
+          const ang = t * 0.8 + k * (Math.PI / 4);
+          const rad = box * (0.22 + 0.06 * Math.sin(t + k)) * breath;
+          const fx = jx + Math.cos(ang) * rad;
+          const fy = jy + Math.sin(ang) * rad * 0.65;
+          ctx.fillStyle = k % 2 === 0 ? '#fef08a' : '#34d399';
+          ctx.beginPath(); ctx.arc(fx, fy, box * 0.012, 0, Math.PI * 2); ctx.fill();
+        }
+
+      } else {
+        // ACT 5: Warm Forest Lantern Stroll & Gentle Fireflies (NO FIREWORKS — calm relaxation)
+        const sky = ctx.createLinearGradient(x0, y0, x0, y0 + box);
+        sky.addColorStop(0, '#0f172a'); sky.addColorStop(0.48, '#312e81'); sky.addColorStop(0.78, '#4c1d95'); sky.addColorStop(1, '#14532d');
+        ctx.fillStyle = sky; ctx.fillRect(x0, y0, box, box);
+
+        // Crescent moon
+        ctx.fillStyle = '#fef08a';
+        ctx.beginPath(); ctx.arc(x0 + box * 0.78 + disp * 0.2, y0 + box * 0.18, box * 0.065, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath(); ctx.arc(x0 + box * 0.805 + disp * 0.2, y0 + box * 0.165, box * 0.056, 0, Math.PI * 2); ctx.fill();
+
+        // Cozy night cottage silhouette in clearing
+        drawStoryCottage(cx + disp * 0.35, y0 + box * 0.64, box * 0.20, true);
+
+        // Gently swaying warm forest paper lanterns overhead
+        ctx.strokeStyle = '#78350f'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(x0, y0 + box * 0.28); ctx.quadraticCurveTo(cx, y0 + box * 0.36, x0 + box, y0 + box * 0.28); ctx.stroke();
+        const lCols = ['#fb923c', '#facc15', '#f472b6', '#38bdf8'];
+        for (let i = 0; i < 4; i++) {
+          const lx = x0 + box * (0.22 + i * 0.19) + disp * 0.6;
+          const sway = Math.sin(t * 0.9 + i * 1.4) * box * 0.015;
+          const ly = y0 + box * (0.35 + (i === 1 || i === 2 ? 0.03 : 0));
+          const lg = ctx.createRadialGradient(lx + sway, ly, 2, lx + sway, ly, box * 0.085);
+          lg.addColorStop(0, 'rgba(254,240,138,0.65)'); lg.addColorStop(1, 'rgba(254,240,138,0)');
+          ctx.fillStyle = lg; ctx.beginPath(); ctx.arc(lx + sway, ly, box * 0.085, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = lCols[i];
+          ctx.beginPath(); ctx.ellipse(lx + sway, ly, box * 0.026, box * 0.034, 0, 0, Math.PI * 2); ctx.fill();
+        }
+
+        // Slow drifting soothing firefly motes
+        for (let i = 0; i < 16; i++) {
+          const fx = x0 + box * ((i * 0.19 + 0.06) % 0.88) + Math.sin(t * 0.55 + i) * 9;
+          const fy = y0 + box * ((i * 0.21 + 0.38) % 0.52) + Math.cos(t * 0.45 + i) * 7;
+          const al = 0.28 + 0.52 * (0.5 + 0.5 * Math.sin(t * 1.5 + i * 1.2));
+          ctx.fillStyle = `rgba(254,240,138,${al.toFixed(2)})`;
+          ctx.beginPath(); ctx.arc(fx, fy, box * 0.011, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+
+      // Standardized Half-Scale Armor Hero (box * 0.048) on opposite flanks with 30-second 1:1 swap!
+      const heroPairs = [
+        ['wind', 'flame'], ['flame', 'snow'], ['snow', 'earth'], ['earth', 'emperor'], ['emperor', 'wind']
+      ];
+      const pair = heroPairs[ch] || ['wind', 'flame'];
+      const swap30 = Math.floor(t / 30) % 2 === 1;
+      const myHero = isLeft ? (swap30 ? pair[1] : pair[0]) : (swap30 ? pair[0] : pair[1]);
+      const flankX = isLeft ? (x0 + box * 0.145) : (x0 + box * 0.855);
+      const flankY = cy + Math.sin(t * 1.7 + (isLeft ? 0 : 1.5)) * box * 0.035;
+      drawVRArmorHero(ctx, flankX, flankY, box * 0.048, myHero, t, (isLeft ? 0.08 : -0.08), lt * 0.5);
+
+      // Bottom clinical training metric caption pill
+      const captions = [
+        '第1幕 · 清晨木屋林道（纵深融像）',
+        '第2幕 · 草地寻萤火罐（动态视差追踪）',
+        '第3幕 · 猫头鹰古树拱窗（10×10 4秒交替）',
+        '第4幕 · 极光双光萤火罐（近远立体聚散）',
+        '第5幕 · 森林暖光灯笼漫步（轻柔放松）'
+      ];
+      ctx.save();
+      const capW = box * 0.82, capH = Math.max(22, box * 0.072);
+      const capX = cx - capW / 2, capY = y0 + box - capH - box * 0.032;
+      ctx.fillStyle = 'rgba(15,23,42,0.72)';
+      ctx.beginPath(); ctx.roundRect(capX, capY, capW, capH, capH / 2); ctx.fill();
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = `700 ${Math.max(10, Math.round(capH * 0.46))}px sans-serif`;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(captions[ch], cx, capY + capH * 0.52);
+      ctx.restore();
+
+      ctx.restore();
+    }
+
     function drawThemeEye(ctx, cx, cy, box, t, themeId, eyeSign) {
       if (themeId === 1) { drawSpaceWormholeVR1(ctx, cx, cy, box, t, eyeSign); return; }
       if (themeId === 2) { drawDeepSeaSubVR2(ctx, cx, cy, box, t, eyeSign); return; }
       if (themeId === 3) { drawDinoTrainVR3(ctx, cx, cy, box, t, eyeSign); return; }
       if (themeId === 4) { drawCrystalCityVR4(ctx, cx, cy, box, t, eyeSign); return; }
       if (themeId === 5) { drawSkyPilotVR5(ctx, cx, cy, box, t, eyeSign); return; }
+      if (themeId === 6) { drawFairyForestVR6(ctx, cx, cy, box, t, eyeSign); return; }
       const x0 = cx - box / 2, y0 = cy - box / 2;
       const isLeft = eyeSign < 0;
       ctx.save(); ctx.beginPath(); ctx.rect(x0, y0, box, box); ctx.clip();
