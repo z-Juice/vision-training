@@ -1271,7 +1271,8 @@
         cols: 4, rows: 3, cells: [], pathIdx: [], powered: new Set(), starsHit: new Set(),
         bossIdx: 0, bossHp: 3, bossMaxHp: 3, emperorCrystals: 0,
         laserAnim: 0, bossHitT: 0, bossDeadT: 0, shakeT: 0, idleT: 0, guideIdx: -1,
-        particles: [], floats: [], scaleNotes: [523.3, 587.3, 659.3, 698.5, 784.0, 880.0, 987.8, 1046.5],
+        bolts: [], particles: [], floats: [],
+        scaleNotes: [523.3, 587.3, 659.3, 698.5, 784.0, 880.0, 987.8, 1046.5],
         BOSSES: [
           { name: '冰晶巨蝎', col: '#0284c7', dark: '#0c4a6e', eye: '#fef08a', accent: '#67e8f9', kind: 'scorpion' },
           { name: '熔岩晶魔', col: '#dc2626', dark: '#7f1d1d', eye: '#fde047', accent: '#fb923c', kind: 'golem' },
@@ -1286,21 +1287,20 @@
           return m;
         },
         buildSolvableBoard(lv) {
-          const tier = getPrecisionTier();
-          this.cols = (lv >= 5 || tier === 3) ? 5 : 4;
-          this.rows = lv >= 3 ? 4 : 3;
+          // Kid-friendly gentle progression: 4x3 first 4 levels, 5x3 / 5x4 later (no decoy clutter!)
+          this.cols = lv >= 5 ? 5 : 4;
+          this.rows = lv >= 7 ? 4 : 3;
           const C = this.cols, R = this.rows;
-          // Build a clean monotone-rightward winding path from col 0 to col C-1
           const startR = (lv - 1) % R;
           let r = startR, c = 0;
           const path = [[r, c]];
           const visited = new Set([r * C + c]);
           while (c < C - 1) {
             const opts = [];
-            if (r > 0 && !visited.has((r - 1) * C + c) && path.length < C + R + 1) opts.push([r - 1, c]);
-            if (r < R - 1 && !visited.has((r + 1) * C + c) && path.length < C + R + 1) opts.push([r + 1, c]);
+            if (r > 0 && !visited.has((r - 1) * C + c) && path.length < C + 2) opts.push([r - 1, c]);
+            if (r < R - 1 && !visited.has((r + 1) * C + c) && path.length < C + 2) opts.push([r + 1, c]);
             opts.push([r, c + 1]);
-            if (c < C - 2) opts.push([r, c + 1]); // Bias slightly rightward for crisp readable flow
+            opts.push([r, c + 1]); // Smooth rightward flow easy for 5yo eyes to follow
             const pick = opts[Math.floor(Math.random() * opts.length)];
             r = pick[0]; c = pick[1];
             path.push([r, c]);
@@ -1309,25 +1309,18 @@
           this.pathIdx = path.map(([pr, pc]) => pr * C + pc);
           const cells = [];
           for (let i = 0; i < R * C; i++) {
-            // Decorative non-path crystal conduits
-            const baseShapes = [5, 10, 3, 6, 12, 9];
             cells.push({
-              baseMask: baseShapes[Math.floor(Math.random() * baseShapes.length)],
-              rot: Math.floor(Math.random() * 4),
-              solRot: 0,
-              fixed: false,
-              role: 'decoy',
-              hasStar: false,
-              pulse: 0
+              baseMask: 0, rot: 0, solRot: 0,
+              fixed: true, locked: false,
+              role: 'decoy', hasStar: false, pulse: 0
             });
           }
-          // Populate exact solution path masks
           for (let i = 0; i < path.length; i++) {
             const [pr, pc] = path[i];
             const idx = pr * C + pc;
             let mask = 0;
-            if (i === 0) mask |= 8; // Entry from left core
-            if (i === path.length - 1) mask |= 2; // Exit to right cannon
+            if (i === 0) mask |= 8;
+            if (i === path.length - 1) mask |= 2;
             if (i > 0) {
               const [ar, ac] = path[i - 1];
               if (ar < pr) mask |= 1; else if (ac > pc) mask |= 2; else if (ar > pr) mask |= 4; else if (ac < pc) mask |= 8;
@@ -1338,28 +1331,26 @@
             }
             const isEnd = (i === 0 || i === path.length - 1);
             cells[idx] = {
-              baseMask: mask,
-              rot: 0,
-              solRot: 0,
-              fixed: isEnd,
+              baseMask: mask, rot: 0, solRot: 0,
+              fixed: isEnd, locked: isEnd,
               role: i === 0 ? 'start' : (i === path.length - 1 ? 'end' : 'path'),
-              hasStar: false,
-              pulse: 0
+              hasStar: false, pulse: 0
             };
           }
-          // Embed 1-2 glowing Star-Cores along interior path
           const midIndices = this.pathIdx.slice(1, -1);
           if (midIndices.length >= 1) cells[midIndices[Math.floor(midIndices.length / 2)]].hasStar = true;
-          if (midIndices.length >= 3 && lv >= 2) cells[midIndices[midIndices.length - 1]].hasStar = true;
+          if (midIndices.length >= 3 && lv >= 3) cells[midIndices[midIndices.length - 1]].hasStar = true;
 
-          // Scramble 2..5 interior path tiles so the puzzle is always fun & immediately playable
-          const scrambleCount = Math.min(midIndices.length, Math.max(2, Math.min(5, 1 + Math.ceil(lv / 2))));
+          // Gentle scramble: 2 tiles on Lv1-2, 3 tiles on Lv3-5, up to 4 tiles later
+          const targetScramble = lv <= 2 ? 2 : (lv <= 5 ? 3 : 4);
+          const scrambleCount = Math.min(midIndices.length, Math.max(1, targetScramble));
           const shuffled = midIndices.slice().sort(() => Math.random() - 0.5);
           for (let k = 0; k < scrambleCount; k++) {
             const idx = shuffled[k];
             const m = cells[idx].baseMask;
             const isStraight = (m === 5 || m === 10);
-            cells[idx].rot = isStraight ? 1 : (1 + Math.floor(Math.random() * 3));
+            // Keep rotations 1-2 taps away so 5yo succeeds rapidly!
+            cells[idx].rot = isStraight ? 1 : (Math.random() < 0.65 ? 3 : 2);
           }
           this.cells = cells;
         },
@@ -1381,7 +1372,7 @@
               const nr = cr + dr, nc = cc + dc;
               if (nr < 0 || nr >= R || nc < 0 || nc >= C) continue;
               const nIdx = nr * C + nc;
-              if (nextPow.has(nIdx)) continue;
+              if (nextPow.has(nIdx) || this.cells[nIdx].role === 'decoy') continue;
               const nm = this.rotMask(this.cells[nIdx].baseMask, this.cells[nIdx].rot);
               if (nm & opp) {
                 nextPow.add(nIdx);
@@ -1390,11 +1381,33 @@
             }
           }
           this.powered = nextPow;
-          if (!silent && nextPow.size > prevSize) {
-            const note = this.scaleNotes[Math.min(this.scaleNotes.length - 1, nextPow.size - 1)];
-            SoundFX.tone(note, 0.14, 'triangle', 0.16);
+
+          // Auto-lock aligned energized path tiles (prevents accidental double-tap overshoot!) + fire mini Boss bolt!
+          let newlyLocked = 0;
+          for (const idx of this.pathIdx) {
+            const cell = this.cells[idx];
+            if (!cell.fixed && !cell.locked && nextPow.has(idx)) {
+              const curM = this.rotMask(cell.baseMask, cell.rot);
+              if (curM === cell.baseMask) {
+                cell.locked = true;
+                cell.pulse = 1;
+                newlyLocked++;
+                if (!silent) {
+                  const r = Math.floor(idx / C), c = idx % C;
+                  const sx = 0.22 + (c + 0.5) / C * 0.56;
+                  const sy = 0.36 + (r + 0.5) / R * 0.52;
+                  this.bolts.push({ sx, sy, tx: 0.5, ty: 0.16, p: 0 });
+                  host.addStars(1);
+                }
+              }
+            }
           }
-          // Collect any newly energized star-cores!
+
+          if (!silent && (nextPow.size > prevSize || newlyLocked > 0)) {
+            const note = this.scaleNotes[Math.min(this.scaleNotes.length - 1, nextPow.size - 1)];
+            SoundFX.tone(note, 0.14, 'triangle', 0.17);
+          }
+
           for (const idx of nextPow) {
             if (this.cells[idx].hasStar && !this.starsHit.has(idx)) {
               this.starsHit.add(idx);
@@ -1402,11 +1415,11 @@
                 host.addStars(2);
                 SoundFX.tone(1046.5, 0.16, 'sine', 0.18);
                 const r = Math.floor(idx / C), c = idx % C;
-                this.spawnFX(0.2 + (c + 0.5) / C * 0.6, 0.36 + (r + 0.5) / R * 0.52, ['#fde047', '#38bdf8', '#ffffff'], '⭐ 星核充能 +2!');
+                this.spawnFX(0.2 + (c + 0.5) / C * 0.6, 0.36 + (r + 0.5) / R * 0.52, ['#fde047', '#38bdf8', '#ffffff'], '⭐ 星核 +2!');
               }
             }
           }
-          // Check if Crystal Cannon is energized!
+
           if (nextPow.has(endIdx) && this.laserAnim <= 0) {
             this.triggerCannonBlast();
           }
@@ -1433,7 +1446,7 @@
             host.addStars(3);
             SoundFX.tone(660, 0.10, 'sawtooth', 0.14);
             setTimeout(() => SoundFX.tone(880, 0.18, 'triangle', 0.16), 80);
-            this.spawnFX(0.5, 0.18, ['#fde047', '#38bdf8', '#ffffff'], `⚡ 激光命中! 护盾 -1`, 20);
+            this.spawnFX(0.5, 0.18, ['#fde047', '#38bdf8', '#ffffff'], `⚡ 超级激光炮! 护盾 -1`, 22);
           }
         },
         spawnFX(nx, ny, cols, txt, count = 16) {
@@ -1446,7 +1459,7 @@
         findNextGuideTile() {
           for (const idx of this.pathIdx) {
             const cell = this.cells[idx];
-            if (cell.fixed) continue;
+            if (cell.fixed || cell.locked) continue;
             const curM = this.rotMask(cell.baseMask, cell.rot);
             if (curM !== cell.baseMask) return idx;
           }
@@ -1461,7 +1474,7 @@
           if (this.emperorCrystals >= 5 && stageInBoss === 0) this.emperorCrystals = 0;
           this.laserAnim = 0; this.bossHitT = 0; this.bossDeadT = 0; this.shakeT = 0;
           this.idleT = 0; this.guideIdx = -1;
-          this.particles = []; this.floats = []; this.starsHit = new Set(); this.powered = new Set();
+          this.bolts = []; this.particles = []; this.floats = []; this.starsHit = new Set(); this.powered = new Set();
           this.buildSolvableBoard(lv);
           this.recomputeFlow(true);
           const bName = this.BOSSES[this.bossIdx].name;
@@ -1476,7 +1489,7 @@
           const tier = getPrecisionTier();
           const topY = h * 0.30;
           const availH = h * 0.64;
-          const availW = w * (tier === 3 ? 0.68 : tier === 2 ? 0.74 : 0.80);
+          const availW = w * (tier === 3 ? 0.66 : tier === 2 ? 0.74 : 0.80);
           const cellSize = Math.min(availW / this.cols, availH / this.rows);
           const bw = cellSize * this.cols, bh = cellSize * this.rows;
           return { bx: (w - bw) / 2, by: topY + (availH - bh) / 2, bw, bh, cellSize };
@@ -1489,20 +1502,35 @@
           if (c < 0 || c >= this.cols || r < 0 || r >= this.rows) return;
           const idx = r * this.cols + c;
           const cell = this.cells[idx];
-          if (cell.fixed) { SoundFX.tone(300, 0.06); return; }
+          if (cell.role === 'decoy') return;
+          if (cell.fixed || cell.locked) {
+            SoundFX.tone(520, 0.05, 'sine', 0.08);
+            return;
+          }
           cell.rot = (cell.rot + 1) % 4;
           cell.pulse = 1;
           this.idleT = 0;
           if (this.guideIdx === idx && this.rotMask(cell.baseMask, cell.rot) === cell.baseMask) this.guideIdx = -1;
-          SoundFX.tone(440, 0.07, 'sine', 0.11);
+          SoundFX.tone(460, 0.07, 'sine', 0.11);
           this.recomputeFlow(false);
         },
         onMove() {}, onUp() {},
         update(dt) {
+          dt = Math.max(0, Math.min(0.05, dt || 0));
           if (this.shakeT > 0) this.shakeT = Math.max(0, this.shakeT - dt);
           if (this.bossHitT > 0) this.bossHitT = Math.max(0, this.bossHitT - dt);
           if (this.bossDeadT > 0) this.bossDeadT = Math.max(0, this.bossDeadT - dt);
           this.cells.forEach(c => { if (c.pulse > 0) c.pulse = Math.max(0, c.pulse - dt * 3.5); });
+          for (let i = this.bolts.length - 1; i >= 0; i--) {
+            const bt = this.bolts[i];
+            bt.p += dt * 3.4;
+            if (bt.p >= 1) {
+              this.bossHitT = Math.max(this.bossHitT, 0.22);
+              this.shakeT = Math.max(this.shakeT, 0.10);
+              this.spawnFX(0.5, 0.17, ['#fde047', '#67e8f9'], '✨ 能量命中 +1⭐', 10);
+              this.bolts.splice(i, 1);
+            }
+          }
           if (this.laserAnim > 0) {
             this.laserAnim -= dt;
             if (this.laserAnim <= 0) {
@@ -1512,7 +1540,8 @@
             }
           } else {
             this.idleT += dt;
-            if (this.idleT >= 8 && this.guideIdx === -1) {
+            // Fast 3.2-second zero-frustration Armor Guide!
+            if (this.idleT >= 3.2 && this.guideIdx === -1) {
               this.guideIdx = this.findNextGuideTile();
             }
           }
@@ -1532,11 +1561,9 @@
           const deadScale = this.bossDeadT > 0 ? Math.max(0.05, this.bossDeadT / 1.25) : 1;
           ctx.scale(deadScale, deadScale);
 
-          // Menacing shadow aura
           ctx.fillStyle = this.bossHitT > 0 ? 'rgba(255,255,255,0.65)' : 'rgba(15,23,42,0.55)';
           ctx.beginPath(); ctx.ellipse(0, 0, s * 1.05, s * 0.72, 0, 0, Math.PI * 2); ctx.fill();
 
-          // Armored Crystal Body
           ctx.fillStyle = this.bossHitT > 0 ? '#ffffff' : boss.col;
           ctx.strokeStyle = boss.accent; ctx.lineWidth = 3;
           ctx.beginPath();
@@ -1546,18 +1573,15 @@
           ctx.lineTo(-s * 0.58, s * 0.52); ctx.closePath();
           ctx.fill(); ctx.stroke();
 
-          // Animated Claws / Horns
           const clawW = Math.sin(t * 5) * s * 0.08;
           ctx.fillStyle = boss.dark;
           ctx.beginPath(); ctx.moveTo(-s * 0.72, 0); ctx.lineTo(-s * 1.18, -s * 0.34 + clawW); ctx.lineTo(-s * 0.92, s * 0.25); ctx.closePath(); ctx.fill();
           ctx.beginPath(); ctx.moveTo(s * 0.72, 0); ctx.lineTo(s * 1.18, -s * 0.34 - clawW); ctx.lineTo(s * 0.92, s * 0.25); ctx.closePath(); ctx.fill();
 
-          // Glowing Eyes
           ctx.fillStyle = boss.eye;
           ctx.beginPath(); ctx.moveTo(-s * 0.38, -s * 0.16); ctx.lineTo(-s * 0.10, -s * 0.05); ctx.lineTo(-s * 0.32, s * 0.06); ctx.closePath(); ctx.fill();
           ctx.beginPath(); ctx.moveTo(s * 0.38, -s * 0.16); ctx.lineTo(s * 0.10, -s * 0.05); ctx.lineTo(s * 0.32, s * 0.06); ctx.closePath(); ctx.fill();
 
-          // Protective Crystal Shield Ring when HP > 0
           if (this.bossHp > 0) {
             ctx.strokeStyle = this.bossHp === 1 ? '#f43f5e' : '#38bdf8';
             ctx.lineWidth = 3;
@@ -1579,7 +1603,6 @@
           // 1. Top Boss Arena Banner
           const boss = this.BOSSES[this.bossIdx];
           const bossX = w * 0.5, bossY = h * 0.145, bossS = Math.min(w, h) * 0.095;
-          // Boss HP Bar + Name
           ctx.save();
           const barW = Math.min(w * 0.38, 260), barH = 14, barX = bossX - barW / 2, barY = h * 0.245;
           ctx.fillStyle = 'rgba(15,23,42,0.86)';
@@ -1592,7 +1615,7 @@
           ctx.restore();
           this.drawBoss(ctx, bossX, bossY, bossS, t, boss);
 
-          // Emperor Crystal 5-Slot Collector (top-right inside stage)
+          // Emperor Crystal 5-Slot Collector
           ctx.save();
           const slotW = Math.min(w * 0.24, 170), slotH = 30, slotX = w - slotW - 16, slotY = h * 0.05;
           ctx.fillStyle = 'rgba(15,23,42,0.82)';
@@ -1606,18 +1629,16 @@
 
           // 2. Crystal Conduit Energy Grid
           const { bx, by, bw, bh, cellSize } = this.getBoardRect(w, h);
-          ctx.fillStyle = 'rgba(15,23,42,0.78)';
+          ctx.fillStyle = 'rgba(15,23,42,0.74)';
           ctx.beginPath(); ctx.roundRect(bx - 10, by - 10, bw + 20, bh + 20, 18); ctx.fill();
           ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3; ctx.stroke();
 
-          // Left Armor Hero Powering the Core + Right Crystal Cannon
           const startIdx = this.pathIdx[0], endIdx = this.pathIdx[this.pathIdx.length - 1];
           const sr = Math.floor(startIdx / this.cols), er = Math.floor(endIdx / this.cols);
           const heroX = Math.max(42, bx - cellSize * 0.62), heroY = by + (sr + 0.5) * cellSize;
           const canX = Math.min(w - 42, bx + bw + cellSize * 0.62), canY = by + (er + 0.5) * cellSize;
           drawArmorHero(ctx, heroX, heroY, Math.min(w, h) * 0.14, t, (host.level - 1) % 5);
 
-          // Crystal Cannon Emitter on right side
           ctx.save();
           ctx.translate(canX, canY);
           ctx.fillStyle = this.laserAnim > 0 ? '#fde047' : '#1e293b';
@@ -1629,26 +1650,44 @@
           ctx.fillText('🚀', 0, 1);
           ctx.restore();
 
-          // Draw every conduit tile
-          const pipeW = Math.max(8, cellSize * 0.24);
+          // Highlight the next unaligned tile subtly with live spark cue!
+          const nextIdx = this.findNextGuideTile();
+          const tier = getPrecisionTier();
+          const pipeW = Math.max(7, cellSize * (tier === 3 ? 0.19 : 0.24));
+
           for (let i = 0; i < this.cells.length; i++) {
             const cell = this.cells[i];
             const r = Math.floor(i / this.cols), c = i % this.cols;
             const tx = bx + c * cellSize, ty = by + r * cellSize;
             const cxT = tx + cellSize / 2, cyT = ty + cellSize / 2;
-            const isPow = this.powered.has(i);
-            const m = this.rotMask(cell.baseMask, cell.rot);
+            const pad = Math.max(3, cellSize * 0.06);
 
             ctx.save();
-            const pad = Math.max(3, cellSize * 0.06);
-            ctx.fillStyle = cell.fixed ? 'rgba(30,58,138,0.88)' : (isPow ? 'rgba(14,116,144,0.68)' : 'rgba(30,41,59,0.88)');
+            // Dormant non-path crystal base (zero decoy confusion!)
+            if (cell.role === 'decoy') {
+              ctx.fillStyle = 'rgba(15,23,42,0.34)';
+              ctx.beginPath(); ctx.roundRect(tx + pad, ty + pad, cellSize - pad * 2, cellSize - pad * 2, 10); ctx.fill();
+              ctx.fillStyle = 'rgba(148,163,184,0.16)';
+              ctx.beginPath(); ctx.arc(cxT, cyT, cellSize * 0.07, 0, Math.PI * 2); ctx.fill();
+              ctx.restore();
+              continue;
+            }
+
+            const isPow = this.powered.has(i);
+            const isGuide = (this.guideIdx === i);
+            const isNextSpark = (nextIdx === i);
+            const m = this.rotMask(cell.baseMask, cell.rot);
+
+            ctx.fillStyle = cell.fixed
+              ? 'rgba(30,58,138,0.90)'
+              : (cell.locked ? 'rgba(6,95,70,0.78)' : (isPow ? 'rgba(14,116,144,0.72)' : 'rgba(30,41,59,0.92)'));
             ctx.beginPath(); ctx.roundRect(tx + pad, ty + pad, cellSize - pad * 2, cellSize - pad * 2, 10); ctx.fill();
-            ctx.strokeStyle = (this.guideIdx === i) ? '#fde047' : (isPow ? '#67e8f9' : 'rgba(148,163,184,0.45)');
-            ctx.lineWidth = (this.guideIdx === i) ? (4 + Math.sin(t * 8) * 1.5) : (isPow ? 2.8 : 1.6);
+            ctx.strokeStyle = isGuide ? '#fde047' : (cell.locked ? '#34d399' : (isNextSpark ? '#fbbf24' : '#64748b'));
+            ctx.lineWidth = isGuide ? (4.5 + Math.sin(t * 9) * 1.5) : (isNextSpark ? (3 + Math.sin(t * 6) * 0.8) : 2.2);
             ctx.stroke();
 
             // Pipe Arms
-            ctx.strokeStyle = isPow ? '#fde047' : '#94a3b8';
+            ctx.strokeStyle = isPow ? '#fde047' : '#cbd5e1';
             ctx.lineWidth = pipeW; ctx.lineCap = 'round';
             const half = cellSize * 0.46;
             if (m & 1) { ctx.beginPath(); ctx.moveTo(cxT, cyT); ctx.lineTo(cxT, cyT - half); ctx.stroke(); }
@@ -1656,7 +1695,6 @@
             if (m & 4) { ctx.beginPath(); ctx.moveTo(cxT, cyT); ctx.lineTo(cxT, cyT + half); ctx.stroke(); }
             if (m & 8) { ctx.beginPath(); ctx.moveTo(cxT, cyT); ctx.lineTo(cxT - half, cyT); ctx.stroke(); }
 
-            // Inner flowing neon core when energized!
             if (isPow) {
               ctx.strokeStyle = '#ffffff'; ctx.lineWidth = pipeW * 0.36;
               if (m & 1) { ctx.beginPath(); ctx.moveTo(cxT, cyT); ctx.lineTo(cxT, cyT - half); ctx.stroke(); }
@@ -1665,8 +1703,8 @@
               if (m & 8) { ctx.beginPath(); ctx.moveTo(cxT, cyT); ctx.lineTo(cxT - half, cyT); ctx.stroke(); }
             }
 
-            // Center Hub / Star-Core / Start-End Icons
-            ctx.fillStyle = isPow ? '#38bdf8' : '#475569';
+            // Center Hub / Star-Core / Locked Spark / Guide Pointer
+            ctx.fillStyle = cell.locked ? '#10b981' : (isPow ? '#38bdf8' : '#475569');
             ctx.beginPath(); ctx.arc(cxT, cyT, pipeW * 0.56, 0, Math.PI * 2); ctx.fill();
             if (cell.role === 'start') {
               ctx.fillStyle = '#fef08a'; ctx.font = `900 ${Math.round(cellSize * 0.30)}px sans-serif`;
@@ -1677,8 +1715,26 @@
             } else if (cell.hasStar) {
               drawStarShape(ctx, cxT, cyT, cellSize * (isPow ? 0.22 : 0.17), isPow ? '#fde047' : '#f59e0b');
             }
+
+            if (isGuide) {
+              ctx.font = `900 ${Math.round(cellSize * 0.28)}px sans-serif`;
+              ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+              ctx.fillText('👆', cxT, ty + cellSize * 0.80 + Math.sin(t * 8) * 3);
+            }
             ctx.restore();
           }
+
+          // Mini Energy Bolts flying into Boss on every aligned tile!
+          this.bolts.forEach(bt => {
+            const x = (bt.sx + (bt.tx - bt.sx) * bt.p) * w;
+            const y = (bt.sy + (bt.ty - bt.sy) * bt.p) * h;
+            ctx.save();
+            ctx.fillStyle = '#fde047';
+            ctx.beginPath(); ctx.arc(x, y, 8, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath(); ctx.arc(x, y, 4, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
+          });
 
           // 3. Blazing Laser Cannon Beam Shooting Straight Into Boss!
           if (this.laserAnim > 0) {

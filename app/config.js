@@ -3,8 +3,8 @@
   'use strict';
 
   const VT_CONFIG = {
-    VERSION: 'v7.7.0',
-    VER_NUM: '7700',
+    VERSION: 'v7.7.1',
+    VER_NUM: '7710',
     TOTAL_DAYS: 180,
     TEMPLATE_COUNT: 14,
     START_DATE_KEY: 'vt_start_date_v1',
